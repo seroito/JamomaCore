@@ -355,7 +355,12 @@ Use these before building tools of our own.
   UTF-16), so paths with umlauts work. Player zeroes the buffer tail at the end of the file. New ctest
   `soundfile` (round trip through a 24-bit WAV with a non-ASCII name). Commits `9bdf5f710`, `db8a32a27`,
   `0308a42fb`. The same day the branch history was rewritten with git-filter-repo (a local drive path in
-  a note) and force-pushed, with the user's OK.
+  a note) and force-pushed, with the user's OK. Fixes after the first Windows run: MSVC C7744 (hex escape
+  in the test's file name, `7a3b9f045`); vcpkg's build tools (pkgconf, yasm) were copied to support/, now
+  `--host-triplet x64-windows-release` plus a CMake filter (`76728934c`). CI run 48386625889 green: support/
+  has sndfile.dll + 11 codec DLLs (FLAC, FLAC++, ogg, vorbis, vorbisenc, vorbisfile, opus, mpg123, out123,
+  syn123, libmp3lame), licenses/ 7 files. Afterwards (user's OK) the local backup branch, reflog entries and
+  .git/filter-repo were deleted and `git gc --prune=now` run: no commit with the path is left locally.
   New tools: `port-tools/add_ext_main.py`, `port-tools/externals_list.py` (what cmake/externals builds; used by
   check_methods.py and class_closure.py), CMake option JAMOMA057_WARNING_AUDIT. check_methods.py has four new
   checks (type list without 0, A_LONG with double, bang/int/... registered A_CANT, new method argc). Fixes that

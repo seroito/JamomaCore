@@ -30,7 +30,7 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Step 3: `port-tools/make_package.py build/package/Jamoma057` fills the package around the binaries (CI runs
   it; artifact `Jamoma057-windows-x64` is the whole package). Package copies of patchers/help are cleaned
   (dependency cache `[ ]`, absolute umenu prefixes cleared; Max 9 survey in research.md §8); sources stay.
-  Windows CI builds all 26 externals.
+  Windows CI builds all 107 externals and 18 extensions.
 - Next (step 4): download the latest green artifact into the gitignored `build/ci-package/Jamoma057`
   (`gh run download <id> -R seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`),
   read the CI step "DLLs each binary needs", give the user `port-notes/first-test-windows.md`, then read
@@ -38,8 +38,8 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Max 9 review and fixes (2026-12-09): max9-review.md checks 1-14 (TTPtrSizedInt, format strings, jcom.send~/
   receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
   built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
-  jcom.plug.* (Mac-only),Pending: user test 2 (steps 1-7 incl.
-  5b-5e in first-test-windows.md).
+  jcom.plug.* (Mac-only). Latest green CI: run 48386625889 (`d6e4f567e`), package unpacked in
+  build/ci-package/Jamoma057. Pending: user test 2 (steps 1-7 incl. 5b-5e in first-test-windows.md).
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&

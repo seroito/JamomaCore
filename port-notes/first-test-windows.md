@@ -19,7 +19,8 @@ installation or the `Packages` folder.
 
 - Test 1 (2026-12-09): Max crashed at launch while restoring suite patchers (Crash Recovery): extensions
   AudioGraphUtilityLib, FilterLib, MathLib were missing (research.md §8). Fixed; DLLs in `support/` were found.
-- Test 2 (open): package with all externals (CI of the latest push), steps 1-7 incl. 5b-5e.
+- Test 2 (open): package with all 107 externals incl. soundfile (CI run 48386625889, `d6e4f567e`, or later),
+  steps 1-7 incl. 5b-5e.
 
 ## Steps
 
