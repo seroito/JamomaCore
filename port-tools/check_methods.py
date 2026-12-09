@@ -46,7 +46,10 @@ def external_sources():
             if os.path.exists(os.path.join(ROOT, p)) and 'commonsyms' not in p:
                 srcs.append(p)
         out[name] = srcs
-    out['(Modular library)'] = ['Modular/library/source/jcom.core.cpp', 'Modular/library/source/Jamoma.cpp']
+    internals = sorted(os.path.join('Modular/library/Internals', f)
+                       for f in os.listdir(os.path.join(ROOT, 'Modular/library/Internals')) if f.endswith('.cpp'))
+    # the library registers these classes itself (jcom.send~, jcom.receive~, ...) in every external
+    out['(Modular library)'] = ['Modular/library/source/jcom.core.cpp', 'Modular/library/source/Jamoma.cpp'] + internals
     return out
 
 
