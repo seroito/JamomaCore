@@ -1,0 +1,50 @@
+# This fork (seroito/JamomaCore, local branch `jamoma057`)
+
+Fork of [jamoma/JamomaCore](https://github.com/jamoma/JamomaCore) (Jamoma frameworks, New BSD, `License.txt`;
+inactive since 2017). Workspace `<DATA>/DATA/DEV/git/JamomaCore-0.5.7`, created 2026-12-09 from the full
+JamomaCore clone inside `<DATA>/DATA/DEV/git/JamomaMax` (submodule) to save the 480 MB download.
+Remotes: `origin` = seroito/JamomaCore, `upstream` = jamoma/JamomaCore.
+
+## Aim
+
+A running **Max 9 version of Jamoma 0.5.7**, Max package **`Jamoma057`** (user's name, 2026-12-09), Windows x64
+first, then macOS universal (arm64 + x86_64), so that ag.granular.suite (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`,
+seroito/ag.granular.suite branch `dev`) runs unchanged: its patchers, its two demo patchers, the Jamoma 0.5.7
+modules they load (filter~, degrade~, multidelay~, cueManager, sur.*), the old GUI objects (`jcom.ui`,
+`jcom.meter~`, `jcom.textslider`) and `jcom.cuemanager` (user's requirements, 2026-12-04).
+
+**Read first:** `port-notes/research.md` (what 0.5.7 is, how it is built and loaded, the Linux probe's
+evidence, Max 9 package lessons, the blocker, the proposed plan). Earlier: `notes/jamoma-0.5.7-research.md`
+and `notes/jcom-inventory.md` in the suite fork.
+
+## State (2026-12-09)
+
+- Research done, **plan not yet approved by the user**: no port commits yet.
+- Local branch `jamoma057` = Core 0.5.7.rc3 (`a3a4e3a2`); planned: Modular rc3 (`99c36245`) merged in under
+  `Modular/`. Nothing pushed to origin yet (the fork on GitHub has only upstream's branches).
+- `port-tools/`, `port-notes/` and this file are the port's own files, committed locally on `jamoma057`
+  (notes only, no 0.5.7 code changed); not pushed.
+
+## Rules
+
+- Push only to `origin` (the fork), only with the user's OK; nothing goes upstream.
+- **Originals stay comparable**: the base commit contains the unchanged 0.5.7 code; every fix is a separate
+  commit.
+- The user tests in Max 9 (Windows first, then macOS) and copies the package into `Documents/Max 9/Packages` by
+  hand; Claude gives the steps and never writes into the Max installation. "Builds" or "unit tests pass" is not
+  "works in Max".
+- **Private data:** never commit local paths, machine or user names (placeholders `<DATA>`, `<WINDOWS>`,
+  `<user>`); git identity only from the global config; the hooks in `.git/hooks` (copied from the template)
+  check every commit and push; never `--no-verify`.
+- Answer in the user's language (English in this project so far).
+
+## Tools
+
+- `port-tools/probe_linux.sh WORKDIR [SDK]`: reproduces the feasibility probe (worktrees of the two 0.5.7
+  commits, Foundation build + unit tests, syntax check of Max side and DSP/AudioGraph). Needs the suite fork's
+  `externals/max-sdk-base` submodule (default SDK path).
+- `port-tools/foundation_tests.cpp`: runs Foundation's built-in unit tests without Ruby.
+- `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
+  include-case fixes).
+- In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),
+  `scripts/jcom_inventory.py`.

@@ -1,0 +1,150 @@
+# Jamoma057: porting Jamoma 0.5.7 to 64-bit Max 9 — research (2026-12-09)
+
+Goal (user, 2026-12-09): a running Max 9 version of Jamoma 0.5.7, package name **Jamoma057**, so that
+ag.granular.suite (seroito/ag.granular.suite, branch `dev`), its demo patchers, the Jamoma modules they load
+and the old GUI objects work unchanged. Earlier research: `notes/jamoma-0.5.7-research.md` and
+`notes/jcom-inventory.md` in the suite fork (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`).
+Status: research only; the plan at the end waits for the user's OK.
+
+## 1. Which code is 0.5.7
+
+- Umbrella repo `jamoma/Jamoma`, tag `0.5.7.rc3` (2013-01-11), pins Core **`a3a4e3a2`** and Modular
+  **`99c36245`**; both commits are in JamomaCore (this repo). The separate JamomaModular repo is gone.
+- The umbrella's next pin (2013-02-16: Core `4f30f1b`, Modular `f0ca14f`) already lacks the classic hub
+  (`jcom.hub.internals.cpp` gone). **rc3 is the last consistent release pair with the classic `jcom.hub`.**
+- Core tag `v0.5.7` (2013-02-05, `8f1663d2`) is 113 commits after rc3 (Linux build work, TTNodeDirectory
+  changes); Modular `3f4790f0` (2013-02-07) is 7 commits after rc3 with fixes #1318, #1301. Candidates to
+  cherry-pick later, not the base.
+- Modular was merged into JamomaCore only on 2013-03-17 (`e3287e8b`, folder `Modular/`), after the hub was
+  removed. So no existing commit combines Core and Modular with the classic hub.
+- The suite itself dates from 2011 (first commit 2011-01-02); its README names Jamoma 0.5.7.
+- Licence: New BSD. Docs: `jamoma/JamomaDoc` tag `0.5.7.rc3`.
+
+## 2. How 0.5.7 is built and loaded
+
+- Five shared libraries: JamomaFoundation, JamomaDSP, JamomaGraph, JamomaAudioGraph, JamomaModular
+  (`.dylib`, `.dll`); run-time **extensions** (`.ttdylib` / `.ttdll` / `.ttso`) loaded by
+  `TTFoundationLoadExternalClasses()` (Foundation/library/source/TTFoundation.cpp).
+- Extension search paths in 0.5.7: Mac: `TTFoundationInit(path)` + "/Extensions" if a path is given, else the
+  host app bundle `Contents/Jamoma/Extensions`, else `/usr/local/jamoma/extensions` (system install!);
+  Windows: `Program Files\Common Files\Jamoma\Extensions\` and `<Max.exe folder>\Jamoma\Extensions\`;
+  Linux: `/usr/local/lib/jamoma/extensions`. None fits a Max 9 package → must be changed to a path relative
+  to the library itself (`dladdr` / `GetModuleHandleEx`).
+- Installer (umbrella `Tools/installer.rb`): Mac libs in `/usr/local/jamoma/lib`, extensions in
+  `/usr/local/jamoma/extensions`; Windows DLLs in Max's `support`, extensions in Common Files; the Modular
+  `Max/` folder copied to `Cycling '74/Jamoma`; plus PortAudio and libsndfile DLLs on Windows.
+- Build description: one `.yml` per library/external (sources, includes, defines, libraries) read by Ruby
+  scripts (`Shared/makemake.rb`, `jamomalib.rb`) that make Xcode / VS2008(2012) / Makefiles. The ymls are
+  the best source for a CMake conversion. Relative paths assume the umbrella layout
+  (`../../../Core/...` from `Modules/Modular/...`).
+- All Modular and most Core ymls say `arch: "i386"`: 0.5.7 was built 32-bit only on Mac.
+- `jamoma_init()` (Modular/library/source/Jamoma.cpp) calls `TTDSPInit()`, registers the RampLib classes,
+  defines the `jcom.send/receive(~)` classes inside the `jcom.loader` binary (Max `objectfile` mapping), adds
+  key commands; `jcom.loader` is loaded at Max start.
+- Run-time extensions the needed Max objects instantiate: `dataspace` + units (Foundation
+  `extensions/DataspaceLib`), `function` (DSP `extensions/FunctionLib`), `gain`, `limiter` (DSP
+  `extensions/EffectsLib`), `crossfade` (DSP `extensions/Crossfade`), `ramp` (DSP `extensions/GeneratorLib`);
+  RampLib (`AsyncRamp`, `NoneRamp`, `QueueRamp`, `SchedulerRamp`) is inside the Modular library.
+- PortAudio is used only by the standalone audio engine (`TTAudioEngine`, `TTDSP.cpp` include,
+  `TTAudioGraphInput/Output`): not needed in Max; leave out or add via vcpkg.
+- libxml2 is needed (`jcom.hub.presets.cpp`: presets as XML; also cue files); libiconv only for it on
+  Windows. Boost 1.46 is bundled (regex, filesystem, system as source; `unordered_map` header), used in
+  TTRegex (a wrapper class), TTPath, TTAddress*, TTHash; TTDictionary already has a `std::unordered_map`
+  branch.
+- Audio objects needed already have Max 6's 64-bit `dsp64`: `jcom.in~`/`out~` (in `jcom.in.cpp` /
+  `jcom.out.cpp` with `JCOM_IN_TILDE` / `JCOM_OUT_TILDE`), `jcom.meter~`, and the class wrapper
+  (`Shared/max/TTClassWrapperMax.cpp`) used by `jcom.limiter~`. `jcom.send~/receive~` only have the old
+  `dsp` (not used by the suite).
+
+## 3. Linux probe (evidence, `port-tools/probe_linux.sh`, Debian 13, g++ 14.2, x86_64)
+
+Reproduce: `port-tools/probe_linux.sh <workdir>` (1.5 min; needs the suite fork's Max SDK submodule).
+
+- **Foundation**: all 35 sources + tests + bundled boost 1.46 sources compile and link as a 64-bit shared
+  library after two small fixes: (1) `#if CLOCKS_PER_SEC == 1000000` fails on glibc (cast) → TTBase.h;
+  (2) `std::hash<TTString>` used compiler internals (`__do_string_hash`, `std::_Hash_impl`) → portable
+  `std::hash<std::string>` (TTString.h; only compiled with `TTFOUNDATION_EXPORTS`).
+- **Static initialisation order**: linked in alphabetical order the library crashes at load
+  (`TTAddressCache.cpp` globals use the symbol table of `TTSymbolTable.cpp` before it exists); linked in the
+  yml's source order it works. The old Xcode order hid this. Must be fixed properly (construct on first use),
+  because CMake / MSVC / ld order is not guaranteed.
+- **Unit tests** (built into the library, normally run from Ruby; `port-tools/foundation_tests.cpp` runs
+  them natively): string, symbol, value, interpolate pass; nodelib: 41 of 43 pass, 2 fail
+  (`TTAddressItem`: "not named name ... or is empty", "not named instance ... or is not empty"; unknown if
+  they failed in 2013 too); matrix/environment tests have other names or do not exist in 0.5.7. In all 312
+  assertions pass, 2 fail.
+- **Max side, syntax only against the current Max SDK (max-sdk-base, Max 9 era)** with stand-ins for
+  `Carbon.h`, `mach/*.h`, the generated `TTModularVersion.h`, and two include-case fixes: **25 of 36 files
+  compile**, incl. `jcom.hub`, `jcom.hub.internals`, `jcom.ui`, `jcom.ui.internals`, `jcom.init`,
+  `jcom.loader`, `jcom.out`, send/receive, RampLib. Failing: `jcom.parameter` (52 errors), `jcom.in` (6),
+  `jcom.cuemanager` (6), `jcom.return` (4), `jcom.remote` (4), `jcom.hub.autodoc` (2), and 1 each in
+  `jcom.core`, `jcom.hub.presets` (libxml2 header), `jcom.meter~`, `jcom.oscroute`, `jcom.textslider`.
+  Kinds: old type `Atom` (→ `t_atom`, 33×), file types `long*` → `t_fourcc*`, `method` callbacks called with
+  arguments (today's SDK: `typedef void *(*method)(void *)`, changed for Apple Silicon; 7×), pointer/integer
+  comparison, `notify_free`.
+- **Real problem**: `jcom.in` (audio mute of a patcher algorithm) redefines Max's private `outlet`/`inlet`
+  structs and walks the connections to send `setrock` to the patcher. Must be rewritten with the public
+  patcher API (`jpatcher_get_firstline`, `jpatchline_get_box1/2`, ...).
+- **DSP / Graph / AudioGraph**: all library files compile except the PortAudio ones; `jcom.limiter~`
+  compiles; of the six `≈` externals 4 compile (`gain≈`, `info≈`, `limiter≈`, `offset≈`), `pack≈` 2 errors,
+  `unpack≈` 1, `MaxAudioGraph.cpp` 4 (`Atom` etc.); `TTClassWrapperMax.cpp` 2 (`Atom`).
+- Not visible to a compiler, must be reviewed: on Apple Silicon (arm64) a function called through a pointer
+  of another type, and `object_method` with float/double arguments, misbehave at run time (104
+  `object_method` calls in Modular); 64-bit Windows `long` is 32 bit: `TTPtrSizedInt` is `long` (still so in
+  JamomaCore 2016!) → must become `intptr_t`; `TTInt32` is `long` on non-LP64 (fine on Win64, 32 bit).
+
+## 4. Max 9 package (lessons from JamomaMax3, `docs/decisions/0001-shared-state.md` in the user's
+JamomaMax3 workspace)
+
+- All externals must share one copy of the framework state (symbol table, environment, node directory,
+  hubs): shared libraries, not static linking. JamomaMax3 verified this on macOS (Max 9.2.2).
+- macOS: rpath `@loader_path/../../../../support` (from `X.mxo/Contents/MacOS` to the package root);
+  ad-hoc signing; universal arm64 + x86_64.
+- Windows: JamomaMax3 copies its DLL next to every external (Windows looks beside the module) and relies on
+  one mapping per DLL name; dynamic C runtime `/MD` for all; untested in Max on Windows. (Max is also said to
+  search a package's `support` folder for DLLs: to verify.)
+- Do not call into Max from static initialisers / `DllMain` (deadlock risk): init from `main`/class setup.
+- Leak process-wide singletons instead of destroying them at exit.
+- Two copies of a package in one Max process would split state silently.
+- **Coexistence with JamomaMax3** (package `Jamoma`, objects `j.*`, library `jamoma_core`): no clash with
+  `jcom.*` and `JamomaFoundation`; but Jamoma 0.6/1.0 binaries used the same library names
+  (`JamomaFoundation`...). Recommendation: name ours `Jamoma057Foundation` etc. and the package `Jamoma057`.
+
+## 5. Other assets found
+
+- `<DATA>/DATA/DEV/git/freeverb_64bit` (v7b1/freeverb_64bit, 2018): a 64-bit `freeverb~` source for the
+  demo's `jmod.Zfreeverb~`.
+- Modular `Tests/integration/MaxMSP`: 27 old Max test patchers (`jcom.parameter.test`, `jcom.hub...`,
+  `jcom.oscroute.test`, `jcom.init.test`, `jmod.moduleInitialization.test`, ...): ready-made tests for the
+  user in Max 9.
+- Later JamomaCore history has 64-bit work (2011-2015: dsp64, Win64 boost/libxml builds, "Find MaxAPI in
+  Win64"): a guide, not a base (API differs from 0.5.7; `git log a3a4e3a2..upstream/master -i
+  --grep='64.bit\|x64\|win64'`).
+
+## 6. Blocker outside the code
+
+GitHub macOS runners: since 2026-12-04 ~10:14 every `macos-latest` job of the user's repos (suite fork,
+JamomaMax3, TapTools-Max) was cancelled after 15 min with "The job was not acquired by Runner of type hosted
+even after multiple attempts / Due to capacity constraints, jobs targeting macOS arm64 runners may experience
+longer queue times." No stuck runs found. Billing could not be read (gh token lacks `user` scope). To check:
+the account's Actions billing/limits; or another label (`macos-15-intel`, `macos-14`); or a local Mac.
+
+## 7. Proposed plan (waiting for the user's OK)
+
+0. **Base**: branch `jamoma057` = Core rc3 `a3a4e3a2` with Modular rc3 `99c36245` merged in under
+   `Modular/` (subtree merge, both histories kept; same folder as upstream's own 2013 merge). First commit
+   changes nothing else, so every later change can be compared with the original.
+1. **Build + Linux CI**: CMake from the ymls for the five libraries (renamed `Jamoma057*`), the needed
+   extensions and externals; Linux job builds the libraries and runs the unit tests (regression net); Mac and
+   Windows jobs build the package. Dependencies: libxml2 (macOS SDK; vcpkg on Windows); boost: keep the
+   bundled 1.46 if it builds with clang and MSVC, else replace (TTRegex → `std::regex`, TTPath →
+   `std::filesystem`, unordered_map → std).
+2. **64-bit and modern-compiler fixes**: the probe's list (section 3), static-init order, `TTPtrSizedInt`,
+   extension path from the library's own location, `jcom.in` mute via public API, then the arm64 review of
+   `object_method` and function-pointer calls.
+3. **Package Jamoma057**: externals, `jcom.loader` in `extensions/`, `support/` (libraries + extensions),
+   Modular `Max/` content as patchers/help/interfaces (`.maxdefines`, `.maxdefaults`), the 27 test patchers.
+4. **User tests in Max 9, in stages** (Windows first): (a) data objects + the old test patchers + one suite
+   module; (b) GUI objects `jcom.ui`, `jcom.meter~`, `jcom.textslider`, audio `in~`/`out~`; (c) demos:
+   `jcom.cuemanager` with `fx_routing_cuelist.txt`, `sur.*` modules with the AudioGraph `≈` objects (now that
+   4 of 6 compile, porting them keeps Jamoma's modules unchanged), `freeverb~`, randdist macOS.
