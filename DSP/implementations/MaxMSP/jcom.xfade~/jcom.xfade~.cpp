@@ -58,7 +58,9 @@ static t_class	*s_fade_class;
 /************************************************************************************/
 // Main() Function
 
-int TTCLASSWRAPPERMAX_EXPORT main(void)				// main recieves a copy of the Max function macros table
+static int jamoma057_main(void);
+extern "C" C74_EXPORT void ext_main(void* r) { jamoma057_main(); }	// Jamoma057: the Max 9 entry point
+static int jamoma057_main(void)				// main recieves a copy of the Max function macros table
 {
 	t_class *c;
 	
