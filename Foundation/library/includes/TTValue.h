@@ -943,12 +943,12 @@ public:
 					str->append(*data[i].stringPtr);
 					break;
 				case kTypeObject:
-					temp = new char[16];
-					snprintf(temp, 16, "%ld", (TTPtrSizedInt)data[i].object);
+					temp = new char[24];	// Jamoma057: a 64-bit address has up to 20 digits
+					snprintf(temp, 24, "%lld", (long long)(TTPtrSizedInt)data[i].object);
 					break;
 				case kTypePointer:
-					temp = new char[16];
-					snprintf(temp, 16, "%ld", (TTPtrSizedInt)data[i].ptr);
+					temp = new char[24];	// Jamoma057: a 64-bit address has up to 20 digits
+					snprintf(temp, 24, "%lld", (long long)(TTPtrSizedInt)data[i].ptr);
 					break;
 				default:
 					break;

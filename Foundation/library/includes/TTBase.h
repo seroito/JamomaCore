@@ -33,6 +33,7 @@
 #endif
 
 #include <algorithm>
+#include <cstdint>
 #include <cstring>
 #include <cmath>
 #include <cstdlib>
@@ -178,7 +179,10 @@ typedef TTSampleValue*				TTSampleValuePtr;
 typedef TTSampleVector*				TTSampleVectorPtr;
 
 /** An integer that is the same size as a pointer.	*/
-typedef long				TTPtrSizedInt;				// this works for both 32 and 64 bit code on the Mac
+// Jamoma057: was `long`, which has 32 bits on Windows x64: hash keys and the symbols and objects stored
+// through this type lost the upper half of their address (MSVC C4311/C4312 in TTHash, TTSymbolTable,
+// TTDictionary, TTValue, TTAddress). intptr_t is pointer-sized on every platform.
+typedef intptr_t			TTPtrSizedInt;
 
 /** An integer that can be used for atomic operations. TODO: consider if other type should be used here	*/
 #ifdef TT_PLATFORM_WIN
