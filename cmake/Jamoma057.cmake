@@ -19,7 +19,7 @@ function(jamoma057_old_code_options target)
 	elseif(JAMOMA057_FORMAT_CHECK)
 		# Format-string check build (port-tools/fmtcheck.h): only format warnings, as errors, with Windows types.
 		target_compile_options(${target} PRIVATE -include "${PROJECT_SOURCE_DIR}/port-tools/fmtcheck.h"
-			-Wformat -Werror=format -Wno-error=format-truncation -Wno-format-zero-length)
+			-Wformat -Wformat-security -Werror=format -Wno-error=format-truncation -Wno-format-zero-length)
 	else()
 		target_compile_options(${target} PRIVATE -w)
 	endif()

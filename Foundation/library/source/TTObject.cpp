@@ -499,7 +499,7 @@ TTErr TTObject::logMessage(TTImmutableCString fmtstring, ...)
 	strncpy(fullstr, classPtr->name.c_str(), 4095);
 	strncat(fullstr, " : ", 4095);
 	strncat(fullstr, str, 4095);
-	TTLogMessage(fullstr);
+	TTLogMessage("%s", fullstr);
 	return kTTErrNone;
 }
 
@@ -518,7 +518,7 @@ TTErr TTObject::logWarning(TTImmutableCString fmtstring, ...)
 	strncpy(fullstr, classPtr->name.c_str(), 4095);
 	strncat(fullstr, " : ", 4095);
 	strncat(fullstr, str, 4095);
-	TTLogWarning(fullstr);
+	TTLogWarning("%s", fullstr);
 	return kTTErrNone;
 }
 
@@ -541,7 +541,7 @@ TTErr TTObject::logError(TTImmutableCString fmtstring, ...)
 		strncpy(fullstr, "<class name not available>", 4095);
 	strncat(fullstr, " : ", 4095);
 	strncat(fullstr, str, 4095);
-	TTLogError(fullstr);
+	TTLogError("%s", fullstr);
 	return kTTErrNone;
 }
 
@@ -561,7 +561,7 @@ TTErr TTObject::logDebug(TTImmutableCString fmtstring, ...)
 		strncpy(fullstr, classPtr->name.c_str(), 4095);
 		strncat(fullstr, " : ", 4095);
 		strncat(fullstr, str, 4095);
-		TTLogDebug(fullstr);
+		TTLogDebug("%s", fullstr);
 	}
 	return kTTErrNone;
 }

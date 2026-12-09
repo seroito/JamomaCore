@@ -156,7 +156,7 @@ void TTTestLog(const char *fmtstring, ...)
 	strncpy(fullstr, "		", 4095);
 	strncat(fullstr, str, 4095);
 	strncat(fullstr, "\n", 4095);
-	TTLogMessage(fullstr);
+	TTLogMessage("%s", fullstr);
 }
 
 
@@ -170,7 +170,7 @@ void TTTestAssertion(const char* aTestName, TTBoolean aTestResult, int& testAsse
 		TTLogMessage("	FAIL -- ");
 		errorCount++;
 	}	
-	TTLogMessage(aTestName);
+	TTLogMessage("%s", aTestName);
 	TTLogMessage("\n");
 	if (!aTestResult)
 		TTLogMessage("\n");
