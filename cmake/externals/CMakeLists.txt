@@ -91,8 +91,6 @@ foreach(o dataspace gain% net.receive net.send stencil%)
 	jamoma057_max_external(jcom.${o} "${FX}/jcom.${o}/jcom.${o}.yml" LIBS Jamoma057DSP jamoma057_maxsdk)
 endforeach()
 
-# Not built: soundfile.player and soundfile.recorder. Their classes are in SoundfileLib, which needs libsndfile
-# (the tree has only Mac builds of it); without the extension the objects would only post an error.
 foreach(o adsr array average clip count dcblocker degrade delay fft filter hilbert join mixer multimixer noise op
 		overdrive phasor pick pulsesub ramp resample sig spat split trajectory
 		unsig waveshaper wavetable window)
@@ -100,6 +98,15 @@ foreach(o adsr array average clip count dcblocker degrade delay fft filter hilbe
 	string(REPLACE "≈" "_approx" t "jcom.${o}≈")
 	target_include_directories(${t} PRIVATE "${PROJECT_SOURCE_DIR}/${AX}")
 endforeach()
+# soundfile.player and soundfile.recorder only with SoundfileLib (libsndfile, see cmake/extensions): without the
+# extension they would only post an error.
+if(JAMOMA057_HAVE_SNDFILE)
+	foreach(o soundfile.player soundfile.recorder)
+		jamoma057_max_external(jcom.${o}≈ "${AX}/jcom.${o}≈/jcom.${o}≈.yml" LIBS Jamoma057AudioGraph jamoma057_maxsdk)
+		string(REPLACE "≈" "_approx" t "jcom.${o}≈")
+		target_include_directories(${t} PRIVATE "${PROJECT_SOURCE_DIR}/${AX}")
+	endforeach()
+endif()
 
 set(GX Graph/implementations/MaxMSP)
 foreach(o append dataspace iter midi.filter midi.format midi.in midi.out op pack unpack)

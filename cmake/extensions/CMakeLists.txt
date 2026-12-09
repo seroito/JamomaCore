@@ -57,3 +57,41 @@ endif()
 target_include_directories(FFTLib PRIVATE "${PROJECT_SOURCE_DIR}/DSP/extensions/FFTLib/mayer" "${PROJECT_SOURCE_DIR}/DSP/extensions/FFTLib/fft")
 target_include_directories(NetworkLib PRIVATE "${PROJECT_SOURCE_DIR}/Foundation/extensions/NetworkLib/NetworkCommunication/ip"
 	"${PROJECT_SOURCE_DIR}/Foundation/extensions/NetworkLib/NetworkCommunication/osc")
+
+# SoundfileLib (soundfile.player, soundfile.recorder: jcom.soundfile.player≈/recorder≈) needs libsndfile (LGPL).
+# Windows: vcpkg's DLL build (triplet x64-windows, not the static one used for libxml2), linked dynamically so
+# the LGPL library stays replaceable; JAMOMA057_SNDFILE_ROOT = <vcpkg>/installed/x64-windows, and
+# port-tools/make_package.py --sndfile-root copies its DLLs to support/ and its licences to licenses/.
+# Linux: the system's (libsndfile1-dev). The 2009 32-bit/Mac copies in DSP/extensions/SoundfileLib/libsndfile
+# are not used.
+set(JAMOMA057_SNDFILE_ROOT "" CACHE PATH "libsndfile prefix (include/sndfile.h, lib/sndfile.lib); empty: system")
+find_path(JAMOMA057_SNDFILE_INCLUDE sndfile.h HINTS "${JAMOMA057_SNDFILE_ROOT}/include")
+find_library(JAMOMA057_SNDFILE_LIBRARY NAMES sndfile libsndfile libsndfile-1 HINTS "${JAMOMA057_SNDFILE_ROOT}/lib")
+if(JAMOMA057_SNDFILE_INCLUDE AND JAMOMA057_SNDFILE_LIBRARY)
+	jamoma057_extension(SoundfileLib DSP/extensions/SoundfileLib Jamoma057DSP)
+	target_include_directories(SoundfileLib PRIVATE "${JAMOMA057_SNDFILE_INCLUDE}")
+	target_link_libraries(SoundfileLib PRIVATE "${JAMOMA057_SNDFILE_LIBRARY}")
+	set(JAMOMA057_HAVE_SNDFILE ON CACHE INTERNAL "SoundfileLib is built")
+	if(WIN32)
+		# The DLLs go beside SoundfileLib.ttdll in support/ (Max searches a package's support/ for DLLs; the
+		# unit-test runner there finds them too), each vcpkg port's licence to licenses/<port>.txt.
+		get_filename_component(sndfile_prefix "${JAMOMA057_SNDFILE_INCLUDE}" DIRECTORY)
+		file(GLOB sndfile_dlls "${sndfile_prefix}/bin/*.dll")
+		if(NOT sndfile_dlls)
+			message(FATAL_ERROR "no DLLs in ${sndfile_prefix}/bin (libsndfile must be the DLL build, triplet x64-windows)")
+		endif()
+		file(COPY ${sndfile_dlls} DESTINATION "${JAMOMA057_SUPPORT_DIR}")
+		file(GLOB sndfile_licences "${sndfile_prefix}/share/*/copyright")
+		foreach(lic IN LISTS sndfile_licences)
+			get_filename_component(port_dir "${lic}" DIRECTORY)
+			get_filename_component(port "${port_dir}" NAME)
+			configure_file("${lic}" "${JAMOMA057_PACKAGE_DIR}/licenses/${port}.txt" COPYONLY)
+		endforeach()
+		message(STATUS "libsndfile DLLs for support/: ${sndfile_dlls}")
+	endif()
+elseif(WIN32)
+	message(FATAL_ERROR "libsndfile not found (set JAMOMA057_SNDFILE_ROOT to vcpkg's installed/x64-windows)")
+else()
+	message(WARNING "libsndfile not found: SoundfileLib and jcom.soundfile.player≈/recorder≈ are not built")
+	set(JAMOMA057_HAVE_SNDFILE OFF CACHE INTERNAL "SoundfileLib is built")
+endif()

@@ -25,7 +25,7 @@ def files(d):
 
 # what CMake builds
 ext_cmake = open(os.path.join(ROOT, 'cmake/extensions/CMakeLists.txt'), encoding='utf-8').read()
-built_ext = re.findall(r'^jamoma057_extension\((\w+)\s+(\S+)', ext_cmake, re.M)
+built_ext = re.findall(r'^\s*jamoma057_extension\((\w+)\s+(\S+)', ext_cmake, re.M)
 built = ['Foundation/library', 'DSP/library', 'Graph/library', 'AudioGraph/library', 'Modular/library'] + [d for _, d in built_ext]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from externals_list import externals     # every external cmake/externals builds, with its .yml

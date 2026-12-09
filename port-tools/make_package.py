@@ -213,11 +213,18 @@ Needs the Microsoft Visual C++ Redistributable (x64), 2015-2022.
 
 externals/   jcom.* objects (.mxe64)
 extensions/  jcom.loader, loaded when Max starts
-support/     Jamoma057 libraries (.dll) and run-time extensions (.ttdll)
+support/     Jamoma057 libraries (.dll), run-time extensions (.ttdll), libsndfile and codec DLLs
+licenses/    licences of the third-party DLLs
 patchers/    Jamoma's library components and jmod.* modules
 help/        help patchers
 
 Licence: BSD, see License.txt. Source and build: branch jamoma057 of the JamomaCore fork.
+
+Third-party libraries in support/ (used by jcom.soundfile.player≈ and jcom.soundfile.recorder≈ through
+SoundfileLib.ttdll): libsndfile (GNU LGPL 2.1 or later) and the codec libraries it loads (FLAC, Ogg,
+Vorbis, Opus, mpg123, LAME), unmodified DLL builds from vcpkg, dynamically linked. Their licences are in
+licenses/. You may replace these DLLs with other compatible builds; sources: https://libsndfile.github.io
+and the projects named in licenses/.
 """
 
 if __name__ == '__main__':
