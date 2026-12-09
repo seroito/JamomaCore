@@ -15,7 +15,34 @@
 		"toolbarvisible" : 1,
 		"boxanimatetime" : 200,
 		"imprint" : 0,
-		"boxes" : [ 			{
+		"boxes" : [ {
+				"box" : 				{
+					"args" : [ "/degrade~" ],
+					"bgcolor" : [ 1.0, 1.0, 1.0, 0.0 ],
+					"id" : "obj-26",
+					"maxclass" : "bpatcher",
+					"name" : "jmod.degrade~.maxpat",
+					"numinlets" : 3,
+					"numoutlets" : 3,
+					"outlettype" : [ "", "signal", "signal" ],
+					"patching_rect" : [ 415.0, 282.0, 300.0, 70.0 ],
+					"varname" : "/degrade~"
+				}
+
+			}
+, 			{
+				"box" : 				{
+					"fontname" : "Verdana",
+					"fontsize" : 10.0,
+					"id" : "obj-27",
+					"maxclass" : "comment",
+					"numinlets" : 1,
+					"patching_rect" : [ 415.0, 263.0, 190.0, 19.0 ],
+					"text" : "the module /degrade~ they talk to:"
+				}
+
+			}
+, 			{
 				"box" : 				{
 					"args" : [ "@name", "jcom.receive~", "@description", "Receive audio to any Jamoma module" ],
 					"bgmode" : 1,
