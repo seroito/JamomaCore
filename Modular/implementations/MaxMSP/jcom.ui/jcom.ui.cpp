@@ -907,7 +907,7 @@ void ui_menu_do(t_ui *x, t_object *patcherview, t_pt px, long modifiers)
 	jmouse_getposition_global(&coord_x, &coord_y);
 	pt.x = coord_x;
 	pt.y = coord_y;
-	selectedId = jpopupmenu_popup(p, pt, x->refmenu_selection+1);
+	selectedId = jpopupmenu_popup(p, pt, x->menu_selection+1);		// Jamoma057: was refmenu_selection (the other menu)
 	if (selectedId) {
 		x->menu_selection = selectedId -1;
 		qelem_set(x->menu_qelem);
@@ -919,6 +919,9 @@ void ui_menu_do(t_ui *x, t_object *patcherview, t_pt px, long modifiers)
 void ui_menu_qfn(t_ui *x)
 {
 	t_symobject *item = (t_symobject *)linklist_getindex(x->menu_items, x->menu_selection);
+
+	if (!item || !item->sym)	// Jamoma057: the list may have changed since the menu was shown
+		return;
 
 	/*if (item->sym == gensym("Defeat Signal Meters")) {
 		if (x->attr_metersdefeated)
@@ -1197,6 +1200,8 @@ void* ui_oksize(t_ui *x, t_rect *rect)
 
 	// We do textfield configuration here because the margins are dependent upon the dimensions
 	textfield = jbox_get_textfield((t_object*) x); 
+	if (!textfield)		// Jamoma057: not there (yet)
+		return (void *)1;
 	textfield_set_noactivate(textfield, 1);
 	textfield_set_readonly(textfield, 1);
 	textfield_set_editonclick(textfield, 0);

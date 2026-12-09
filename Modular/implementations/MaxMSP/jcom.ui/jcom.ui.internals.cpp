@@ -509,7 +509,7 @@ t_max_err attr_set_mute(t_ui *obj, void *attr, long argc, t_atom *argv)
 		obj->attr_ismuted = value;
 		err = hashtab_lookup(obj->hash_internals, gensym("mute"), (t_object**)&anObject);
 		if (!err)
-			object_method(anObject->theObject, _sym_int, obj->attr_ismuted);
+			object_method_long(anObject->theObject, _sym_int, obj->attr_ismuted, NULL);	// Jamoma057: typed int (t_atom_long), not a long through varargs
 	}
 	return err;
 }
@@ -549,7 +549,7 @@ t_max_err attr_set_bypass(t_ui *obj, void *attr, long argc, t_atom *argv)
 		obj->attr_isbypassed = value;
 		err = hashtab_lookup(obj->hash_internals, gensym("bypass"), (t_object**)&anObject);
 		if (!err)
-			object_method(anObject->theObject, _sym_int, obj->attr_isbypassed);
+			object_method_long(anObject->theObject, _sym_int, obj->attr_isbypassed, NULL);	// Jamoma057: typed int (t_atom_long), not a long through varargs
 	}
 	return err;
 }
@@ -589,7 +589,7 @@ t_max_err attr_set_freeze(t_ui *obj, void *attr, long argc, t_atom *argv)
 		obj->attr_isfrozen = value;
 		err = hashtab_lookup(obj->hash_internals, gensym("freeze"), (t_object**)&anObject);
 		if (!err)
-			object_method(anObject->theObject, _sym_int, obj->attr_isfrozen);
+			object_method_long(anObject->theObject, _sym_int, obj->attr_isfrozen, NULL);	// Jamoma057: typed int (t_atom_long), not a long through varargs
 	}
 	return err;
 }
@@ -629,7 +629,7 @@ t_max_err attr_set_preview(t_ui *obj, void *attr, long argc, t_atom *argv)
 		obj->attr_ispreviewing = value;
 		err = hashtab_lookup(obj->hash_internals, gensym("preview"), (t_object**)&anObject);
 		if (!err)
-			object_method(anObject->theObject, _sym_int, obj->attr_ispreviewing);
+			object_method_long(anObject->theObject, _sym_int, obj->attr_ispreviewing, NULL);	// Jamoma057: typed int (t_atom_long), not a long through varargs
 	}
 	return err;
 }
