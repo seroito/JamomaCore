@@ -202,3 +202,32 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
   FunctionLib, EffectsLib, Crossfade, GeneratorLib; run their built-in tests too), then the Max externals.
   libxml2 is only needed by `jcom.hub` (presets); the bundled `Foundation/library/libxml2/win32` is 32-bit:
   use vcpkg (x64-windows-static-md) or build from source.
+
+## 9. Knowledge from the user's other Max workspaces (read 2026-12-09; paths relative to `<DATA>/DATA/DEV/git`)
+
+Use these before building tools of our own.
+
+- **LitterPower** (`LitterPower/CLAUDE.md`, "What was done", "Constraints"): old C externals → Max 9 with
+  CMake + `max-sdk-base`; `tools/check.py` compiles every unit on Linux with gcc options that catch what
+  MSVC rejects (saves CI rounds); `tools/make_package.py` assembles the package (externals, `help`,
+  `extras`, `misc`, `media`, `patchers`, `package-info.json`) and copies files loaded **by name** into
+  folders on Max's search path; `tools/mxb2maxpat.py` (+ `mxb2txt.py`) converts Max 4 binary patchers;
+  damaged help files happen (check they open as patchers, not text). GitHub Actions on Node 24:
+  checkout v7, upload-artifact v7 (ours still v4 → Node 20 warning). Memories there: "builds are not
+  tests", **Max.log on Windows is readable via the mounted drive — read it after the user's tests**,
+  "refit patcher windows after edits", "investigate, then propose".
+- **TapTools-Max** (`CLAUDE.md`, `REVIVAL.md` §10): package = repo root with `externals/`, `docs/`
+  (`<name>.maxref.xml` reference pages), `help/` (`<name>.maxhelp`), generated `package-info.json`; ship
+  binary + help + reference page together. §10.1: help files of 2013 had paths like
+  `../../../../../Jamoma/Core/DSP/library/build/JamomaDSP.dylib` from a find-and-replace (check ours);
+  dead links removed. Runtime tests in Max with Cycling '74's `max-test` (`runtime-tests/`,
+  `make_maxtest.py`). `scripts/legacy-inventory/patch_tools.py` (`objects`, `wiring`).
+- **JamomaMax3** (`docs/decisions/0001-shared-state.md`, `docs/conformance/README.md`): Max 9 package
+  lessons (shared libraries, rpath, DLL beside externals, no init in DllMain) — already in §4.
+  `scripts/run-maxtests.sh` runs the **old Jamoma integration tests** (`*.maxtest.maxpat`, max-test
+  objects + `test.list.equals` from `JamomaIntegrationTests`) in Max 9 and reads max-test's results db;
+  `scripts/check-help.sh` opens every help patcher and reports missing objects/load errors; unit test
+  `package_references` checks that every bpatcher/js/picture a patcher loads is in the package. All
+  macOS-only as written (`open`, macOS log path): for Windows they need a port (Max.log path on Windows,
+  start Max.exe) — candidate tools for step 4 (user tests). 0.5.7 itself ships 27 test patchers (§7.3).
+- **oldbus**: `externals/` CMake + Actions model (smooth-biquad~), user installs packages by hand.
