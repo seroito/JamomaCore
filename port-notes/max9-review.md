@@ -73,9 +73,9 @@ into research.md §8 as well.
    stale hub pointers when a target was renamed or freed, and receive~ left its outlets unwritten. **And the
    peers were empty in 0.5.7**: `jcom.in~`'s `remoteaudio` and `jcom.out~`'s `getAudioForChannel` were commented
    out ("The remote audio from jcom.send~ still needs to be re-implemented"), so neither object ever transmitted
-   audio. Two commits: (a) `6fe085f8a` dsp64/perform64 (`dsp_add64`), the peer methods looked up once with
+   audio. Two commits: (a) `771cdec4f` dsp64/perform64 (`dsp_add64`), the peer methods looked up once with
    `object_getmethod()` and called with their real types (no varargs), target resolved again at every dsp64,
-   channels clamped to 1..32 with a warning, receive~ writes every outlet; (b) `fe94e5b88` the missing half:
+   channels clamped to 1..32 with a warning, receive~ writes every outlet; (b) `2ca9fc26a` the missing half:
    jcom.in~ sums what jcom.send~ sends (`audioRemote`, allocated and cleared in dsp64) and mixes it into its
    `audioOut` in perform64 (so jcom.out~'s dry/bypass path includes it); jcom.out~ hands out its `audioOut`
    (after mix, gain, mute) with its length. Latency: same vector or one vector later, by the order of the objects
@@ -84,21 +84,21 @@ into research.md §8 as well.
    with `jmod.degrade~` open (first-test-windows.md step 5b). Seen on the way, not changed (pre-existing):
    jcom.in~/jcom.out~ count connected channels but index them positionally (a module with only its 2nd channel
    connected processes the wrong one), and jcom.out~'s bypass reads `in_object->audioOut` without a NULL check
-   (a jcom.out~ without jcom.in~ in bypass would crash). Both fixed later (`0b8ef4d42`, check 12).
+   (a jcom.out~ without jcom.in~ in bypass would crash). Both fixed later (`75c38d910`, check 12).
 9. **Attribute storage** (64-bit: an attribute's accessor reads and writes the size of its type at the offset).
    The SDK's CLASS_ATTR_LONG asserts a C `long` member (CHAR char, ATOM_LONG t_atom_long, ...) at compile time, so
    all macro attributes are checked by the build. Direct `attr_offset_new()` calls in the built externals,
    checked by hand: jcom.in num_inputs, jcom.pass, jcom.route (array + count), jcom.stats are `long` = right;
    **jcom.out~ num_outputs was a TTUInt16** (hub autodoc read channels + vectorSize*65536; setting it overwrote
-   vectorSize): now `long` (`c1fcc3967`). Wrappers use their own accessors (offset unused).
+   vectorSize): now `long` (`131e6f936`). Wrappers use their own accessors (offset unused).
 10. **GUI externals** (user asked 2026-12-09: "check all jamoma GUI objects and patchers deeply"; the suite uses
    jcom.ui 10x, jcom.meter~ 32x, jcom.textslider). All three: A_CANT UI methods, CLASS_FLAG_NEWDICTIONARY,
    jbox flags, doubles in t_pt/t_rect, fonts Arial/Verdana (exist on Windows) - fine for Max 9. Fixed:
-   jcom.ui (`84a063e8e`): mute/bypass/freeze/preview sent a 32-bit long through object_method()'s varargs to an
+   jcom.ui (`17738b898`): mute/bypass/freeze/preview sent a 32-bit long through object_method()'s varargs to an
    int method (now object_method_long), main menu pre-selected the other menu's index, NULL item/textfield
-   checks. jcom.meter~ (`0b32e4bd8`): gradient surface could be NULL in paint/free (only made in oksize), 0-size
+   checks. jcom.meter~ (`110d7609a`): gradient surface could be NULL in paint/free (only made in oksize), 0-size
    for 1-pixel boxes, not rebuilt on orientation change, saved orientation applied before the attributes.
-   jcom.textslider (`e1552a9a6`): getters wrote 2 atoms into memory of unknown size (now atom_alloc_array),
+   jcom.textslider (`2a1f7f179`): getters wrote 2 atoms into memory of unknown size (now atom_alloc_array),
    oksize limits never applied (TTClip instead of TTLimit), uninitialised drag delta, division by zero for a
    zero-width range, NULL textfield checks, 16-char value buffer. To test (cannot be decided from the SDK): on
    Windows, does Ctrl+double-click reset a textslider to its default (code tests eControlKey; Max may report
@@ -108,7 +108,7 @@ into research.md §8 as well.
    278 aliases): 595 package patchers, 592 classes. **The 21 patchers the suite pulls in are clean** (only
    Max's abbreviations t/sel/r/s, one Geneva font in jmod.sur.output~). Fixed: `jcom.js_systeminfo.js` did not
    exist (0.5.7's build.rb made it from a template; jmod.output~ and 6 more load it): make_package.py makes it
-   (`549139fcc`). Left, outside the suite: 34 unknown classes = Jamoma externals not built (jcom.dataspace 30x,
+   (`38260972e`). Left, outside the suite: 34 unknown classes = Jamoma externals not built (jcom.dataspace 30x,
    jcom.oscinstance 26x, jcom.savebang 9x, jcom.map, jcom.delta, jcom.xfade~, jcom.overdrive~ in jmod.output~,
    ...: built since check 12; rerun check_patchers on the next package) and third-party externals (ICST ambimonitor/ambiencode~, vbap,
    cv.jit, xray, zeroconf, fluidsynth~, wacom, shell); jit.gl.text2d (gone from Max); case-only names (Uzi,
@@ -123,10 +123,10 @@ into research.md §8 as well.
    jcom.audiounit≈, jcom.plug.in≈/out≈/parameter# (Mac-only AudioUnit/Plugtastic) and
    jcom.soundfile.player≈/recorder≈ (SoundfileLib needs libsndfile; the tree has only Mac builds; decision
    for the user: vcpkg libsndfile as DLLs in support/, LGPL). Steps, each its own commit:
-   `port-tools/add_ext_main.py` (ext_main for 85 externals, `c5fa4a3fd`), Max 4 names Object/Atom
-   (`58323ef55`), formats (`cbdf949a1`, vimic~ `32f09ac73`), method registrations (`2e282d686`), 64-bit
-   audio (`d427587ac`), Jitter (`0086b3c1f`), SpatLib (`4f29dda67`), CMake + 9 extensions (`6d1ddbc83`),
-   jcom.in~/out~ (`0b8ef4d42`), warning audit (`a014df799`, `00532df6a`). Findings that matter in Max:
+   `port-tools/add_ext_main.py` (ext_main for 85 externals, `5c91ee27f`), Max 4 names Object/Atom
+   (`bba2a2bed`), formats (`4342de90b`, vimic~ `4685cce4f`), method registrations (`eaa23ee9b`), 64-bit
+   audio (`264f13caf`), Jitter (`bd5299fd9`), SpatLib (`860332d30`), CMake + 9 extensions (`704c00444`),
+   jcom.in~/out~ (`75c38d910`), warning audit (`e992b8d9e`, `056e1f4e4`). Findings that matter in Max:
    - **Registrations** (check_methods.py, 4 new checks): type lists without the closing 0 (jcom.hub
      "algorithm_type:/get" - used by the suite -, jcom.ramp~ "list"): class_addmethod reads past its
      arguments. jcom.pack# "float" registered A_LONG for a double function. "bang" registered A_CANT in
@@ -148,7 +148,7 @@ into research.md §8 as well.
    ResamplingLib, SpatLib, TrajectoryLib, WindowFunctionLib, MatrixProcessingLib, NetworkLib.
 14. **Warning audit** (`-DJAMOMA057_WARNING_AUDIT=ON -DCMAKE_BUILD_TYPE=Release`, Linux): the normal build uses
    `-w`; the audit turns on only bug-indicating warnings (uninitialised, array bounds, restrict, string-literal
-   compare, return type, ...). Found and fixed (`00532df6a`): TTNodeDirectory::LookFor passed an
+   compare, return type, ...). Found and fixed (`056e1f4e4`): TTNodeDirectory::LookFor passed an
    uninitialised depth limit down the recursion for "no limit" (namespace lookups stopped at a random depth),
    another overlapping snprintf in jcom.hub, TTWavetable `!=` on a TTSymbol and a C string (pointer compare),
    jcom.pass/jcom.route/jcom.parameter unset values for unusual atom types, TTFreeHandFunction loop step,
