@@ -395,6 +395,13 @@ TTErr wrapAsMaxAudioGraph(TTSymbol ttClassName, char* maxClassName, MaxAudioGrap
 	// Create a temporary instance of the class so that we can query it.
 	TTObjectInstantiate(ttClassName, &o, numChannels);
 
+	// Jamoma057: a missing class (extension not found) gave NULL here and crashed Max at launch;
+	// report it like TTClassWrapperMax does.
+	if (!o) {
+		error("Jamoma ClassWrapper failed to load %s", ttClassName.c_str());
+		return kTTErrAllocFailed;
+	}
+
 	o->getMessageNames(v);
 	for (TTUInt16 i=0; i<v.getSize(); i++) {
 		v.get(i, name);
