@@ -36,6 +36,10 @@ installation or the `Packages` folder.
    `jmod.degrade~.maxhelp` (in `patchers\modules\audio\degrade~`), keep it open, then open the help of
    `jcom.send~`. Audio on: the `saw~`/`tri~` sent with `jcom.send~ /degrade~` should be heard degraded through
    `jcom.receive~ /degrade~` and the `ezdac~`. A bang fills the menu with the module names.
+5c. **GUI details** (fixed in code, please watch): `jcom.meter~` with orientation Vertical in the inspector (the
+   gradient should turn at once); a `jcom.textslider`: Ctrl+double-click should reset it to its default value
+   (tell Claude if it does not: Windows key mapping); the `jcom.ui` menu (left of the title bar) and the m/b
+   buttons of a module.
 6. **The suite.** Open the suite's demo patcher (from the `ag.granular.suite-fork` package).
 7. After each step, or at the first failure: tell Claude. Claude reads `Max.log`.
 

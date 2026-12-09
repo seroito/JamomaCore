@@ -341,3 +341,6 @@ Use these before building tools of our own.
   (the peer methods in jcom.in~/jcom.out~ were empty). Ported to dsp64 and the missing half implemented, see
   max9-review.md check 8 (commits `6fe085f8a`, `4dce4f894`, `fe94e5b88`). Local Linux build, format check,
   `-Wall -Wextra -Wshadow` on the changed files and 4/4 test groups pass; Max test pending (user).
+- **2026-12-09, GUI objects and patchers (user asked)**: max9-review.md checks 9-11: jcom.out~ num_outputs
+  storage, jcom.ui / jcom.meter~ / jcom.textslider fixes, jcom.js_systeminfo.js generated, new
+  port-tools/check_patchers.py (the suite's 21 Jamoma patchers are clean against Max 9's object list).

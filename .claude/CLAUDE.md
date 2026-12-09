@@ -35,6 +35,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   (`gh run download <id> -R seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`),
   read the CI step "DLLs each binary needs", give the user `port-notes/first-test-windows.md`, then read
   Max.log from the Windows drive after the test.
+- Max 9 review and fixes (2026-12-09): max9-review.md checks 1-11 (TTPtrSizedInt, format strings, jcom.send~/
+  receive~ now transmit audio, attribute storage, GUI objects, patchers). Pending: user test 2.
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
@@ -65,6 +67,10 @@ and `notes/jcom-inventory.md` in the suite fork.
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/make_package.py PACKAGE_DIR`: adds patchers, help, default-definitions/-settings,
   package-info.json, licence and readme to the built package (see its header).
+- Max 9 checks (port-notes/max9-review.md, rerun commands at its end): `port-tools/check_methods.py` (method
+  signatures, in CI), `port-tools/fmtcheck.h` + `-DJAMOMA057_FORMAT_CHECK=ON` (format strings, in CI),
+  `port-tools/class_closure.py`, `port-tools/check_patchers.py survey|check` (package patchers against a Max 9
+  install's object list; local only, needs the Windows drive).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),

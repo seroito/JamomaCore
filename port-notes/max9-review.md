@@ -84,8 +84,44 @@ into research.md §8 as well.
    jcom.in~/jcom.out~ count connected channels but index them positionally (a module with only its 2nd channel
    connected processes the wrong one), and jcom.out~'s bypass reads `in_object->audioOut` without a NULL check
    (a jcom.out~ without jcom.in~ in bypass would crash).
+9. **Attribute storage** (64-bit: an attribute's accessor reads and writes the size of its type at the offset).
+   The SDK's CLASS_ATTR_LONG asserts a C `long` member (CHAR char, ATOM_LONG t_atom_long, ...) at compile time, so
+   all macro attributes are checked by the build. Direct `attr_offset_new()` calls in the built externals,
+   checked by hand: jcom.in num_inputs, jcom.pass, jcom.route (array + count), jcom.stats are `long` = right;
+   **jcom.out~ num_outputs was a TTUInt16** (hub autodoc read channels + vectorSize*65536; setting it overwrote
+   vectorSize): now `long` (`c1fcc3967`). Wrappers use their own accessors (offset unused).
+10. **GUI externals** (user asked 2026-12-09: "check all jamoma GUI objects and patchers deeply"; the suite uses
+   jcom.ui 10x, jcom.meter~ 32x, jcom.textslider). All three: A_CANT UI methods, CLASS_FLAG_NEWDICTIONARY,
+   jbox flags, doubles in t_pt/t_rect, fonts Arial/Verdana (exist on Windows) - fine for Max 9. Fixed:
+   jcom.ui (`84a063e8e`): mute/bypass/freeze/preview sent a 32-bit long through object_method()'s varargs to an
+   int method (now object_method_long), main menu pre-selected the other menu's index, NULL item/textfield
+   checks. jcom.meter~ (`0b32e4bd8`): gradient surface could be NULL in paint/free (only made in oksize), 0-size
+   for 1-pixel boxes, not rebuilt on orientation change, saved orientation applied before the attributes.
+   jcom.textslider (`e1552a9a6`): getters wrote 2 atoms into memory of unknown size (now atom_alloc_array),
+   oksize limits never applied (TTClip instead of TTLimit), uninitialised drag delta, division by zero for a
+   zero-width range, NULL textfield checks, 16-char value buffer. To test (cannot be decided from the SDK): on
+   Windows, does Ctrl+double-click reset a textslider to its default (code tests eControlKey; Max may report
+   Ctrl as eCommandKey there)? Not built (no user of the suite): jcom.paramui, TTGraphicsClassWrapperMax.
+   Pre-existing `#pragma mark` lines are the 58 MSVC C4068 warnings (harmless).
+11. **Patchers** (`port-tools/check_patchers.py`, survey of the Windows Max 9 install, read-only: 2646 objects,
+   278 aliases): 595 package patchers, 592 classes. **The 21 patchers the suite pulls in are clean** (only
+   Max's abbreviations t/sel/r/s, one Geneva font in jmod.sur.output~). Fixed: `jcom.js_systeminfo.js` did not
+   exist (0.5.7's build.rb made it from a template; jmod.output~ and 6 more load it): make_package.py makes it
+   (`549139fcc`). Left, outside the suite: 34 unknown classes = Jamoma externals not built (jcom.dataspace 30x,
+   jcom.oscinstance 26x, jcom.savebang 9x, jcom.map, jcom.delta, jcom.xfade~, jcom.overdrive~ in jmod.output~,
+   ...: the open "build all ~105" decision) and third-party externals (ICST ambimonitor/ambiencode~, vbap,
+   cv.jit, xray, zeroconf, fluidsynth~, wacom, shell); jit.gl.text2d (gone from Max); case-only names (Uzi,
+   jalg.sampleplayer~ - fine on case-insensitive file systems, not for kernel objects); audiounit~ -> vst~ on
+   Windows; .pct pictures (Max 9 has only SliderDefault*.png; wfknob/wfmodes.pct nowhere); Geneva/Helvetica/
+   Lucida Grande (Max 9 maps no Mac font; Windows substitutes). Package layout: Max 9's package documentation
+   still lists default-definitions (.maxdefines) and default-settings (colour schemes); no other installed
+   package uses them; Max 9 packages also have styles/*.maxstyle and interfaces/*-obj-qlookup.json (optional).
 
 How to rerun: `python3 -I port-tools/check_methods.py`, `python3 -I port-tools/class_closure.py`,
 `cmake -S . -B <tmp>/fmt -DJAMOMA057_FORMAT_CHECK=ON && cmake --build <tmp>/fmt` (Linux), and the MSVC warnings:
 `gh api repos/seroito/JamomaCore/actions/jobs/<windows job id>/logs | grep -oE 'warning C[0-9]+' | sort | uniq -c`
 (`gh run view --log` returned nothing for a finished job; the API works).
+Patchers: `python3 -I port-tools/check_patchers.py survey "<WINDOWS>/Program Files/Cycling '74/Max 9" <tmp>/max9.json`,
+then `python3 -I port-tools/check_patchers.py check <package> <tmp>/max9.json [-v]`; the suite's patchers:
+`scripts/jamoma_closure.py` in the suite fork. Git: folders ending in `~` (jcom.meter~) match `*~` in
+.gitignore: stage their tracked files with `git add -u <path>`.
