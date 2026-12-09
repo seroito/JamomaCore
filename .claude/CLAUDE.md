@@ -23,9 +23,14 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
   `.github/workflows/jamoma057.yml` builds on Windows x64 + Linux and runs Foundation's unit tests.
 - **No macOS builds until the user says "build for macos, too"** (user, 2026-12-09).
-- Built so far: Jamoma057Foundation, DSP, Graph, AudioGraph (no PortAudio engine, see research.md §8);
-  unit tests `foundation` and `dsp` pass. Next: Modular library, extensions, Max externals.
-- Local build: `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 && ctest --test-dir <tmp>/b`.
+- Built (Linux green; Windows: see `gh run list -R seroito/JamomaCore`): 5 libraries, 5 extensions
+  (loaded from Foundation's own folder), all 26 Max externals the suite needs (19 jcom.* + jcom.limiter~ +
+  6 ≈). Unit test groups foundation, dsp, extensions (known failures: `port-tools/known/`). Progress log:
+  research.md §8; knowledge from the user's other Max workspaces: §9.
+- Next: step 3 (package assembly), then the user's first test in Max 9 on Windows.
+- Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
+  ctest --test-dir <tmp>/b` (needs libxml2-dev). Error check: `cmake --build ... > log 2>&1; grep -E 'error:' log`
+  (not `| head` in an `if`, and `-k` only after `--`).
   Check the build locally before every commit; CI (`gh run list -R seroito/JamomaCore`) is the Windows check.
 
 ## Rules
