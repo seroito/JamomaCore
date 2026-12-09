@@ -155,7 +155,7 @@ void TTAudioGraphObject::getAudioDescription(TTAudioGraphDescription& desc)
 TTErr TTAudioGraphObject::resetAudio()
 {
 	sSharedMutex->lock();
-	for_each(mAudioInlets.begin(), mAudioInlets.end(), std::mem_fun_ref(&TTAudioGraphInlet::reset));
+	for_each(mAudioInlets.begin(), mAudioInlets.end(), std::mem_fn(&TTAudioGraphInlet::reset));
 	sSharedMutex->unlock();
 	return kTTErrNone;
 }
