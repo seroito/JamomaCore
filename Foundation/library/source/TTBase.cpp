@@ -551,6 +551,7 @@ void TTLogMessage(TTImmutableCString message, ...)
 	str[4095] = 0;
 #ifdef TT_PLATFORM_WIN
 	OutputDebugString(str);
+	std::cerr << str;	// Jamoma057: also to stderr, so console runs (unit tests, CI) show the log
 #else
 	// we fail to compile on linux with the current settings if we use fprintf()
 	// fprintf(stderr, str);
@@ -570,6 +571,7 @@ void TTLogWarning(TTImmutableCString message, ...)
 	str[4095] = 0;
 #ifdef TT_PLATFORM_WIN
 	OutputDebugString(str);
+	std::cerr << str;	// Jamoma057: also to stderr, so console runs (unit tests, CI) show the log
 #else
 	// we fail to compile on linux with the current settings if we use fprintf()
 	// fprintf(stderr, str);
@@ -589,6 +591,7 @@ void TTLogError(TTImmutableCString message, ...)
 	str[4095] = 0;
 #ifdef TT_PLATFORM_WIN
 	OutputDebugString(str);
+	std::cerr << str;	// Jamoma057: also to stderr, so console runs (unit tests, CI) show the log
 #else
 	// we fail to compile on linux with the current settings if we use fprintf()
 	// fprintf(stderr, str);
@@ -609,6 +612,7 @@ void TTLogDebug(TTImmutableCString message, ...)
 		str[4095] = 0;
 #ifdef TT_PLATFORM_WIN
 		OutputDebugString(str);
+	std::cerr << str;	// Jamoma057: also to stderr, so console runs (unit tests, CI) show the log
 #else
 	// we fail to compile on linux with the current settings if we use fprintf()
 	// fprintf(stderr, str);
