@@ -382,7 +382,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 677.0, 223.0, 150.0, 19.0 ],
-					"text" : "flac"
+					"text" : "stereo, aiff (speech)"
 				}
 
 			}
@@ -396,7 +396,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 357.0, 223.0, 250.0, 17.0 ],
-					"text" : "filePath /Users/tim/Music/Demos/41_30sec.flac"
+					"text" : "filePath anton.aif"
 				}
 
 			}
@@ -410,7 +410,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 677.0, 168.0, 150.0, 19.0 ],
-					"text" : "stereo, wav"
+					"text" : "8 channels, wav"
 				}
 
 			}
@@ -447,13 +447,12 @@
 					"fontname" : "Verdana",
 					"fontsize" : 10.0,
 					"id" : "obj-19",
-					"linecount" : 3,
 					"maxclass" : "message",
 					"numinlets" : 2,
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
-					"patching_rect" : [ 357.0, 168.0, 317.0, 41.0 ],
-					"text" : "filePath \"/Users/tim/_old_home/Documents/Lessons/VendorSpecific/TonePort Lessons/Guitar Tutorial Sounds/Rhodes A.wav\""
+					"patching_rect" : [ 357.0, 168.0, 317.0, 17.0 ],
+					"text" : "filePath senita-8ch.wav"
 				}
 
 			}
@@ -467,7 +466,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 379.0, 143.0, 291.0, 17.0 ],
-					"text" : "filePath /Applications/Max5/examples/sounds/jongly.aif"
+					"text" : "filePath jongly.aif"
 				}
 
 			}
@@ -492,7 +491,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 357.0, 123.0, 311.0, 17.0 ],
-					"text" : "filePath /Applications/Max5/examples/sounds/drumLoop.aif"
+					"text" : "filePath drumLoop.aif"
 				}
 
 			}

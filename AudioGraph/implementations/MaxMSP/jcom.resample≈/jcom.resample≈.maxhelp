@@ -333,7 +333,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 216.0, 108.0, 311.0, 17.0 ],
-					"text" : "filePath /Applications/Max5/examples/sounds/drumLoop.aif"
+					"text" : "filePath drumLoop.aif"
 				}
 
 			}
@@ -594,7 +594,7 @@
 					"numoutlets" : 3,
 					"outlettype" : [ "audio.connect", "audio.connect", "" ],
 					"patching_rect" : [ 162.0, 133.0, 509.0, 19.0 ],
-					"text" : "jcom.soundfile.player≈ @loop 1 @filePath /Applications/Max5/examples/sounds/jongly.aif @play 1"
+					"text" : "jcom.soundfile.player≈ @loop 1 @filePath jongly.aif @play 1"
 				}
 
 			}
