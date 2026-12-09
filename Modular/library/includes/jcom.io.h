@@ -52,7 +52,7 @@ typedef struct _out{
 	void			*inlet[MAX_NUM_CHANNELS];
 	void			*outlet[MAX_NUM_CHANNELS];
 	void			*dumpout;						///< dumpout outlet
-	TTUInt16		numOutputs;						///< spec'd as an argument
+	long			numOutputs;						///< spec'd as an argument; long: the "num_outputs" attribute (_sym_long) reads and writes sizeof(long)
 	TTUInt16		vectorSize;						///< cached vector_size of the audio signals
 	TTUInt16		numChannels;					///< cached number of channels from the dsp method
 
