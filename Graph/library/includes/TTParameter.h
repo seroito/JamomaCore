@@ -12,7 +12,7 @@
 #include "TTBase.h"
 
 
-class TTFOUNDATION_EXPORT TTParameter : public TTDataObject {
+class TTGRAPH_EXPORT TTParameter : public TTDataObject {	// Jamoma057: was TTFOUNDATION_EXPORT (dllimport inside the Graph DLL on Windows)
 	TTCLASS_SETUP(TTParameter)
 	
 public:
