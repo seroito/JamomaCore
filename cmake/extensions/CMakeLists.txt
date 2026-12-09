@@ -26,3 +26,7 @@ jamoma057_extension(EffectsLib DSP/extensions/EffectsLib Jamoma057DSP)
 jamoma057_extension(Crossfade DSP/extensions/Crossfade Jamoma057DSP)
 jamoma057_extension(GeneratorLib DSP/extensions/GeneratorLib Jamoma057DSP)
 target_include_directories(GeneratorLib PRIVATE "${PROJECT_SOURCE_DIR}/Foundation/library/Mersenne-1.1")
+# Export defines the old Visual Studio projects set (not in the ymls): without them the extension's own
+# classes are declared dllimport on Windows.
+target_compile_definitions(EffectsLib PRIVATE TT_EFFECTS_LIB)
+target_compile_definitions(DataspaceLib PRIVATE TT_DATASPACE_LIB)
