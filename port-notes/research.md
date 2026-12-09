@@ -254,3 +254,13 @@ Use these before building tools of our own.
   macOS-only as written (`open`, macOS log path): for Windows they need a port (Max.log path on Windows,
   start Max.exe) — candidate tools for step 4 (user tests). 0.5.7 itself ships 27 test patchers (§7.3).
 - **oldbus**: `externals/` CMake + Actions model (smooth-biquad~), user installs packages by hand.
+- **Two open Windows questions, from JamomaMax3 (never tested in Max on Windows either, 2026-12-04)**:
+  (1) does Max find the shared DLLs (Jamoma057*.dll) in the package's `support/` folder, or must they sit
+  next to each external? JamomaMax3 put copies next to every external "on an unverified premise" and
+  recommends testing the single-copy layout (DLLs only in `support/`) first. Our first user test answers
+  it: externals in `externals/`, DLLs + extensions only in `support/`; fallback: copies, or `jcom.loader`
+  calling `AddDllDirectory`. (2) `/MD` binaries need Microsoft's **Visual C++ Redistributable (x64)**
+  (MSVCP140, VCRUNTIME140, VCRUNTIME140_1 in System32, new enough for the compiler); Max does not ship it.
+- 0.5.7's Max side: `jcom.loader` went into Max's `extensions/` (loaded at launch; Max 9 packages have an
+  `extensions/` folder too), `jcom.ui.maxdefines`/`jcom.textslider.maxdefines` into `default-definitions`,
+  `Modular/Max/` (369 patchers, 203 help files, all JSON, no Max 4 binaries) into `Cycling '74/Jamoma`.
