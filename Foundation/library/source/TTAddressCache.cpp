@@ -11,10 +11,9 @@
 #include "TTAddressCache.h"
 
 
-TTFOUNDATION_EXPORT TTAddressTable	gTTAddressTable;
-
-TTFOUNDATION_EXPORT TTAddress	kTTAdrsEmpty("");
-TTFOUNDATION_EXPORT TTAddress	kTTAdrsRoot("/");
-TTFOUNDATION_EXPORT TTAddress	kTTAdrsZero("0");
+// Jamoma057: gTTAddressTable and kTTAdrsEmpty/Root/Zero are defined at the end of TTSymbolCache.cpp.
+// They need gTTSymbolTable, and C++ guarantees the order of initialisation only within one file; the old
+// Xcode build only worked because of its file order (a 64-bit Linux build linked alphabetically crashed
+// at load in TTSymbolTable::lookup).
 
 #endif

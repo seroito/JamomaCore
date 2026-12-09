@@ -99,3 +99,16 @@ TTFOUNDATION_EXPORT TTSymbol		kTTSym_boolean					(("boolean"));
 TTFOUNDATION_EXPORT TTSymbol		kTTSym_symbol					(("symbol"));
 TTFOUNDATION_EXPORT TTSymbol		kTTSym_pointer					(("pointer"));
 TTFOUNDATION_EXPORT TTSymbol		kTTSym_string					(("string"));
+
+
+// Jamoma057: moved here from TTAddressCache.cpp so that they are initialised after gTTSymbolTable and the
+// symbols above (same file = guaranteed order).
+#ifndef DISABLE_NODELIB
+#include "TTAddressCache.h"
+
+TTFOUNDATION_EXPORT TTAddressTable	gTTAddressTable;
+
+TTFOUNDATION_EXPORT TTAddress	kTTAdrsEmpty("");
+TTFOUNDATION_EXPORT TTAddress	kTTAdrsRoot("/");
+TTFOUNDATION_EXPORT TTAddress	kTTAdrsZero("0");
+#endif
