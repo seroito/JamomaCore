@@ -269,6 +269,36 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
     `jamoma057_unit_tests.exe` is built into support/ (needs the DLLs beside it); make_package.py removes it.
   - Open for the first test: file names with `≈` (UTF-8) on Windows.
 
+- **2026-12-09, first Max 9 test (Windows, Max 9.2.1): crash at launch.** Evidence: `Max.1.log` (jcom.loader
+  loaded: "Jamoma (build rc3) Version 0.5.7", so **the DLLs in `support/` were found**), then Max restored a
+  Crash Recovery workspace (suite patchers left open earlier) and crashed while creating its objects. Two
+  minidumps (`AppData/Local/CrashDumps/Max.exe.<pid>.dmp`, `AppData/Roaming/Cycling '74/Logs/Max-<date>.dmp`),
+  read on Linux with the Python package `minidump` (venv in the scratchpad) and the DLL's export table
+  (`objdump -p`): access violation at `Jamoma057Foundation.dll+0x15c86` = `TTObject::getMessageNames`, read
+  of NULL+0x10, called from `jcom.offset≈`'s class setup: `wrapAsMaxAudioGraph` instantiates `audio.offset`
+  to query it and used the NULL without a check. Causes and fixes:
+  - **Extensions missing**: `audio.offset` is in AudioGraph's **AudioGraphUtilityLib**; the limiter (jcom.limiter~,
+    jcom.limiter≈, jcom.out~) creates `dcblock` from **FilterLib** and crashed even on Linux when created with a
+    channel count; EffectsLib's pulsesub needs `operator` from **MathLib**. All three are built now (FilterLib had
+    one include with the wrong case, `TTBandRejectButterworth2.h`). New `port-tools/class_closure.py` lists every
+    class the built code creates by name (literal, TT("..."), kTTSym_* via TTSymbolCache.cpp) and where it is
+    defined: nothing missing now (`audio.object` uses another macro, the dsp group creates it). New CTest group
+    `classes` (`jamoma057_unit_tests audiograph --create ...`, one channel as the wrappers pass) creates the 13
+    classes the externals request; Linux 4/4 groups pass.
+  - **Wrappers**: MaxAudioGraph.cpp and maxGraph.cpp now report "Jamoma ClassWrapper failed to load ..." and return,
+    as TTClassWrapperMax.cpp already did, instead of crashing Max.
+  - `jcom.message`'s "class_attr_addattr: error, class jcom.message does not have attr priority" is harmless and
+    original (CLASS_ATTR_ORDER for an attribute only jcom.parameter has).
+  - **Global changes to Max** in `Jamoma.cpp` (jamoma_init) disabled (`#if 0`): `setmirrortoconsole` (gone in Max 9,
+    error at every launch), `sortpatcherdictonsave` (default since Max 6; changes how every patcher is saved), and
+    hard-coded single-key patcher commands. Survey (read only): Max 9's `resources/init/max-keycommands.txt` uses
+    `x` for its key-command menu, which 0.5.7 set to "nothing"; packages define keys in `init/<pkg>-keycommands.txt`
+    (bach B, dada D, odot O, cage C, ears E, ...). Jamoma's keys now come from the package file
+    `init/jamoma057-keycommands.txt` (`port-tools/package/init`), only the free ones: J (jcom.), M (jmod.),
+    I (jmod.input~), X (jmod.mapperContinuous); B, D, O and the x override are left out.
+  - Also in the log, not ours: a `package-info.json` with a syntax error (`"min_version" : "10.11.x" "`) in another
+    package; Jamoma 0.7.0 (`j.*`) loads beside Jamoma057 without conflict.
+
 ## 9. Knowledge from the user's other Max workspaces (read 2026-12-09; paths relative to `<DATA>/DATA/DEV/git`)
 
 Use these before building tools of our own.

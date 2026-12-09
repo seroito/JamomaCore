@@ -15,9 +15,14 @@ installation or the `Packages` folder.
   Claude unpacks it to `<DATA>/DATA/DEV/git/JamomaCore-0.5.7/build/ci-package/Jamoma057` (gitignored; on
   Windows `<DATA>\DATA\DEV\git\JamomaCore-0.5.7\build\ci-package\Jamoma057`).
 
+## History
+
+- Test 1 (2026-12-09): Max crashed at launch while restoring suite patchers (Crash Recovery): extensions
+  AudioGraphUtilityLib, FilterLib, MathLib were missing (research.md §8). Fixed; DLLs in `support/` were found.
+
 ## Steps
 
-1. Quit Max. Copy the folder `Jamoma057` into `Documents\Max 9\Packages\` (the whole folder; afterwards
+1. Quit Max. Delete an older `Packages\Jamoma057` first (replace the whole folder). Copy the folder `Jamoma057` into `Documents\Max 9\Packages\` (the whole folder; afterwards
    `Packages\Jamoma057\externals\jcom.hub.mxe64` must exist).
 2. Start Max 9. In the Max Console, look for lines with `Jamoma`, `jcom` or `Error` right after start
    (`jcom.loader` runs at launch). Note any message.
