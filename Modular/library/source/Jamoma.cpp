@@ -85,6 +85,12 @@ void jamoma_init(void)
 		// TODO: Use quittask_install() to set up a destructor for this to free it before Max exits
 
 		
+		// Jamoma057: disabled for Max 9 (port-notes/research.md §8). setmirrortoconsole no longer exists
+		// (error at every launch); sortpatcherdictonsave is Max's default since Max 6 and would change how
+		// every patcher is saved; the key commands are in the package's init/jamoma057-keycommands.txt, the
+		// way Max 9 packages define them, without the keys Max 9 or other packages use (x = Max 9's
+		// key-command menu, which 0.5.7 set to "nothing"; B bach, D dada, O odot).
+#if 0
 		// This tells Max 5.0.6 and higher that we want the patcher files to be saved such that they are sorted.
 		// Having the saved this way makes our SVN diffs much more meaningful.
 		object_method_long(max, SymbolGen("sortpatcherdictonsave"), 1, NULL);
@@ -166,6 +172,7 @@ void jamoma_init(void)
 			atom_setsym(a+2, SymbolGen("jmod.mapperContinuous"));
 			object_method_typed(max, SymbolGen("definecommandinstructions"), 3, a, NULL);	
 		}
+#endif
 		/*
 		// Here bind the TTBlue environment object to the symbol "TTBlue"
 		{

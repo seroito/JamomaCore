@@ -14,6 +14,8 @@ port-notes/research.md §9):
   help/                   the .maxhelp of every external in externals/ and extensions/
   default-definitions/    jcom.ui.maxdefines, jcom.textslider.maxdefines (Object Defaults of the UI objects)
   default-settings/       the eight Jamoma*.maxdefaults colour schemes
+  init/                   port-tools/package/init (jamoma057-keycommands.txt: Jamoma's patcher keys J M I X,
+                          the Max 9 way; 0.5.7 set them in C and also took x, B, D, O)
   package-info.json, License.txt, ReadMe.txt
 
 Folders keep their old layout, so relative references inside the patchers stay valid. The copied
@@ -112,7 +114,7 @@ def main():
         sys.exit(__doc__)
     pkg = os.path.abspath(sys.argv[1])
     os.makedirs(pkg, exist_ok=True)
-    for sub in ('patchers', 'help', 'default-definitions', 'default-settings'):
+    for sub in ('patchers', 'help', 'default-definitions', 'default-settings', 'init'):
         shutil.rmtree(os.path.join(pkg, sub), ignore_errors=True)
 
     for sub in ('library', 'modules', 'documentation'):
@@ -152,6 +154,9 @@ def main():
         for f in files:
             shutil.copy2(os.path.join(support, f), os.path.join(pkg, sub, f))
         print(f'{sub}: {len(files)} files')
+
+    n = copy_tree(os.path.join(ROOT, 'port-tools', 'package', 'init'), os.path.join(pkg, 'init'))
+    print(f'init: {n} files')
 
     shutil.copy2(os.path.join(ROOT, 'Modular', 'License.txt'), os.path.join(pkg, 'License.txt'))
     with open(os.path.join(pkg, 'ReadMe.txt'), 'w', encoding='utf-8', newline='\n') as f:

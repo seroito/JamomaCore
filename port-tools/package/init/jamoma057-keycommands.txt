@@ -1,0 +1,8 @@
+max definecommand J patcher inserttextobj jcom.;
+max definecommandinstructions patcher J "jcom. object (Jamoma 0.5.7)";
+max definecommand M patcher inserttextobj jmod.;
+max definecommandinstructions patcher M "jmod. object (Jamoma 0.5.7)";
+max definecommand I patcher insertobj bpatcher @name jmod.input~.maxpat @args input~;
+max definecommandinstructions patcher I "jmod.input~ module (Jamoma 0.5.7)";
+max definecommand X patcher insertobj bpatcher @name jmod.mapperContinuous.maxpat @args mapper;
+max definecommandinstructions patcher X "jmod.mapperContinuous module (Jamoma 0.5.7)";
