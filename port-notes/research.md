@@ -203,6 +203,29 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
   libxml2 is only needed by `jcom.hub` (presets); the bundled `Foundation/library/libxml2/win32` is 32-bit:
   use vcpkg (x64-windows-static-md) or build from source.
 
+- **2026-12-09 evening (after the reboot)**:
+  - Windows: TTParameter export macro (TTGRAPH_EXPORT); extensions need TT_EFFECTS_LIB / TT_DATASPACE_LIB.
+  - **Modular library** builds (Max SDK = submodule `max-sdk-base` c03a2922, same as the suite fork;
+    Linux: compile check, Max symbols unresolved). `jamoma.def` reused minus 20 names 0.5.7 no longer defines.
+  - **Extensions** DataspaceLib, FunctionLib, EffectsLib, Crossfade, GeneratorLib as `<Name>.ttdll/.ttso` in
+    `support/`; Foundation now loads extensions **only from its own folder** (GetModuleHandleEx/dladdr).
+    Test group `extensions` (23 classes) passes; known failures in `port-tools/known/extensions.known`
+    (freehand test unfinished upstream #184; ramp one step ahead, kept for jcom.out~'s sound, upstream #185).
+    Power function audio path fixed (upstream 25a7b5316).
+  - **Windows-only bug found**: `setAttributeValue(name, "literal")` set a TTPtr on MSVC (/permissive)
+    instead of a symbol (delay "cubic", array "gain", wavetable "linear" were never set on Windows).
+    Fixed with a `const char*` overload in TTObject.h. Note: `TTValue("abc")` is a *boolean* on every
+    compiler (unused in our code).
+  - **26 Max externals** (19 jcom.* + jcom.limiter~ + 6 ≈; jcom.initialized is an abstraction) compile on
+    Linux: `ext_main` entry points (old `main` now static), Atom→t_atom, callbacks through exact function
+    types (`t_jcom_valuecallback` in jcom.core.h; unpack≈ audio.reset), t_fourcc/t_ptr_size, notify_free
+    removed, jcom.in rewritten with the public patcher API (`in_send_to_algorithm_patchers`), libxml2 for
+    jcom.hub (vcpkg x64-windows-static-md on Windows). Not yet built: the ~80 other 0.5.7 externals (the
+    user may want them later: "build all" is one line per object in `cmake/externals`).
+- Next: green Windows CI with externals; then step 3, package assembly (externals/, support/, the Modular
+  `Max/` folder: patchers, help, abstractions such as jcom.initialized, .maxdefines), then the user's first
+  test in Max 9 (Windows). Reuse the other workspaces' tools (§9).
+
 ## 9. Knowledge from the user's other Max workspaces (read 2026-12-09; paths relative to `<DATA>/DATA/DEV/git`)
 
 Use these before building tools of our own.
