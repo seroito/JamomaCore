@@ -99,7 +99,7 @@ TTErr TTPowerFunction::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalA
 		vs = in.getVectorSizeAsInt();
 		
 		while (vs--) {
-			(this->*calculateMethod)(*outSample, *inSample, TTPtr(channel));
+			(this->*calculateMethod)(*inSample, *outSample, TTPtr(channel));	// Jamoma057: in/out were swapped (upstream 25a7b5316, issue #183)
 			outSample++;
 			inSample++;
 		}

@@ -1,0 +1,4 @@
+# Allowed failures of the test group 'dsp': one "FAIL -- ..." line each (see check_tests.cmake).
+# check_tests.cmake fails the test if any other assertion fails, or if one of these starts to pass.
+# None. The delay test had no expected values for 1.8-sample cubic interpolation; it now expects 0.5.7's
+# 4-point Lagrange values (2026-12-09).

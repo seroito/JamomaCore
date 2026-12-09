@@ -1,0 +1,10 @@
+# Allowed failures of the test group 'extensions' (see check_tests.cmake).
+#
+# freehand (FunctionLib): the 0.5.7 test sets no curve, so freehand is linear; its expected values are
+# unfinished (upstream issue #184, never fixed: upstream switched the assertion off). Note: this generic text
+# is also used by other FunctionLib tests, which all pass.
+FAIL -- Produces correct function values
+# ramp (GeneratorLib, used by jcom.out~ for gain/crossfade ramps): 0.5.7 outputs one step ahead of the start
+# value; upstream changed the code in 22aa059ca (issue #185). Kept as in 0.5.7 (same sound as the original).
+FAIL -- Test 1: Produces correct ramp from 0 to 1 when a positive Frequency is defined
+FAIL -- Test 2: Produces correct ramp from 1 to 0 when a negative Frequency is defined

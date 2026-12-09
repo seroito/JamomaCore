@@ -1,0 +1,4 @@
+# Allowed failures of the test group 'foundation': one "FAIL -- ..." line each (see check_tests.cmake).
+# check_tests.cmake fails the test if any other assertion fails, or if one of these starts to pass.
+# None. The 2 TTAddressItem failures of the unchanged 0.5.7 code were wrong expectations in the test itself;
+# upstream corrected the test (not the library) in 77e5acba9 and 49090967b (2013); ported 2026-12-09.

@@ -47,7 +47,7 @@ and `notes/jcom-inventory.md` in the suite fork.
   commits, Foundation build + unit tests, syntax check of Max side and DSP/AudioGraph). Needs the suite fork's
   `externals/max-sdk-base` submodule (default SDK path).
 - `port-tools/unit_tests.cpp`: runs the libraries' built-in unit tests without Ruby (`jamoma057_unit_tests foundation|audiograph CLASS...`).
-- `port-tools/check_tests.cmake` + `port-tools/unit_tests.known`: CTest check (only known failures allowed).
+- `port-tools/check_tests.cmake` + `port-tools/known/<group>.known`: CTest check per group (foundation, dsp, extensions; only known failures allowed).
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).

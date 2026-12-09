@@ -1,5 +1,5 @@
 # Runs the unit tests built into the libraries (port-tools/unit_tests.cpp; the old builds ran them from Ruby).
-# Allowed failures: port-tools/unit_tests.known (empty since 2026-12-09).
+# Allowed failures per group: port-tools/known/<group>.known.
 add_executable(jamoma057_unit_tests "${PROJECT_SOURCE_DIR}/port-tools/unit_tests.cpp")
 target_link_libraries(jamoma057_unit_tests PRIVATE Jamoma057AudioGraph)
 target_compile_definitions(jamoma057_unit_tests PRIVATE JAMOMA057_WITH_AUDIOGRAPH)
@@ -13,9 +13,15 @@ function(jamoma057_unit_test name)
 	add_test(NAME ${name} COMMAND "${CMAKE_COMMAND}"
 		-DRUNNER=$<TARGET_FILE:jamoma057_unit_tests>
 		"-DARGS=${args}"
-		-DKNOWN=${PROJECT_SOURCE_DIR}/port-tools/unit_tests.known
+		-DKNOWN=${PROJECT_SOURCE_DIR}/port-tools/known/${name}.known
 		-P "${PROJECT_SOURCE_DIR}/port-tools/check_tests.cmake")
 endfunction()
 
 jamoma057_unit_test(foundation foundation string.test symbol.test value.test interpolate.test nodelib.test)
 jamoma057_unit_test(dsp audiograph delay buffer samplematrix array)
+# Loaded at run time from the libraries' own folder (support/); "cannot instantiate" = not found or not loaded.
+jamoma057_unit_test(extensions audiograph
+	dataspace.angle dataspace.color dataspace.distance dataspace.gain dataspace.orientation dataspace.position
+	dataspace.speed dataspace.temperature dataspace.time
+	freehand exponential crossFadeOut logarithm cosine linear crossFadeIn tanh smoothPolynomial power
+	gain thru ramp phasor)
