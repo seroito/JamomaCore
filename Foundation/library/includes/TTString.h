@@ -367,48 +367,21 @@ std::basic_ostream <charT, traits>& operator<< (std::basic_ostream <charT, trait
 	
 /** Provide overload of std::hash so that TTString can be used the same as std::string for std::map et al. */
 
-#ifdef __clang__
-
-// GCC and Clang provide different (cryptic) ways of adding custom types to the c++ hashing classes
-// The GCC version is based on code from StackOverflow
-// The Clang version is based on the code for std::string from libc ( on the mac these are installed @ /usr/lib/c++/v1/ )
-
+// Jamoma057: the old versions used compiler internals (libc++ __do_string_hash, libstdc++ std::_Hash_impl)
+// that current compilers no longer have; hash the characters as std::string does (any compiler).
 #include <functional>
-namespace std
-{
-	
-	template <>
-	//struct hash<TTString> : public __hash_base<size_t, TTString>
-	struct hash<TTString> //: public __hash_node<size_t, TTString>
-	{
-		public:
-		size_t operator()(const TTString& __val) const _NOEXCEPT
-		{
-			return __do_string_hash(__val.data(), __val.data() + __val.size());
-		}
-	};
-}
-
-#else // gcc 4.7
-
+#include <string>
 namespace std
 {
 	template <>
 	struct hash<TTString>
 	{
-		public:
-		
-			size_t operator()(const TTString& self) const
-			{
-				size_t hashkey = std::_Hash_impl::hash(self.data(), self.size());
-				//cout << "HASH: " << self.data() << " with size: " << self.size() << " = " << hashkey << endl;
-				return hashkey;
-			}
-	
+		size_t operator()(const TTString& self) const noexcept
+		{
+			return std::hash<std::string>()(std::string(self.c_str(), self.size()));
+		}
 	};
 }
-
-#endif // ifdef clang etc...
 
 #endif // TTFOUNDATION_EXPORTS
 

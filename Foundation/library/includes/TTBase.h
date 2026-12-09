@@ -431,11 +431,8 @@ public:
 	TTFloat64 TTGetTimeInMilliseconds()
 	{
 		// On the Mac, CLOCKS_PER_SEC is 1000000, so we optimize
-#if	CLOCKS_PER_SEC == 1000000
-		return clock() / 1000.0;	
-#else
+		// Jamoma057: no #if on CLOCKS_PER_SEC (glibc defines it as a cast); the compiler folds the constant.
 		return (clock() * 1000.0) / CLOCKS_PER_SEC;
-#endif
 	}
 	
 	
@@ -443,11 +440,8 @@ public:
 	TTFloat64 TTGetTimeInMicroseconds()
 	{
 		// On the Mac, CLOCKS_PER_SEC is 1000000, so we optimize
-#if	CLOCKS_PER_SEC == 1000000
-		return clock();	
-#else
+		// Jamoma057: see TTGetTimeInMilliseconds
 		return (clock() * 1000000.0) / CLOCKS_PER_SEC;
-#endif
 	}
 	
 	
