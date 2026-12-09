@@ -242,6 +242,10 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
   - All 595 patchers in the package are UTF-8 JSON (Max 5+ format, no conversion needed). Absolute paths
     occur only as `bootpath` in Max's dependency cache (Max finds files by name; harmless) and as 6 `umenu`
     prefixes in tool patchers the suite does not use (Jamoma Builder, GenerateHTML, jmod.layout, jmod.vst~).
+    The user asked to meet Max 9's way instead of relying on "harmless": `make_package.py` now removes them
+    from the copies in the package (632 values in 81 files: absolute `bootpath` of dependency-cache
+    entries, which keep name, type and relative path, as 1316 entries already did; absolute umenu
+    prefixes cleared). The sources stay unchanged.
   - The suite's closure (`scripts/jamoma_closure.py` in the suite fork) is covered: its 27 jcom classes are
     the 26 externals plus `jcom.send`/`jcom.receive`, which are internal classes of Jamoma057Modular
     (`library/Internals`, registered by jamoma_init); 21 Jamoma patchers (4 components, degrade~, filter~,

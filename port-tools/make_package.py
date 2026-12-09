@@ -16,10 +16,13 @@ port-notes/research.md §9):
   default-settings/       the eight Jamoma*.maxdefaults colour schemes
   package-info.json, License.txt, ReadMe.txt
 
-Folders keep their old layout, so relative references inside the patchers stay valid. Left out:
+Folders keep their old layout, so relative references inside the patchers stay valid. The copied
+patchers are cleaned of the developers' machine paths (`clean_patcher`): absolute `bootpath` entries in
+Max's dependency cache are removed (name, type and the relative path stay; Max 9 refills the cache when
+a patcher is saved) and absolute `umenu` prefixes are cleared. The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
-reference pages (converted later), editor and OS junk. Files are copied, never changed; the script
-is idempotent (it replaces only the folders it writes).
+reference pages (converted later), editor and OS junk. Files are copied; only the copied patchers are cleaned; the script
+is idempotent (it replaces only the folders it writes). The originals in the repo stay unchanged.
 """
 import json, os, shutil, sys
 
@@ -45,6 +48,39 @@ def copy_tree(src, dst):
             shutil.copy2(os.path.join(d, f), os.path.join(out, f))
             n += 1
     return n
+
+
+def is_absolute(path):
+    return path.startswith(('/', '~')) or (len(path) > 2 and path[1] == ':') or 'Macintosh HD:' in path
+
+
+def clean_patcher(path):
+    """Remove machine paths from a copied patcher; returns how many values were removed."""
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    removed = 0
+
+    def walk(o):
+        nonlocal removed
+        if isinstance(o, dict):
+            for entry in o.get('dependency_cache', []):
+                if is_absolute(entry.get('bootpath', '')):
+                    del entry['bootpath']
+                    removed += 1
+            if o.get('maxclass') == 'umenu' and is_absolute(o.get('prefix', '')):
+                o['prefix'] = ''
+                removed += 1
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(data)
+    if removed:
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(data, f, indent='\t', ensure_ascii=False)
+            f.write('\n')
+    return removed
 
 
 def built_names(pkg):
@@ -79,6 +115,15 @@ def main():
     for sub in ('library', 'modules', 'documentation'):
         n = copy_tree(os.path.join(MAX, sub), os.path.join(pkg, 'patchers', sub))
         print(f'patchers/{sub}: {n} files')
+
+    cleaned = files = 0
+    for d, _, fs in os.walk(os.path.join(pkg, 'patchers')):
+        for f in fs:
+            if f.endswith(('.maxpat', '.maxhelp')):
+                n = clean_patcher(os.path.join(d, f))
+                cleaned += n
+                files += 1 if n else 0
+    print(f'patchers: {cleaned} machine paths removed in {files} files')
 
     names = built_names(pkg)
     helps = help_files(names)
