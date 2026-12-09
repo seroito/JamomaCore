@@ -57,7 +57,7 @@ void in_assist(t_in *x, void *b, long m, long a, char *s);			// Assistance Metho
 /** jcom.in~ MSP perform method */
 t_int *in_perform(t_int *w);
 
-void in_remoteaudio(t_in *x, float **audioVectors, long numAudioVectors);
+void in_remoteaudio(t_in *x, double **audioVectors, long numAudioVectors, long sampleframes);
 
 void in_algorithm_message(t_in *x, t_symbol *msg, long argc, t_atom *argv);
 

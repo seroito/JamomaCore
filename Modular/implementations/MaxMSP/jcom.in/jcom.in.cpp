@@ -400,7 +400,8 @@ t_int *in_perform(t_int *w)
 
 // TODO: We are not guaranteed that this will be called after in_perform, right?
 // If that is so then our mixing is bogus, and perform needs to perform mixing too...
-void in_remoteaudio(t_in *x, float *audioVectors[], long numAudioVectors)
+// Max 9 (64-bit) port: jcom.send~ calls this directly from its perform64 with double vectors and the vector size.
+void in_remoteaudio(t_in *x, double **audioVectors, long numAudioVectors, long sampleframes)
 {
 //	short	i;
 //	float	*vector, *out;

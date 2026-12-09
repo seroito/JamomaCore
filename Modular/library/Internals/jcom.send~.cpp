@@ -34,9 +34,15 @@ typedef struct _audiosend{
 	t_object		*obj_target;					///< the hub of the module we are sending to
 	t_object		*obj_direct_target;				///< the jcom.in~ object in the module we are sending to
 	
-	long			num_inputs;						///< spec'd as an argument
-	float			*audio_in[MAX_NUM_CHANNELS];	///< pointers to the audio vectors
+	long			num_inputs;						///< spec'd as an argument, 1 to MAX_NUM_CHANNELS
+	long			num_active;						///< inputs up to the highest connected one (set in dsp64)
+	method			remoteaudio;					///< the target's "remoteaudio" method, see audiosend_resolve()
 } t_audiosend;
+
+
+/** The "remoteaudio" method of jcom.in~ (A_CANT): the 64-bit vectors of this object's inputs.
+	Max 9 (64-bit) port: double vectors and the vector size, called directly instead of through object_method(). */
+typedef void (*t_remoteaudio_method)(t_object *x, double **audioVectors, long numAudioVectors, long sampleframes);
 
 
 // Prototypes
@@ -72,17 +78,20 @@ void	audiosend_assist(t_audiosend *x, void *b, long msg, long arg, char *dst);
 void	audiosend_bang(t_audiosend *x);
 
 
-/** Audio perform method for the object.
+/** 64-bit audio perform method for the object.
  */
-t_int*	audiosend_perform(t_int *w);
+void	audiosend_perform64(t_audiosend *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam);
 
 
-/** The DSP method for the object, called when compiling the audio chain.
- @param x
- @param sp
- @param count
+/** The 64-bit DSP method for the object, called when compiling the audio chain.
+	Max 9 calls only dsp64; the 32-bit dsp method of Jamoma 0.5.7 is gone.
  */
-void	audiosend_dsp(t_audiosend *x, t_signal **sp, short *count);
+void	audiosend_dsp64(t_audiosend *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags);
+
+
+/** Look up the hub and the jcom.in~ of the module named by the target attribute.
+ */
+void	audiosend_resolve(t_audiosend *x);
 
 
 /** Set the hub of the module we are sending to as an attribute.
@@ -112,7 +121,7 @@ void send_tilde_initclass(void)
 
 	// Make methods accessible for our class:
 	class_addmethod(c, (method)audiosend_bang,			"bang",			0);
-	class_addmethod(c, (method)audiosend_dsp,			"dsp", 			A_CANT, 0);
+	class_addmethod(c, (method)audiosend_dsp64,			"dsp64", 		A_CANT, 0);
     class_addmethod(c, (method)audiosend_assist,		"assist", 		A_CANT, 0);
     class_addmethod(c, (method)object_obex_dumpout, 	"dumpout", 		A_CANT,0);  
 	
@@ -145,13 +154,23 @@ void *audiosend_new(t_symbol *s, long argc, t_atom *argv)
 		object_obex_store(x, _sym_dumpout, (t_object *)x->dumpout);
 
 		x->attr_target = _sym_nothing;
+		x->obj_target = NULL;
+		x->obj_direct_target = NULL;
+		x->remoteaudio = NULL;
+		x->num_active = 0;
 		x->num_inputs = 2;		// TODO: make this dynamic from args
 
 		for (i=0; i<attrstart; i++) {
 			if (argv[i].a_type == A_LONG)
-				x->num_inputs = atom_getlong(argv+i);
+				x->num_inputs = (long)atom_getlong(argv+i);
 			else if (argv[i].a_type == A_SYM)
 				x->attr_target = atom_getsym(argv+i);
+		}
+		// the vectors are kept per channel: never more than MAX_NUM_CHANNELS
+		if (x->num_inputs < 1 || x->num_inputs > MAX_NUM_CHANNELS) {
+			object_warn((t_object*)x, "number of inputs must be 1 to %d, using %d", MAX_NUM_CHANNELS,
+						x->num_inputs < 1 ? 1 : MAX_NUM_CHANNELS);
+			x->num_inputs = x->num_inputs < 1 ? 1 : MAX_NUM_CHANNELS;
 		}
 		
 		dsp_setup((t_pxobject *)x, x->num_inputs);
@@ -203,42 +222,52 @@ void audiosend_bang(t_audiosend *x)
 }
 
 
-t_int* audiosend_perform(t_int *w)
+// Jamoma 0.5.7's jcom.in~ does not use the vectors yet (its "remoteaudio" method is empty: "The remote
+// audio from jcom.send~ still needs to be re-implemented"), so this object sends, but nothing is heard.
+void audiosend_perform64(t_audiosend *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
-	t_audiosend	*x = (t_audiosend*)(w[1]);
-	
-	object_method(x->obj_direct_target, SymbolGen("remoteaudio"), x->audio_in, (long)(w[2]));
-	return(w+3);
+	t_object				*target = x->obj_direct_target;		// read once: the target attribute may change it
+	t_remoteaudio_method	remoteaudio = (t_remoteaudio_method)x->remoteaudio;
+
+	if (target && remoteaudio && x->num_active)
+		remoteaudio(target, ins, x->num_active, sampleframes);
 }
 
 
-void audiosend_dsp(t_audiosend *x, t_signal **sp, short *count)
+void audiosend_dsp64(t_audiosend *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	long		numInputs = x->num_inputs;
-	short		i, j;
-	t_object	*hub;
-	
-	if (x->attr_target && x->attr_target != _sym_nothing) {
-		hub = jamoma_get_hub_for_module_named(x->attr_target);
-		if (hub != x->obj_target) {
-			if (hub) {
-				x->obj_target = hub;
-				// we could attach to the hub here to listen for free notifications
-				// but freeing it will restart the dsp anyway, so I don't think there is any need [tap]
-				x->obj_direct_target = (t_object*)object_method(hub, SymbolGen("getobj_audioin"));
-			}
-		}
-		if (x->obj_target) {
-			for (i=0, j=0; i<numInputs; i++) {
-				if (count[i])
-					j=i;
-				x->audio_in[i] = (t_float*)sp[i]->s_vec;
-			}
-			numInputs = j+1;
+	long	i;
 
-			dsp_add(audiosend_perform, 2, x, numInputs);
-		}
+	audiosend_resolve(x);		// the module may have been created or freed since the last time
+
+	x->num_active = 0;
+	for (i=0; i < x->num_inputs; i++) {
+		if (count[i])
+			x->num_active = i+1;
 	}
+	if (x->num_active)
+		dsp_add64(dsp64, (t_object*)x, (t_perfroutine64)audiosend_perform64, 0, NULL);
+}
+
+
+// Find the jcom.in~ of the target module. The method is the same for every jcom.in~, so it is only looked
+// up once and never cleared: the perform routine reads the target once and checks it before calling.
+void audiosend_resolve(t_audiosend *x)
+{
+	t_object	*hub = NULL;
+	t_object	*in = NULL;
+
+	if (x->attr_target && x->attr_target != _sym_nothing)
+		hub = jamoma_get_hub_for_module_named(x->attr_target);
+	if (hub)
+		in = (t_object*)object_method(hub, SymbolGen("getobj_audioin"));	// NULL if the module is not an audio module
+	if (in && !x->remoteaudio)
+		x->remoteaudio = object_getmethod(in, SymbolGen("remoteaudio"));
+	if (!x->remoteaudio)
+		in = NULL;
+
+	x->obj_target = hub;
+	x->obj_direct_target = in;
 }
 
 
@@ -246,13 +275,7 @@ void audiosend_dsp(t_audiosend *x, t_signal **sp, short *count)
 
 t_max_err audiosend_attr_settarget(t_audiosend *x, void *attr, long argc, t_atom *argv)
 {
-	t_object	*hub;
-
-	x->attr_target = atom_getsym(argv);
-	hub = jamoma_get_hub_for_module_named(x->attr_target);
-	if (hub) {
-		x->obj_target = hub;
-		x->obj_direct_target = (t_object*)object_method(hub, SymbolGen("getobj_audioin"));
-	}
+	x->attr_target = argc ? atom_getsym(argv) : _sym_nothing;
+	audiosend_resolve(x);
 	return MAX_ERR_NONE;
 }

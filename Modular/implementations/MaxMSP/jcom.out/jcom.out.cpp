@@ -438,8 +438,10 @@ t_int *out_perform(t_int *w)
 }
 
 
-void out_getAudioForChannel(t_out *x, int channel, float **vector)
+// Max 9 (64-bit) port: jcom.receive~ calls this directly from its perform64; NULL means "no audio" (silence).
+void out_getAudioForChannel(t_out *x, long channel, double **vector)
 {
+	*vector = NULL;
 //	*vector = x->out_vectors[channel];
 }
 

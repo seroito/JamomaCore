@@ -20,11 +20,15 @@ typedef struct _audioreceive{
 	t_object		*obj_target;					///< the hub of the module we are sending to
 	t_object		*obj_direct_target;				///< the jcom.in~ object in the module we are sending to
 	
-	long			num_outputs;					///< spec'd as an argument
-	float			*audio_out[MAX_NUM_CHANNELS];	///< pointers to the audio vectors
+	long			num_outputs;					///< spec'd as an argument, 1 to MAX_NUM_CHANNELS
 	void			*outlets[MAX_NUM_CHANNELS];
-	int				vs;								///< cached vector-size for audio
+	method			getaudio;						///< the target's "getAudioForChannel" method, see audioreceive_resolve()
 } t_audioreceive;
+
+
+/** The "getAudioForChannel" method of jcom.out~ (A_CANT): sets *vector to the channel's 64-bit vector, or NULL.
+	Max 9 (64-bit) port: double vectors, called directly instead of through object_method(). */
+typedef void (*t_getaudio_method)(t_object *x, long channel, double **vector);
 
 
 // Prototypes
@@ -60,17 +64,20 @@ void	audioreceive_assist(t_audioreceive *x, void *b, long msg, long arg, char *d
 void	audioreceive_bang(t_audioreceive *x);
 
 
-/** Audio perform method for the object.
+/** 64-bit audio perform method for the object.
  */
-t_int*	audioreceive_perform(t_int *w);
+void	audioreceive_perform64(t_audioreceive *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam);
 
 
-/** The DSP method for the object, called when compiling the audio chain.
- @param x
- @param sp
- @param count
+/** The 64-bit DSP method for the object, called when compiling the audio chain.
+	Max 9 calls only dsp64; the 32-bit dsp method of Jamoma 0.5.7 is gone.
  */
-void	audioreceive_dsp(t_audioreceive *x, t_signal **sp, short *count);
+void	audioreceive_dsp64(t_audioreceive *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags);
+
+
+/** Look up the hub and the jcom.out~ of the module named by the target attribute.
+ */
+void	audioreceive_resolve(t_audioreceive *x);
 
 
 /** Set the name of the module we are part of as an attribute.
@@ -96,7 +103,7 @@ void receive_tilde_initclass(void)
 
 	// Make methods accessible for our class:
 	class_addmethod(c, (method)audioreceive_bang,		"bang",			0);
-	class_addmethod(c, (method)audioreceive_dsp,		"dsp", 			A_CANT, 0);
+	class_addmethod(c, (method)audioreceive_dsp64,		"dsp64", 		A_CANT, 0);
     class_addmethod(c, (method)audioreceive_assist,		"assist", 		A_CANT, 0);
     class_addmethod(c, (method)object_obex_dumpout, 	"dumpout", 		A_CANT,0);  
 	
@@ -130,13 +137,22 @@ void *audioreceive_new(t_symbol *s, long argc, t_atom *argv)
 		object_obex_store(x, _sym_dumpout, (t_object *)x->dumpout);
 
 		x->attr_target = _sym_nothing;
+		x->obj_target = NULL;
+		x->obj_direct_target = NULL;
+		x->getaudio = NULL;
 		x->num_outputs = 2;		// TODO: make this dynamic from args
 
 		for (i=0; i<attrstart; i++) {
 			if (argv[i].a_type == A_LONG)
-				x->num_outputs = atom_getlong(argv+i);
+				x->num_outputs = (long)atom_getlong(argv+i);
 			else if (argv[i].a_type == A_SYM)
 				x->attr_target = atom_getsym(argv+i);
+		}
+		// the outlets are kept in an array of MAX_NUM_CHANNELS
+		if (x->num_outputs < 1 || x->num_outputs > MAX_NUM_CHANNELS) {
+			object_warn((t_object*)x, "number of outputs must be 1 to %d, using %d", MAX_NUM_CHANNELS,
+						x->num_outputs < 1 ? 1 : MAX_NUM_CHANNELS);
+			x->num_outputs = x->num_outputs < 1 ? 1 : MAX_NUM_CHANNELS;
 		}
 		
 		dsp_setup((t_pxobject *)x, 1);
@@ -193,57 +209,54 @@ void audioreceive_bang(t_audioreceive *x)
 
 
 
-t_int* audioreceive_perform(t_int *w)
+// Jamoma 0.5.7's jcom.out~ does not hand out its vectors yet (its "getAudioForChannel" method is empty),
+// so this object outputs silence. Every outlet is written each vector: Max does not clear signal outlets.
+void audioreceive_perform64(t_audioreceive *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
-	t_audioreceive	*x = (t_audioreceive*)(w[1]);
-	int				channel;
-	int				n;
-	float			*vector = NULL;
-	float			*out;
-	
-	//object_method(x->obj_direct_target, SymbolGen("remoteaudio"), x->audio_out, (long)(w[2]));
-	for (channel = 0; channel < x->num_outputs; channel++) {
-		n = x->vs;
-		object_method(x->obj_direct_target, SymbolGen("getAudioForChannel"), channel, &vector);
-		out = x->audio_out[channel];
-		if (vector) {
-			while (n--)
-				*out++ = *vector++;
-		}
+	t_object			*target = x->obj_direct_target;		// read once: the target attribute may change it
+	t_getaudio_method	getaudio = (t_getaudio_method)x->getaudio;
+	double				*vector;
+	long				channel;
+
+	for (channel = 0; channel < numouts; channel++) {
+		vector = NULL;
+		if (target && getaudio)
+			getaudio(target, channel, &vector);
+		if (vector)
+			memcpy(outs[channel], vector, sizeof(double) * sampleframes);
+		else
+			memset(outs[channel], 0, sizeof(double) * sampleframes);
 	}
-	
-	return(w+3);
 }
 
 
-void audioreceive_dsp(t_audioreceive *x, t_signal **sp, short *count)
+void audioreceive_dsp64(t_audioreceive *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	long		numOutputs = x->num_outputs;
-	short		i, j;
-	t_object	*hub;
-	
-	if (x->attr_target && x->attr_target != _sym_nothing) {
+	audioreceive_resolve(x);	// the module may have been created or freed since the last time
+
+	// Unlike the 32-bit version this always runs, so that unconnected sources still give silence, not old data.
+	dsp_add64(dsp64, (t_object*)x, (t_perfroutine64)audioreceive_perform64, 0, NULL);
+}
+
+
+// Find the jcom.out~ of the target module. The method is the same for every jcom.out~, so it is only looked
+// up once and never cleared: the perform routine reads the target once and checks it before calling.
+void audioreceive_resolve(t_audioreceive *x)
+{
+	t_object	*hub = NULL;
+	t_object	*out = NULL;
+
+	if (x->attr_target && x->attr_target != _sym_nothing)
 		hub = jamoma_get_hub_for_module_named(x->attr_target);
-		if (hub != x->obj_target) {
-			if (hub) {
-				x->obj_target = hub;
-				// we could attach to the hub here to listen for free notifications
-				// but freeing it will restart the dsp anyway, so I don't think there is any need [tap]
-				x->obj_direct_target = (t_object*)object_method(hub, SymbolGen("getobj_audioout"));
-			}
-		}
-		if (x->obj_target) {
-			for (i=0, j=0; i<numOutputs; i++) {
-				if (count[i+1])		// the +1 is to account for the inlet in this object
-					j=i;
-				x->audio_out[i] = (t_float*)sp[i+1]->s_vec;
-			}
-			numOutputs = j+1;
-			
-			x->vs = sp[0]->s_n;
-			dsp_add(audioreceive_perform, 2, x, numOutputs);
-		}
-	}
+	if (hub)
+		out = (t_object*)object_method(hub, SymbolGen("getobj_audioout"));	// NULL if the module is not an audio module
+	if (out && !x->getaudio)
+		x->getaudio = object_getmethod(out, SymbolGen("getAudioForChannel"));
+	if (!x->getaudio)
+		out = NULL;
+
+	x->obj_target = hub;
+	x->obj_direct_target = out;
 }
 
 
@@ -251,14 +264,7 @@ void audioreceive_dsp(t_audioreceive *x, t_signal **sp, short *count)
 
 t_max_err audioreceive_attr_settarget(t_audioreceive *x, void *attr, long argc, t_atom *argv)
 {
-	t_object	*hub;
-
-	x->attr_target = atom_getsym(argv);
-	hub = jamoma_get_hub_for_module_named(x->attr_target);
-	if (hub) {
-		x->obj_target = hub;
-		x->obj_direct_target = (t_object*)object_method(hub, SymbolGen("getobj_audioout"));
-	}
+	x->attr_target = argc ? atom_getsym(argv) : _sym_nothing;
+	audioreceive_resolve(x);
 	return MAX_ERR_NONE;
 }
-
