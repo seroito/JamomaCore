@@ -45,7 +45,8 @@ installation or the `Packages` folder.
   7. A module with the pictslider pictures (e.g. jmod.samplePlayer~): background and knob pictures show.
   8. The suite's demo (`ag.granular.suite.demo.all`, package homepatcher): no crash, no "error loading
      patcher"; then play with it.
-  Not tested so far: 5c GUI details (meter orientation, textslider reset, jcom.ui menu).
+  5c (user, 2026-12-10): jcom.meter~ orientation works, jcom.textslider reset (Ctrl+double-click) works.
+  Not tested so far: the jcom.ui menu (left of a module's title bar) and its m/b buttons.
 
 ## Steps
 
