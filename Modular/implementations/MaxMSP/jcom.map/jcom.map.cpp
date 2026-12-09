@@ -209,7 +209,7 @@ void map_list(t_map* obj, SymbolPtr message, AtomCount argc, AtomPtr argv)
 		obj->functionUnit->calculate(v, ret);
 
 		ac = ret.getSize();
-		av = new Atom[ac];
+		av = new t_atom[ac];
 		for (int i=0; i<ac; i++) {
 			ret.get(i, y);
 			y = obj->c * y + obj->d;

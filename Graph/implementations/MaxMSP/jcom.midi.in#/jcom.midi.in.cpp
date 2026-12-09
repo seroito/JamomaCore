@@ -12,7 +12,7 @@
 
 // Data Structure for this object
 struct MidiIn {
-    Object				obj;
+    t_object				obj;
 	TTGraphObjectPtr	graphObject;		// this _must_ be second
 	TTPtr				graphOutlets[2];	// this _must_ be third (for the setup call) : null-terminated array
 	TTDictionaryPtr		graphDictionary;
@@ -243,7 +243,7 @@ void PackStartTracking(MidiInPtr self)
 	ObjectPtr	parent = NULL;
 	ObjectPtr	patcherview = NULL;
 	MaxErr		err;
-	Atom		result;
+	t_atom		result;
 	
 	// first find the top-level patcher
 	err = object_obex_lookup(self, gensym("#P"), &patcher);
@@ -301,7 +301,7 @@ void MidiInGetDeviceNames(MidiInPtr self)
 	err = self->graphObject->mKernel->sendMessage(TT("getAvailableDeviceNames"), kTTValNONE, v);
 	if (!err) {
 		ac = v.getSize();
-		ap = new Atom[ac];
+		ap = new t_atom[ac];
 		
 		for (AtomCount i=0; i<ac; i++) {
 			v.get(i, name);

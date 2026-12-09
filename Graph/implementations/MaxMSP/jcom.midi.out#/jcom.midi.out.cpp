@@ -12,7 +12,7 @@
 
 // Data Structure for this object
 struct MidiOut {
-   	Object				obj;
+   	t_object				obj;
 	TTGraphObjectPtr	graphObject;
 	TTPtr				graphOutlets[16];	// this _must_ be third (for the setup call)
 	SymbolPtr			attrKey;
@@ -131,7 +131,7 @@ void MidiOutGetDeviceNames(MidiOutPtr self)
 	err = self->graphObject->mKernel->sendMessage(TT("getAvailableDeviceNames"), kTTValNONE, v);
 	if (!err) {
 		ac = v.getSize();
-		ap = new Atom[ac];
+		ap = new t_atom[ac];
 		
 		for (AtomCount i=0; i<ac; i++) {
 			v.get(i, name);

@@ -44,7 +44,7 @@ static long			sPlugtasticSplash = 1;
 
 
 typedef struct _plugtastic {
-	Object		obj;
+	t_object		obj;
 	long*		openSplash;
 	ObjectPtr	forward;
 } t_plugtastic;

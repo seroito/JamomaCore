@@ -13,7 +13,7 @@
 
 // types and structures
 typedef struct _jcom_max_stencil {
-	Object	ob;
+	t_object	ob;
 	Ptr		obex;
 } MaxStencilObject;
 

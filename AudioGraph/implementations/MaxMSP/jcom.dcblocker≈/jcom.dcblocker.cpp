@@ -140,7 +140,7 @@ TTErr DCBlockerReset(DCBlockerPtr self)
 
 TTErr DCBlockerSetup(DCBlockerPtr self)
 {
-	Atom a[2];
+	t_atom a[2];
 	
 	atom_setobj(a+0, ObjectPtr(self->audioGraphObject));
 	atom_setlong(a+1, 0);

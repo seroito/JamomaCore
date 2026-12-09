@@ -2451,7 +2451,7 @@ void vimic_dsp(t_vimic *x, t_signal **sp, short *count)
     freebytes(vec, sizeof(t_int *) * num_args);		// deallocate vector of pointers
 }
 
-void vimic_assist(t_vimic *x, Object *b, long msg, long arg, char *s)  
+void vimic_assist(t_vimic *x, t_object *b, long msg, long arg, char *s)  
 { 
     // copy the appropriate message to the destination string 
     if (msg == ASSIST_INLET)  

@@ -228,7 +228,7 @@ void PlugOutAssist(PlugOutPtr self, void* b, long msg, long arg, char* dst)
 
 TTErr PlugOutSetup(PlugOutPtr self)
 {
-	Atom a[2];
+	t_atom a[2];
 	
 	atom_setobj(a+0, ObjectPtr(self->audioGraphObject));
 	atom_setlong(a+1, 0);

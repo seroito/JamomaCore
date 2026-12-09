@@ -111,7 +111,7 @@ void	vimic_highAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv);
 void	vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv);
 void	vimic_reportAll(t_vimic *x);
 void	vimic_warnings(t_vimic *x, long n);
-void    vimic_assist(t_vimic *x, Object *b, long msg, long arg, char *s);
+void    vimic_assist(t_vimic *x, t_object *b, long msg, long arg, char *s);
 void	vimic_anything(t_vimic *x, t_symbol *message, short argc, t_atom *argv);
 t_int*	vimic_perform(t_int *w);
 

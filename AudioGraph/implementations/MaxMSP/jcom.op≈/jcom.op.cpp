@@ -13,7 +13,7 @@
 
 // Data Structure for this object
 struct Op {
-   	Object					obj;
+   	t_object					obj;
 	TTAudioGraphObjectPtr	audioGraphObject;
 	TTPtr					outlet;
 	TTPtr					unused;				// NULL pointer to signal end of JAG outlets to the class wrapper functions
@@ -151,7 +151,7 @@ TTErr OpResetAudio(OpPtr self, long vectorSize)
 
 TTErr OpSetupAudio(OpPtr self)
 {
-	Atom a[2];
+	t_atom a[2];
 	
 	atom_setobj(a+0, ObjectPtr(self->audioGraphObject));
 	atom_setlong(a+1, 0);
@@ -163,7 +163,7 @@ TTErr OpSetupAudio(OpPtr self)
 /*
 TTErr OpSetup(OpPtr self)
 {
-	Atom				a[2];
+	t_atom				a[2];
 	TTUInt16			i=0;
 	
 	atom_setobj(a+0, ObjectPtr(self->graphObject));

@@ -171,7 +171,7 @@ void *ramp_new(t_symbol *s, long argc, t_atom *argv)
 
 		// Set default attributes
 		// @drive
-		Atom a;
+		t_atom a;
 		atom_setsym(&a, gensym("scheduler"));
 		object_attr_setvalueof(x, gensym("drive"), 1, &a);
 		// @function

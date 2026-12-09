@@ -12,7 +12,7 @@
 
 // Data Structure for this object
 struct Dataspace {
-   	Object				obj;
+   	t_object				obj;
 	TTGraphObjectPtr	graphObject;
 	TTPtr				graphOutlets[16];	// this _must_ be third (for the setup call)
 	SymbolPtr			attrDataspace;

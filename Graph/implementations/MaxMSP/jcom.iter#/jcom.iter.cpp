@@ -13,7 +13,7 @@
 
 // Data Structure for this object
 struct Iter {
-   	Object				obj;
+   	t_object				obj;
 	TTGraphObjectPtr	graphObject;
 	TTPtr				graphOutlets[16];	// this _must_ be third (for the setup call)
 	TTObjectPtr			callback;			// TTCallback object that attaches to the graphObject to be notified when there is new data to output.
@@ -146,7 +146,7 @@ void IterGraphCallback(IterPtr self, TTValue& arg)
 		
 		ac = v.getSize();
 		if (ac) {
-			ap = new Atom[ac];
+			ap = new t_atom[ac];
 			for (int i=0; i<ac; i++) {
 				if (v.getType() == kTypeInt8   ||
 					v.getType() == kTypeUInt8  ||

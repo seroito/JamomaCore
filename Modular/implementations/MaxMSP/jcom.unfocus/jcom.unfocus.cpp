@@ -10,7 +10,7 @@
 
 // Data Structure for this object
 typedef struct _unfocus{
-	Object	base;
+	t_object	base;
 } t_unfocus;
 
 

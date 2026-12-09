@@ -12,7 +12,7 @@
 
 // Data Structure for this object
 typedef struct _dataspace{
-	Object			ob;
+	t_object			ob;
 	TTPtr			outlet_native;
 	TTObjectPtr		dataspace;
 	SymbolPtr		attr_dataspace;			// name of the dataspace -- e.g. "temperature"
@@ -164,7 +164,7 @@ void dataspace_list(t_dataspace *self, t_symbol *msg, long argc, t_atom *argv)
 	self->dataspace->sendMessage(TT("convert"), v, v);
 	
 	argc = v.getSize(); // in case the output list is longer than the input list (e.g. quaternions)
-	AtomPtr rv = new Atom[argc];
+	AtomPtr rv = new t_atom[argc];
 	
 	for (int i=0; i<argc; i++)
 		atom_setfloat(rv+i, v.getFloat64(i));
@@ -175,7 +175,7 @@ void dataspace_list(t_dataspace *self, t_symbol *msg, long argc, t_atom *argv)
 
 void dataspace_getDataspaces(t_dataspace *self)
 {
-	Atom	a[2];
+	t_atom	a[2];
 	TTValue	v;
 	
 	atom_setsym(a+0, gensym("clear"));
@@ -195,7 +195,7 @@ void dataspace_getDataspaces(t_dataspace *self)
 
 void dataspace_getUnits(t_dataspace *self)
 {
-	Atom	a[2];
+	t_atom	a[2];
 	TTValue	v;
 	
 	atom_setsym(a+0, gensym("clear"));

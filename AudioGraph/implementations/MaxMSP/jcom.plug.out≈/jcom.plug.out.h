@@ -13,7 +13,7 @@
 
 // Data Structure for this object
 struct PlugOut {
-    Object					obj;
+    t_object					obj;
 	TTAudioGraphObjectPtr	audioGraphObject;
 	ObjectPtr				patcher;			// the patcher -- cached for iterating to make connections
 	ObjectPtr				patcherview;		// first view of the top-level patcher (for dirty notifications)

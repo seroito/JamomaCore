@@ -14,7 +14,7 @@
 
 // Data Structure for this object
 typedef struct PlugParameter {
-   	Object				obj;
+   	t_object				obj;
 	TTGraphObjectPtr	graphObject;		// this _must_ be second
 	TTPtr				graphOutlets[16];	// this _must_ be third (for the setup call)
 	TTDictionaryPtr		graphDictionary;
@@ -275,7 +275,7 @@ void PlugParameterStartTracking(PlugParameterPtr self)
 	ObjectPtr	parent = NULL;
 	ObjectPtr	patcherview = NULL;
 	MaxErr		err;
-	Atom		result;
+	t_atom		result;
 	
 	// first find the top-level patcher
 	err = object_obex_lookup(self, GENSYM("#P"), &patcher);
