@@ -162,7 +162,9 @@ static int jamoma057_main(void)
 	CLASS_ATTR_ORDER(c, "repetitions/allow",		0, "7");
 	CLASS_ATTR_ORDER(c, "dataspace",				0, "8");
 	CLASS_ATTR_ORDER(c, "dataspace/unit",	0, "9");
+#ifndef JMOD_MESSAGE	// jcom.message has no priority attribute (Max 9: "class jcom.message does not have attr priority")
 	CLASS_ATTR_ORDER(c, "priority",					0, "10");
+#endif
 	CLASS_ATTR_ORDER(c, "description",				0, "11");	
 	CLASS_ATTR_ORDER(c, "readonly",					0, "12");	
 	CLASS_ATTR_ORDER(c, "view/freeze",				0, "13");
