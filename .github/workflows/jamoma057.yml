@@ -1,0 +1,31 @@
+# Jamoma057: build the libraries and run Foundation's unit tests.
+# Windows x64 (MSVC) is the target; Linux only checks the portable code.
+# No macOS job until the user says "build for macos, too" (user, 2026-12-09).
+name: Jamoma057
+
+on:
+  push:
+    branches: [jamoma057]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Upload package (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jamoma057-windows-x64
+          path: build/package/Jamoma057
