@@ -258,6 +258,14 @@ public:
 	TT_SETATTR_WRAP(TTFloat64)
 	TT_SETATTR_WRAP(TTSymbol)
 	TT_SETATTR_WRAP(TTPtr)
+	// Jamoma057: a string literal must become a symbol. MSVC (/permissive) converts a literal to char* and
+	// then to TTPtr (a standard conversion), preferred over the user-defined conversion to TTSymbol, so e.g.
+	// setAttributeValue("interpolation", "cubic") set a pointer and failed on Windows.
+	TTErr setAttributeValue(const TTSymbol& name, const char* value)
+	{
+		TTValue v = TTSymbol(value);
+		return setAttributeValue(name, v);
+	}
 	
 #undef TT_SETATTR_WRAP
 	

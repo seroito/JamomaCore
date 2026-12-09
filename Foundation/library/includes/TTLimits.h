@@ -19,6 +19,7 @@
 
 
 #include <limits>
+#include <cmath>	// Jamoma057: std::isnormal
 #ifdef TT_PLATFORM_LINUX
 #define FLT_MAX std::numeric_limits<float>::max()
 #define DBL_MAX std::numeric_limits<double>::max()
@@ -37,7 +38,7 @@ static void TTZeroDenormal(T& value)
 	value += kTTAntiDenormalValue;
 	value -= kTTAntiDenormalValue;
 #else // a good platform
-	if (!isnormal(value))
+	if (!std::isnormal(value))
 		value = 0;
 #endif
 #endif
