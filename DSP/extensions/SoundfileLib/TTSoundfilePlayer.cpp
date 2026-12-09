@@ -67,10 +67,9 @@ TTErr TTSoundfilePlayer::setFilePath(const TTValue& newValue)
 	TTSymbol 	potentialFilePath = newValue;
 	SNDFILE*	soundfile;
 	const char*	textInfo; 
+	// (0.5.7 reserved two SF_INFOs on Windows against a stack overrun in sf_open: the old header did not match
+	// the DLL's sf_count_t. Header and DLL now come from the same libsndfile; the spare one stays, harmless.)
 #ifdef TT_PLATFORM_WIN
-	// There is a bug in libsndfile on Windows where upon return from this function a runtime check fails
-	// because the stack is corrupted around soundfileInfo when sf_open() is called.
-	// We work around this by allocating some extra memory to absorb the overrun. [tap]
 	SF_INFO		soundfileInfo[2];
 #else
 	SF_INFO		soundfileInfo[1];
@@ -78,7 +77,7 @@ TTErr TTSoundfilePlayer::setFilePath(const TTValue& newValue)
 
 	memset(&soundfileInfo, 0, sizeof(SF_INFO));
 	//soundfileInfo.format = 0;
-	soundfile = sf_open(potentialFilePath.c_str(), SFM_READ, soundfileInfo);
+	soundfile = jamoma057_sf_open(potentialFilePath.c_str(), SFM_READ, soundfileInfo);
 	
 	if (soundfile) {
 		SNDFILE* oldSoundFile = mSoundFile;
@@ -209,7 +208,11 @@ TTErr TTSoundfilePlayer::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSigna
 		
 		if (mPlay && mContinue) {
 			numSamplesRead = sf_readf_double(mSoundFile, &mBuffer[0], numFrames);
+			if (numSamplesRead < 0)
+				numSamplesRead = 0;
 			if (numSamplesRead < numFrames) {
+				// Jamoma057: the frames after the end of the file kept the previous vector (a glitch at each end)
+				std::fill(mBuffer.begin() + numSamplesRead * mNumChannels, mBuffer.end(), 0.0);
 				sf_seek(mSoundFile, mSeekInFrames, SEEK_SET);
 				mPlay = mLoop;					
 			}

@@ -96,6 +96,7 @@ int TTSoundfileRecorder::translateFormatFromName(TTSymbol& name)
 		strncpy(cname, name.c_str(), 64);
 	else
 		strncpy(cname, "CAF", 64);
+	cname[63] = 0;		// Jamoma057: strncpy does not terminate a 64-character name
 
 	s = strrchr(cname, '-'); // look for subtype
 	if (s) {
@@ -149,7 +150,7 @@ TTErr TTSoundfileRecorder::openFile()
 	mSoundFileInfo.format = translateFormatFromName(mFormat);
 	mSoundFileInfo.samplerate = sr;
 	
-	mSoundFile = sf_open(mFilePath.c_str(), SFM_WRITE, &mSoundFileInfo);
+	mSoundFile = jamoma057_sf_open(mFilePath.c_str(), SFM_WRITE, &mSoundFileInfo);
 	
 	if (!mSoundFile) {
 		TTLogMessage("Can't create soundfile.\n");

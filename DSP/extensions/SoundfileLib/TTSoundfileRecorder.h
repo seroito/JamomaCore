@@ -14,7 +14,7 @@
 #ifdef uint
 #undef uint
 #endif
-#include "libsndfile/sndfile.h"
+#include "TTSoundfilePlayer.h"	// Jamoma057: <sndfile.h> and jamoma057_sf_open()
 
 
 /**	The simplest of lowpass filters: a single-pole, no-zero algorithm. */
