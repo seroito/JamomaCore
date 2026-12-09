@@ -236,7 +236,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 575.0, 225.0, 90.0, 29.0 ],
-					"text" : "read colorswatch.pict"
+					"text" : "read colorswatch.png"
 				}
 
 			}

@@ -2097,12 +2097,12 @@
 							}
 , 							{
 								"box" : 								{
-									"bkgndpict" : "wfmodes.pct",
+									"bkgndpict" : "wfmodes.png",
 									"bottomvalue" : 3,
 									"id" : "obj-61",
 									"imagemask" : 1,
 									"inactiveimage" : 0,
-									"knobpict" : "wfknob.pct",
+									"knobpict" : "wfknob.png",
 									"maxclass" : "pictslider",
 									"movehorizontal" : 0,
 									"numinlets" : 2,
@@ -3379,13 +3379,13 @@
 							}
  ],
 						"dependency_cache" : [ 							{
-								"name" : "wfmodes.pct",
+								"name" : "wfmodes.png",
 								"bootpath" : "/Applications/Max6/patches/picts",
 								"type" : "PICT",
 								"implicit" : 1
 							}
 , 							{
-								"name" : "wfknob.pct",
+								"name" : "wfknob.png",
 								"bootpath" : "/Applications/Max6/patches/picts",
 								"type" : "PICT",
 								"implicit" : 1
@@ -4162,14 +4162,14 @@
 				"implicit" : 1
 			}
 , 			{
-				"name" : "wfmodes.pct",
+				"name" : "wfmodes.png",
 				"bootpath" : "/Applications/Max6/patches/picts",
 				"patcherrelativepath" : "../../../../../../../../../../Applications/Max6/patches/picts",
 				"type" : "PICT",
 				"implicit" : 1
 			}
 , 			{
-				"name" : "wfknob.pct",
+				"name" : "wfknob.png",
 				"bootpath" : "/Applications/Max6/patches/picts",
 				"patcherrelativepath" : "../../../../../../../../../../Applications/Max6/patches/picts",
 				"type" : "PICT",

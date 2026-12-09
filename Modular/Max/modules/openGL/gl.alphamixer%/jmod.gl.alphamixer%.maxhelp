@@ -383,7 +383,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 1020.0, 260.0, 76.0, 29.0 ],
-					"text" : "read colorbars.pict"
+					"text" : "read colorbars.png"
 				}
 
 			}
@@ -469,7 +469,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 720.0, 260.0, 90.0, 29.0 ],
-					"text" : "read colorswatch.pict"
+					"text" : "read colorswatch.png"
 				}
 
 			}

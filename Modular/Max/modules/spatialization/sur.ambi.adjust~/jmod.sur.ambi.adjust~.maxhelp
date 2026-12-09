@@ -2364,12 +2364,12 @@
 			}
 , 			{
 				"box" : 				{
-					"bkgndpict" : "SliderDefaultBkgnd.pct",
+					"bkgndpict" : "SliderDefaultBkgnd.png",
 					"bottommargin" : 4,
 					"bottomvalue" : -100,
 					"id" : "obj-69",
 					"imagemask" : 1,
-					"knobpict" : "SliderDefaultKnob.pct",
+					"knobpict" : "SliderDefaultKnob.png",
 					"leftmargin" : 4,
 					"leftvalue" : -100,
 					"maxclass" : "pictslider",
@@ -2813,14 +2813,14 @@
 			}
  ],
 		"dependency_cache" : [ 			{
-				"name" : "SliderDefaultBkgnd.pct",
+				"name" : "SliderDefaultBkgnd.png",
 				"bootpath" : "/Applications/Max6/patches/picts",
 				"patcherrelativepath" : "../../../../../../../../../../../Applications/Max6/patches/picts",
 				"type" : "PICT",
 				"implicit" : 1
 			}
 , 			{
-				"name" : "SliderDefaultKnob.pct",
+				"name" : "SliderDefaultKnob.png",
 				"bootpath" : "/Applications/Max6/patches/picts",
 				"patcherrelativepath" : "../../../../../../../../../../../Applications/Max6/patches/picts",
 				"type" : "PICT",
