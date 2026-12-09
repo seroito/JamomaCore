@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Check that edited patchers are still whole: valid JSON, unique box ids, every cord between boxes of its
+own (sub)patcher.
+
+Usage:  check_patcher_structure.py FILE_OR_DIR...
+
+Run it after editing .maxpat/.maxhelp files as text. Written after a cord meant for a help patch's top
+level landed in a nested subpatcher (the first "lines" in a file can belong to a subpatcher; the top-level
+list is the last one). Exit status 1 when something is wrong.
+"""
+import json
+import os
+import sys
+
+
+def check(patcher, where, problems):
+    ids = [b['box']['id'] for b in patcher.get('boxes', [])]
+    if len(ids) != len(set(ids)):
+        problems.append('%s: duplicate box ids' % where)
+    known = set(ids)
+    for line in patcher.get('lines', []):
+        src = line['patchline']['source'][0]
+        dst = line['patchline']['destination'][0]
+        if src not in known or dst not in known:
+            problems.append('%s: cord %s -> %s leaves this patcher' % (where, src, dst))
+    for b in patcher.get('boxes', []):
+        if 'patcher' in b['box']:
+            check(b['box']['patcher'], where + ' > ' + b['box'].get('text', b['box']['id']), problems)
+
+
+def files(args):
+    for a in args:
+        if os.path.isdir(a):
+            for dp, dn, fn in os.walk(a):
+                for f in sorted(fn):
+                    if f.endswith(('.maxpat', '.maxhelp')):
+                        yield os.path.join(dp, f)
+        else:
+            yield a
+
+
+def main():
+    bad = 0
+    for path in files(sys.argv[1:]):
+        problems = []
+        try:
+            doc = json.load(open(path, encoding='utf-8'))
+            check(doc['patcher'], os.path.basename(path), problems)
+        except ValueError as e:
+            problems.append('%s: not valid JSON (%s)' % (os.path.basename(path), e))
+        for p in problems:
+            print(p)
+        bad += bool(problems)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
