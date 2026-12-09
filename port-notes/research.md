@@ -129,7 +129,7 @@ even after multiple attempts / Due to capacity constraints, jobs targeting macOS
 longer queue times." No stuck runs found. Billing could not be read (gh token lacks `user` scope). To check:
 the account's Actions billing/limits; or another label (`macos-15-intel`, `macos-14`); or a local Mac.
 
-## 7. Proposed plan (waiting for the user's OK)
+## 7. Plan (approved by the user 2026-12-09: "1. ok. 2. yes. 3. build for windows only please until I say build for macos, too.")
 
 0. **Base**: branch `jamoma057` = Core rc3 `a3a4e3a2` with Modular rc3 `99c36245` merged in under
    `Modular/` (subtree merge, both histories kept; same folder as upstream's own 2013 merge). First commit
@@ -148,3 +148,19 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
    module; (b) GUI objects `jcom.ui`, `jcom.meter~`, `jcom.textslider`, audio `in~`/`out~`; (c) demos:
    `jcom.cuemanager` with `fx_routing_cuelist.txt`, `sur.*` modules with the AudioGraph `≈` objects (now that
    4 of 6 compile, porting them keeps Jamoma's modules unchanged), `freeverb~`, randdist macOS.
+
+## 8. Progress log
+
+- **2026-12-09, step 0 done**: merge `358ad4206`, tag `jamoma057-base` (pushed).
+- **2026-12-09, step 1 started**: CMake (`CMakeLists.txt`, `cmake/`) builds `Jamoma057Foundation` (+ bundled
+  Boost regex/filesystem/system); CTest runs `port-tools/check_tests.cmake` (failed assertions are read from
+  stderr and compared with `port-tools/foundation_tests.known`). CI `.github/workflows/jamoma057.yml`:
+  `windows-latest` (MSVC x64, artifact `Jamoma057-windows-x64`) + `ubuntu-latest`, **no macOS** (user rule).
+  Run 48303034422: both green, same 2 known TTAddressItem failures on both.
+- Fixes so far (each its own commit): static-init order of the address constants; clock helpers and
+  `std::hash<TTString>`; MSVC: `std::unordered_map` instead of VS2008 `stdext::hash_map` (the old Windows
+  branches in TTSymbolTable.cpp/TTHash.cpp were also broken), boost `path` from `char*`, `NOMINMAX`;
+  Windows logging also to stderr (`OutputDebugString` only reaches a debugger).
+- Next: DSP (without PortAudio), Graph, AudioGraph, Modular library (needs libxml2: vcpkg on Windows),
+  extensions (DataspaceLib, FunctionLib, EffectsLib, Crossfade, GeneratorLib), then the Max externals
+  (add `max-sdk-base` as submodule).

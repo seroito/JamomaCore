@@ -19,11 +19,11 @@ and `notes/jcom-inventory.md` in the suite fork.
 
 ## State (2026-12-09)
 
-- Research done, **plan not yet approved by the user**: no port commits yet.
-- Local branch `jamoma057` = Core 0.5.7.rc3 (`a3a4e3a2`); planned: Modular rc3 (`99c36245`) merged in under
-  `Modular/`. Nothing pushed to origin yet (the fork on GitHub has only upstream's branches).
-- `port-tools/`, `port-notes/` and this file are the port's own files, committed locally on `jamoma057`
-  (notes only, no 0.5.7 code changed); not pushed.
+- Plan approved (research.md section 7); progress log in research.md section 8.
+- Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
+  `.github/workflows/jamoma057.yml` builds on Windows x64 + Linux and runs Foundation's unit tests.
+- **No macOS builds until the user says "build for macos, too"** (user, 2026-12-09).
+- Local build: `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 && ctest --test-dir <tmp>/b`.
 
 ## Rules
 
@@ -44,6 +44,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   commits, Foundation build + unit tests, syntax check of Max side and DSP/AudioGraph). Needs the suite fork's
   `externals/max-sdk-base` submodule (default SDK path).
 - `port-tools/foundation_tests.cpp`: runs Foundation's built-in unit tests without Ruby.
+- `port-tools/check_tests.cmake` + `port-tools/foundation_tests.known`: CTest check (only known failures allowed).
+- `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),
