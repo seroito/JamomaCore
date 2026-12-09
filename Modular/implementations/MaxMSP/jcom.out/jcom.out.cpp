@@ -529,8 +529,12 @@ void out_perform64(t_out *x, t_object *dsp64, double **ins, long numins, double 
 	// if this doesn't work, I need to try setVector64Copy instead of setVector
 	
 	
-	if (x->attr_bypass)											// perform mix control
-		TTAudioSignal::copy(*x->in_object->audioOut, *x->audioOut);			//TODO: ideally just passing the pointer without copying memory 
+	if (x->attr_bypass) {										// perform mix control
+		if (x->in_object)		// Jamoma057: a module without jcom.in~ (a generator) crashed here in bypass
+			TTAudioSignal::copy(*x->in_object->audioOut, *x->audioOut);		//TODO: ideally just passing the pointer without copying memory 
+		else
+			x->audioOut->clear();
+	}
 	else if ((x->attr_mute) || (!x->attr_gain))
 		x->audioOut->clear();  
 	else {													// perform mix control
@@ -571,19 +575,15 @@ void out_perform64(t_out *x, t_object *dsp64, double **ins, long numins, double 
 // DSP64 method
 void out_dsp64(t_out *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	short		i, j; 
-	TTUInt8		numChannels = 0;
+	// Jamoma057: 64-bit Max passes a vector for every signal inlet and outlet, connected or not, so all channels
+	// are processed. 0.5.7 counted the connected ones and used them as the first n channels: with channel 1
+	// unconnected and channel 2 connected, channel 1 was processed and outlet 2 was never written.
+	TTUInt8		numChannels = x->numOutputs;
 	
 	x->ramp_gain->setAttributeValue(TT("sampleRate"), samplerate);	// convert midi to db for tap_gain
 	x->gain->setAttributeValue(TT("interpolated"), 1);
 	x->ramp_xfade->setAttributeValue(TT("sampleRate"), samplerate);	// convert midi to db for tap_gain
 	
-	for (i=0; i < x->numOutputs; i++) {
-		j = x->numOutputs + i;
-		if (count[i] || count[j]) {
-			numChannels++;			
-		}
-	}
 	x->numChannels = numChannels;
 	x->vectorSize = maxvectorsize;
 	
@@ -612,7 +612,7 @@ void out_dsp64(t_out *x, t_object *dsp64, short *count, double samplerate, long 
 	
 	// start the meters
 	if (x->num_meter_objects) {
-		for (i=0; i<MAX_NUM_CHANNELS; i++)
+		for (short i=0; i<MAX_NUM_CHANNELS; i++)
 			x->peakamp[i] = 0;		
 		clock_delay(x->clock, kPollIntervalDefault); 			// start the clock
 	}

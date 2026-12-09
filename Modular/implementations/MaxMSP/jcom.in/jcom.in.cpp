@@ -518,15 +518,11 @@ void in_perform64(t_in *x, t_object *dsp64, double **ins, long numins, double **
 // DSP64 method
 void in_dsp64(t_in *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	short		i, j; 
-	TTUInt8		numChannels = 0;
-		
-	for (i=0; i < x->numInputs; i++) {
-		j = x->numInputs + i;
-		if (count[i] || count[j]) {
-			numChannels++;			
-		}
-	}
+	// Jamoma057: 64-bit Max passes a vector for every signal inlet and outlet, connected or not, so all channels
+	// are processed. 0.5.7 counted the connected ones and used them as the first n channels: with channel 1
+	// unconnected and channel 2 connected, channel 1 was processed and outlet 2 was never written.
+	TTUInt8		numChannels = x->numInputs;
+	
 	x->numChannels = numChannels;
 	x->vectorSize = maxvectorsize;
 	
