@@ -17,9 +17,10 @@ port-notes/research.md §9):
   package-info.json, License.txt, ReadMe.txt
 
 Folders keep their old layout, so relative references inside the patchers stay valid. The copied
-patchers are cleaned of the developers' machine paths (`clean_patcher`): absolute `bootpath` entries in
-Max's dependency cache are removed (name, type and the relative path stay; Max 9 refills the cache when
-a patcher is saved) and absolute `umenu` prefixes are cleared. The sources stay unchanged. Left out:
+patchers are cleaned of the developers' machine paths (`clean_patcher`): Max's dependency cache is
+emptied (`[ ]`, the form Max itself writes for "no dependencies"; it is a record of the last save, used
+for collectives and standalones, not for loading, and Max refills it on save; current packages such as
+Data Knot ship it empty) and absolute `umenu` prefixes are cleared. The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
 reference pages (converted later), editor and OS junk. Files are copied; only the copied patchers are cleaned; the script
 is idempotent (it replaces only the folders it writes). The originals in the repo stay unchanged.
@@ -55,28 +56,30 @@ def is_absolute(path):
 
 
 def clean_patcher(path):
-    """Remove machine paths from a copied patcher; returns how many values were removed."""
+    """Empty the dependency cache, clear absolute umenu prefixes; returns how many machine paths went."""
     with open(path, encoding='utf-8') as f:
         data = json.load(f)
     removed = 0
+    changed = [False]
 
     def walk(o):
         nonlocal removed
         if isinstance(o, dict):
-            for entry in o.get('dependency_cache', []):
-                if is_absolute(entry.get('bootpath', '')):
-                    del entry['bootpath']
-                    removed += 1
+            if o.get('dependency_cache'):
+                removed += sum(1 for e in o['dependency_cache'] if is_absolute(e.get('bootpath', '')))
+                o['dependency_cache'] = []
+                changed[0] = True
             if o.get('maxclass') == 'umenu' and is_absolute(o.get('prefix', '')):
                 o['prefix'] = ''
                 removed += 1
+                changed[0] = True
             for v in o.values():
                 walk(v)
         elif isinstance(o, list):
             for v in o:
                 walk(v)
     walk(data)
-    if removed:
+    if changed[0]:
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(data, f, indent='\t', ensure_ascii=False)
             f.write('\n')
@@ -116,15 +119,6 @@ def main():
         n = copy_tree(os.path.join(MAX, sub), os.path.join(pkg, 'patchers', sub))
         print(f'patchers/{sub}: {n} files')
 
-    cleaned = files = 0
-    for d, _, fs in os.walk(os.path.join(pkg, 'patchers')):
-        for f in fs:
-            if f.endswith(('.maxpat', '.maxhelp')):
-                n = clean_patcher(os.path.join(d, f))
-                cleaned += n
-                files += 1 if n else 0
-    print(f'patchers: {cleaned} machine paths removed in {files} files')
-
     names = built_names(pkg)
     helps = help_files(names)
     os.makedirs(os.path.join(pkg, 'help'), exist_ok=True)
@@ -134,6 +128,16 @@ def main():
     print(f'help: {len(helps)} of {len(names)} externals' + (f'; without help: {" ".join(missing)}' if missing else ''))
     if not names:
         print('warning: no .mxe64 in externals/ or extensions/ (build first, or this is not a Windows build)')
+
+    cleaned = files = 0
+    for sub in ('patchers', 'help'):
+        for d, _, fs in os.walk(os.path.join(pkg, sub)):
+            for f in fs:
+                if f.endswith(('.maxpat', '.maxhelp')):
+                    n = clean_patcher(os.path.join(d, f))
+                    cleaned += n
+                    files += 1 if n else 0
+    print(f'patchers and help: dependency caches emptied, {cleaned} machine paths removed in {files} files')
 
     support = os.path.join(MAX, 'support')
     for sub, ext in (('default-definitions', '.maxdefines'), ('default-settings', '.maxdefaults')):
