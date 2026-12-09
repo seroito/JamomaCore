@@ -499,7 +499,7 @@ TTErr wrapTTClassAsMaxUIClass(TTSymbol ttblueClassName, char* maxClassName, Wrap
 		hashtab_store(wrappedMaxClass->maxNamesToTTNames, nameMaxSymbol, ObjectPtr(name.rawpointer()));
 		class_addmethod(wrappedMaxClass->maxClass, (method)wrappedUIClass_anything, nameCString, A_GIMME, 0);
 
-		delete nameCString;
+		delete[] nameCString;
 		nameCString = NULL;
 	}
 	
@@ -543,7 +543,7 @@ TTErr wrapTTClassAsMaxUIClass(TTSymbol ttblueClassName, char* maxClassName, Wrap
 		if (name == TT("fontFace"))
 			CLASS_ATTR_STYLE(wrappedMaxClass->maxClass,	"fontname", 0, "font");
 
-		delete nameCString;
+		delete[] nameCString;
 		nameCString = NULL;
 	}
 	

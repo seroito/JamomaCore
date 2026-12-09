@@ -79,7 +79,7 @@ TTErr TTLimiter::updateMaxNumChannels(const TTValue& oldMaxNumChannels, TTValue&
 			delete [] lookaheadBuffer[channel];
 		delete [] lookaheadBuffer;
 	}
-	delete gain;
+	delete[] gain;
 
 	gain = new TTSampleValue[maxBufferSize];
 	lookaheadBuffer = new TTSampleValuePtr[maxNumChannels];

@@ -71,13 +71,13 @@ TTErr convertUpperCasedNameInAddress(TTSymbol upperCasedName, TTAddress& convert
 		
 		convertedInAddress = TTAddress(convertedNameCString);
 		
-		delete convertedNameCString;
+		delete[] convertedNameCString;
 		convertedNameCString = NULL;
 	}
 	else
 		convertedInAddress = TTAddress(upperCasedName);
 	
-	delete upperCasedNameCString;
+	delete[] upperCasedNameCString;
 	upperCasedNameCString = NULL;
 
 	return kTTErrNone;

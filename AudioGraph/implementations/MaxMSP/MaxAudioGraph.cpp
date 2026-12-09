@@ -412,7 +412,7 @@ TTErr wrapAsMaxAudioGraph(TTSymbol ttClassName, char* maxClassName, MaxAudioGrap
 		nameMaxSymbol = gensym(nameCString);			
 		class_addmethod(wrappedMaxClass->maxClass, (method)MaxAudioGraphWrappedClass_anything, nameCString, A_GIMME, 0);
 
-		delete nameCString;
+		delete[] nameCString;
 		nameCString = NULL;
 	}
 	
@@ -452,7 +452,7 @@ TTErr wrapAsMaxAudioGraph(TTSymbol ttClassName, char* maxClassName, MaxAudioGrap
 		if (name == TT("fontFace"))
 			CLASS_ATTR_STYLE(wrappedMaxClass->maxClass,	(char*)"fontFace", 0, (char*)"font");
 
-		delete nameCString;
+		delete[] nameCString;
 		nameCString = NULL;
 	}
 	

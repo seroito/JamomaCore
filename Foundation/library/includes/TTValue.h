@@ -956,7 +956,7 @@ public:
 			
 			if (temp) {
 				str->append(temp);
-				delete temp;
+				delete[] temp;
 			}
 			
 			// no space at end

@@ -235,8 +235,8 @@ TTUInt16 TTValue::getSize() const
 
 void TTValue::init()
 {
-	type = new TTDataType;
-	data = new DataValue;
+	type = new TTDataType[1];	// [1]: every free of type and data is delete[]
+	data = new DataValue[1];
 	numValues = 1;
 	stringsPresent = false;
 	reserved = NULL;
