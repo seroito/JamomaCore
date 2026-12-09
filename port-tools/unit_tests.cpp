@@ -23,7 +23,7 @@ static int soundfileRoundTrip(const char* dir)
 {
 	const TTUInt16	vs = 64, vectors = 20, channels = 2;
 	const double	total = vs * vectors;
-	std::string		path = std::string(dir) + "/jamoma057-r\xC3\xBCckweg-\xE2\x89\x88.wav";
+	std::string		path = std::string(dir) + "/jamoma057-r\xC3\xBC" "ckweg-\xE2\x89\x88.wav";
 	TTAudioSignalPtr in = NULL, out = NULL, playOut = NULL, playhead = NULL;
 	TTAudioObjectPtr recorder = NULL, player = NULL;
 	int failures = 0;
