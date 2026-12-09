@@ -47,6 +47,10 @@ installation or the `Packages` folder.
      patcher"; then play with it.
   5c (user, 2026-12-10): jcom.meter~ orientation works, jcom.textslider reset (Ctrl+double-click) works.
   Not tested so far: the jcom.ui menu (left of a module's title bar) and its m/b buttons.
+  send~/receive~ help, "prepend target" menu (user question, 2026-12-10): empty in test 2 because no module
+  was open (fixed for test 3 by the /degrade~ module in the help). Found then: the umenu's left outlet (item
+  number) went into "prepend target", so a choice sent "target 0"; now the middle outlet (3fdfa8bfc), and
+  check_patcher_structure.py flags it (3324e1843). Not in the test 3 package: needs the next CI package.
 
 ## Steps
 
