@@ -101,6 +101,19 @@ public:
 	}
 
 	
+	/** Jamoma057: inequality. Without it, `symbol != "text"` (and `symbol != value`) compiled through the
+		const char* conversion as a pointer comparison on GCC/Clang (always true) and failed on MSVC. */
+	inline friend bool operator != (const TTSymbol& symbol1, const TTSymbol& symbol2)
+	{
+		return !(symbol1 == symbol2);
+	}
+	
+	inline friend bool operator != (const TTSymbol& symbol1, const char* aCString)
+	{
+		return !(symbol1 == aCString);
+	}
+
+	
 	/** Cast a symbol to a C-string. */
 	operator const char*() const
 	{
