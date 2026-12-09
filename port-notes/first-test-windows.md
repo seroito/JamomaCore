@@ -32,6 +32,10 @@ installation or the `Packages` folder.
 4. **Help files.** Right-click → Open Help on `jcom.parameter` and `jcom.hub`.
 5. **A Jamoma module.** Open `Packages\Jamoma057\patchers\modules\audio\filter~\jmod.filter~.maxhelp`, switch
    audio on, play a sound through it.
+5b. **jcom.send~ / jcom.receive~** (new in Max 9: they never transmitted audio in 0.5.7). Open
+   `jmod.degrade~.maxhelp` (in `patchers\modules\audio\degrade~`), keep it open, then open the help of
+   `jcom.send~`. Audio on: the `saw~`/`tri~` sent with `jcom.send~ /degrade~` should be heard degraded through
+   `jcom.receive~ /degrade~` and the `ezdac~`. A bang fills the menu with the module names.
 6. **The suite.** Open the suite's demo patcher (from the `ag.granular.suite-fork` package).
 7. After each step, or at the first failure: tell Claude. Claude reads `Max.log`.
 

@@ -337,3 +337,7 @@ Use these before building tools of our own.
 - 0.5.7's Max side: `jcom.loader` went into Max's `extensions/` (loaded at launch; Max 9 packages have an
   `extensions/` folder too), `jcom.ui.maxdefines`/`jcom.textslider.maxdefines` into `default-definitions`,
   `Modular/Max/` (369 patchers, 203 help files, all JSON, no Max 4 binaries) into `Cycling '74/Jamoma`.
+- **2026-12-09, jcom.send~ / jcom.receive~ (user asked: careful port)**: in 0.5.7 they never transmitted audio
+  (the peer methods in jcom.in~/jcom.out~ were empty). Ported to dsp64 and the missing half implemented, see
+  max9-review.md check 8 (commits `6fe085f8a`, `4dce4f894`, `fe94e5b88`). Local Linux build, format check,
+  `-Wall -Wextra -Wshadow` on the changed files and 4/4 test groups pass; Max test pending (user).

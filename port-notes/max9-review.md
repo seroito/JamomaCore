@@ -55,7 +55,10 @@ into research.md §8 as well.
    s) in jcom.hub, `%s` with a t_symbol* (5x jcom.hub.presets, 1x jcom.parameter), `%ld` with t_atom_long (19
    sites: `%lld` + cast), `%d/%i` with long (macOS), TTValue printing pointers as `%ld` into 16 chars (now `%lld`,
    24), and an **overlapping snprintf** in jcom.hub (`snprintf(namestring, ..., "%s%ld", namestring, ...)`, undefined
-   behaviour; now appends). Left: two buffer-size notes (snprintf truncates safely).
+   behaviour; now appends). Left: two buffer-size notes (snprintf truncates safely). Later (CI run 48367428548, Ubuntu's GCC
+   enables `-Wformat-security`, Debian's does not): 6 log calls passed a built message as the format itself
+   (TTObject.cpp, TTUnitTest.cpp; a `%` in an object or message name would be read as a format): now `"%s"`, and
+   the check sets `-Wformat-security` explicitly so local and CI builds agree.
 6. **Pointers in `long`** (MSVC C4311/C4312 in the Windows CI log, 598 + 6 warnings): **`TTPtrSizedInt` was `long`**
    ("works for both 32 and 64 bit code on the Mac"), i.e. 32 bit on Windows x64: TTHash, TTSymbolTable,
    TTDictionary, TTValue, TTAddress stored pointers in it and turned them back into pointers (crash risk in a large
@@ -63,6 +66,24 @@ into research.md §8 as well.
    passed as void* (error codes, a count): cast through `t_ptr_int`. Other TTBase types are right on Windows.
 7. `dictionary_getlong` / `t_atom_long*` out-parameters: to do with the next MSVC log (C4311 gone, then look at
    C4838/C4244).
+8. **jcom.send~ / jcom.receive~** (registered by the Modular library in every external; user asked 2026-12-09
+   for a careful port). Found: only the 32-bit `dsp` method (Max 9 never calls it), `object_method()` with an
+   `int` channel and a `(long)` vector count, no bound on the channel argument (arrays of MAX_NUM_CHANNELS = 32),
+   stale hub pointers when a target was renamed or freed, and receive~ left its outlets unwritten. **And the
+   peers were empty in 0.5.7**: `jcom.in~`'s `remoteaudio` and `jcom.out~`'s `getAudioForChannel` were commented
+   out ("The remote audio from jcom.send~ still needs to be re-implemented"), so neither object ever transmitted
+   audio. Two commits: (a) `6fe085f8a` dsp64/perform64 (`dsp_add64`), the peer methods looked up once with
+   `object_getmethod()` and called with their real types (no varargs), target resolved again at every dsp64,
+   channels clamped to 1..32 with a warning, receive~ writes every outlet; (b) `fe94e5b88` the missing half:
+   jcom.in~ sums what jcom.send~ sends (`audioRemote`, allocated and cleared in dsp64) and mixes it into its
+   `audioOut` in perform64 (so jcom.out~'s dry/bypass path includes it); jcom.out~ hands out its `audioOut`
+   (after mix, gain, mute) with its length. Latency: same vector or one vector later, by the order of the objects
+   in Max's DSP chain (fixed per compiled chain); all in the audio thread, no locks; unused it costs one flag
+   test per vector. `check_methods.py` now also checks `Modular/library/Internals`. Test: the jcom.send~ help
+   with `jmod.degrade~` open (first-test-windows.md step 5b). Seen on the way, not changed (pre-existing):
+   jcom.in~/jcom.out~ count connected channels but index them positionally (a module with only its 2nd channel
+   connected processes the wrong one), and jcom.out~'s bypass reads `in_object->audioOut` without a NULL check
+   (a jcom.out~ without jcom.in~ in bypass would crash).
 
 How to rerun: `python3 -I port-tools/check_methods.py`, `python3 -I port-tools/class_closure.py`,
 `cmake -S . -B <tmp>/fmt -DJAMOMA057_FORMAT_CHECK=ON && cmake --build <tmp>/fmt` (Linux), and the MSVC warnings:
