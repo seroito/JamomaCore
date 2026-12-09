@@ -7,11 +7,14 @@ Max 9 (64 bit) calls a method with the types its registration names (Max SDK, x6
 A_LONG/A_DEFLONG -> t_atom_long (64 bit; `long` is 32 bit on Windows), A_FLOAT/A_DEFFLOAT -> double,
 A_GIMME -> (t_symbol*, long argc, t_atom*), A_CANT -> whatever Max passes for the methods it calls itself.
 Reports, per external (sources from cmake/externals via the old .yml files, plus the Max wrappers):
-  ERROR   A_FLOAT with a float/long parameter, A_GIMME with a short/int argc, a method Max calls itself
+  ERROR   A_FLOAT with a float/long parameter, A_LONG with a float/double parameter, A_GIMME with a short/int argc
+          (methods and the new method of class_new), a method Max calls itself
           (save, jsave, appendtodictionary, notify, assist, inletinfo, dblclick, dsp64, ...) not registered A_CANT,
-          or a registration whose function takes a list (A_GIMME signature) for typed arguments
+          or a registration whose function takes a list (A_GIMME signature) for typed arguments,
+          or a type list without its closing 0 (class_addmethod then reads past its arguments),
+          or bang/int/float/list/anything registered A_CANT
   WARN    A_LONG with a long/int parameter (values above 2^31 truncated on Windows; works otherwise)
-  info    32-bit "dsp" methods (never called by 64-bit Max)
+  info    32-bit "dsp" methods (never called by 64-bit Max); ERROR if the external has no "dsp64" at all
 Lessons: LitterPower (A_FLOAT registration of a list function crashed), JamomaMax3 (a message named like a
 method Max calls on saving crashed Max). Only reads files.
 """
@@ -29,12 +32,9 @@ TYPED = {'A_LONG', 'A_FLOAT', 'A_SYM', 'A_DEFLONG', 'A_DEFFLOAT', 'A_DEFSYM', 'A
 
 
 def external_sources():
-    cm = open(os.path.join(ROOT, 'cmake/externals/CMakeLists.txt'), encoding='utf-8').read()
-    mx = re.search(r'foreach\(o ([^)]*)\)\s*\n\s*jamoma057_max_external\(jcom', cm).group(1).split()
-    ax = re.search(r'set\(AX[^)]*\)\s*\nforeach\(o ([^)]*)\)', cm).group(1).split()
-    ymls = {f'jcom.{o}': f'Modular/implementations/MaxMSP/jcom.{o}/jcom.{o}.yml' for o in mx}
-    ymls['jcom.limiter~'] = 'DSP/implementations/MaxMSP/jcom.limiter~/jcom.limiter~.yml'
-    ymls.update({f'jcom.{o}≈': f'AudioGraph/implementations/MaxMSP/jcom.{o}≈/jcom.{o}≈.yml' for o in ax})
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from externals_list import externals     # every external cmake/externals builds, with its .yml
+    ymls = dict(externals())
     out = {}
     for name, yml in ymls.items():
         d = os.path.dirname(yml)
@@ -74,9 +74,12 @@ def check(name, files, verbose):
     for f, t in texts.items():
         for m in re.finditer(r'class_addmethod\s*\(\s*[\w\->.]+\s*,\s*\(method\)\s*&?\s*(?:\w+::)?(\w+)\s*,\s*(?:"([^"]+)"|(\w+))\s*,\s*([^;]*?)\)\s*;', t):
             fn, msg, types = m.group(1), m.group(2) or '<' + m.group(3) + '>', [x.strip() for x in m.group(4).split(',')]
-            types = [x for x in types if x not in ('0', '0L', 'NULL')]
             line = t.count('\n', 0, m.start()) + 1
             where = f'{f}:{line}'
+            if types[-1] not in ('0', '0L', 'NULL'):
+                # class_addmethod reads its type list (varargs) up to a 0: without it, it reads past the arguments
+                found.append(('ERROR', where, f'{msg}: argument type list {types} does not end with 0'))
+            types = [x for x in types if x not in ('0', '0L', 'NULL')]
             ps = params(defs.get(fn, ''))
             if fn not in defs:
                 if verbose:
@@ -85,6 +88,8 @@ def check(name, files, verbose):
             args = ps[1:]  # after the object pointer
             if msg in CALLED_BY_MAX and types != ['A_CANT'] and msg not in ('dsp',):
                 found.append(('ERROR', where, f'"{msg}" is called by Max with C arguments but registered {types}'))
+            if msg in ('bang', 'int', 'float', 'list', 'anything') and types == ['A_CANT']:
+                found.append(('ERROR', where, f'"{msg}" registered A_CANT: typed calls (typedmess, object_method_typed) do not reach it'))
             if msg == 'dsp':
                 found.append(('info', where, f'32-bit "dsp" ({types}): never called by 64-bit Max'))
                 continue
@@ -104,8 +109,23 @@ def check(name, files, verbose):
                     a = args[i]
                     if t_ in ('A_FLOAT', 'A_DEFFLOAT') and not re.match(r'(double|t_atom_float|TTFloat64)\b', a):
                         found.append(('ERROR', where, f'{msg}: {t_} but parameter is "{a}" (Max passes double)'))
-                    if t_ in ('A_LONG', 'A_DEFLONG') and not re.match(r'(t_atom_long|t_ptr_int|TTInt64|long long|int64_t)\b', a):
+                    if t_ in ('A_LONG', 'A_DEFLONG') and re.match(r'(double|float|t_atom_float|TTFloat\d+)\b', a):
+                        found.append(('ERROR', where, f'{msg}: {t_} but parameter is "{a}" (an integer arrives, not a float)'))
+                    elif t_ in ('A_LONG', 'A_DEFLONG') and not re.match(r'(t_atom_long|t_ptr_int|TTInt64|long long|int64_t)\b', a):
                         found.append(('WARN', where, f'{msg}: {t_} but parameter is "{a}" (Max passes t_atom_long)'))
+    # the new method of class_new(..., A_GIMME, 0) gets (t_symbol*, long argc, t_atom*) as well
+    for f, t in texts.items():
+        for m in re.finditer(r'class_new\s*\(\s*"([^"]+)"\s*,\s*\(method\)\s*(\w+)\s*,[^;]*?\bA_GIMME\b[^;]*\)\s*;', t):
+            ps = params(defs.get(m.group(2), ''))
+            if len(ps) >= 2 and re.match(r'(short|int|unsigned short)\b', ps[1]):
+                line = t.count('\n', 0, m.start()) + 1
+                found.append(('ERROR', f'{f}:{line}', f'new method {m.group(2)} of "{m.group(1)}": A_GIMME but argc is "{ps[1]}" (Max passes long)'))
+    # an audio object that registers only the 32-bit "dsp" is silent in 64-bit Max
+    # (per file: a class defined in one file registers both there; a wrapper in another file does not count)
+    for f, t in texts.items():
+        if re.search(r'class_addmethod\s*\([^;]*"dsp"\s*,', t) and \
+                not re.search(r'class_addmethod\s*\([^;]*"dsp64"\s*,', t):
+            found.append(('ERROR', f, 'registers the 32-bit "dsp" but no "dsp64": no audio in 64-bit Max'))
     return found
 
 

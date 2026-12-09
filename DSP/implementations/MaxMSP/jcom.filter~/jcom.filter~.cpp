@@ -43,7 +43,7 @@ typedef struct _filter	{
 // Prototypes for methods: need a method for each incoming message type
 
 /** New object create method. */
-void*		filter_new(t_symbol *msg, short argc, t_atom *argv);
+void*		filter_new(t_symbol *msg, long argc, t_atom *argv);
 
 /** Free memory etc. when an object is destroyed. */
 void		filter_free(t_filter *x);
@@ -142,7 +142,7 @@ static int jamoma057_main(void)
 /************************************************************************************/
 // Object Creation Method
 
-void* filter_new(t_symbol *msg, short argc, t_atom *argv)
+void* filter_new(t_symbol *msg, long argc, t_atom *argv)
 {
     t_filter	*x;
 	TTValue		sr(sys_getsr());

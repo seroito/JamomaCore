@@ -82,7 +82,7 @@ static int jamoma057_main(void)
 	c = class_new("jcom.return",(method)return_new, (method)return_free, sizeof(t_return), (method)0L, A_GIMME, 0);
 	
 	// Make methods accessible for our class:
-	class_addmethod(c, (method)return_bang,					"bang",			A_CANT, 0L);
+	class_addmethod(c, (method)return_bang,					"bang",			0L); // Jamoma057: was A_CANT, which typed calls (typedmess) do not reach
 	class_addmethod(c, (method)return_int,					"int",			A_DEFLONG,	0L);
 	class_addmethod(c, (method)return_float,				"float",		A_DEFFLOAT,	0L);
  	class_addmethod(c, (method)return_list,					"list",			A_GIMME, 0L);

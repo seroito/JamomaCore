@@ -60,7 +60,7 @@ static int jamoma057_main(void)
 		(method)0L, A_GIMME, 0);		
 
 	// Make methods accessible for our class: 
-	class_addmethod(c, (method)cubic_interpolate_bang,		"bang",		A_CANT,		0);
+	class_addmethod(c, (method)cubic_interpolate_bang,		"bang",		0);		// Jamoma057: was A_CANT, which typed calls (typedmess) do not reach
 	class_addmethod(c, (method)cubic_interpolate_int,		"int",		A_LONG,		0);
  	class_addmethod(c, (method)cubic_interpolate_float, 	"float",	A_FLOAT,	0);
 	class_addmethod(c, (method)cubic_interpolate_assist, 	"assist",	A_CANT,		0);  

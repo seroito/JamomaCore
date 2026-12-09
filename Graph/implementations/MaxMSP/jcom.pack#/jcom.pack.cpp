@@ -60,7 +60,7 @@ static int jamoma057_main(void)
 	c = class_new("jcom.pack#", (method)PackNew, (method)PackFree, sizeof(Pack), (method)0L, A_GIMME, 0);
 	
 	class_addmethod(c, (method)PackInt,				"int",				A_LONG, 0);
-	class_addmethod(c, (method)PackFloat,			"float",			A_LONG, 0);
+	class_addmethod(c, (method)PackFloat,			"float",			A_FLOAT, 0);	// Jamoma057: was A_LONG, so PackFloat(double) read garbage
 	class_addmethod(c, (method)PackList,			"list",				A_GIMME, 0);
 	class_addmethod(c, (method)PackAnything,		"anything",			A_GIMME, 0);
 	class_addmethod(c, (method)PackMessage,			"message",			A_GIMME, 0);

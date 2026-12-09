@@ -74,7 +74,7 @@ static int jamoma057_main(void)
 	c = class_new("jcom.push",(method)push_new, (method)0L, sizeof(t_push), (method)0L, A_GIMME, 0);			
 
 	// Make methods accessible for our class: 
-	class_addmethod(c, (method)push_bang,				"bang",		A_CANT,		0);
+	class_addmethod(c, (method)push_bang,				"bang",		0);		// Jamoma057: was A_CANT, which typed calls (typedmess) do not reach
 	class_addmethod(c, (method)push_force,				"force",	A_GIMME,	0);
 	class_addmethod(c, (method)push_position,			"position",	A_GIMME,	0);
 	class_addmethod(c, (method)push_clear,				"clear",	0);

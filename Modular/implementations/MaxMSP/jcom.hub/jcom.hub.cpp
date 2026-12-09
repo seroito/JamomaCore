@@ -125,8 +125,8 @@ static int jamoma057_main(void)
 	class_addmethod(c, (method)hub_paramvalues_get,		"parameter_values:/dump",	0L);
 	class_addmethod(c, (method)hub_paramvalues_get,		"/parameter_values:/dump",	0L);
 
-	class_addmethod(c, (method)hub_algorithmtype_get,	"algorithm_type:/get",		A_CANT);
-	class_addmethod(c, (method)hub_algorithmtype_get,	"/algorithm_type:/get",		A_CANT);
+	class_addmethod(c, (method)hub_algorithmtype_get,	"algorithm_type:/get",		A_CANT, 0);	// Jamoma057: the type list needs its 0 end
+	class_addmethod(c, (method)hub_algorithmtype_get,	"/algorithm_type:/get",		A_CANT, 0);
 	
 	class_addmethod(c, (method)hub_paramnames_linklist,		"fetchParameterNamesInLinklist",	A_CANT, 0); // used by the ui ref menu
 	class_addmethod(c, (method)hub_messagenames_linklist,	"fetchMessageNamesInLinklist",		A_CANT, 0); // used by the ui ref menu

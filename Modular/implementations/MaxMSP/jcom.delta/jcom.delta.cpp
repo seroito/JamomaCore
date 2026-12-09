@@ -130,7 +130,7 @@ static int jamoma057_main(void)
 	c = class_new("jcom.delta",(method)delta_new, (method)0L, sizeof(t_delta), (method)0L, 0L, 0);			
 
 	// Make methods accessible for our class: 
-	class_addmethod(c, (method)delta_bang,				"bang",		A_CANT,		0);
+	class_addmethod(c, (method)delta_bang,				"bang",		0);		// Jamoma057: was A_CANT, which typed calls (typedmess) do not reach
 	class_addmethod(c, (method)delta_int,				"int",		A_LONG,		0);
  	class_addmethod(c, (method)delta_float, 			"float",	A_FLOAT,	0);		
 	class_addmethod(c, (method)delta_assist, 			"assist",	A_CANT,		0); 

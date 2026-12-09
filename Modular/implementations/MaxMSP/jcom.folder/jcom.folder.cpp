@@ -21,7 +21,7 @@ typedef struct _folder {
 } t_folder;
 
 // Prototypes
-void	 *folder_new(t_symbol *msg, short argc, t_atom *argv);
+void	 *folder_new(t_symbol *msg, long argc, t_atom *argv);
 void	folder_assist(t_folder *x, void *b, long msg, long arg, char *dst);
 void	folder_makedir(t_folder *x, t_symbol *path);
 void	folder_copy(t_folder *x, t_symbol *srcpath, t_symbol *dstpath);
@@ -60,7 +60,7 @@ static int jamoma057_main(void)
 /************************************************************************************/
 // Object Creation Method
 
-void *folder_new(t_symbol *msg, short argc, t_atom *argv)
+void *folder_new(t_symbol *msg, long argc, t_atom *argv)
 {
 	t_folder *x;
 		
