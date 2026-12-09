@@ -685,7 +685,12 @@ void hub_preset_default(t_hub *x, t_symbol*, long, t_atom*)
 	
 	atom_setlong(&a, 1);
 
-	err = hub_preset_doread(x, gensym(default_file_name));
+	// "Untitled" is the hub of an unsaved patcher (help patches, new patchers): it cannot have a default
+	// preset file, so do not look for Untitled.xml (it printed "preset file not found" every time).
+	if (x->attr_name == gensym("Untitled"))
+		err = MAX_ERR_GENERIC;
+	else
+		err = hub_preset_doread(x, gensym(default_file_name));
 	if (!err) {
 		hub_preset_recall(x, _sym_nothing, 1, &a);
 		
