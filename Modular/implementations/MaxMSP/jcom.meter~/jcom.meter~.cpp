@@ -200,9 +200,11 @@ void *meter_new(t_symbol *s, long argc, t_atom *argv)
 	x->obj.z_box.b_firstin = (t_object*)x;
 	dsp_setupjbox((t_pxjbox *)x, 1);
 	x->clock = clock_new(x, (method)meter_clock);
-	meterEffectOrientation(x);
 	x->outlet = outlet_new(x, 0); //adding a outlet 		
 	attr_dictionary_process(x,d);
+	// Jamoma057: after the saved attributes (orientation), not before; builds the gradient too
+	x->effectOrientation = -1;
+	meterEffectOrientation(x);
 	jbox_ready((t_jbox *)x);
 	return x;
 }
@@ -212,7 +214,8 @@ void meter_free(t_meter *x)
 {	
 	// Jamoma057: notify_free() (Max 4) no longer exists; jbox_free() below does it
 	dsp_freejbox((t_pxjbox *)x);
-	jgraphics_surface_destroy(x->gradientSurface);
+	if (x->gradientSurface)		// Jamoma057: may never have been made
+		jgraphics_surface_destroy(x->gradientSurface);
 	object_free((t_object *)x->clock);
 	jbox_free((t_jbox *)x);
 }
@@ -406,8 +409,10 @@ void meterEffectOrientation(t_meter* x) {
 		default :
 			break;
 	}
-	if (x->effectOrientation != lastEffectOrientation)
+	if (x->effectOrientation != lastEffectOrientation) {
+		meterCacheSurface(x);	// Jamoma057: the gradient runs along the orientation, make it again
 		jbox_redraw((t_jbox*)x);
+	}
 }
 
 
@@ -430,10 +435,18 @@ void meterCacheSurface(t_meter* x)
 		x->gradientRect.height = box->b_patching_rect.height * 0.96;
 	}
 
+	// Jamoma057: at least one pixel each way (0.96 of a 1-pixel box would be 0)
+	if (x->gradientRect.width < 1)
+		x->gradientRect.width = 1;
+	if (x->gradientRect.height < 1)
+		x->gradientRect.height = 1;
+
 	if (x->gradientSurface)
 		jgraphics_surface_destroy(x->gradientSurface);
 	
-	x->gradientSurface = jgraphics_image_surface_create(JGRAPHICS_FORMAT_ARGB32, x->gradientRect.width, x->gradientRect.height);
+	x->gradientSurface = jgraphics_image_surface_create(JGRAPHICS_FORMAT_ARGB32, (long)x->gradientRect.width, (long)x->gradientRect.height);
+	if (!x->gradientSurface)
+		return;
 	
 	color.red = 0.0;
 	color.green = 1.0;
@@ -459,6 +472,10 @@ void meterCacheSurface(t_meter* x)
 
 void meter_paint(t_meter *x, t_object *view)
 {
+	if (!x->gradientSurface)	// Jamoma057: Max may paint before it called oksize
+		meterCacheSurface(x);
+	if (!x->gradientSurface)
+		return;
 	if (x->effectOrientation)
 		meter_dopaint_horizontal(x,view);
 	else
