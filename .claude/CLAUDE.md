@@ -17,7 +17,7 @@ modules they load (filter~, degrade~, multidelay~, cueManager, sur.*), the old G
 evidence, Max 9 package lessons, the blocker, the proposed plan). Earlier: `notes/jamoma-0.5.7-research.md`
 and `notes/jcom-inventory.md` in the suite fork.
 
-## State (2026-12-09)
+## State (2026-12-10)
 
 - Plan approved (research.md section 7); progress log in research.md section 8.
 - Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
@@ -39,9 +39,11 @@ and `notes/jcom-inventory.md` in the suite fork.
   receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
   built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
   jcom.plug.* (Mac-only). User test 2 done (2026-12-09): crash in jcom.return fixed and the other findings
-  (first-test-windows.md History, research.md §8); next: user test 3 with the package of CI run 48425135694
-  (`95c71a520`, in build/ci-package/Jamoma057; steps in first-test-windows.md History). Open decisions for the user: the suite's package layout (its module folders are not on Max's
-  search path), where the recorder help writes.
+  (first-test-windows.md History, research.md §8); user test 3 running (steps in first-test-windows.md History;
+  5c ok), latest checked package: CI run 48432836458 (`3324e1843`, in build/ci-package/Jamoma057; adds the
+  send~/receive~ help menu fix). Decided (user): the suite is installed as the package built by its
+  `scripts/make_package.py`; the recorder help writes to the OS shared folder plus a save dialog. Optional,
+  ask the user: styles/ and interfaces/ obj-qlookup.json in the package.
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
@@ -87,8 +89,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   with pip `minidump`), `port-tools/check_alloc_pairs.py DIR...` (memory freed by another allocator),
   `port-tools/check_media_refs.py DIR MAX_RESOURCES` (media named by path or missing in Max 9; rule: Max 9
   media by file name only), `port-tools/max_file_index.py MAXDB --paths/--file` (Max's search path).
-  `port-tools/check_patcher_structure.py` (JSON, ids, cords inside their patcher; after editing patchers as
-  text). In CI (Linux job): check_alloc_pairs, check_patcher_structure, check_media_refs --paths-only, each
+  `port-tools/check_patcher_structure.py` (JSON, ids, cords inside their patcher, umenu item number into
+  "prepend target"; after editing patchers as text). In CI (Linux job): check_alloc_pairs, check_patcher_structure, check_media_refs --paths-only, each
   with its list of checked exceptions in `port-tools/known/*.known`. **Rule: every solved problem becomes a
   check here** (user, 2026-12-09).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,

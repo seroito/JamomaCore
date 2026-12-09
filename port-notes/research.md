@@ -387,3 +387,11 @@ Use these before building tools of our own.
   snprintf, jcom.return bang, jcom.parameter array clip, TTNodeDirectory depth limit, jcom.filter~ argc.
   Local: build, format check, warning audit (0 left), check_methods (0 errors), class_closure, ctest 4/4.
   Max test of the new externals pending (first-test-windows.md step 5d).
+- **2026-12-10, user test 3 begun**: 5c ok (jcom.meter~ orientation, jcom.textslider reset). The user asked about
+  the empty "prepend target" menu of the jcom.send~/receive~ help: in test 2 no module was open (bang lists the
+  modules in `hash_modules`; fixed for test 3 by the help's /degrade~ module); also the umenu's left outlet (item
+  number) went into "prepend target" (`3fdfa8bfc`). New check in check_patcher_structure.py (`3324e1843`). The
+  open decisions of test 2 were decided by the user: suite package built by the suite fork's
+  `scripts/make_package.py`; recorder help writes to the OS shared folder plus a save dialog. CI run 48432836458
+  green; its package (only these two help files differ from the test 3 package, plus rebuilt binaries) is in
+  build/ci-package/Jamoma057.

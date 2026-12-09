@@ -51,6 +51,9 @@ installation or the `Packages` folder.
   was open (fixed for test 3 by the /degrade~ module in the help). Found then: the umenu's left outlet (item
   number) went into "prepend target", so a choice sent "target 0"; now the middle outlet (3fdfa8bfc), and
   check_patcher_structure.py flags it (3324e1843). Not in the test 3 package: needs the next CI package.
+  Next CI package: run 48432836458 (`3324e1843`), green, checked (same results as above; differs from the
+  test 3 package only in these two help files and the rebuilt binaries), in build/ci-package/Jamoma057. The
+  user may continue test 3 with either; with the new one, step 4 also: choosing /degrade~ in the menu works.
 
 ## Steps
 
