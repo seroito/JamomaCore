@@ -74,17 +74,17 @@ void Moveable::flag(bool changed)
 
 bool Moveable::checkWidth(double newWidth)
 {
-    return ((newWidth * 0.5) >= abs(xPos_()));
+    return ((newWidth * 0.5) >= fabs(xPos_()));
 }
 
 bool Moveable::checkDepth(double newDepth)
 {
-    return ((newDepth * 0.5) >= abs(yPos_()));
+    return ((newDepth * 0.5) >= fabs(yPos_()));
 }
 
 bool Moveable::checkHeight(double newHeight)
 {
-    return ((newHeight * 0.5) >= abs(zPos_()));
+    return ((newHeight * 0.5) >= fabs(zPos_()));
 }
 
 // vim:sw=4:et:cindent:

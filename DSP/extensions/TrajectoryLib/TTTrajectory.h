@@ -152,12 +152,12 @@ public:
 		TTErr		err = kTTErrNone;
 		
 		if (mMode == TT("ramp")){
-			if (ttDataTypeInfo[arguments.getType(0)]->isNumerical and ttDataTypeInfo[arguments.getType(1)]->isNumerical) {
+			if (ttDataTypeInfo[arguments.getType(0)]->isNumerical && ttDataTypeInfo[arguments.getType(1)]->isNumerical) {
 				n = arguments.getSize();
 				switch(n)
 				{
 					case 4:
-						if (ttDataTypeInfo[arguments.getType(2)]->isNumerical and ttDataTypeInfo[arguments.getType(3)]->isNumerical == false){
+						if (ttDataTypeInfo[arguments.getType(2)]->isNumerical && ttDataTypeInfo[arguments.getType(3)]->isNumerical == false){
 							arguments.get(3, attrType);
 							setType(attrType);
 							arguments.get(0, x); x = x * 2.0;  // scaling						
