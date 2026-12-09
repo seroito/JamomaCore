@@ -136,7 +136,7 @@ void remote_assist(t_remote *x, void *b, long msg, long arg, char *dst)
 void remote_subscribe(t_remote *x)
 {
 	if (x->callback)
-		x->callback(x->callbackArg, jps_subscribe, 0, NULL);
+		((t_jcom_valuecallback)x->callback)(x->callbackArg, jps_subscribe, 0, NULL);
 }
 
 
@@ -145,7 +145,7 @@ void remote_dispatched(t_remote *x, t_symbol *msg, long argc, t_atom *argv)
 {
 	outlet_anything(x->outlet, atom_getsym(argv), argc-1, argv+1);
 	if (x->callback)
-		x->callback(x->callbackArg, x->common.attr_name, argc, argv);
+		((t_jcom_valuecallback)x->callback)(x->callbackArg, x->common.attr_name, argc, argv);
 }
 
 
@@ -154,14 +154,14 @@ void remote_jit_matrix(t_remote *x, t_symbol *msg, long argc, t_atom *argv)
 {
 	outlet_anything(x->outlet, msg, argc, argv);
 	if (x->callback)
-		x->callback(x->callbackArg, msg, argc, argv);
+		((t_jcom_valuecallback)x->callback)(x->callbackArg, msg, argc, argv);
 }
 
 void remote_jit_gl_texture(t_remote *x, t_symbol *msg, long argc, t_atom *argv)
 {
 	outlet_anything(x->outlet, msg, argc, argv);
 	if (x->callback)
-		x->callback(x->callbackArg, msg, argc, argv);
+		((t_jcom_valuecallback)x->callback)(x->callbackArg, msg, argc, argv);
 }
 
 

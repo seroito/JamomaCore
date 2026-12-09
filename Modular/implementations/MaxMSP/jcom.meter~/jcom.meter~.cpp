@@ -210,7 +210,7 @@ void *meter_new(t_symbol *s, long argc, t_atom *argv)
 
 void meter_free(t_meter *x)
 {	
-	notify_free((t_object *)x);
+	// Jamoma057: notify_free() (Max 4) no longer exists; jbox_free() below does it
 	dsp_freejbox((t_pxjbox *)x);
 	jgraphics_surface_destroy(x->gradientSurface);
 	object_free((t_object *)x->clock);

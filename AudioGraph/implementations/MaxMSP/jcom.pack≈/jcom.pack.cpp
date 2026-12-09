@@ -144,7 +144,7 @@ TTErr PackReset(PackPtr self, long vectorSize)
 
 TTErr PackSetup(PackPtr self)
 {
-	Atom a[2];
+	t_atom a[2];
 	
 	atom_setobj(a+0, ObjectPtr(self->audioGraphObject));
 	atom_setlong(a+1, 0);

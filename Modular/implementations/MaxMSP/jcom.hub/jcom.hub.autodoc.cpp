@@ -49,10 +49,10 @@ void hub_autodoc(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 
 void hub_doautodocTex(t_hub *x, t_symbol *userpath)
 {
-	long 			type = 'TEXT';				// four-char code for Mac file type
+	t_fourcc		type = 'TEXT';				// four-char code for Mac file type	// Jamoma057: t_fourcc (32 bit) as the file functions expect; long is 64 bit on macOS/Linux
 	char 			filename[MAX_FILENAME_CHARS];				// for storing the name of the file locally
 	short 			path, err;					// pathID#, error number
-	long			outtype;					// the file type that is actually true
+	t_fourcc		outtype;					// the file type that is actually true
 	t_filehandle	file_handle;				// a reference to our file (for opening it, closing it, etc.)
 	long			myEof = 0;
 	char 			tempstring[1024];
@@ -259,10 +259,10 @@ void hub_doautodocTex(t_hub *x, t_symbol *userpath)
 
 void hub_doautodocHtml(t_hub *x, t_symbol *userpath)
 {
-	long 			type = 'TEXT';				// four-char code for Mac file type
+	t_fourcc		type = 'TEXT';				// four-char code for Mac file type	// Jamoma057: t_fourcc (32 bit) as the file functions expect; long is 64 bit on macOS/Linux
 	char 			filename[MAX_FILENAME_CHARS];				// for storing the name of the file locally
 	short 			path, err;					// pathID#, error number
-	long			outtype;					// the file type that is actually true
+	t_fourcc		outtype;					// the file type that is actually true
 	t_filehandle	file_handle;				// a reference to our file (for opening it, closing it, etc.)
 	long			myEof = 0;
 	char 			tempstring[1024];

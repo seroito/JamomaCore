@@ -293,7 +293,7 @@ void *textslider_new(t_symbol *s, long argc, t_atom *argv)
 
 void textslider_free(t_textslider *x)
 {	
-	notify_free((t_object *)x);
+	// Jamoma057: notify_free() (Max 4) no longer exists; jbox_free() below does it
 	jbox_free((t_jbox *)x);
 }
 

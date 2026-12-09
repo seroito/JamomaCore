@@ -212,9 +212,9 @@ void *param_new(SymbolPtr s, AtomCount argc, AtomPtr argv)
 		x->rampParameterNames = new TTHash;
 
 		// TODO: we shouldn't really allocate this much memory unless we actually need it...
-		x->atom_list		= new Atom[JAMOMA_LISTSIZE];
-		x->atom_listTemp	= new Atom[JAMOMA_LISTSIZE];
-		x->atom_listDefault = new Atom[JAMOMA_LISTSIZE];
+		x->atom_list		= new t_atom[JAMOMA_LISTSIZE];
+		x->atom_listTemp	= new t_atom[JAMOMA_LISTSIZE];
+		x->atom_listDefault = new t_atom[JAMOMA_LISTSIZE];
 		
 		TTObjectInstantiate(TT("dataspace"), &x->dataspace_override2unit, kTTValNONE);
 		TTObjectInstantiate(TT("dataspace"), &x->dataspace_unit2override, kTTValNONE);
@@ -268,7 +268,7 @@ void *param_new(SymbolPtr s, AtomCount argc, AtomPtr argv)
 		// If no type was specified by the user we call the accessor here
 		// This is important because memory is configured - not just setting a default!
         if (x->common.attr_type == NULL) {
-			Atom a;
+			t_atom a;
 			atom_setsym(&a, jps_generic);
 			object_attr_setvalueof(x, jps_type, 1, &a);
 		}
@@ -306,7 +306,7 @@ void param_free(t_param *x)
 MaxErr param_setvalueof(t_param *x, AtomCount argc, AtomPtr argv)
 {
 	if (argc && argv) {
-		sysmem_copyptr(argv, &x->atom_list[0], sizeof(Atom) * argc);
+		sysmem_copyptr(argv, &x->atom_list[0], sizeof(t_atom) * argc);
 		x->list_size = argc;
 		x->param_output(x);
 	}	
@@ -322,13 +322,13 @@ MaxErr param_getvalueof(t_param *x, long *argc, AtomPtr *argv)
 		} 
 		else { 
 			if (x->list_size > 1)
-				*argv = (AtomPtr )getbytes(sizeof(Atom) * x->list_size);
+				*argv = (AtomPtr )getbytes(sizeof(t_atom) * x->list_size);
 			else
-				*argv = (AtomPtr )getbytes(sizeof(Atom));
+				*argv = (AtomPtr )getbytes(sizeof(t_atom));
 		}
 		
 		*argc = x->list_size > 1 ? x->list_size : 1;
-		sysmem_copyptr(&x->atom_list[0], *argv, sizeof(Atom) * (*argc));
+		sysmem_copyptr(&x->atom_list[0], *argv, sizeof(t_atom) * (*argc));
 	}
 	return MAX_ERR_NONE;
 }
@@ -345,7 +345,7 @@ MaxErr param_getvalueof(t_param *x, long *argc, AtomPtr *argv)
 // resets to default value
 void param_reset(t_param *x)
 {
-	Atom a[2];
+	t_atom a[2];
 	
 	/* We are using @description to set @annotation of the GUI object which is connected to the leftmost outlet
 	 The reason why we do it here, is that the parameter will be reset by the hub when the module is initialising.
@@ -360,7 +360,7 @@ void param_reset(t_param *x)
 	
 	
 	if (x->listDefault_size) {						// copy the default values to the current value
-		sysmem_copyptr(x->atom_listDefault, x->atom_list, sizeof(Atom) * x->listDefault_size);
+		sysmem_copyptr(x->atom_listDefault, x->atom_list, sizeof(t_atom) * x->listDefault_size);
 		x->list_size = x->listDefault_size;
 		param_bang(x);
 	}
@@ -430,7 +430,7 @@ bool param_handleProperty(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr arg
 			numValues = parameterValue.getSize();
 			
 			if (numValues) {
-				a = (AtomPtr )sysmem_newptr(sizeof(Atom) * (numValues+1));
+				a = (AtomPtr )sysmem_newptr(sizeof(t_atom) * (numValues+1));
 				// First list item is name of parameter
 				atom_setsym(a, msg);
 				// Next the whole shebang is copied
@@ -489,7 +489,7 @@ bool param_handleProperty(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr arg
 			numValues = parameterValue.getSize();
 			
 			if (numValues) {
-				a = (AtomPtr )sysmem_newptr(sizeof(Atom) * (numValues+1));
+				a = (AtomPtr )sysmem_newptr(sizeof(t_atom) * (numValues+1));
 				// First list item is name of parameter
 				atom_setsym(a, gensym(parameterName));
 				// Next the whole shebang is copied
@@ -660,7 +660,7 @@ MaxErr param_attr_getramp(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setsym(*argv, x->attr_ramp);
 	return MAX_ERR_NONE;
 }
@@ -706,7 +706,7 @@ MaxErr param_attr_getrampfunction(t_param *x, void *attr, long *argc, AtomPtr *a
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setsym(*argv, x->attr_rampfunction);
 	return MAX_ERR_NONE;
 }
@@ -716,7 +716,7 @@ MaxErr param_attr_gettype(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setsym(*argv, x->common.attr_type);
 	return MAX_ERR_NONE;
 }
@@ -726,7 +726,7 @@ MaxErr param_attr_getfreeze(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setlong(*argv, x->attr_ui_freeze);
 	return MAX_ERR_NONE;
 }
@@ -744,7 +744,7 @@ MaxErr param_attr_getstepsize(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setfloat(*argv, x->attr_stepsize);
 	return MAX_ERR_NONE;
 }
@@ -761,7 +761,7 @@ MaxErr param_attr_getmixweight(t_param *x, void *attr, long *argc, AtomPtr *argv
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setfloat(*argv, x->attr_mixweight);
 	return MAX_ERR_NONE;
 }
@@ -777,7 +777,7 @@ MaxErr param_attr_getpriority(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setlong(*argv, x->attr_priority);
 	return MAX_ERR_NONE;
 }
@@ -795,7 +795,7 @@ MaxErr param_attr_getreadonly(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setlong(*argv, x->attr_readonly);
 	return MAX_ERR_NONE;
 }
@@ -812,8 +812,8 @@ MaxErr param_attr_getvalue(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = x->list_size;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom) * x->list_size);
-	sysmem_copyptr(x->atom_list, *argv, sizeof(Atom) * x->list_size);
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom) * x->list_size);
+	sysmem_copyptr(x->atom_list, *argv, sizeof(t_atom) * x->list_size);
 	return MAX_ERR_NONE;
 }
 
@@ -832,15 +832,15 @@ MaxErr param_attr_getdefault(t_param *x, void *attr, long *argc, AtomPtr *argv)
 {
 	*argc = x->listDefault_size;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom) * x->listDefault_size);
-	sysmem_copyptr(x->atom_listDefault, *argv, sizeof(Atom) * x->listDefault_size);
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom) * x->listDefault_size);
+	sysmem_copyptr(x->atom_listDefault, *argv, sizeof(t_atom) * x->listDefault_size);
 	return MAX_ERR_NONE;
 }
 
 MaxErr param_attr_setdefault(t_param *x, void *attr, AtomCount argc, AtomPtr argv)
 {
 	x->listDefault_size = argc;
-	sysmem_copyptr(argv, x->atom_listDefault, argc * sizeof(Atom));
+	sysmem_copyptr(argv, x->atom_listDefault, argc * sizeof(t_atom));
 	return MAX_ERR_NONE;
 }
 
@@ -849,7 +849,7 @@ MaxErr param_attr_getdataspace(t_param *x, void *attr, long *argc, AtomPtr *argv
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setsym(*argv, x->attr_dataspace);
 	return MAX_ERR_NONE;
 }
@@ -895,7 +895,7 @@ MaxErr param_attr_getactiveunit(t_param *x, void *attr, long *argc, AtomPtr *arg
 {
 	*argc = 1;
 	if (!(*argv)) // otherwise use memory passed in
-		*argv = (AtomPtr )sysmem_newptr(sizeof(Atom));
+		*argv = (AtomPtr )sysmem_newptr(sizeof(t_atom));
 	atom_setsym(*argv, x->attr_unit);
 	return MAX_ERR_NONE;
 }
@@ -1213,7 +1213,7 @@ void param_output_integerArray(void *z)
 void param_output_none(void *z)
 {
 	t_param *x = (t_param *)z;
-	Atom output[1];
+	t_atom output[1];
 	AtomPtr out = (AtomPtr )(&output);
 	
 	x->isSending = YES;
@@ -1227,7 +1227,7 @@ void param_output_none(void *z)
 		
 		// send to the object in which this parameter is embedded
 		if (x->callback)
-			x->callback(x->callbackArg, x->common.attr_name, x->list_size, x->atom_list);
+			((t_jcom_valuecallback)x->callback)(x->callbackArg, x->common.attr_name, x->list_size, x->atom_list);
 		
 		atom_setsym(out, x->common.attr_name);
 		object_method_typed(x->common.hub, jps_feedback, 1, out, NULL);
@@ -1281,7 +1281,7 @@ void param_receive_callback(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr a
 void param_dump(t_param *x)
 {
 	char		s[256];
-	Atom		a[4];
+	t_atom		a[4];
 	AtomCount	ac;
 	AtomPtr		av;
 	
@@ -1347,18 +1347,18 @@ void param_dump(t_param *x)
 		
 		snprintf(s, 256, "%s:/value", x->common.attr_name->s_name);
 		ac = x->list_size + 1;
-		av = (AtomPtr)malloc(sizeof(Atom) * ac);
+		av = (AtomPtr)malloc(sizeof(t_atom) * ac);
 		atom_setsym(av+0, gensym(s));
-		memcpy(av+1, x->atom_list, sizeof(Atom) * x->list_size);
+		memcpy(av+1, x->atom_list, sizeof(t_atom) * x->list_size);
 		object_method_typed(x->common.hub, jps_feedback, ac, av, NULL);
 		if (ac && av)
 			free(av);
 		
 		snprintf(s, 256, "%s:/value/default", x->common.attr_name->s_name);
 		ac = x->listDefault_size + 1;
-		av = (AtomPtr)malloc(sizeof(Atom) * ac);
+		av = (AtomPtr)malloc(sizeof(t_atom) * ac);
 		atom_setsym(av+0, gensym(s));
-		memcpy(av+1, x->atom_listDefault, sizeof(Atom) * x->listDefault_size);
+		memcpy(av+1, x->atom_listDefault, sizeof(t_atom) * x->listDefault_size);
 		object_method_typed(x->common.hub, jps_feedback, ac, av, NULL);
 		if (ac && av)
 			free(av); //FIXME: do we have a memory leak if there is no default value defined?		
@@ -1387,7 +1387,7 @@ void param_dump(t_param *x)
 void param_bang(t_param *x)
 {
 #ifdef JMOD_MESSAGE
-	Atom	a;
+	t_atom	a;
 	
 	atom_setsym(&a, gensym(""));
 	outlet_int(x->outlets[k_outlet_direct], x->attr_value.a_w.w_long);
@@ -1403,7 +1403,7 @@ void param_bang(t_param *x)
 	
 #endif
 	if (x->callback)
-		x->callback(x, x->common.attr_name, x->list_size, x->atom_list);
+		((t_jcom_valuecallback)x->callback)(x, x->common.attr_name, x->list_size, x->atom_list);
 }
 
 // INC & DEC
@@ -1411,7 +1411,7 @@ void param_inc(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr argv)
 {
 	float	stepmult = 1.0;
 	long	ramptime = 0;		// ms
-	Atom	a[3];				// value, 'ramp', value
+	t_atom	a[3];				// value, 'ramp', value
 	short	a_len = 1;
 	
 	// Check for Arguments...
@@ -1477,7 +1477,7 @@ void param_dec(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr argv)
 {
 	float	stepmult = 1.0;
 	long	ramptime = 0;		// ms
-	Atom	a[3];				// value, 'ramp', value
+	t_atom	a[3];				// value, 'ramp', value
 	short	a_len = 1;
 
 	// Check for Arguments...
@@ -1804,9 +1804,9 @@ void param_anything(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr argv)
 	}
 
 	ac = argc+1;
-	av = (AtomPtr)malloc(sizeof(Atom) * ac);
+	av = (AtomPtr)malloc(sizeof(t_atom) * ac);
 	atom_setsym(av, msg);
-	memcpy(av+1, argv, sizeof(Atom) * argc);
+	memcpy(av+1, argv, sizeof(t_atom) * argc);
 	param_list(x, _sym_list, ac, av);
 	free(av);
 }
@@ -1831,7 +1831,7 @@ void param_ui_queuefn(t_param *x)
 void param_makereceive(void* z)
 {
 	t_param*	x = (t_param*)z;
-	Atom		a;
+	t_atom		a;
 	char		osc[512];
 	SymbolPtr	module_name = object_attr_getsym(x->common.hub, _sym_name);
 	
@@ -1886,7 +1886,7 @@ void param_dispatched(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr argv)
 // Send feedback to the hub
 void param_send_feedback(t_param *x)
 {
-	Atom output[JAMOMA_LISTSIZE + 1];
+	t_atom output[JAMOMA_LISTSIZE + 1];
 	AtomPtr out = (AtomPtr )(&output);
 	
 	// send to our ui outlet
@@ -1895,7 +1895,7 @@ void param_send_feedback(t_param *x)
 	
 	// send to the object in which this parameter is embedded
 	if (x->callback)
-		x->callback(x->callbackArg, x->common.attr_name, x->list_size, x->atom_list);
+		((t_jcom_valuecallback)x->callback)(x->callbackArg, x->common.attr_name, x->list_size, x->atom_list);
 	
 	// call on the hub to pass our data onward
 	if (x->common.hub != NULL) {
@@ -1903,7 +1903,7 @@ void param_send_feedback(t_param *x)
 		jcom_core_atom_copy(out+1, &x->attr_value);
 		// copy any remaining atoms
 		if (x->list_size > 1) 
-			sysmem_copyptr(&x->atom_list[1], out + 2, sizeof(Atom) * (x->list_size - 1));
+			sysmem_copyptr(&x->atom_list[1], out + 2, sizeof(t_atom) * (x->list_size - 1));
 		object_method_typed(x->common.hub, jps_feedback, x->list_size + 1, out, NULL);
 	}
 	// notify listeners (pattr or jcom.paramui) that we have modified data
@@ -2044,7 +2044,7 @@ void param_convert_units(t_param* x,AtomCount argc, AtomPtr argv, long* rc, Atom
 	if ((x->attr_dataspace != _sym_none) && (x->isOverriding)) {
 		TTValue	vInput, vOutput;
 		
-		*rv = (AtomPtr)sysmem_newptr(sizeof(Atom) * argc);
+		*rv = (AtomPtr)sysmem_newptr(sizeof(t_atom) * argc);
 		
 		TTValueFromAtoms(vInput, argc, argv);
 		x->dataspace_override2unit->sendMessage(TT("convert"), vInput, vOutput);
@@ -2066,7 +2066,7 @@ void param_inverseConvert_units(t_param* x,AtomCount argc, AtomPtr argv, long* r
 	if ((x->attr_dataspace != _sym_none) && (x->isOverriding)) {
 		TTValue	vInput, vOutput;
 		
-		*rv = (AtomPtr)sysmem_newptr(sizeof(Atom) * argc);
+		*rv = (AtomPtr)sysmem_newptr(sizeof(t_atom) * argc);
 		
 		TTValueFromAtoms(vInput, argc, argv);
 		x->dataspace_unit2override->sendMessage(TT("convert"), vInput, vOutput);

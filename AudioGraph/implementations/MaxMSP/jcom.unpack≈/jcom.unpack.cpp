@@ -242,7 +242,7 @@ void UnpackIterateResetCallback(UnpackPtr self, ObjectPtr obj)
 	method audioResetMethod = zgetfn(obj, gensym("audio.reset"));
 	
 	if (audioResetMethod)
-		err = (MaxErr)audioResetMethod(obj, self->vectorSize);
+		err = (MaxErr)((TTErr (*)(ObjectPtr, long))audioResetMethod)(obj, self->vectorSize);	// Jamoma057: typed call (Apple Silicon)
 }
 
 

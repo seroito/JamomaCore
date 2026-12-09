@@ -631,7 +631,7 @@ void cuemng_doload(t_cuemng *x, t_symbol *msg, long argc, t_atom *argv)
 {
 	t_filehandle	fhd;
 	char			**texthd;
-    long			filetype = 'TEXT', outtype;
+    t_fourcc		filetype = 'TEXT', outtype;	// Jamoma057: t_fourcc (32 bit) as the file functions expect; long is 64 bit on macOS/Linux
 	char			filename[MAX_FILENAME_CHARS];		// for storing the name of the file locally
 	char 			fullpath[MAX_PATH_CHARS];			// for storing the absolute path of the file
 	char 			path[MAX_PATH_CHARS];				// to split the fullpath : path + filename
@@ -715,11 +715,11 @@ void cuemng_save(t_cuemng *x)
 
 void cuemng_dosave(t_cuemng *x, t_symbol *msg, long argc, t_atom *argv)
 {
-	long 			type = 'TEXT';					// four-char code for Mac file type
+	t_fourcc		type = 'TEXT';					// four-char code for Mac file type	// Jamoma057: t_fourcc (32 bit) as the file functions expect; long is 64 bit on macOS/Linux
 	char 			filename[MAX_FILENAME_CHARS];	// for storing the name of the file locally
 	char 			fullpath[MAX_PATH_CHARS];		// for storing the absolute path of the file
 	short 			err;							// error number
-	long			outtype;						// the file type that is actually true
+	t_fourcc		outtype;						// the file type that is actually true
 
 	// GET THE PATH
 	// check the args to see if there is a user_path
@@ -1262,7 +1262,7 @@ void cuemng_insert(t_cuemng *x, t_symbol* s, long argc, t_atom *argv)
 {
 	long index, exist, result;
 	t_symbol *s_index;
-	char *text;
+	const char *text;	// Jamoma057: jdialog_showtext returns const char*
 	char buf[512];
 	t_cue *c;
 	void *c_found;
@@ -1335,7 +1335,7 @@ void cuemng_append(t_cuemng *x, t_symbol* s, long argc, t_atom *argv)
 {
 	long index, exist, result;
 	t_symbol *s_index;
-	char *text;
+	const char *text;	// Jamoma057: jdialog_showtext returns const char*
 	char buf[512];
 	t_cue *c;
 	void *c_found;
@@ -2608,7 +2608,7 @@ void cuemng_write_float(t_cuemng *x, float src)
 void cuemng_write_buffer(t_cuemng *x)
 {
 	short	err = 0;
-	long	len = 0;
+	t_ptr_size	len = 0;	// Jamoma057: sysfile_write takes t_ptr_size* (64 bit)
 
 	// if we are writing into a text file
 	if (x->wtof) {

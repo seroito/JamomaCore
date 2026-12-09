@@ -277,4 +277,8 @@ void jcom_core_unsubscribe(t_object *hub, void *object);
 
 
 
+// Jamoma057: the callbacks jcom.parameter/jcom.remote call (jcom.ui, jcom.hub, ...): the SDK's `method` type
+// takes one argument since the Apple Silicon change, so call through this exact type.
+typedef void (*t_jcom_valuecallback)(void* arg, t_symbol* s, long argc, t_atom* argv);
+
 #endif // #ifndef __JMOD_CORE_H__

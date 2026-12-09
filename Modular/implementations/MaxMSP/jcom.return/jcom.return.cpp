@@ -369,11 +369,11 @@ void return_int(t_return *x, long value)
 	}
 	if (x->common.attr_clipmode != _sym_none) {
 		if (x->common.attr_clipmode == jps_both)
-			TTLimit<TTInt32>(value, (long)x->common.attr_range[0], (long)x->common.attr_range[1]);
+			TTLimit<long>(value, (long)x->common.attr_range[0], (long)x->common.attr_range[1]);
 		else if (x->common.attr_clipmode == jps_low)
-			TTLimitMin<TTInt32>(value, (long)x->common.attr_range[0]);
+			TTLimitMin<long>(value, (long)x->common.attr_range[0]);
 		else if (x->common.attr_clipmode == jps_high)
-			TTLimitMax<TTInt32>(value, (long)x->common.attr_range[1]);
+			TTLimitMax<long>(value, (long)x->common.attr_range[1]);
 		else if (x->common.attr_clipmode == jps_wrap)
 			value = TTInfWrap<TTInt32>(value, x->common.attr_range[0], x->common.attr_range[1]);
 		else if (x->common.attr_clipmode == jps_fold)
@@ -450,7 +450,7 @@ void return_symbol(t_return *x, t_symbol *msg, long argc, t_atom *argv)
 	else 
 		if ((x->common.attr_type == jps_decimalArray) || (x->common.attr_type == jps_integerArray) || (x->common.attr_type == jps_generic)){			
 			int rc = argc+1;
-			AtomPtr rv = (AtomPtr)sysmem_newptr(sizeof(Atom) * rc);
+			AtomPtr rv = (AtomPtr)sysmem_newptr(sizeof(t_atom) * rc);
 			
 			// Concatenate msg and argv to new array:
 			atom_setsym(&rv[0], msg);
