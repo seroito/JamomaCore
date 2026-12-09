@@ -222,8 +222,8 @@ void audiosend_bang(t_audiosend *x)
 }
 
 
-// Jamoma 0.5.7's jcom.in~ does not use the vectors yet (its "remoteaudio" method is empty: "The remote
-// audio from jcom.send~ still needs to be re-implemented"), so this object sends, but nothing is heard.
+// Adds the input to the target module's jcom.in~ (see in_remoteaudio): it is mixed into the module's input,
+// in the same vector or one vector later, depending on the order Max gives the two objects in its DSP chain.
 void audiosend_perform64(t_audiosend *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
 	t_object				*target = x->obj_direct_target;		// read once: the target attribute may change it

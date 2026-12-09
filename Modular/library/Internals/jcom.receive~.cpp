@@ -26,9 +26,10 @@ typedef struct _audioreceive{
 } t_audioreceive;
 
 
-/** The "getAudioForChannel" method of jcom.out~ (A_CANT): sets *vector to the channel's 64-bit vector, or NULL.
+/** The "getAudioForChannel" method of jcom.out~ (A_CANT): sets *vector to the channel's 64-bit output vector
+	and *frames to its length, or NULL and 0.
 	Max 9 (64-bit) port: double vectors, called directly instead of through object_method(). */
-typedef void (*t_getaudio_method)(t_object *x, long channel, double **vector);
+typedef void (*t_getaudio_method)(t_object *x, long channel, double **vector, long *frames);
 
 
 // Prototypes
@@ -209,23 +210,30 @@ void audioreceive_bang(t_audioreceive *x)
 
 
 
-// Jamoma 0.5.7's jcom.out~ does not hand out its vectors yet (its "getAudioForChannel" method is empty),
-// so this object outputs silence. Every outlet is written each vector: Max does not clear signal outlets.
+// Copies the output of the target module's jcom.out~ (after its mix, gain and mute) to the signal outlets.
+// Every outlet is written each vector: silence for channels the module does not have. Max orders the two
+// objects in its DSP chain: if this one runs first, it gets jcom.out~'s last vector (one vector later).
 void audioreceive_perform64(t_audioreceive *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
 	t_object			*target = x->obj_direct_target;		// read once: the target attribute may change it
 	t_getaudio_method	getaudio = (t_getaudio_method)x->getaudio;
 	double				*vector;
+	long				frames;
 	long				channel;
 
 	for (channel = 0; channel < numouts; channel++) {
 		vector = NULL;
+		frames = 0;
 		if (target && getaudio)
-			getaudio(target, channel, &vector);
-		if (vector)
-			memcpy(outs[channel], vector, sizeof(double) * sampleframes);
-		else
-			memset(outs[channel], 0, sizeof(double) * sampleframes);
+			getaudio(target, channel, &vector, &frames);
+		if (!vector || frames < 0)
+			frames = 0;
+		if (frames > sampleframes)
+			frames = sampleframes;
+		if (frames)
+			memcpy(outs[channel], vector, sizeof(double) * frames);
+		if (frames < sampleframes)
+			memset(outs[channel] + frames, 0, sizeof(double) * (sampleframes - frames));
 	}
 }
 

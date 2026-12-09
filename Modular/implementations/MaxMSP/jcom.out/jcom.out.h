@@ -32,7 +32,7 @@ void out_free(t_out *x);
 /** Unsubscribe from jcom.hub */
 void out_release(t_out *x);
 
-void out_getAudioForChannel(t_out *x, long channel, double **vector);
+void out_getAudioForChannel(t_out *x, long channel, double **vector, long *frames);
 
 /** jcom.out~ DSP method */
 void out_dsp(t_out *x, t_signal **sp, short *count);

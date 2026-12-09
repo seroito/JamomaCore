@@ -439,9 +439,19 @@ t_int *out_perform(t_int *w)
 
 
 // Max 9 (64-bit) port: jcom.receive~ calls this directly from its perform64; NULL means "no audio" (silence).
-void out_getAudioForChannel(t_out *x, long channel, double **vector)
+// The vector is the module's output after mix, gain and mute (audioOut), valid until this object's next vector:
+// when jcom.receive~ runs after this jcom.out~ in Max's DSP chain it gets the current vector, otherwise the last one.
+void out_getAudioForChannel(t_out *x, long channel, double **vector, long *frames)
 {
 	*vector = NULL;
+	*frames = 0;
+#ifdef JCOM_OUT_TILDE
+	if (x->audioOut && channel >= 0 && channel < x->numChannels) {
+		*vector = x->audioOut->mSampleVectors[channel];
+		*frames = x->vectorSize;
+	}
+#endif
+	// The 32-bit code of Jamoma 0.5.7, left commented out there:
 //	*vector = x->out_vectors[channel];
 }
 
@@ -591,6 +601,7 @@ void out_dsp64(t_out *x, t_object *dsp64, short *count, double samplerate, long 
 	
 	//audioIn will be set in the perform method
 	x->audioOut->sendMessage(TT("alloc"));
+	x->audioOut->clear();		// Max 9 port: jcom.receive~ may read it before the first vector (alloc does not clear)
 	x->audioTemp->sendMessage(TT("alloc"));
 	//x->zeroSignal->sendMessage(TT("alloc"));
 	//x->zeroSignal->sendMessage(TT("clear"));

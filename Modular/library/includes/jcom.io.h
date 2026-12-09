@@ -36,6 +36,8 @@ typedef struct _in{
 	long			attr_mute;						///< mute flag for the module
 	long			attr_freeze;					///< freeze flag for video modules
 	t_symbol*		attr_algorithm_type;			///< examples: 'patcher', 'poly', 'ttblue' (default is patcher)
+	TTAudioSignal*	audioRemote;					///< Max 9 port: sum of the audio jcom.send~ objects sent since the last vector
+	TTBoolean		remoteWritten;					///< Max 9 port: audioRemote holds audio to mix in
 } t_in;
 
 

@@ -144,6 +144,8 @@ void *in_new(t_symbol *s, long argc, t_atom *argv)
 		
 		TTObjectInstantiate(kTTSym_audiosignal, &x->audioIn, x->numInputs);
 		TTObjectInstantiate(kTTSym_audiosignal, &x->audioOut, x->numInputs);
+		TTObjectInstantiate(kTTSym_audiosignal, &x->audioRemote, x->numInputs);
+		x->remoteWritten = false;
 #else
 		for (i = x->numInputs-1; i >= 1; i--)
 			x->inlet[i] = proxy_new(x, i, 0L);
@@ -174,6 +176,7 @@ void in_free(t_in *x)
 	dsp_free((t_pxobject *)x);			// Always call dsp_free first in this routine
 	TTObjectRelease(&x->audioIn);
 	TTObjectRelease(&x->audioOut);
+	TTObjectRelease(&x->audioRemote);
 #endif
 	jcom_core_subscriber_common_free(&x->common);
 }
@@ -398,11 +401,33 @@ t_int *in_perform(t_int *w)
 }
 
 
-// TODO: We are not guaranteed that this will be called after in_perform, right?
-// If that is so then our mixing is bogus, and perform needs to perform mixing too...
 // Max 9 (64-bit) port: jcom.send~ calls this directly from its perform64 with double vectors and the vector size.
+// The audio is summed into audioRemote; in_perform64 mixes the sum into the module's input and clears it.
+// Both run in the same audio thread. Max orders the two objects in its DSP chain: when jcom.send~ runs before
+// this jcom.in~ the audio arrives in the same vector, otherwise one vector later (the order is fixed for a chain).
+// Only the channels this jcom.in~ processes (x->numChannels, set in dsp64) receive audio.
 void in_remoteaudio(t_in *x, double **audioVectors, long numAudioVectors, long sampleframes)
 {
+#ifdef JCOM_IN_TILDE
+	TTAudioSignal*	remote = x->audioRemote;
+	long			numChannels = numAudioVectors < x->numChannels ? numAudioVectors : x->numChannels;
+	long			frames = sampleframes < x->vectorSize ? sampleframes : x->vectorSize;
+	long			channel, n;
+
+	if (!remote || !audioVectors || numChannels <= 0 || frames <= 0)
+		return;
+	for (channel = 0; channel < numChannels; channel++) {
+		TTSampleValue*	sum = remote->mSampleVectors[channel];
+		const double*	in = audioVectors[channel];
+
+		if (sum && in) {
+			for (n = 0; n < frames; n++)
+				sum[n] += in[n];
+		}
+	}
+	x->remoteWritten = true;
+#endif
+	// The 32-bit code of Jamoma 0.5.7, left commented out there:
 //	short	i;
 //	float	*vector, *out;
 //	long	n;
@@ -470,6 +495,20 @@ void in_perform64(t_in *x, t_object *dsp64, double **ins, long numins, double **
 	
 	// TODO: need to mix in input here from jcom.send~ objects (as in the old code above)
 	TTAudioSignal::copy(*x->audioIn, *x->audioOut);
+
+	// Max 9 port: mix in the audio from jcom.send~ objects (see in_remoteaudio) and clear it for the next vector
+	if (x->remoteWritten) {
+		for (i=0; i < x->numChannels; i++) {
+			TTSampleValue*	out = x->audioOut->mSampleVectors[i];
+			TTSampleValue*	sum = x->audioRemote->mSampleVectors[i];
+
+			for (long n=0; n < x->vectorSize; n++) {
+				out[n] += sum[n];
+				sum[n] = 0.0;
+			}
+		}
+		x->remoteWritten = false;
+	}
 	
 	// Send the input on to the outlets for the algorithm
 	for (short i=0; i < x->numChannels; i++)	
@@ -497,6 +536,13 @@ void in_dsp64(t_in *x, t_object *dsp64, short *count, double samplerate, long ma
 	x->audioOut->setAttributeValue(TT("vectorSize"),(TTUInt16)maxvectorsize);
 	//audioIn will be set in the perform method
 	x->audioOut->sendMessage(TT("alloc"));
+
+	// Max 9 port: the sum of the audio from jcom.send~ objects, same channels and vector size (see in_remoteaudio)
+	x->audioRemote->setAttributeValue(TT("numChannels"), numChannels);
+	x->audioRemote->setAttributeValue(TT("vectorSize"), (TTUInt16)maxvectorsize);
+	x->audioRemote->sendMessage(TT("alloc"));
+	x->audioRemote->clear();			// alloc does not clear the memory
+	x->remoteWritten = false;
 	
 	object_method(dsp64, gensym("dsp_add64"), x, in_perform64, 0, NULL); 
 }
