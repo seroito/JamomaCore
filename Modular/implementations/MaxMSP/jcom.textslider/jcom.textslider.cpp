@@ -318,10 +318,10 @@ t_max_err textslider_notify(t_textslider *x, t_symbol *s, t_symbol *msg, void *s
 		if (textfield)
 			textfield_set_textcolor(textfield, &x->attrTextColor);
 		
-		if (attrname == gensym("text"))
+		if (textfield && attrname == gensym("text") && x->attrText)		// Jamoma057: textfield may be NULL
 			object_method(textfield, gensym("settext"), x->attrText->s_name);
 		
-		if (attrname == gensym("textpos"))
+		if (textfield && attrname == gensym("textpos"))
 			textfield_set_textmargins(textfield, x->attrTextOffset[0], x->attrTextOffset[1], 2.0, 2.0);
 		
 		if ((x->mouseDown) && (x->attrShowValue))
@@ -349,16 +349,16 @@ void textslider_assist(t_textslider *x, void *b, long msg, long arg, char *dst)
 void textslider_updatestringvalue(t_textslider *x)
 {      
 	//TODO: do we need to declate two strings? Can this be done better? 
-	char		str[16];
- 	char		str2[16];
+	char		str[32];
+ 	char		str2[96];		// Jamoma057: was 16, too short for value and unit
 	t_object*	textfield = jbox_get_textfield((t_object*) x);
 	
 	if (textfield) {
-		snprintf(str, 16, "%.3f", x->attrValueUnclipped);
+		snprintf(str, sizeof(str), "%.3f", x->attrValueUnclipped);
 		if (x->attrUnit && x->attrUnit != _sym_nothing)
-			snprintf(str2, 16, "%s %s", str, x->attrUnit->s_name);
+			snprintf(str2, sizeof(str2), "%s %s", str, x->attrUnit->s_name);
 		else
-			snprintf(str2, 16, "%s", str);
+			snprintf(str2, sizeof(str2), "%s", str);
 		object_method(textfield, gensym("settext"), str2);
 	}
 		
@@ -414,13 +414,12 @@ void textslider_set(t_textslider *x, double value)
 
 t_max_err textslider_getRange(t_textslider *x, void *attr, long *argc, t_atom **argv)
 {
+	char	alloc;
+
+	// Jamoma057: the SDK's way, uses the memory passed in only if it is big enough (was the FIXME here)
+	if (atom_alloc_array(2, argc, argv, &alloc))
+		return MAX_ERR_OUT_OF_MEM;
 	*argc = 2;
-	
-	//sysmem_ptrsize(*argv)
-	// FIXME: This checks if we have memory passed in, good, but how do we know if it is enough memory for 2 atoms? [TAP]
-	if (!(*argv)) // otherwise use memory passed in
-		*argv = (t_atom *)sysmem_newptr(sizeof(t_atom) * 2);
-	
 	atom_setfloat(*argv, x->attrRange[0]);
 	atom_setfloat(*argv+1, x->attrRange[1]);	
 
@@ -449,14 +448,12 @@ t_max_err textslider_setRange(t_textslider *x, void *attr, long argc, t_atom *ar
 
 t_max_err textslider_getTextOffset(t_textslider *x, void *attr, long *argc, t_atom **argv)
 {
-	
+	char	alloc;
+
+	// Jamoma057: see textslider_getRange
+	if (atom_alloc_array(2, argc, argv, &alloc))
+		return MAX_ERR_OUT_OF_MEM;
 	*argc = 2;
-	
-	//sysmem_ptrsize(*argv)
-	// FIXME: This checks if we have memory passed in, good, but how do we know if it is enough memory for 2 atoms? [TAP]
-	if (!(*argv)) // otherwise use memory passed in
-		*argv = (t_atom *)sysmem_newptr(sizeof(t_atom) * 2);
-	
 	atom_setfloat(*argv, x->attrTextOffset[0]);
 	atom_setfloat(*argv+1, x->attrTextOffset[1]);	
 	
@@ -478,9 +475,10 @@ t_max_err textslider_setTextOffset(t_textslider *x, void *attr, long argc, t_ato
 
 t_max_err textslider_get_text(t_textslider *x, void *attr, long *argc, t_atom **argv)
 {
-	*argc = 1;
-	if (!(*argv)) // otherwise use memory passed in
-		*argv = (t_atom *)sysmem_newptr(sizeof(t_atom));
+	char	alloc;
+
+	if (atom_alloc(argc, argv, &alloc))		// Jamoma057: the SDK's way
+		return MAX_ERR_OUT_OF_MEM;
 	atom_setsym(*argv, x->attrText);
 	return MAX_ERR_NONE;
 }
@@ -500,9 +498,10 @@ t_max_err textslider_set_text(t_textslider *x, void *attr, long argc, t_atom *ar
 
 t_max_err textslider_get_unit(t_textslider *x, void *attr, long *argc, t_atom **argv)
 {
-	*argc = 1;
-	if (!(*argv)) // otherwise use memory passed in
-		*argv = (t_atom *)sysmem_newptr(sizeof(t_atom));
+	char	alloc;
+
+	if (atom_alloc(argc, argv, &alloc))		// Jamoma057: the SDK's way
+		return MAX_ERR_OUT_OF_MEM;
 	atom_setsym(*argv, x->attrUnit);
 	return MAX_ERR_NONE;
 }
@@ -566,7 +565,7 @@ void textslider_mousedown(t_textslider *x, t_object *patcherview, t_pt px, long 
 void textslider_mousedragdelta(t_textslider *x, t_object *patcherview, t_pt pt, long modifiers)
 {
 	t_rect		rect;
-	float		delta;
+	float		delta = 0;		// Jamoma057: was unset for an unknown tracking mode
 	double		factor;
 
 	jbox_get_rect_for_view((t_object *)x, patcherview, &rect);
@@ -577,6 +576,8 @@ void textslider_mousedragdelta(t_textslider *x, t_object *patcherview, t_pt pt, 
 	else if (modifiers & eShiftKey)
 		factor = factor*50.;
 	
+	if (x->attrRangeDelta <= 0)		// Jamoma057: a range of zero width cannot be dragged (was a division by zero)
+		return;
 	factor = factor / (x->attrRangeDelta);
 		
 	if (x->attrTracking==gensym("horizontal"))
@@ -609,9 +610,11 @@ void textslider_mouseup(t_textslider *x, t_object *patcherview)
 
 	// Mouse show up again at current slider value
 	jbox_get_rect_for_view((t_object *)x, patcherview, &rect);
-	jmouse_setposition_view(patcherview, 
-							rect.x+((x->attrValue - x->attrRange[0])/(x->attrRangeDelta))*(rect.width-2)+1, 
-							x->mousePositionY);
+	if (x->attrRangeDelta > 0) {		// Jamoma057: no NaN position for a range of zero width
+		jmouse_setposition_view(patcherview, 
+								rect.x+((x->attrValue - x->attrRange[0])/(x->attrRangeDelta))*(rect.width-2)+1, 
+								x->mousePositionY);
+	}
 	jbox_redraw(&x->box);
 }
 
@@ -629,7 +632,7 @@ void textslider_mouseleave(t_textslider *x, t_object *patcherview, t_pt pt, long
 {
 	t_object*	textfield = jbox_get_textfield((t_object*) x);
 	
-	if (textfield)
+	if (textfield && x->attrText)
 		object_method(textfield, gensym("settext"), x->attrText->s_name);
 	x->mouseOver = 0;
 	jbox_redraw(&x->box);
@@ -640,12 +643,14 @@ void *textslider_oksize(t_textslider *x, t_rect *newrect)
 {
 	t_object 	*textfield = NULL;
 	
-	TTClip(newrect->width, kWidthMinimum, kWidthMaximum);
-	TTClip(newrect->height, kHeightMinimum, kHeightMaximum);
+	TTLimit(newrect->width, kWidthMinimum, kWidthMaximum);		// Jamoma057: was TTClip, which returns the value and changed nothing
+	TTLimit(newrect->height, kHeightMinimum, kHeightMaximum);
 	
 	// We do textfield configuration here because the margins are dependent upon the dimensions
 	// Textfield is used for displaying the slider name
 	textfield = jbox_get_textfield((t_object*) x); 
+	if (!textfield)		// Jamoma057: not there (yet)
+		return (void*)1;
 	textfield_set_noactivate(textfield, 1);
 	textfield_set_readonly(textfield, 1);
 	textfield_set_editonclick(textfield, 0);
