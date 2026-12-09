@@ -13,7 +13,7 @@
 
 #include "TTSymbolCache.h"
 
-#ifdef TT_PLATFORM_WIN
+#if 0 // Jamoma057: was TT_PLATFORM_WIN (VS2008 stdext::hash_map, gone since VS2017); std::unordered_map everywhere
 	#include <hash_map>
 	using namespace stdext;	// Visual Studio 2008 puts the hash_map in this namespace
 	typedef hash_map<TTPtrSizedInt,TTValue>			TTHashMap;

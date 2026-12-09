@@ -24,7 +24,7 @@ TTPath::TTPath()
 
 TTPath::TTPath(const TTString& aFolderPath)
 {
-    mPathObject = (TTPtr) new path(aFolderPath);
+    mPathObject = (TTPtr) new path(aFolderPath.c_str());	// Jamoma057: char* converts on Windows (wchar_t paths), a TTString does not
 }
 
 TTPath::TTPath(TTPtr aBoostPathObject)
