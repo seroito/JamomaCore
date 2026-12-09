@@ -16,6 +16,7 @@
 
 
 #include "TTAudioGraphObject.h"
+#include <functional>	// Jamoma057: std::mem_fn
 #include "TTAudioGraphInlet.h"
 #include "TTAudioGraphOutlet.h"
 

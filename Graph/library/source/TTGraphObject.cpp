@@ -8,6 +8,7 @@
  */
 
 #include "TTGraphObject.h"
+#include <functional>	// Jamoma057: std::mem_fn
 #include "TTGraphInlet.h"
 #include "TTGraphOutlet.h"
 

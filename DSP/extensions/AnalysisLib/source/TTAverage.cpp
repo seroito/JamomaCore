@@ -15,6 +15,7 @@
 
 
 #include "TTAverage.h"
+#include <functional>	// Jamoma057: std::mem_fn
 
 #define thisTTClass			TTAverage
 #define thisTTClassName		"average"

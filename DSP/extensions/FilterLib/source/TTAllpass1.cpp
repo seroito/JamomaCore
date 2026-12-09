@@ -7,6 +7,7 @@
  */
 
 #include "TTAllpass1.h"
+#include <functional>	// Jamoma057: std::mem_fn
 
 #define thisTTClass			TTAllpass1
 #define thisTTClassName		"allpass.1"

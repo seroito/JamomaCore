@@ -12,6 +12,7 @@
  */
 
 #include "TTDelay.h"
+#include <functional>	// Jamoma057: std::mem_fn
 
 #define thisTTClass			TTDelay
 #define thisTTClassName		"delay"
