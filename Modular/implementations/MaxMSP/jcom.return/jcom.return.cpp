@@ -460,7 +460,7 @@ void return_symbol(t_return *x, t_symbol *msg, long argc, t_atom *argv)
 			
 			return_list(x, msg, rc, rv);
 			
-			delete[] rv;
+			sysmem_freeptr(rv);	// allocated by sysmem_newptr: delete[] corrupted the heap on Windows
 		}
 	else { //assuming jps_string now
 		
