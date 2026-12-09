@@ -31,3 +31,8 @@ jamoma057_unit_test(extensions audiograph
 jamoma057_unit_test(classes audiograph --create
 	audio.offset audio.join audio.pick audio.split audio.sig
 	gain limiter crossfade ramp dataspace dcblock operator)
+
+# SoundfileLib (libsndfile): record a file under a UTF-8 name and play it back (port-tools/unit_tests.cpp).
+if(JAMOMA057_HAVE_SNDFILE)
+	add_test(NAME soundfile COMMAND jamoma057_unit_tests --soundfile "${CMAKE_CURRENT_BINARY_DIR}")
+endif()

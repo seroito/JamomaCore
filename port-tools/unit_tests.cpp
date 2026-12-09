@@ -1,5 +1,6 @@
 // Jamoma057: runs the unit tests built into the Jamoma libraries (the old builds ran them from Ruby).
 //   jamoma057_unit_tests foundation|audiograph [--create|--messages] CLASS...
+//   jamoma057_unit_tests --soundfile DIR   (SoundfileLib round trip, see soundfileRoundTrip)
 // Each CLASS is instantiated and sent the message "test"; with --create only instantiated (for classes the
 // Max externals create by name: a missing one crashed Max at launch before the wrappers checked for it);
 // with --messages also lists the message and attribute names, which the Max wrappers register as A_GIMME
@@ -11,6 +12,76 @@
 #endif
 #include <cstdio>
 #include <cstring>
+#include <cmath>
+#include <string>
+
+#ifdef JAMOMA057_WITH_AUDIOGRAPH
+// --soundfile DIR: SoundfileLib round trip. soundfile.recorder writes a 2-channel 24-bit WAV (a ramp on channel
+// 0, its negative on channel 1) to DIR under a UTF-8 name (u-umlaut and the approx sign: tests the path
+// conversion on Windows), soundfile.player reads it back; the samples must match to 24-bit precision.
+static int soundfileRoundTrip(const char* dir)
+{
+	const TTUInt16	vs = 64, vectors = 20, channels = 2;
+	const double	total = vs * vectors;
+	std::string		path = std::string(dir) + "/jamoma057-r\xC3\xBCckweg-\xE2\x89\x88.wav";
+	TTAudioSignalPtr in = NULL, out = NULL, playOut = NULL, playhead = NULL;
+	TTAudioObjectPtr recorder = NULL, player = NULL;
+	int failures = 0;
+
+	TTObjectInstantiate(kTTSym_audiosignal, (TTObjectPtr*)&in, channels);
+	TTObjectInstantiate(kTTSym_audiosignal, (TTObjectPtr*)&out, channels);
+	TTObjectInstantiate(kTTSym_audiosignal, (TTObjectPtr*)&playOut, channels);
+	TTObjectInstantiate(kTTSym_audiosignal, (TTObjectPtr*)&playhead, 1);
+	for (TTAudioSignalPtr s : {in, out, playOut, playhead}) {
+		s->setAttributeValue(kTTSym_vectorSize, vs);
+		s->sendMessage(TT("alloc"));
+	}
+	if (TTObjectInstantiate(TT("soundfile.recorder"), (TTObjectPtr*)&recorder, channels) || !recorder) {
+		printf("=== soundfile.recorder: cannot instantiate\n");
+		return 1;
+	}
+	recorder->setAttributeValue(kTTSym_sampleRate, 44100);
+	recorder->setAttributeValue(TT("format"), TT("WAV-24bit"));
+	recorder->setAttributeValue(TT("filePath"), TT(path.c_str()));
+	recorder->setAttributeValue(TT("record"), kTTBoolYes);
+	for (TTUInt16 v = 0; v < vectors; v++) {
+		for (TTUInt16 n = 0; n < vs; n++) {
+			in->mSampleVectors[0][n] = (v * vs + n) / total;
+			in->mSampleVectors[1][n] = -(v * vs + n) / total;
+		}
+		recorder->process(*in, *out);
+	}
+	recorder->setAttributeValue(TT("record"), kTTBoolNo);		// closes the file
+	TTObjectRelease((TTObjectPtr*)&recorder);
+
+	if (TTObjectInstantiate(TT("soundfile.player"), (TTObjectPtr*)&player, channels) || !player) {
+		printf("=== soundfile.player: cannot instantiate\n");
+		return 1;
+	}
+	if (player->setAttributeValue(TT("filePath"), TT(path.c_str()))) {
+		printf("=== soundfile.player: cannot open %s\n", path.c_str());
+		return 1;
+	}
+	player->setAttributeValue(TT("play"), kTTBoolYes);
+	double worst = 0;
+	for (TTUInt16 v = 0; v < vectors; v++) {
+		player->process(*in, *in, *playOut, *playhead);
+		for (TTUInt16 n = 0; n < vs; n++) {
+			double expect = (v * vs + n) / total;
+			double e0 = fabs(playOut->mSampleVectors[0][n] - expect), e1 = fabs(playOut->mSampleVectors[1][n] + expect);
+			worst = e0 > worst ? e0 : worst;
+			worst = e1 > worst ? e1 : worst;
+		}
+	}
+	if (worst > 1.0 / (1 << 22))	// 24-bit quantisation: < 2^-23
+		failures++;
+	printf("=== soundfile round trip (%d channels, %d frames, worst error %g): %s\n", channels, (int)total, worst,
+		failures ? "FAILED" : "passed");
+	TTObjectRelease((TTObjectPtr*)&player);
+	remove(path.c_str());		// (on Windows the UTF-8 name is not found by remove(); the file stays in DIR)
+	return failures;
+}
+#endif
 
 int main(int argc, char** argv) {
 	if (argc < 3) {
@@ -23,6 +94,12 @@ int main(int argc, char** argv) {
 		TTAudioGraphInit();	// also DSP and Graph
 #endif
 
+#ifdef JAMOMA057_WITH_AUDIOGRAPH
+	if (!strcmp(argv[1], "--soundfile")) {
+		TTAudioGraphInit();
+		return soundfileRoundTrip(argv[2]);
+	}
+#endif
 	int failedClasses = 0;
 	int first = 2;
 	bool listMessages = argc > 2 && !strcmp(argv[2], "--messages");
