@@ -60,8 +60,9 @@ target_include_directories(NetworkLib PRIVATE "${PROJECT_SOURCE_DIR}/Foundation/
 
 # SoundfileLib (soundfile.player, soundfile.recorder: jcom.soundfile.player≈/recorder≈) needs libsndfile (LGPL).
 # Windows: vcpkg's DLL build (triplet x64-windows, not the static one used for libxml2), linked dynamically so
-# the LGPL library stays replaceable; JAMOMA057_SNDFILE_ROOT = <vcpkg>/installed/x64-windows, and
-# port-tools/make_package.py --sndfile-root copies its DLLs to support/ and its licences to licenses/.
+# the LGPL library stays replaceable; JAMOMA057_SNDFILE_ROOT = <vcpkg>/installed/x64-windows; the build copies
+# its DLLs to support/ and its licences to licenses/. Install it with --host-triplet x64-windows-release so
+# vcpkg's build tools (pkgconf, yasm, meson) land elsewhere; they are filtered out here as well.
 # Linux: the system's (libsndfile1-dev). The 2009 32-bit/Mac copies in DSP/extensions/SoundfileLib/libsndfile
 # are not used.
 set(JAMOMA057_SNDFILE_ROOT "" CACHE PATH "libsndfile prefix (include/sndfile.h, lib/sndfile.lib); empty: system")
@@ -77,6 +78,7 @@ if(JAMOMA057_SNDFILE_INCLUDE AND JAMOMA057_SNDFILE_LIBRARY)
 		# unit-test runner there finds them too), each vcpkg port's licence to licenses/<port>.txt.
 		get_filename_component(sndfile_prefix "${JAMOMA057_SNDFILE_INCLUDE}" DIRECTORY)
 		file(GLOB sndfile_dlls "${sndfile_prefix}/bin/*.dll")
+		list(FILTER sndfile_dlls EXCLUDE REGEX "/(pkgconf[^/]*|yasm[^/]*)\\.dll$")
 		if(NOT sndfile_dlls)
 			message(FATAL_ERROR "no DLLs in ${sndfile_prefix}/bin (libsndfile must be the DLL build, triplet x64-windows)")
 		endif()
@@ -85,6 +87,9 @@ if(JAMOMA057_SNDFILE_INCLUDE AND JAMOMA057_SNDFILE_LIBRARY)
 		foreach(lic IN LISTS sndfile_licences)
 			get_filename_component(port_dir "${lic}" DIRECTORY)
 			get_filename_component(port "${port_dir}" NAME)
+			if(port MATCHES "^(pkgconf|yasm|vcpkg-.*)$")
+				continue()
+			endif()
 			configure_file("${lic}" "${JAMOMA057_PACKAGE_DIR}/licenses/${port}.txt" COPYONLY)
 		endforeach()
 		message(STATUS "libsndfile DLLs for support/: ${sndfile_dlls}")

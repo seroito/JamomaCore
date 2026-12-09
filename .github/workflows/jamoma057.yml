@@ -31,7 +31,7 @@ jobs:
         run: vcpkg install libxml2:x64-windows-static-md
       - name: libsndfile (Windows, DLLs for support/; LGPL, so dynamic)
         if: runner.os == 'Windows'
-        run: vcpkg install libsndfile:x64-windows
+        run: vcpkg install libsndfile:x64-windows --host-triplet x64-windows-release
       - name: Configure (Linux)
         if: runner.os == 'Linux'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
