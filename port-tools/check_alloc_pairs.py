@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Find memory freed by a different allocator family than the one that allocated it (per file, by name).
+
+Usage:  check_alloc_pairs.py DIR...
+
+Families: sysmem (sysmem_newptr[clear]/resizeptr - sysmem_freeptr), getbytes (getbytes - freebytes),
+getbytes16, jit (jit_getbytes - jit_freebytes), c (malloc/calloc/realloc - free), new (new - delete),
+new[] (new T[n] - delete[]). On Windows each family may use another heap (Max's allocator, the
+external's own CRT), so a mismatch corrupts the heap; on the old Mac builds it often went unnoticed.
+Found in test 2 (2026-12-09): jcom.return freed a sysmem_newptr buffer with delete[] - Max crashed with
+0xC0000374 when the suite's demo patcher opened.
+
+Heuristic: a variable name is matched by its last component (x->foo, x.foo, foo) within one file, so
+read every hit in context; a name allocated by two families in one file is reported only when freed by
+a third. Exit status 1 when something is found.
+"""
+import os
+import re
+import sys
+
+ALLOC = re.compile(r'(\b[A-Za-z_][\w.\->\[\]]*)\s*=\s*(?:\([^;=]*?\)\s*)?'
+                   r'(sysmem_newptrclear|sysmem_newptr|sysmem_resizeptr|jit_getbytes|getbytes16|getbytes|'
+                   r'malloc|calloc|realloc|new\s+[\w:<>*\s]+?\[|new\b)')
+FREE = re.compile(r'(sysmem_freeptr|jit_freebytes|freebytes16|freebytes|\bfree|delete\s*\[\s*\]|\bdelete)'
+                  r'\s*\(?\s*([A-Za-z_][\w.\->\[\]]*)')
+A_KIND = {'sysmem_newptr': 'sysmem', 'sysmem_newptrclear': 'sysmem', 'sysmem_resizeptr': 'sysmem',
+          'getbytes': 'getbytes', 'getbytes16': 'getbytes16', 'jit_getbytes': 'jit',
+          'malloc': 'c', 'calloc': 'c', 'realloc': 'c'}
+F_KIND = {'sysmem_freeptr': 'sysmem', 'freebytes': 'getbytes', 'freebytes16': 'getbytes16',
+          'jit_freebytes': 'jit', 'free': 'c'}
+
+
+def short(name):
+    return re.sub(r'\[.*?\]', '', name).split('->')[-1].split('.')[-1]
+
+
+def kind_of_alloc(a):
+    if a in A_KIND:
+        return A_KIND[a]
+    return 'new[]' if a.endswith('[') else 'new'
+
+
+def kind_of_free(f):
+    f = f.replace(' ', '')
+    if f in F_KIND:
+        return F_KIND[f]
+    return 'new[]' if f == 'delete[]' else 'new'
+
+
+def check(path):
+    src = open(path, errors='replace').read()
+    allocs = {}
+    for m in ALLOC.finditer(src):
+        allocs.setdefault(short(m.group(1)), set()).add(kind_of_alloc(m.group(2).strip()))
+    hits = 0
+    for m in FREE.finditer(src):
+        var = short(m.group(2))
+        fk = kind_of_free(m.group(1))
+        if var in allocs and fk not in allocs[var]:
+            line = src[:m.start()].count('\n') + 1
+            print('%s:%d: %s freed by %s, allocated by %s' % (
+                path, line, var, m.group(1).replace(' ', ''), '/'.join(sorted(allocs[var]))))
+            hits += 1
+    return hits
+
+
+def main():
+    hits = 0
+    for root in sys.argv[1:] or ['.']:
+        for dp, dn, fn in os.walk(root):
+            dn[:] = [d for d in dn if d not in ('.git', 'build', 'libxml2', 'libsndfile')]
+            for f in sorted(fn):
+                if f.endswith(('.c', '.cpp', '.h', '.hpp')):
+                    hits += check(os.path.join(dp, f))
+    return 1 if hits else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
