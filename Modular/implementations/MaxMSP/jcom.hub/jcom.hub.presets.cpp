@@ -53,7 +53,7 @@ void hub_preset_copy(t_hub *x, t_symbol *msg, long argc, t_atom *argv)	// number
 	presetList		*preset = x->preset;
 	
 	if (argc < 1) {
-		object_error((t_object*)x, "%s module: preset.recall requires a valid argument", x->attr_name);
+		object_error((t_object*)x, "%s module: preset.recall requires a valid argument", x->attr_name->s_name);
 		return;
 	}
 	
@@ -95,7 +95,7 @@ void hub_preset_copy(t_hub *x, t_symbol *msg, long argc, t_atom *argv)	// number
 		critical_exit(0);
 	} 
 	else
-		object_error((t_object*)x, "%s module: preset to copy not found", x->attr_name);
+		object_error((t_object*)x, "%s module: preset to copy not found", x->attr_name->s_name);
 }
 			
 
@@ -154,7 +154,7 @@ void hub_preset_recall(t_hub *x, t_symbol *msg, long argc, t_atom *argv)	// numb
 	short			i;
 	
 	if (argc < 1) {
-		object_error((t_object*)x, "%s module: preset.recall requires a valid argument", x->attr_name);
+		object_error((t_object*)x, "%s module: preset.recall requires a valid argument", x->attr_name->s_name);
 		return;
 	}
 
@@ -168,7 +168,7 @@ void hub_preset_recall(t_hub *x, t_symbol *msg, long argc, t_atom *argv)	// numb
 		if (argv[0].a_type == A_SYM)
 		  pid = atom_getsym(argv)->s_name;
 		else
-		  pid = pnum, snprintf(pnum, MAX_INT_STRING, "%ld", atom_getlong(argv));
+		  pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv));
 
 		if (x->attr_name != gensym("/editing_this_module"))
 		  object_error((t_object*)x, "%s module: preset.recall - invalid preset %s specified", x->attr_name->s_name, pid);
@@ -296,7 +296,7 @@ void hub_preset_interpolate(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	char pnum[MAX_INT_STRING], *pid;
 
 	if (argc < 3) {
-		object_error((t_object*)x, "%s module: interpolation requires three arguments", x->attr_name);
+		object_error((t_object*)x, "%s module: interpolation requires three arguments", x->attr_name->s_name);
 		return;
 	}
 
@@ -307,7 +307,7 @@ void hub_preset_interpolate(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	  if (argv[0].a_type == A_SYM)
 	    pid = atom_getsym(argv)->s_name;
 	  else
-	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%ld", atom_getlong(argv));
+	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv));
 
 	  object_error((t_object*)x, "can't find preset %s", pid);
 	  return;
@@ -318,7 +318,7 @@ void hub_preset_interpolate(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	  if (argv[1].a_type == A_SYM)
 	    pid = atom_getsym(argv + 1)->s_name;
 	  else
-	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%ld", atom_getlong(argv));
+	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv));
 
 	  object_error((t_object*)x, "can't find preset %s", pid);
 	  return;
@@ -465,7 +465,7 @@ void hub_preset_mix (t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	char pnum[MAX_INT_STRING], *pid;
 	
 	if (argc != nmix * 2) {
-		object_error((t_object*)x, "%s module: preset mix requires a list of pairs of (preset id, mix value)", x->attr_name);
+		object_error((t_object*)x, "%s module: preset mix requires a list of pairs of (preset id, mix value)", x->attr_name->s_name);
 		return;
 	}
 
@@ -478,7 +478,7 @@ void hub_preset_mix (t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	      if (argv[i * 2].a_type == A_SYM)
 		pid = atom_getsym(argv + i * 2)->s_name;
 	      else
-		pid = pnum, snprintf(pnum, MAX_INT_STRING, "%ld", atom_getlong(argv + i * 2));
+		pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv + i * 2));
 	      
 	      object_error((t_object*)x, "can't find preset %s", pid);
 	      return;
@@ -514,7 +514,7 @@ void hub_preset_store(t_hub *x, t_symbol *msg, long argc, t_atom *argv)		// numb
 	} 
 	else {
 		if (argv->a_type != A_LONG) {
-			//error("jcom.hub (%s module): first argument must be an int if a name is specified", x->attr_name);
+			//error("jcom.hub (%s module): first argument must be an int if a name is specified", x->attr_name->s_name);
 			preset_num = (*(preset->begin()))->last_preset_num;
 			preset_name = atom_getsym(argv);
 			return;
@@ -1081,7 +1081,7 @@ void hub_presets_post(t_hub *x, t_symbol*, long, t_atom*)
 	critical_enter(0);
 	for (i = preset->begin(); i != preset->end(); ++i) {
 		p = *i;
-		object_post((t_object*)x, "  PRESET %i: %s", p->number, p->name->s_name);
+		object_post((t_object*)x, "  PRESET %ld: %s", p->number, p->name->s_name);
 		item = p->item;
 		for (itemIterator = item->begin(); itemIterator != item->end(); ++itemIterator) {
 			presetItem = *itemIterator;
@@ -1090,26 +1090,26 @@ void hub_presets_post(t_hub *x, t_symbol*, long, t_atom*)
 			int type = presetItem->value.a_type; // presetItem->value_list[0].a_type;
             
 			if (presetItem->type == jps_integer  ||  presetItem->type == jps_boolean  ||  (singleton  &&  type == A_LONG)) {
-				object_post((t_object*)x, "    %s (type %s, priority %i, mix/weight %g): %ld", presetItem->param_name->s_name,
-				 	presetItem->type->s_name, presetItem->priority, presetItem->mixweight, atom_getlong(&(presetItem->value)));
+				object_post((t_object*)x, "    %s (type %s, priority %ld, mix/weight %g): %lld", presetItem->param_name->s_name,
+				 	presetItem->type->s_name, presetItem->priority, presetItem->mixweight, (long long)atom_getlong(&(presetItem->value)));
 			}
 			else if (presetItem->type == jps_decimal  ||  (singleton  &&  type == A_FLOAT))
-				object_post((t_object*)x, "    %s (type %s, priority %i, mix/weight %g): %f", presetItem->param_name->s_name, 
+				object_post((t_object*)x, "    %s (type %s, priority %ld, mix/weight %g): %f", presetItem->param_name->s_name, 
 					presetItem->type->s_name, presetItem->priority, presetItem->mixweight, atom_getfloat(&(presetItem->value)));
 			else if (presetItem->type == jps_string  ||  (singleton  &&  type == A_SYM))
-				object_post((t_object*)x, "    %s (type %s, priority %i, mix/weight %g): %s", presetItem->param_name->s_name,
+				object_post((t_object*)x, "    %s (type %s, priority %ld, mix/weight %g): %s", presetItem->param_name->s_name,
 				 	presetItem->type->s_name, presetItem->priority, presetItem->mixweight, 
 					atom_getsym(&(presetItem->value))->s_name);
 			else // non-singleton array, generic, none
 			{
-			  object_post((t_object*)x, "    %s (type %s, priority %i, mix/weight %g, list size %d):", presetItem->param_name->s_name, 
+			  object_post((t_object*)x, "    %s (type %s, priority %ld, mix/weight %g, list size %ld):", presetItem->param_name->s_name, 
 				      presetItem->type->s_name, presetItem->priority, presetItem->mixweight, presetItem->list_size);
 
 			  for (int i = 0; i < presetItem->list_size; i++)
 			    switch (presetItem->value_list[i].a_type)
 			    {
 			        case A_LONG:
-				  object_post((t_object*)x, "        %ld", atom_getlong(&(presetItem->value_list[i])));
+				  object_post((t_object*)x, "        %lld", (long long)atom_getlong(&(presetItem->value_list[i])));
 				break;
 
 			        case A_FLOAT:
@@ -1195,7 +1195,7 @@ void writeList(t_filehandle *fh, long *eof, t_preset_item *item)
 				snprintf(tempstring, sizeof(tempstring), "%f ", atom_getfloat(&item->value_list[i]));
 				break;
 			case A_LONG:
-				snprintf(tempstring, sizeof(tempstring), "%ld ", atom_getlong(&item->value_list[i]));
+				snprintf(tempstring, sizeof(tempstring), "%lld ", (long long)atom_getlong(&item->value_list[i]));
 				break;
 		}
 		len = strlen(tempstring);
@@ -1296,9 +1296,9 @@ void hub_preset_dowrite(t_hub *x, t_symbol *userpath)
 					 	presetItem->param_name->s_name, presetItem->type->s_name, presetItem->priority,
 						presetItem->mixweight, atom_getfloat(&(presetItem->value)));
 				else if (presetItem->value.a_type == A_LONG)
-					snprintf(tempstring, 1024, "    <item name='%s' type='%s' priority='%ld' mixweight='%g'>%ld</item>",
+					snprintf(tempstring, 1024, "    <item name='%s' type='%s' priority='%ld' mixweight='%g'>%lld</item>",
 					 	presetItem->param_name->s_name, presetItem->type->s_name, presetItem->priority,
-						presetItem->mixweight, atom_getlong(&(presetItem->value)));
+						presetItem->mixweight, (long long)atom_getlong(&(presetItem->value)));
 				
 				jcom_core_file_writeline(&file_handle, &myEof, tempstring);
 			}

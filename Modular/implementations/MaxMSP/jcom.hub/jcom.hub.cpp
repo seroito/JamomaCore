@@ -461,9 +461,9 @@ t_symbol* hub_subscribe(t_hub *x, t_symbol *name, t_object *subscriber_object, t
 	
 	if (subscriber_object == NULL) {
 		if (x->editing)
-			object_error((t_object*)x, "Null object cannot subscribe to jcom.hub (in % module)", x->attr_name->s_name);
+			object_error((t_object*)x, "Null object cannot subscribe to jcom.hub (in %s module)", x->attr_name->s_name);
 		else	
-			object_error((t_object*)x, "Null object cannot subscribe to jcom.hub (in % module)", x->osc_alias->s_name);
+			object_error((t_object*)x, "Null object cannot subscribe to jcom.hub (in %s module)", x->osc_alias->s_name);
 		return _sym_nothing;
 	}
 	
@@ -692,9 +692,9 @@ void hub_return_extended(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 	if (namestring[strlen(namestring)-1] == '*') {
 		namestring[strlen(namestring)-1] = 0;
 		if (argv[1].a_type == A_LONG)
-			snprintf(namestring, 256, "%s%ld", namestring, argv[1].a_w.w_long);
+			snprintf(namestring + strlen(namestring), 256 - strlen(namestring), "%lld", (long long)argv[1].a_w.w_long);	// Jamoma057: was printing namestring into itself
 		else if (argv[1].a_type == A_FLOAT)
-			snprintf(namestring, 256, "%s%f", namestring, argv[1].a_w.w_float);
+			snprintf(namestring + strlen(namestring), 256 - strlen(namestring), "%f", argv[1].a_w.w_float);
 		else // assuming symbol
 			strcat(namestring, atom_getsym(argv+1)->s_name);
 		osc = gensym(namestring);						//	then we could look-up the symbol instead of using gensym()

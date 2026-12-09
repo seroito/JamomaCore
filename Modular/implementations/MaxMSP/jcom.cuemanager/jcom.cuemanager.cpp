@@ -358,7 +358,7 @@ void cuemng_edclose(t_cuemng *x, char **handletext, long size)
 	}
 	// DON'T READ THE TEXT OF THE EDITOR IF SOME LINES MISS
 	else {
-		object_error((t_object *)x, "Too much lines : %d lines", x->nb_written_lines);
+		object_error((t_object *)x, "Too much lines : %ld lines", x->nb_written_lines);
 		object_error((t_object *)x, "modifications done inside the text editor aren't stored in the cuelist");
 	}
 	
@@ -2247,7 +2247,7 @@ long cuemng_read_text(t_cuemng *x, char **texthd, long str)
 					defer((t_object *)x,(method)cuemng_anything,start,argc-1,argv+1);
 				}
 				else
-					object_error((t_object *)x, "cuemng_read_text : at line %d : the first atom isn't a symbol", nl);
+					object_error((t_object *)x, "cuemng_read_text : at line %ld : the first atom isn't a symbol", nl);
 			}
 			sysmem_freeptr(line);
 		}
@@ -2542,7 +2542,7 @@ void cuemng_write_atom(t_cuemng *x, t_atom *src)
 			snprintf(temp, sizeof(temp), "%f ", atom_getfloat(src));
 			break;
 		case A_LONG:
-			snprintf(temp, sizeof(temp), "%ld ", atom_getlong(src));
+			snprintf(temp, sizeof(temp), "%lld ", (long long)atom_getlong(src));
 			break;
 	}
 

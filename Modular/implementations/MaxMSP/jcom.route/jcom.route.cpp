@@ -196,7 +196,7 @@ void route_symbol(t_route *x, t_symbol *msg, long argc, t_atom *argv)
 	for (i=0; i<argc; i++) {
 		switch(argv[i].a_type) {
 			case A_LONG:
-				snprintf(tempstring, 50, "%ld", argv[i].a_w.w_long);
+				snprintf(tempstring, 50, "%lld", (long long)argv[i].a_w.w_long);
 				tempsym = gensym(tempstring);
 				break;
 			case A_FLOAT:
@@ -234,7 +234,7 @@ void route_list(t_route *x, t_symbol *msg, long argc, t_atom *argv)
 	for (i=0; i<argc; i++) {
 		switch(argv[i].a_type) {
 			case A_LONG:
-				snprintf(tempstring, 50, "%ld", argv[i].a_w.w_long);
+				snprintf(tempstring, 50, "%lld", (long long)argv[i].a_w.w_long);
 				tempsym = gensym(tempstring);
 				break;
 			case A_FLOAT:

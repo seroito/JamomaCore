@@ -126,7 +126,7 @@ void hub_doautodocTex(t_hub *x, t_symbol *userpath)
 		argc = NULL;
 		argv = NULL;
 		object_attr_getvalueof(x->in_object, jps_num_inputs, &argc, &argv);	
-		snprintf(tempstring, 1024, "Number of signal inlets:\\> \\texttt{%ld}\\\\", atom_getlong(argv));
+		snprintf(tempstring, 1024, "Number of signal inlets:\\> \\texttt{%lld}\\\\", (long long)atom_getlong(argv));
 		jcom_core_file_writeline(&file_handle, &myEof, tempstring);
 	}
 	else
@@ -136,7 +136,7 @@ void hub_doautodocTex(t_hub *x, t_symbol *userpath)
 		argc = NULL;
 		argv = NULL;
 		object_attr_getvalueof(x->out_object, jps_num_outputs, &argc, &argv);
-		snprintf(tempstring, 1024, "Number of signal outlets:\\> \\texttt{%ld}\\\\", atom_getlong(argv));		
+		snprintf(tempstring, 1024, "Number of signal outlets:\\> \\texttt{%lld}\\\\", (long long)atom_getlong(argv));		
 		jcom_core_file_writeline(&file_handle, &myEof, tempstring);
 		
 	}	
@@ -335,7 +335,7 @@ void hub_doautodocHtml(t_hub *x, t_symbol *userpath)
 		argc = NULL;
 		argv = NULL;
 		object_attr_getvalueof(x->in_object, jps_num_inputs, &argc, &argv);	
-		snprintf(tempstring, 1024, "\t<p>Number of signal inlets: <code> %ld </code> <br/>", atom_getlong(argv));
+		snprintf(tempstring, 1024, "\t<p>Number of signal inlets: <code> %lld </code> <br/>", (long long)atom_getlong(argv));
 		jcom_core_file_writeline(&file_handle, &myEof, tempstring);
 	}
 	else
@@ -345,7 +345,7 @@ void hub_doautodocHtml(t_hub *x, t_symbol *userpath)
 		argc = NULL;
 		argv = NULL;
 		object_attr_getvalueof(x->out_object, jps_num_outputs, &argc, &argv);
-		snprintf(tempstring, 1024, "\tNumber of signal outlets: <code> %ld </code> </p>", atom_getlong(argv));
+		snprintf(tempstring, 1024, "\tNumber of signal outlets: <code> %lld </code> </p>", (long long)atom_getlong(argv));
 		jcom_core_file_writeline(&file_handle, &myEof, tempstring);
 	}	
 	else {
@@ -546,7 +546,7 @@ void hub_autodoc_nodeHtml(t_filehandle *file_handle, long *myEof, t_subscriber* 
 	argc = NULL;
 	argv = NULL;
 	object_attr_getvalueof(t->object ,jps_repetitions_allow , &argc, &argv);		
-	snprintf(tempstring, 1024, "\t\t\t<td class =\"instructionRepetitionsAllow\"> %ld </td>", atom_getlong(argv));
+	snprintf(tempstring, 1024, "\t\t\t<td class =\"instructionRepetitionsAllow\"> %lld </td>", (long long)atom_getlong(argv));
 	jcom_core_file_writeline(file_handle, myEof, tempstring);
 
 	// enable
@@ -554,7 +554,7 @@ void hub_autodoc_nodeHtml(t_filehandle *file_handle, long *myEof, t_subscriber* 
 		argc = NULL;
 		argv = NULL;
 		object_attr_getvalueof(t->object, jps_enable, &argc, &argv);
-		snprintf(tempstring, 1024, "\t\t\t<td class =\"instructionEnable\"> %ld </td>", atom_getlong(argv));
+		snprintf(tempstring, 1024, "\t\t\t<td class =\"instructionEnable\"> %lld </td>", (long long)atom_getlong(argv));
 		jcom_core_file_writeline(file_handle, myEof, tempstring);
 	}
 	// description

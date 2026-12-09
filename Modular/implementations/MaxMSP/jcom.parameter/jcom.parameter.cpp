@@ -1086,7 +1086,7 @@ void param_output_symbol(void *z)
 	else if (atom_gettype(&x->attr_valueTemp) == A_LONG) {
 		
 		//Convert int to string and stoe as new value
-		sprintf (string, "%ld", atom_getlong(&x->attr_valueTemp));
+		sprintf (string, "%lld", (long long)atom_getlong(&x->attr_valueTemp));
 		mySymbol = gensym(string);
 		atom_setsym(&x->attr_valueTemp, mySymbol);
 	}
@@ -2158,7 +2158,7 @@ void param_ramp_setup(t_param *x)
 		RampLib::createUnit(TT(x->attr_ramp->s_name), &x->ramper, param_ramp_callback_float, (void *)x);
 
 	if (x->ramper == NULL)
-		error("jcom.parameter (%s module): could not allocate memory for ramp unit!", x->common.module_name);
+		error("jcom.parameter (%s module): could not allocate memory for ramp unit!", x->common.module_name->s_name);
 		
 	if (x->attr_rampfunction && (x->attr_rampfunction != _sym_nothing) && (x->attr_rampfunction != jps_linear))
 		object_attr_setsym(x, jps_ramp_function, x->attr_rampfunction);

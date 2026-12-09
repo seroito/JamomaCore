@@ -111,7 +111,7 @@ void *oscroute_new(t_symbol *s, long argc, t_atom *argv)
 						{
 							char	tempstr[256];
 							
-							snprintf(tempstr, 256, "%ld", atom_getlong(argv+i));
+							snprintf(tempstr, 256, "%lld", (long long)atom_getlong(argv+i));
 							x->arguments[i] = gensym(tempstr);
 							x->arglen[i] = strlen(tempstr);
 						}
