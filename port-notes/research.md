@@ -161,6 +161,20 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
   `std::hash<TTString>`; MSVC: `std::unordered_map` instead of VS2008 `stdext::hash_map` (the old Windows
   branches in TTSymbolTable.cpp/TTHash.cpp were also broken), boost `path` from `char*`, `NOMINMAX`;
   Windows logging also to stderr (`OutputDebugString` only reaches a debugger).
+- **Investigated 2026-12-09 (user asked):**
+  - `stdext::hash_map`: not needed. Only TTSymbolTable.cpp and TTHash.cpp used it, in a Windows-only branch
+    from VS2008 (removed from MSVC in VS2017, and the branch itself no longer compiled: `self`,
+    `*newSymbol`). The Mac/Linux branch already used `std::unordered_map`, its standard successor; iteration
+    order was never guaranteed by either, so nothing can depend on it. Nothing else in the tree uses it.
+  - Windows `min`/`max` macros (from `windows.h`, included by TTBase.h): not needed, `NOMINMAX` is right.
+    The only unqualified `min(`/`max(` calls (MaxAudioGraph.cpp, jcom.out.cpp) sit behind
+    `using namespace std` (TTAudioGraph.h, jcom.list.h via Jamoma.h) with equal argument types, so they are
+    `std::min`/`std::max`, the same as on the Mac. The macros only broke `std::numeric_limits<>::max()`.
+    The Max SDK has its own `MIN`/`MAX` (upper case), unaffected.
+  - The 2 TTAddressItem failures: test bug, not library bug. Every address level is a name item with its
+    instance items below, the empty instance included (`listNameInstance`), so `/parent/name` finds the
+    empty instance of `name`. Upstream corrected the test in 77e5acba9 and 49090967b (2013); ported.
+    Now 314/314 assertions pass on Linux and Windows (CI run 48304547366); known list is empty.
 - Next: DSP (without PortAudio), Graph, AudioGraph, Modular library (needs libxml2: vcpkg on Windows),
   extensions (DataspaceLib, FunctionLib, EffectsLib, Crossfade, GeneratorLib), then the Max externals
   (add `max-sdk-base` as submodule).
