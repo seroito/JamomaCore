@@ -79,7 +79,7 @@ TTErr TTWavetable::setMode(const TTValue& newValue)
 {
 	mMode = newValue;	// TODO: should be newValue[0]
 
-	if (mMode != "externalBuffer")
+	if (!(mMode == "externalBuffer"))	// Jamoma057: TTSymbol has no != for a C string; != compared pointers (always true)
 		return mBuffer->fill(newValue, kTTValNONE);
 	else {
 		// TODO: implement the ability to use an externally defined buffer

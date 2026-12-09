@@ -48,7 +48,7 @@ TTErr TTCount::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr 
 	TTUInt16		numchannels = out.getNumChannelsAsInt();
 	TTUInt16		channel;
 	TTUInt16		vs;
-	TTFloat64		thisVectorCount;
+	TTFloat64		thisVectorCount = count;	// Jamoma057: unset for 0 channels
 
 	for (channel=0; channel<numchannels; channel++) {
 		vs = out.getVectorSizeAsInt();

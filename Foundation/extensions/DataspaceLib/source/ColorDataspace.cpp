@@ -117,7 +117,7 @@ void HSLUnit::convertFromNeutral(const TTValue& input, TTValue& output)
 	double	b = (input.getFloat64(2));
 	double	hue, lightness, saturation;
 	double	max,min,delta;
-	double	H,L,S;
+	double	H = 0., L, S;		// Jamoma057: H stayed unset for NaN input
 	
 	max = r;
 	if(max<g)
@@ -238,7 +238,7 @@ void HSVUnit::convertFromNeutral(const TTValue& input, TTValue& output)
 	double g = input.getFloat64(1);
 	double b = input.getFloat64(2);
 
-	double h,s,v;
+	double h = 0., s, v;		// Jamoma057: h stayed unset for NaN input
 
 	double min;
 	double max;

@@ -344,6 +344,7 @@ void dbap_sourceweight(t_dbap *x, t_symbol *msg, long argc, t_atom *argv)
 		
 		for (i=0; i<x->attr_num_destinations; i++) {	// the rest is the list of weights for each destination
 			
+			weight = 0.0;							// Jamoma057: unset for a symbol in the list
 			if (i+1 < argc) {
 				if (atom_gettype(&argv[i+1]) == A_LONG)
 					weight = (float)atom_getlong(&argv[i+1]);
@@ -766,7 +767,7 @@ void dbap_calculate2D(t_dbap *x, long n)
 	t_xyz P;											// Projection point of Source on [CN], pointer to coord of S, C and N
 	float kCN, dist, min_dist;
 	float v, out;										// is the source out of the hull ? (-1 inside, 1 outside)
-	long id_min;										// id of the closest dest
+	long id_min = 0;										// id of the closest dest
 	long i,j;
 	t_atom a[3];										// Output array of atoms
 

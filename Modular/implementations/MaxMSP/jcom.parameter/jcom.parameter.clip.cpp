@@ -147,6 +147,7 @@ bool param_clip_decimalArray(t_param *x)
 	
 	for (i=0; i < x->listTemp_size; i++) {
 		
+		fbefore = 0.;		// Jamoma057: unset for other atom types
 		// Ints and symbols are converted to float
 		if (x->atom_listTemp[i].a_type == A_FLOAT)
 			fbefore = atom_getfloat(&x->atom_listTemp[i]);
@@ -193,6 +194,7 @@ bool param_clip_integerArray(t_param *x)
 	
 	for (i=0; i < x->listTemp_size; i++) {
 		
+		ibefore = 0;		// Jamoma057: unset for other atom types
 		// Floats and symbols are converted to int
 		if (x->atom_listTemp[i].a_type == A_LONG)
 			ibefore = atom_getlong(&x->atom_listTemp[i]);

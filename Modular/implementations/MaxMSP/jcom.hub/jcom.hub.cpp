@@ -1637,7 +1637,7 @@ t_max_err hub_attr_setalias(t_hub* x, t_object* attr, long argc, t_atom* argv)
 				}
 				instance++;
 				nametest = name;
-				snprintf(name, 256, "%s.%i", name, instance);
+				snprintf(name + strlen(name), 256 - strlen(name), ".%i", instance);	// Jamoma057: was snprintf(name, .., "%s.%i", name, ..): overlapping, undefined
 				nameConflict = true;
 				err = MAX_ERR_NONE;
 				goto again;

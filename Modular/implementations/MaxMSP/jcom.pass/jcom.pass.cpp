@@ -221,7 +221,7 @@ void pass_symbol(t_pass *x, t_symbol *msg, long argc, t_atom *argv)
 void pass_list(t_pass *x, t_symbol *msg, long argc, t_atom *argv)
 {
 	short		i;
-	t_symbol	*message;
+	t_symbol	*message = msg;		// Jamoma057: was uninitialised when strip is off
 	
 	// strip any leading slashes
 	if (x->attr_strip != 0) {

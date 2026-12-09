@@ -206,6 +206,9 @@ void route_symbol(t_route *x, t_symbol *msg, long argc, t_atom *argv)
 			case A_SYM:
 				tempsym = argv[i].a_w.w_sym;
 				break;
+			default:					// Jamoma057: tempsym was unset for other atom types
+				tempsym = _sym_nothing;
+				break;
 		}
 		matched += find_match(x, tempsym, i+2);	
 	}
@@ -243,6 +246,9 @@ void route_list(t_route *x, t_symbol *msg, long argc, t_atom *argv)
 				break;
 			case A_SYM:
 				tempsym = argv[i].a_w.w_sym;
+				break;
+			default:					// Jamoma057: tempsym was unset for other atom types
+				tempsym = _sym_nothing;
 				break;
 		}
 		matched += find_match(x, tempsym, i+1);	// NOTE THE DIFFERENCE HERE COMPARED TO ABOVE	

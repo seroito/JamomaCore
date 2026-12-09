@@ -38,7 +38,7 @@ TTErr TTFreeHandFunction::getCurveList(TTValue& value)
 TTErr TTFreeHandFunction::setCurveList(const TTValue& value)
 {
     TTUInt8             curveId;
-    TTUInt32            i, next, size;
+    TTUInt32            i, next = 2, size;
     TTFloat64           x, y;
     TTSymbol            function, parameterName;
     TTAudioObjectPtr    aFunction;
@@ -70,6 +70,13 @@ TTErr TTFreeHandFunction::setCurveList(const TTValue& value)
     size = value.getSize();
     curveId = 0;
     for (i=0; i<size; i = i + next) {
+        
+        // Jamoma057: stop at a malformed point: next stayed uninitialised (endless or wild loop) and getType
+        // read past the end of the value
+        if (i+1 >= size || value.getType(i) != kTypeFloat64 || value.getType(i+1) != kTypeFloat64) {
+            err = kTTErrGeneric;
+            break;
+        }
         
         // check size
         if (i+1 >= size)
@@ -115,7 +122,8 @@ TTErr TTFreeHandFunction::setCurveList(const TTValue& value)
                 value.get(i+3, parameterName);
                 
                 v.copyRange(value, i+4, i+5);
-                aFunction->setAttributeValue(parameterName, v);
+                if (aFunction)		// Jamoma057: NULL when the function class does not exist
+                    aFunction->setAttributeValue(parameterName, v);
                 
                 next = 5;
             }

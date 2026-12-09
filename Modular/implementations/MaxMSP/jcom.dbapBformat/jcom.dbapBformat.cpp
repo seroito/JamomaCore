@@ -327,6 +327,7 @@ void dbapBformatSourceWeight(t_dbapBformat *x, t_symbol *msg, long argc, t_atom 
 		
 		for (i=0; i<x->attrNumberOfDestinations; i++) {				// the rest is the list of weights for each destination
 			
+			weight = 0.0;							// Jamoma057: unset for a symbol in the list
 			if (i+1 < argc) {
 				if (atom_gettype(&argv[i+1]) == A_LONG)
 					weight = (float)atom_getlong(&argv[i+1]);

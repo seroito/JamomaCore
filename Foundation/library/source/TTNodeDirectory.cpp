@@ -438,7 +438,7 @@ TTErr	TTNodeDirectory::LookFor(TTListPtr whereToSearch, TTBoolean(testFunction)(
 	TTList lk_children;
 	TTNodePtr n_r, n_child, n_first;
 	TTBoolean limitReached = false;
-	TTUInt8	newLimit;
+	TTUInt8	newLimit = 0;	// Jamoma057: depthLimit 0 (no limit) passed an uninitialised limit down the recursion
 	TTErr err;
 
 	*firstReturnedTTNode = NULL;
@@ -837,7 +837,7 @@ TTBoolean testNodeUsingFilter(TTNodePtr n, TTPtr args)
 	TTObjectPtr		anObject;
 	TTAddress		anAddress;
 	TTValue			v;
-	TTBoolean		resultFilter, result;
+	TTBoolean		resultFilter = NO, result = NO;	// Jamoma057: unset for an unknown filter mode
 	TTBoolean		firstFilter = YES;
 	TTErr			err;
 	

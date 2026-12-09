@@ -222,8 +222,9 @@ void delta_set(t_delta *x, t_symbol *s, long argc, t_atom *argv)
 {
 	float f;
 
-	if (argc) 
-		f = atom_getfloat(argv);
+	if (!argc)			// Jamoma057: f was uninitialised for "set" without a value
+		return;
+	f = atom_getfloat(argv);
 	if (x->clearflag) {
 		x->x1 = f;
 		x->x0 = f;
