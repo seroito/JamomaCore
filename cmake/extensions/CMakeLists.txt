@@ -37,3 +37,23 @@ target_include_directories(GeneratorLib PRIVATE "${PROJECT_SOURCE_DIR}/Foundatio
 # classes are declared dllimport on Windows.
 target_compile_definitions(EffectsLib PRIVATE TT_EFFECTS_LIB)
 target_compile_definitions(DataspaceLib PRIVATE TT_DATASPACE_LIB)
+
+# The classes the other Max objects of Jamoma 0.5.7 create (port-tools/class_closure.py): average/zerocross
+# (jcom.average≈, jcom.zerox~), clipper (jcom.clip≈), fft, resample, spat, trajectory, WindowFunction
+# (jcom.window≈), matrix.gain/matrix.stencil (jcom.gain%, jcom.stencil%), net.send/net.receive.
+jamoma057_extension(AnalysisLib DSP/extensions/AnalysisLib Jamoma057DSP)
+jamoma057_extension(Clipper DSP/extensions/Clipper Jamoma057DSP)
+jamoma057_extension(FFTLib DSP/extensions/FFTLib Jamoma057DSP)
+jamoma057_extension(ResamplingLib DSP/extensions/ResamplingLib Jamoma057DSP)
+jamoma057_extension(SpatLib DSP/extensions/SpatLib Jamoma057DSP)
+jamoma057_extension(TrajectoryLib DSP/extensions/TrajectoryLib Jamoma057DSP)
+jamoma057_extension(WindowFunctionLib DSP/extensions/WindowFunctionLib Jamoma057DSP)
+jamoma057_extension(MatrixProcessingLib Foundation/extensions/MatrixProcessingLib Jamoma057Foundation)
+jamoma057_extension(NetworkLib Foundation/extensions/NetworkLib Jamoma057Foundation)
+if(WIN32)
+	target_link_libraries(NetworkLib PRIVATE ws2_32 winmm)
+endif()
+# include folders of their .yml files beyond the extension's own folder and includes/
+target_include_directories(FFTLib PRIVATE "${PROJECT_SOURCE_DIR}/DSP/extensions/FFTLib/mayer" "${PROJECT_SOURCE_DIR}/DSP/extensions/FFTLib/fft")
+target_include_directories(NetworkLib PRIVATE "${PROJECT_SOURCE_DIR}/Foundation/extensions/NetworkLib/NetworkCommunication/ip"
+	"${PROJECT_SOURCE_DIR}/Foundation/extensions/NetworkLib/NetworkCommunication/osc")

@@ -27,12 +27,12 @@ def files(d):
 ext_cmake = open(os.path.join(ROOT, 'cmake/extensions/CMakeLists.txt'), encoding='utf-8').read()
 built_ext = re.findall(r'^jamoma057_extension\((\w+)\s+(\S+)', ext_cmake, re.M)
 built = ['Foundation/library', 'DSP/library', 'Graph/library', 'AudioGraph/library', 'Modular/library'] + [d for _, d in built_ext]
-extn = open(os.path.join(ROOT, 'cmake/externals/CMakeLists.txt'), encoding='utf-8').read()
-mx = re.search(r'foreach\(o ([^)]*)\)\s*\n\s*jamoma057_max_external\(jcom', extn).group(1).split()
-ax = re.search(r'set\(AX[^)]*\)\s*\nforeach\(o ([^)]*)\)', extn).group(1).split()
-users = [f'Modular/implementations/MaxMSP/jcom.{o}' for o in mx] + ['DSP/implementations/MaxMSP/jcom.limiter~'] + \
-        [f'AudioGraph/implementations/MaxMSP/jcom.{o}≈' for o in ax] + \
-        ['AudioGraph/implementations/MaxMSP/MaxAudioGraph.cpp', 'Shared/max/maxGraph.cpp', 'Shared/max/TTClassWrapperMax.cpp']
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from externals_list import externals     # every external cmake/externals builds, with its .yml
+users = sorted({os.path.dirname(yml) for _, yml in externals()}) + \
+        ['AudioGraph/implementations/MaxMSP/MaxAudioGraph.cpp', 'Shared/max/maxGraph.cpp', 'Shared/max/TTClassWrapperMax.cpp',
+         'Shared/max/TTGraphicsClassWrapperMax.cpp', 'Shared/max/TTModularClassWrapperMax.cpp']
+users = [u for u in users if os.path.exists(os.path.join(ROOT, u))]
 
 defined = {}
 for a, _, fs in os.walk(ROOT):
