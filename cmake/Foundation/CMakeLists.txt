@@ -21,6 +21,7 @@ target_compile_definitions(Jamoma057Foundation
 	PRIVATE TTFOUNDATION_EXPORTS BOOST_REGEX BOOST_REGEX_USE_C_LOCALE
 	PUBLIC BOOST_ALL_NO_LIB)
 jamoma057_old_code_options(Jamoma057Foundation)
+jamoma057_strict_link(Jamoma057Foundation)
 if(WIN32)
 	target_link_libraries(Jamoma057Foundation PRIVATE shell32)
 elseif(NOT APPLE)

@@ -37,3 +37,11 @@ function(jamoma057_yml_sources yml out_var)
 	endforeach()
 	set(${out_var} "${result}" PARENT_SCOPE)
 endfunction()
+
+# Unresolved symbols are link errors on Windows; make them errors on Linux too (for libraries that do not
+# get symbols from the Max host).
+function(jamoma057_strict_link target)
+	if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+		target_link_options(${target} PRIVATE "LINKER:--no-undefined")
+	endif()
+endfunction()

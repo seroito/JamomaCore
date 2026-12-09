@@ -30,14 +30,12 @@ endforeach()
 
 include(cmake/Jamoma057.cmake)
 
-# Unresolved symbols are link errors on Windows; make them errors on Linux too.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-	string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,--no-undefined")
-endif()
 
 enable_testing()
 add_subdirectory(cmake/Foundation)
 add_subdirectory(cmake/DSP)
 add_subdirectory(cmake/Graph)
 add_subdirectory(cmake/AudioGraph)
+add_subdirectory(cmake/MaxSDK)
+add_subdirectory(cmake/Modular)
 add_subdirectory(cmake/tests)

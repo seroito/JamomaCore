@@ -9,3 +9,4 @@ target_include_directories(Jamoma057AudioGraph PUBLIC "${A}/includes" PRIVATE "$
 target_compile_definitions(Jamoma057AudioGraph PRIVATE TTAUDIOGRAPH_EXPORTS _DLL_EXPORT)
 target_link_libraries(Jamoma057AudioGraph PUBLIC Jamoma057Graph)
 jamoma057_old_code_options(Jamoma057AudioGraph)
+jamoma057_strict_link(Jamoma057AudioGraph)

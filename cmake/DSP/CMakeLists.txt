@@ -8,3 +8,4 @@ target_include_directories(Jamoma057DSP PUBLIC "${D}/includes" PRIVATE "${D}/tes
 target_compile_definitions(Jamoma057DSP PRIVATE TTDSP_EXPORTS PUBLIC JAMOMA057_NO_AUDIO_ENGINE)
 target_link_libraries(Jamoma057DSP PUBLIC Jamoma057Foundation)
 jamoma057_old_code_options(Jamoma057DSP)
+jamoma057_strict_link(Jamoma057DSP)

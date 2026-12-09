@@ -123,7 +123,7 @@ void jcom_core_file_writeline(t_filehandle *fh, long *the_eof, const char *the_t
 {
 	char 	tempstring[4096];
 	short	err = 0;
-	long	len = 0;
+	t_ptr_size	len = 0;	// Jamoma057: sysfile_write takes a t_ptr_size* (64 bit); long is 32 bit on Windows
 	
 	strcpy(tempstring, the_text);
 	strcat(tempstring, "\n");
@@ -133,7 +133,7 @@ void jcom_core_file_writeline(t_filehandle *fh, long *the_eof, const char *the_t
 		error("jamoma: sysfile_write error (%d)", err);
 		return;
 	}
-	*the_eof = *the_eof + len;
+	*the_eof = *the_eof + (long)len;
 }
 
 
