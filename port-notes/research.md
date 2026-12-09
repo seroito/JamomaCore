@@ -260,8 +260,14 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
   - Windows CI then built all 26 externals; only the `thru` unit test failed on Windows (1 bad sample):
     the test filled only channel 0 and compared channel 1's uninitialized memory (TTMalloc16 does not
     clear; a NaN never equals itself). Test fixed (both channels filled); thru itself copies correctly.
-  - Open for the first test: file names with `≈` (UTF-8) on Windows; whether Max finds the DLLs in
-    `support/`.
+  - First green Windows package (run 48317939103). DLL imports (CI step "DLLs each binary needs"):
+    externals import only MaxAPI/MaxAudio/jitlib (Max), the VC++ runtime (VCRUNTIME140(_1), MSVCP140,
+    api-ms-win-crt-*; installed on the user's Windows) and Jamoma057*.dll; jcom.hub has libxml2 linked in
+    (extra import: bcrypt, a Windows DLL). **DLLs in `support/`**: Max 9 finds them. Evidence: FTM's
+    `gbr.copy.mxe64` imports `ftmlib64.dll`, which exists only in `FTM/support/`, and FTM loads in the
+    user's Max 9; spat5, MuBu, SuperVP, Sound Design Toolkit, ISF ship DLLs there too. The test runner
+    `jamoma057_unit_tests.exe` is built into support/ (needs the DLLs beside it); make_package.py removes it.
+  - Open for the first test: file names with `≈` (UTF-8) on Windows.
 
 ## 9. Knowledge from the user's other Max workspaces (read 2026-12-09; paths relative to `<DATA>/DATA/DEV/git`)
 

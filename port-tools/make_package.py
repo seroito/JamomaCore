@@ -119,6 +119,12 @@ def main():
         n = copy_tree(os.path.join(MAX, sub), os.path.join(pkg, 'patchers', sub))
         print(f'patchers/{sub}: {n} files')
 
+    # The unit-test runner is built into support/ (it needs the DLLs beside it) but is not part of the package.
+    for f in os.listdir(os.path.join(pkg, 'support')) if os.path.isdir(os.path.join(pkg, 'support')) else []:
+        if f.startswith('jamoma057_unit_tests'):
+            os.remove(os.path.join(pkg, 'support', f))
+            print(f'support: removed {f} (test runner)')
+
     names = built_names(pkg)
     helps = help_files(names)
     os.makedirs(os.path.join(pkg, 'help'), exist_ok=True)

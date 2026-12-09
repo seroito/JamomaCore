@@ -35,6 +35,6 @@ installation or the `Packages` folder.
 | Message | Meaning | Next |
 |---|---|---|
 | `jcom.xxx: No such object` | file not found | check the folder name and place in `Packages` |
-| `Error 126 loading external jcom.xxx` | a DLL it needs was not found: Max does not search `support\` | fallback: DLL copies next to the externals, or `AddDllDirectory` in `jcom.loader` (research.md §9) |
+| `Error 126 loading external jcom.xxx` | a DLL it needs was not found (unexpected: Max finds DLLs in a package's `support\`, as FTM's `ftmlib64.dll` shows) | fallback: DLL copies next to the externals, or `AddDllDirectory` in `jcom.loader` (research.md §9) |
 | `Error 193 ...` | wrong architecture | should not happen (x64 build) |
 | Max crashes at launch | `jcom.loader` | move `extensions\jcom.loader.mxe64` out, restart, report |
