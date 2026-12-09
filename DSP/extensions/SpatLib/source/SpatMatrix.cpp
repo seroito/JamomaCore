@@ -26,6 +26,10 @@ TT_AUDIO_CONSTRUCTOR,
 {
 	// Instantiate an audio matrix
 	TTObjectInstantiate(TT("audiomatrix"), &mMatrixObject, kTTValNONE);
+	// Jamoma057: no class "audiomatrix" exists in Jamoma 0.5.7 (this function was work in progress), so
+	// mMatrixObject stays NULL; processAudio outputs silence instead of crashing.
+	if (!mMatrixObject)
+		TTLogError("%s: class audiomatrix not found, output is silent\n", thisTTClassName);
 	
 	addAttribute(DummyTest, kTypeFloat64);
 	addAttribute(DummyTest2, kTypeFloat64);
@@ -42,6 +46,10 @@ SpatMatrix::~SpatMatrix()
 
 TTErr SpatMatrix::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
+	if (!mMatrixObject) {			// Jamoma057: see the constructor
+		outputs->clearAll();
+		return kTTErrGeneric;
+	}
 	return mMatrixObject->process(inputs, outputs);
 }
 
