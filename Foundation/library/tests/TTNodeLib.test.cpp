@@ -358,6 +358,9 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 	
 	// The third set of tests checks item management using TTAddress
 	aNamespace->clear();
+	// Jamoma057: test corrected as upstream did in 77e5acba9 (2013-01-30) and 49090967b (2013-02-07):
+	// every level is a name item with its instance items below, the empty instance included.
+	aNamespace->append(TTAddress("/parent/name"), &f);
 	aNamespace->append(TTAddress("/parent/name.instance"), &f);
 	aSymbol = aNamespace->getSymbol();
 	size = aNamespace->getSize();
@@ -397,10 +400,10 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 		empty = f->isEmpty();
 	}
 	
-	TTTestAssertion("TTAddressItem: Test fails if the namespace is not named \"name\" or have no parent or is empty",
-					!empty &&
-					aSymbol == TTSymbol("name") &&
-					aParent == n &&
+	TTTestAssertion("TTAddressItem: Test fails if the namespace is not named \"\" or have no parent or is not empty",
+					empty &&
+					aSymbol == kTTSymEmpty &&
+					aParent == n->getItem(TTSymbol("name")) &&
 					aSelection == NO,
 					testAssertionCount,
 					errorCount);
@@ -419,7 +422,7 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 	TTTestAssertion("TTAddressItem: Test fails if the namespace is not named \"instance\" or have no parent or is not empty",
 					empty &&
 					aSymbol == TTSymbol("instance") &&
-					aParent == n &&
+					aParent == n->getParent() &&
 					aSelection == NO,
 					testAssertionCount,
 					errorCount);
@@ -427,10 +430,10 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 	f = NULL;
 	aNamespace->append(TTAddress("/parent/name.other"), &f);
 	
-	size = f->getParent()->getSize();
+	size = f->getParent()->getSize();		// 3: the empty, "instance" and "other" instances
 	
-	TTTestAssertion("TTAddressItem: Test fails if size is not equal to 2",
-					size == 2,
+	TTTestAssertion("TTAddressItem: Test fails if size is not equal to 3",
+					size == 3,
 					testAssertionCount,
 					errorCount);
 }
