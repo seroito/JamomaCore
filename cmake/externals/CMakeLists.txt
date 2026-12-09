@@ -49,6 +49,13 @@ foreach(o gain info limiter offset pack unpack)
 	target_include_directories(${t} PRIVATE "${PROJECT_SOURCE_DIR}/${AX}")
 endforeach()
 
+# jcom.loader loads the Jamoma057 libraries when Max starts: Max runs what is in a package's extensions/.
+if(WIN32)
+	foreach(cfg "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
+		set_target_properties(jcom.loader PROPERTIES LIBRARY_OUTPUT_DIRECTORY${cfg} "${JAMOMA057_PACKAGE_DIR}/extensions")
+	endforeach()
+endif()
+
 # jcom.hub stores presets as XML (jcom.hub.presets.cpp). Windows: vcpkg, triplet x64-windows-static-md, so
 # libxml2 is linked into jcom.hub.mxe64 (no extra DLL in the package). Linux: the system's libxml2.
 find_package(LibXml2 REQUIRED)

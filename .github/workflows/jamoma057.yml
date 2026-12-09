@@ -1,4 +1,4 @@
-# Jamoma057: build the libraries and run Foundation's unit tests.
+# Jamoma057: build the libraries, extensions and Max externals, run the unit tests, assemble the package.
 # Windows x64 (MSVC) is the target; Linux only checks the portable code.
 # No macOS job until the user says "build for macos, too" (user, 2026-12-09).
 name: Jamoma057
@@ -6,6 +6,10 @@ name: Jamoma057
 on:
   push:
     branches: [jamoma057]
+    paths-ignore:            # notes only: no build
+      - 'port-notes/**'
+      - '.claude/**'
+      - '**.md'
   workflow_dispatch:
 
 jobs:
@@ -16,7 +20,7 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true   # max-sdk-base (Max SDK)
       - name: libxml2 (Linux)
@@ -39,9 +43,22 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Assemble package (Windows)
+        if: runner.os == 'Windows'
+        run: python -I port-tools/make_package.py build/package/Jamoma057
+      - name: DLLs each binary needs (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath
+          $dumpbin = Get-ChildItem "$vs/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe" | Select-Object -First 1
+          Get-ChildItem build/package/Jamoma057 -Recurse -Include *.mxe64,*.dll,*.ttdll | ForEach-Object {
+            $deps = & $dumpbin /nologo /dependents $_.FullName | Where-Object { $_ -match '^\s+\S+\.dll$' } | ForEach-Object { $_.Trim() }
+            "{0}: {1}" -f $_.Name, ($deps -join ' ')
+          }
       - name: Upload package (Windows)
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Jamoma057-windows-x64
           path: build/package/Jamoma057

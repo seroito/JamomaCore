@@ -197,9 +197,9 @@ void PackDsp(PackPtr self, t_signal** sp, short* count)
 	}
 	
 	self->audioGraphObject->setOutputNumChannels(0, highestIndexForConnectedSignal+1);
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_vectorSize, (uint)self->vectorSize);
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_maxNumChannels, (uint)self->maxNumChannels);
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_sampleRate, (uint)sp[0]->s_sr);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_vectorSize, (unsigned int)self->vectorSize);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_maxNumChannels, (unsigned int)self->maxNumChannels);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_sampleRate, (unsigned int)sp[0]->s_sr);
 	
 	dsp_addv(PackPerform, k, audioVectors);
 	sysmem_freeptr(audioVectors);
@@ -219,9 +219,9 @@ void PackDsp64(PackPtr self, ObjectPtr dsp64, short *count, double samplerate, l
 	}
 	
 	self->audioGraphObject->setOutputNumChannels(0, highestIndexForConnectedSignal+1);
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_vectorSize, (uint)self->vectorSize);
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_maxNumChannels, (uint)self->maxNumChannels);
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_sampleRate, (uint)samplerate);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_vectorSize, (unsigned int)self->vectorSize);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_maxNumChannels, (unsigned int)self->maxNumChannels);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_sampleRate, (unsigned int)samplerate);
 	
 	object_method(dsp64, gensym("dsp_add64"), self,PackPerform64, 0, NULL); 
 	//dsp_add64(dsp64, (ObjectPtr)self, (t_perfroutine64)PackPerform64, 0, NULL);

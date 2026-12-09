@@ -96,7 +96,7 @@ bool param_clip_int(t_param *x)
 	
 	atom_setlong(&x->attr_valueTemp, clipped); // must be set for all cases to cast the jps_none type correctly too
 	
-	if (reportClipping and (clipped != val))
+	if (reportClipping && (clipped != val))
 		return true;
 	else 
 		return false;
@@ -128,7 +128,7 @@ bool param_clip_float(t_param *x)
 	atom_setfloat(&x->attr_valueTemp, clipped); // must be set for all cases to cast the jps_none type correctly too
 	
 	// cannot just compare the two floats here, unfortunately, because of rounding errors from the clipping functions [TAP]
-	if (reportClipping and (fabs(clipped-val) > 0.0001))
+	if (reportClipping && (fabs(clipped-val) > 0.0001))
 		return true; // did clip
 	else
 		return false; // did not clip, or difference was so small that we assume we didn't.

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Fill the Max package Jamoma057 around the binaries the CMake build put there.
+
+    python3 -I port-tools/make_package.py PACKAGE_DIR
+
+PACKAGE_DIR is the build's package folder (build/package/Jamoma057). The build has already put
+externals/*.mxe64, extensions/jcom.loader.mxe64 and support/ (the five Jamoma057*.dll and the *.ttdll
+extensions) there. This script adds what Jamoma 0.5.7 installed beside its binaries (see
+port-notes/research.md §9):
+
+  patchers/library        Modular/Max/library (components such as jcom.initialized, javascript, jamoma.xsd)
+  patchers/modules        Modular/Max/modules (jmod.*/jalg.* modules with their help, html and media)
+  patchers/documentation  Modular/Max/documentation (overview, tutorials, help abstractions, media)
+  help/                   the .maxhelp of every external in externals/ and extensions/
+  default-definitions/    jcom.ui.maxdefines, jcom.textslider.maxdefines (Object Defaults of the UI objects)
+  default-settings/       the eight Jamoma*.maxdefaults colour schemes
+  package-info.json, License.txt, ReadMe.txt
+
+Folders keep their old layout, so relative references inside the patchers stay valid. Left out:
+Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
+reference pages (converted later), editor and OS junk. Files are copied, never changed; the script
+is idempotent (it replaces only the folders it writes).
+"""
+import json, os, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAX = os.path.join(ROOT, 'Modular', 'Max')
+JUNK = ('.DS_Store', 'Thumbs.db', 'desktop.ini')
+JUNK_EXT = ('.maxref.yml', '.maxref.png', '.rtf', '.applescript')
+
+
+def keep(name):
+    return not (name in JUNK or name.startswith('._') or name.endswith(JUNK_EXT))
+
+
+def copy_tree(src, dst):
+    n = 0
+    for d, dirs, files in os.walk(src):
+        dirs[:] = sorted(x for x in dirs if not x.startswith('.'))
+        for f in sorted(files):
+            if not keep(f):
+                continue
+            out = os.path.join(dst, os.path.relpath(d, src))
+            os.makedirs(out, exist_ok=True)
+            shutil.copy2(os.path.join(d, f), os.path.join(out, f))
+            n += 1
+    return n
+
+
+def built_names(pkg):
+    names = []
+    for sub in ('externals', 'extensions'):
+        folder = os.path.join(pkg, sub)
+        if os.path.isdir(folder):
+            names += [f[:-len('.mxe64')] for f in os.listdir(folder) if f.endswith('.mxe64')]
+    return sorted(names)
+
+
+def help_files(names):
+    """<Project>/implementations/MaxMSP/<name>/<name>.maxhelp for each built external."""
+    found = {}
+    for project in ('Modular', 'Foundation', 'DSP', 'Graph', 'AudioGraph'):
+        impl = os.path.join(ROOT, project, 'implementations', 'MaxMSP')
+        for name in names:
+            p = os.path.join(impl, name, name + '.maxhelp')
+            if os.path.isfile(p):
+                found.setdefault(name, p)
+    return found
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    pkg = os.path.abspath(sys.argv[1])
+    os.makedirs(pkg, exist_ok=True)
+    for sub in ('patchers', 'help', 'default-definitions', 'default-settings'):
+        shutil.rmtree(os.path.join(pkg, sub), ignore_errors=True)
+
+    for sub in ('library', 'modules', 'documentation'):
+        n = copy_tree(os.path.join(MAX, sub), os.path.join(pkg, 'patchers', sub))
+        print(f'patchers/{sub}: {n} files')
+
+    names = built_names(pkg)
+    helps = help_files(names)
+    os.makedirs(os.path.join(pkg, 'help'), exist_ok=True)
+    for name, p in sorted(helps.items()):
+        shutil.copy2(p, os.path.join(pkg, 'help', os.path.basename(p)))
+    missing = [n for n in names if n not in helps]
+    print(f'help: {len(helps)} of {len(names)} externals' + (f'; without help: {" ".join(missing)}' if missing else ''))
+    if not names:
+        print('warning: no .mxe64 in externals/ or extensions/ (build first, or this is not a Windows build)')
+
+    support = os.path.join(MAX, 'support')
+    for sub, ext in (('default-definitions', '.maxdefines'), ('default-settings', '.maxdefaults')):
+        os.makedirs(os.path.join(pkg, sub), exist_ok=True)
+        files = sorted(f for f in os.listdir(support) if f.endswith(ext))
+        for f in files:
+            shutil.copy2(os.path.join(support, f), os.path.join(pkg, sub, f))
+        print(f'{sub}: {len(files)} files')
+
+    shutil.copy2(os.path.join(ROOT, 'Modular', 'License.txt'), os.path.join(pkg, 'License.txt'))
+    with open(os.path.join(pkg, 'ReadMe.txt'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(README)
+    info = {
+        'name': 'Jamoma057',
+        'displayname': 'Jamoma 0.5.7 (64-bit port)',
+        'version': '0.5.7',
+        'author': 'The contributors to Jamoma',
+        'authors': ['The contributors to Jamoma'],
+        'description': 'Jamoma 0.5.7 (2012) built for 64-bit Max 9, to run patchers that use its jcom.* '
+                       'objects and jmod.* modules unchanged.',
+        'tags': ['jamoma', 'modular', 'legacy'],
+        'homepatcher': '',
+        'max_version_min': '9.0',
+        'max_version_max': 'none',
+        'os': {'windows': {'platform': ['x64'], 'min_version': '10'}},
+        'filetype': 'package',
+        'website': 'https://github.com/jamoma/JamomaCore',
+    }
+    with open(os.path.join(pkg, 'package-info.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(info, f, indent='\t', ensure_ascii=False)
+        f.write('\n')
+
+
+README = """Jamoma057: Jamoma 0.5.7 for 64-bit Max 9 (Windows x64)
+
+A port of Jamoma 0.5.7 (JamomaCore a3a4e3a2, JamomaModular 99c36245) to 64-bit Max 9, so that
+patchers written for it (jcom.* objects, jmod.* modules) open unchanged. It is not the current
+Jamoma (j.* objects) and must not be installed together with an old 32-bit Jamoma 0.5.
+
+Install: copy this folder into Documents/Max 9/Packages and restart Max.
+Needs the Microsoft Visual C++ Redistributable (x64), 2015-2022.
+
+externals/   jcom.* objects (.mxe64)
+extensions/  jcom.loader, loaded when Max starts
+support/     Jamoma057 libraries (.dll) and run-time extensions (.ttdll)
+patchers/    Jamoma's library components and jmod.* modules
+help/        help patchers
+
+Licence: BSD, see License.txt. Source and build: branch jamoma057 of the JamomaCore fork.
+"""
+
+if __name__ == '__main__':
+    main()

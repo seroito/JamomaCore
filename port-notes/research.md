@@ -226,6 +226,29 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
   `Max/` folder: patchers, help, abstractions such as jcom.initialized, .maxdefines), then the user's first
   test in Max 9 (Windows). Reuse the other workspaces' tools (§9).
 
+- **2026-12-09, step 3 (package)**:
+  - Windows CI of the externals: only two MSVC errors, `and` as operator (jcom.parameter.clip.cpp; MSVC
+    knows the alternative tokens only with `/permissive-` or `<iso646.h>`) and the POSIX `uint`
+    (jcom.pack≈) → `&&`, `unsigned int`. Elsewhere these words are only in comments.
+  - `jcom.loader.mxe64` goes to the package's `extensions/` (Max runs these at launch, as 0.5.7 did).
+  - `port-tools/make_package.py PACKAGE_DIR` adds everything around the binaries: `patchers/library`,
+    `patchers/modules`, `patchers/documentation` (Modular/Max, old layout kept so relative references hold;
+    878 files, ~31 MB, mostly module media), `help/` (the .maxhelp of each built external: 25, jcom.loader
+    has none), `default-definitions/` (the two .maxdefines), `default-settings/` (eight .maxdefaults colour
+    schemes), `package-info.json` (max_version_min 9.0, Windows x64), `License.txt`, `ReadMe.txt`. Left out:
+    `Max/deprecated`, `object-palettes` (Max 5 format), `.maxref.yml` sources (reference pages later).
+    CI runs it and lists every binary's DLL imports (dumpbin /dependents), the evidence for the DLL
+    search question.
+  - All 595 patchers in the package are UTF-8 JSON (Max 5+ format, no conversion needed). Absolute paths
+    occur only as `bootpath` in Max's dependency cache (Max finds files by name; harmless) and as 6 `umenu`
+    prefixes in tool patchers the suite does not use (Jamoma Builder, GenerateHTML, jmod.layout, jmod.vst~).
+  - The suite's closure (`scripts/jamoma_closure.py` in the suite fork) is covered: its 27 jcom classes are
+    the 26 externals plus `jcom.send`/`jcom.receive`, which are internal classes of Jamoma057Modular
+    (`library/Internals`, registered by jamoma_init); 21 Jamoma patchers (4 components, degrade~, filter~,
+    multidelay~, cueManager, sur.*) are in `patchers/`.
+  - Open for the first test: file names with `≈` (UTF-8) on Windows; whether Max finds the DLLs in
+    `support/`.
+
 ## 9. Knowledge from the user's other Max workspaces (read 2026-12-09; paths relative to `<DATA>/DATA/DEV/git`)
 
 Use these before building tools of our own.

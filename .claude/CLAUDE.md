@@ -27,7 +27,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   (loaded from Foundation's own folder), all 26 Max externals the suite needs (19 jcom.* + jcom.limiter~ +
   6 ≈). Unit test groups foundation, dsp, extensions (known failures: `port-tools/known/`). Progress log:
   research.md §8; knowledge from the user's other Max workspaces: §9.
-- Next: step 3 (package assembly), then the user's first test in Max 9 on Windows.
+- Step 3: `port-tools/make_package.py build/package/Jamoma057` fills the package around the binaries (CI runs
+  it; artifact `Jamoma057-windows-x64` is the whole package). Next: the user's first test in Max 9 on Windows.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
   ctest --test-dir <tmp>/b` (needs libxml2-dev). Error check: `cmake --build ... > log 2>&1; grep -E 'error:' log`
   (not `| head` in an `if`, and `-k` only after `--`).
@@ -54,6 +55,8 @@ and `notes/jcom-inventory.md` in the suite fork.
 - `port-tools/unit_tests.cpp`: runs the libraries' built-in unit tests without Ruby (`jamoma057_unit_tests foundation|audiograph CLASS...`).
 - `port-tools/check_tests.cmake` + `port-tools/known/<group>.known`: CTest check per group (foundation, dsp, extensions; only known failures allowed).
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
+- `port-tools/make_package.py PACKAGE_DIR`: adds patchers, help, default-definitions/-settings,
+  package-info.json, licence and readme to the built package (see its header).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),
