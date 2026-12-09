@@ -1,0 +1,4 @@
+# check_patcher_structure.py: problems in the unchanged 0.5.7 patchers (2026-12-09); Max drops these cords
+# on load (no destination). Left as they are: originals stay comparable.
+jcom.ambipanSource.maxpat: cord obj-2 ->  leaves this patcher
+jcom.sur.channel.xyz_setup.maxpat: cord obj-2 ->  leaves this patcher

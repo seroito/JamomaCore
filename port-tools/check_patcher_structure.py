@@ -2,11 +2,12 @@
 """Check that edited patchers are still whole: valid JSON, unique box ids, every cord between boxes of its
 own (sub)patcher.
 
-Usage:  check_patcher_structure.py FILE_OR_DIR...
+Usage:  check_patcher_structure.py [--known FILE] FILE_OR_DIR...
 
 Run it after editing .maxpat/.maxhelp files as text. Written after a cord meant for a help patch's top
 level landed in a nested subpatcher (the first "lines" in a file can belong to a subpatcher; the top-level
-list is the last one). Exit status 1 when something is wrong.
+list is the last one). Exit status 1 when something is wrong that FILE (port-tools/known/
+patcher_structure.known, one problem per line as printed; # comments) does not list.
 """
 import json
 import os
@@ -40,14 +41,20 @@ def files(args):
 
 
 def main():
+    args = sys.argv[1:]
+    known = set()
+    if args[:1] == ['--known']:
+        known = {l.strip() for l in open(args[1], encoding='utf-8') if l.strip() and not l.startswith('#')}
+        args = args[2:]
     bad = 0
-    for path in files(sys.argv[1:]):
+    for path in files(args):
         problems = []
         try:
             doc = json.load(open(path, encoding='utf-8'))
             check(doc['patcher'], os.path.basename(path), problems)
         except ValueError as e:
             problems.append('%s: not valid JSON (%s)' % (os.path.basename(path), e))
+        problems = [p for p in problems if p not in known]
         for p in problems:
             print(p)
         bad += bool(problems)

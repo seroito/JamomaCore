@@ -52,6 +52,9 @@ jobs:
         run: |
           python3 -I port-tools/check_methods.py
           python3 -I port-tools/class_closure.py
+          python3 -I port-tools/check_alloc_pairs.py --known port-tools/known/alloc_pairs.known Foundation DSP Modular AudioGraph Shared
+          python3 -I port-tools/check_patcher_structure.py --known port-tools/known/patcher_structure.known Modular/Max AudioGraph/implementations DSP/implementations Foundation Shared
+          for d in Modular/Max AudioGraph/implementations DSP/implementations; do python3 -I port-tools/check_media_refs.py --known port-tools/known/media_refs.known --paths-only $d; done
           cmake -S . -B build-fmt -DCMAKE_BUILD_TYPE=Release -DJAMOMA057_FORMAT_CHECK=ON
           cmake --build build-fmt --parallel 4
       - name: Assemble package (Windows)

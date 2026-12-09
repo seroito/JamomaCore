@@ -83,6 +83,10 @@ and `notes/jcom-inventory.md` in the suite fork.
   with pip `minidump`), `port-tools/check_alloc_pairs.py DIR...` (memory freed by another allocator),
   `port-tools/check_media_refs.py DIR MAX_RESOURCES` (media named by path or missing in Max 9; rule: Max 9
   media by file name only), `port-tools/max_file_index.py MAXDB --paths/--file` (Max's search path).
+  `port-tools/check_patcher_structure.py` (JSON, ids, cords inside their patcher; after editing patchers as
+  text). In CI (Linux job): check_alloc_pairs, check_patcher_structure, check_media_refs --paths-only, each
+  with its list of checked exceptions in `port-tools/known/*.known`. **Rule: every solved problem becomes a
+  check here** (user, 2026-12-09).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),

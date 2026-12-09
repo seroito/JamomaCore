@@ -1,0 +1,9 @@
+# check_media_refs.py: references checked by hand (2026-12-09).
+# jcom.soundfile.recorder≈ help: the systems' shared folders every user may write to (user's choice)
+PATH C:/Users/Public/bubbles.flac
+PATH /Users/Shared/bubbles.flac
+# not files: a format string, an example output and file-type filters
+MISSING %s.mov
+MISSING 2009-18-07T16-14-55.mov
+MISSING .WAV
+MISSING .mp4

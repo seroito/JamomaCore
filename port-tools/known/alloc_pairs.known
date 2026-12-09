@@ -1,0 +1,12 @@
+# check_alloc_pairs.py: findings checked by hand (2026-12-09); each is a name match, not a real mismatch.
+# Apple's AudioUnit SDK (Mac only, not built): CAAutoDisposer chooses delete/free by a template flag
+AudioGraph/implementations/AudioUnits/AUSDK/CAAutoDisposer.h: ptr_ freed by delete, allocated by new[]
+AudioGraph/implementations/AudioUnits/AUSDK/CAAutoDisposer.h: ptr_ freed by free, allocated by new[]
+# the delete[] is commented out in 0.5.7
+DSP/implementations/MaxMSP/jcom.vimic~/Room.cpp: sources freed by delete[], allocated by new
+# local `text` from atom_gettext (sysmem) vs. the hub's x->text (malloc, freed with free)
+Modular/implementations/MaxMSP/jcom.hub/jcom.hub.cpp: text freed by sysmem_freeptr, allocated by c
+# `av` from param_convert_units/TTAtomsFromValue (new[]) vs. other locals named av (malloc, freed with free)
+Modular/implementations/MaxMSP/jcom.parameter/jcom.parameter.cpp: av freed by delete[], allocated by c
+# not built (a later Jamoma's wrapper); getbytes and sysmem_freeptr are the same allocator in Max 9 anyway
+Shared/max/TTModularClassWrapperMax.cpp: av freed by sysmem_freeptr, allocated by getbytes

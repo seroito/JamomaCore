@@ -12,7 +12,8 @@ Found in test 2 (2026-12-09): jcom.return freed a sysmem_newptr buffer with dele
 
 Heuristic: a variable name is matched by its last component (x->foo, x.foo, foo) within one file, so
 read every hit in context; a name allocated by two families in one file is reported only when freed by
-a third. Exit status 1 when something is found.
+a third. Exit status 1 when something is found that FILE does not list. FILE (port-tools/known/
+alloc_pairs.known): one finding per line as printed, without the line number ("path: text"); # comments.
 """
 import os
 import re
@@ -58,15 +59,24 @@ def check(path):
         fk = kind_of_free(m.group(1))
         if var in allocs and fk not in allocs[var]:
             line = src[:m.start()].count('\n') + 1
-            print('%s:%d: %s freed by %s, allocated by %s' % (
-                path, line, var, m.group(1).replace(' ', ''), '/'.join(sorted(allocs[var]))))
+            text = '%s freed by %s, allocated by %s' % (var, m.group(1).replace(' ', ''), '/'.join(sorted(allocs[var])))
+            if '%s: %s' % (path, text) in KNOWN:
+                continue
+            print('%s:%d: %s' % (path, line, text))
             hits += 1
     return hits
 
 
+KNOWN = set()
+
+
 def main():
+    args = sys.argv[1:]
+    if args[:1] == ['--known']:
+        KNOWN.update(l.strip() for l in open(args[1], encoding='utf-8') if l.strip() and not l.startswith('#'))
+        args = args[2:]
     hits = 0
-    for root in sys.argv[1:] or ['.']:
+    for root in args or ['.']:
         for dp, dn, fn in os.walk(root):
             dn[:] = [d for d in dn if d not in ('.git', 'build', 'libxml2', 'libsndfile')]
             for f in sorted(fn):
