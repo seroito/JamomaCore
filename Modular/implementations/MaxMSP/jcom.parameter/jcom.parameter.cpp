@@ -988,7 +988,8 @@ void param_output_int(void *z)
 		bool	alloc = false;
 		
 		param_convert_units(x, 1, &x->attr_valueTemp, &ac, &av, &alloc);
-		atom_setfloat(&x->attr_valueTemp, atom_getfloat(av));
+		if (ac > 0)
+			atom_setfloat(&x->attr_valueTemp, atom_getfloat(av));
 		
 		if (alloc)
 			delete[] av;
@@ -1035,7 +1036,8 @@ void param_output_float(void *z)
 		bool	alloc = false;
 		
 		param_convert_units(x, 1, &x->attr_valueTemp, &ac, &av, &alloc);
-		atom_setfloat(&x->attr_valueTemp, atom_getfloat(av));
+		if (ac > 0)
+			atom_setfloat(&x->attr_valueTemp, atom_getfloat(av));
 		
 		if (alloc)
 			delete[] av;
@@ -1119,7 +1121,7 @@ void param_output_decimalArray(void *z)
 		bool	alloc = false;
 		
 		param_convert_units(x, x->listTemp_size, x->atom_listTemp, &ac, &av, &alloc);
-		for (i=0; i<x->listTemp_size; i++)
+		for (i=0; i<x->listTemp_size && i<ac; i++)	// never read past the converted atoms
 			atom_setfloat(&x->atom_listTemp[i], atom_getfloat(av+i));
 		
 		if (alloc)
@@ -1165,7 +1167,7 @@ void param_output_integerArray(void *z)
 		bool	alloc = false;
 		
 		param_convert_units(x, x->listTemp_size, x->atom_listTemp, &ac, &av, &alloc);
-		for (i=0; i<x->listTemp_size; i++)
+		for (i=0; i<x->listTemp_size && i<ac; i++)	// never read past the converted atoms
 			atom_setfloat(&x->atom_listTemp[i], atom_getfloat(av+i));
 		
 		if (alloc)
@@ -1730,10 +1732,12 @@ void param_list(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr argv)
 			// Set the start and end value(s) for the ramp
 			for (i=0; i<vectorSize; i++) {
 				values[i] = atom_getfloat(argv+i);
-				if (i <= x->list_size)
+				if (i < ac)		// was i <= x->list_size: read one atom past the converted values
 					start[i] = atom_getfloat(&convertedStartValues[i]);
+				else if (ac > 0)
+					start[i] = atom_getfloat(&convertedStartValues[ac-1]);
 				else
-					start[i] = atom_getfloat(&convertedStartValues[(x->list_size)-1]);
+					start[i] = values[i];	// nothing converted: no ramp for this value
 			}
 			
 			if (alloc)
@@ -2044,7 +2048,8 @@ void param_convert_units(t_param* x,AtomCount argc, AtomPtr argv, long* rc, Atom
 	if ((x->attr_dataspace != _sym_none) && (x->isOverriding)) {
 		TTValue	vInput, vOutput;
 		
-		*rv = (AtomPtr)sysmem_newptr(sizeof(t_atom) * argc);
+		*rc = 0;		// TTAtomsFromValue allocates *rv with new[] (callers free it with delete[]);
+		*rv = NULL;		// the sysmem_newptr block allocated here before was overwritten and leaked
 		
 		TTValueFromAtoms(vInput, argc, argv);
 		x->dataspace_override2unit->sendMessage(TT("convert"), vInput, vOutput);
@@ -2066,7 +2071,8 @@ void param_inverseConvert_units(t_param* x,AtomCount argc, AtomPtr argv, long* r
 	if ((x->attr_dataspace != _sym_none) && (x->isOverriding)) {
 		TTValue	vInput, vOutput;
 		
-		*rv = (AtomPtr)sysmem_newptr(sizeof(t_atom) * argc);
+		*rc = 0;		// TTAtomsFromValue allocates *rv with new[] (callers free it with delete[]);
+		*rv = NULL;		// the sysmem_newptr block allocated here before was overwritten and leaked
 		
 		TTValueFromAtoms(vInput, argc, argv);
 		x->dataspace_unit2override->sendMessage(TT("convert"), vInput, vOutput);
