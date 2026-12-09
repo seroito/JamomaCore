@@ -446,11 +446,11 @@ TTErr TTDelay::test(TTValue& returnedTestInfo)
 	this->process(input, output);
 	
 
-	TTFloat64 expectedImpulseResponse14[64] = {
-		0.0000000000000000e+00,
-		0.0000000000000000e+00,
-		0.0000000000000000e+00,
-		0.0000000000000000e+00,
+	TTFloat64 expectedImpulseResponse14[64] = {	// Jamoma057: 0.5.7's cubic interpolation is 4-point Lagrange (with 1/6 written as 0.1666667); these are its weights for fraction 0.8. Upstream later switched to Catmull-Rom (901271424, 2013), we keep 0.5.7's sound.
+		-3.2000006399999996e-02,
+		2.1600000320000001e-01,
+		8.6400001280000005e-01,
+		-4.8000009599999997e-02,
 		0.0000000000000000e+00,
 		0.0000000000000000e+00,
 		0.0000000000000000e+00,
@@ -521,7 +521,7 @@ TTErr TTDelay::test(TTValue& returnedTestInfo)
 			TTTestLog("BAD SAMPLE @ i=%i  ( value=%.10f   expected=%.10f )", i, output->mSampleVectors[0][i], expectedImpulseResponse14[i]);
 	}
 
-	TTTestAssertion("Produces correct impulse response: 1.8 samples, cubic interp\n****THIS TEST FAILS ONLY BECAUSE I DON'T KNOW WHAT TO EXPECT****", 
+	TTTestAssertion("Produces correct impulse response: 1.8 samples, cubic interp", 
 					badSampleCount == 0, 
 					testAssertionCount, 
 					errorCount);

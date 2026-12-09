@@ -1,7 +1,8 @@
-# cmake -DRUNNER=<exe> -DKNOWN=<file> -P check_tests.cmake
-# Runs the Foundation test runner and compares its failed assertions with the known list.
+# cmake -DRUNNER=<exe> -DARGS=foundation,string.test,... -DKNOWN=<file> -P check_tests.cmake
+# Runs port-tools/unit_tests.cpp and compares its failed assertions with the known list.
 # The assertions (PASS/FAIL lines) go to stderr, the class summary (=== lines) to stdout.
-execute_process(COMMAND "${RUNNER}" OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
+string(REPLACE "," ";" ARGS "${ARGS}")
+execute_process(COMMAND "${RUNNER}" ${ARGS} OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
 message("${out}${err}")
 string(REGEX MATCHALL "FAIL -- [^\r\n]*" failed "${out}${err}")
 file(STRINGS "${KNOWN}" known REGEX "^FAIL -- ")
@@ -19,7 +20,7 @@ foreach(k IN LISTS known)
 		list(APPEND problems "known failure now passes (update the list): ${k}")
 	endif()
 endforeach()
-if(NOT out MATCHES "=== nodelib.test")
+if(NOT out MATCHES "=== RUNNER DONE")
 	list(APPEND problems "runner did not reach the last test class (crash?), exit code ${rc}")
 endif()
 string(REGEX MATCHALL "cannot instantiate[^\r\n]*" missing "${out}")
@@ -30,4 +31,4 @@ if(problems)
 	string(REPLACE ";" "\n" problems "${problems}")
 	message(FATAL_ERROR "${problems}")
 endif()
-message(STATUS "Foundation unit tests: only the known failures")
+message(STATUS "Unit tests: only the known failures")

@@ -8,7 +8,7 @@
 # then on Linux x86_64 with the system g++:
 #   1. builds JamomaFoundation (+ its unit tests + bundled boost 1.46 regex/filesystem/system) as a shared
 #      library, linked in the source order of JamomaFoundation.yml (static-init order matters, see notes),
-#   2. runs the built-in unit tests with port-tools/foundation_tests.cpp,
+#   2. runs the built-in unit tests with port-tools/unit_tests.cpp,
 #   3. syntax-checks the Modular library and the Max externals the suite needs against a current Max SDK
 #      (default: ../ag.granular.suite-fork/externals/max-sdk-base/c74support), and DSP/Graph/AudioGraph.
 # Results: WORKDIR/probe/{tests.log,maxerr/,dsperr/,summary.txt}. Nothing here is a Max binary.
@@ -58,8 +58,8 @@ for o in sorted(os.listdir('obj')):
 print('\n'.join(order))
 EOF
 g++ -shared -o libJamomaFoundation.so $(cat order.txt) -lpthread -ldl && echo "link: ok" >> summary.txt
-$CXX -DTT_PLATFORM_LINUX -IF/includes -IF/tests -IF/boost "$REPO/port-tools/foundation_tests.cpp" -L. -lJamomaFoundation -Wl,-rpath,'$ORIGIN' -o foundation_tests
-timeout 120 ./foundation_tests > tests.log 2>&1; echo "unit tests exit: $?" >> summary.txt
+$CXX -DTT_PLATFORM_LINUX -IF/includes -IF/tests -IF/boost "$REPO/port-tools/unit_tests.cpp" -L. -lJamomaFoundation -Wl,-rpath,'$ORIGIN' -o foundation_tests
+timeout 120 ./foundation_tests foundation string.test symbol.test value.test interpolate.test nodelib.test > tests.log 2>&1; echo "unit tests exit: $?" >> summary.txt
 grep -E '^===|TEST CLASSES' tests.log >> summary.txt
 echo "assertions: $(grep -c 'PASS --' tests.log) pass, $(grep -c 'FAIL --' tests.log) fail" >> summary.txt
 

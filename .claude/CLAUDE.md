@@ -43,8 +43,8 @@ and `notes/jcom-inventory.md` in the suite fork.
 - `port-tools/probe_linux.sh WORKDIR [SDK]`: reproduces the feasibility probe (worktrees of the two 0.5.7
   commits, Foundation build + unit tests, syntax check of Max side and DSP/AudioGraph). Needs the suite fork's
   `externals/max-sdk-base` submodule (default SDK path).
-- `port-tools/foundation_tests.cpp`: runs Foundation's built-in unit tests without Ruby.
-- `port-tools/check_tests.cmake` + `port-tools/foundation_tests.known`: CTest check (only known failures allowed).
+- `port-tools/unit_tests.cpp`: runs the libraries' built-in unit tests without Ruby (`jamoma057_unit_tests foundation|audiograph CLASS...`).
+- `port-tools/check_tests.cmake` + `port-tools/unit_tests.known`: CTest check (only known failures allowed).
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).

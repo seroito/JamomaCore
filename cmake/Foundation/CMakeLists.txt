@@ -26,16 +26,3 @@ if(WIN32)
 elseif(NOT APPLE)
 	target_link_libraries(Jamoma057Foundation PRIVATE dl pthread)
 endif()
-
-# Runs the unit tests built into the library (port-tools/foundation_tests.cpp; the old ones ran from Ruby).
-add_executable(jamoma057_foundation_tests "${PROJECT_SOURCE_DIR}/port-tools/foundation_tests.cpp")
-target_link_libraries(jamoma057_foundation_tests PRIVATE Jamoma057Foundation)
-target_include_directories(jamoma057_foundation_tests PRIVATE "${F}/tests")
-jamoma057_old_code_options(jamoma057_foundation_tests)
-if(NOT WIN32 AND NOT APPLE)
-	set_target_properties(jamoma057_foundation_tests PROPERTIES BUILD_RPATH "$ORIGIN")
-endif()
-add_test(NAME foundation_unit_tests COMMAND "${CMAKE_COMMAND}"
-	-DRUNNER=$<TARGET_FILE:jamoma057_foundation_tests>
-	-DKNOWN=${PROJECT_SOURCE_DIR}/port-tools/foundation_tests.known
-	-P "${PROJECT_SOURCE_DIR}/port-tools/check_tests.cmake")
