@@ -39,8 +39,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
   built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
   jcom.plug.* (Mac-only). User test 2 done (2026-12-09): crash in jcom.return fixed and the other findings
-  (first-test-windows.md History, research.md §8); next: user test 3 with the package of `68aca7ca6` or
-  later. Open decisions for the user: the suite's package layout (its module folders are not on Max's
+  (first-test-windows.md History, research.md §8); next: user test 3 with the package of CI run 48425135694
+  (`95c71a520`, in build/ci-package/Jamoma057; steps in first-test-windows.md History). Open decisions for the user: the suite's package layout (its module folders are not on Max's
   search path), where the recorder help writes.
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.

@@ -1,20 +1,17 @@
 # Prompt to continue after a reboot
 
 Paste this into a new Claude Code session opened in the suite fork (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`).
-Updated 2026-12-09 late night: test 2 evaluated, crash fixed, waiting for decisions and user test 3.
+Updated 2026-12-10: test 2 fixed, CI green, package ready for user test 3.
 
 ---
 
 Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for ag.granular.suite.
 
-State: user test 2 is evaluated (first-test-windows.md History, research.md §8). The crash opening the
-suite's demo (jcom.return freed Max memory with delete[]) and the other findings are fixed and pushed
-(`68aca7ca6` and the notes after it). Open decisions for me (ask, do not decide):
-- the suite's package layout: its module folders are not on Max's search path (the demo's bpatchers print
-  "error loading patcher jmod.ag.granular.*"): a script that assembles a proper package with patchers/,
-  or adding the folder to Max's File Preferences;
-- where jcom.soundfile.recorder≈'s help writes its file (it had `/bubbles.flac`);
-- optional styles/ and interfaces/ obj-qlookup.json in the package.
+State: user test 2 is evaluated and fixed (crash in jcom.return, help, media, the suite's package layout:
+the suite fork's `scripts/make_package.py` builds `ag.granular.suite`). CI run 48425135694 (`95c71a520`) is
+green, its package is in `build/ci-package/Jamoma057` and checked. **Waiting for my user test 3** (steps in
+first-test-windows.md History). Open decision for me (ask, do not decide): optional styles/ and
+interfaces/ obj-qlookup.json in the package.
 
 1. Read first, in this order: the memory notes `open-checks` (READ FIRST) and `media-by-filename`, then in
    `<DATA>/DATA/DEV/git/JamomaCore-0.5.7`: `.claude/CLAUDE.md` (state, rules, tools),

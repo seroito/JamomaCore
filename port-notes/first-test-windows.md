@@ -28,7 +28,24 @@ installation or the `Packages` folder.
   patcher jmod.ag.granular.*": the suite's copy in Packages has the repository layout, whose module folders
   are not on Max's search path). Seen in Max.log: a second Jamoma package (0.7.0, folder `Jamoma`) is
   installed; Max runs under Prism (x64 emulation on Windows on ARM). Fixed, see research.md §8.
-- Test 3 (open): package from the CI run of `68aca7ca6` or later.
+- Test 3 (open): package of CI run 48425135694 (`95c71a520`; checks clean: no missing files, no media paths,
+  structure ok; the 10 unknown objects are in Jamoma help/demo modules only, not in the suite). Steps:
+  1. In `Documents/Max 9/Packages`: replace `Jamoma057` by `build/ci-package/Jamoma057`; replace the folder
+     `ag.granular.suite-fork` by the suite package (suite fork: `python3 -I scripts/make_package.py` ->
+     `build/package/ag.granular.suite`; only one copy of the suite); move the old `Jamoma` (0.7.0) out.
+  2. Start Max: no "class jcom.message does not have attr priority".
+  3. `jcom.parameter` help: no "Untitled module: preset file not found".
+  4. `jcom.send~` help (now in help/): turn on audio; saw~/tri~ go through the degrade~ module and come out
+     of jcom.receive~ (meters move, sound); the button fills the menu with /degrade~.
+  5. `jcom.soundfile.player≈` help: drumLoop.aif, jongly.aif, anton.aif, senita-8ch.wav (8 channels) play;
+     then a file of your own with umlauts in its folder name (opendialog). `jcom.resample≈` help plays
+     jongly.aif at once.
+  6. `jcom.soundfile.recorder≈` help: record, stop; the file appears in C:/Users/Public; the save button
+     records elsewhere; play the file with the player.
+  7. A module with the pictslider pictures (e.g. jmod.samplePlayer~): background and knob pictures show.
+  8. The suite's demo (`ag.granular.suite.demo.all`, package homepatcher): no crash, no "error loading
+     patcher"; then play with it.
+  Not tested so far: 5c GUI details (meter orientation, textslider reset, jcom.ui menu).
 
 ## Steps
 
