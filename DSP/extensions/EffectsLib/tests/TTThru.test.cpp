@@ -23,8 +23,11 @@ TTErr TTThru::test(TTValue& returnedTestInfo)
 	input->allocWithVectorSize(64);
 	output->allocWithVectorSize(64);
 	
-	for (int i=0; i<64; i++)
-		input->mSampleVectors[0][i] = TTRandom64();
+	// Both channels: the second one was left uninitialized (TTMalloc16 does not clear), so garbage such
+	// as a NaN could fail the comparison (seen on Windows).
+	for (int channel=0; channel<2; channel++)
+		for (int i=0; i<64; i++)
+			input->mSampleVectors[channel][i] = TTRandom64();
 	
 	this->process(input, output);
 	

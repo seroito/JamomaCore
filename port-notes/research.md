@@ -246,6 +246,9 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
     the 26 externals plus `jcom.send`/`jcom.receive`, which are internal classes of Jamoma057Modular
     (`library/Internals`, registered by jamoma_init); 21 Jamoma patchers (4 components, degrade~, filter~,
     multidelay~, cueManager, sur.*) are in `patchers/`.
+  - Windows CI then built all 26 externals; only the `thru` unit test failed on Windows (1 bad sample):
+    the test filled only channel 0 and compared channel 1's uninitialized memory (TTMalloc16 does not
+    clear; a NaN never equals itself). Test fixed (both channels filled); thru itself copies correctly.
   - Open for the first test: file names with `≈` (UTF-8) on Windows; whether Max finds the DLLs in
     `support/`.
 

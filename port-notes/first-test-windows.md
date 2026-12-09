@@ -1,0 +1,40 @@
+# First test of Jamoma057 in Max 9 on Windows (plan step 4)
+
+The user tests; Claude gives the steps, reads `Max.log` afterwards (from the Windows drive, see
+`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/Max.log`) and never writes into the Max
+installation or the `Packages` folder.
+
+## Before
+
+- Visual C++ Redistributable 2015-2022 (x64): already installed (System32 has `msvcp140.dll`,
+  `vcruntime140.dll`, `vcruntime140_1.dll`, checked 2026-12-09).
+- The installed `Jamoma` package is 0.7.0 (`j.*` objects, `jamoma_core.dll`): no name clash with Jamoma057
+  (`jcom.*`, `Jamoma057*.dll`). It can stay.
+- The package: CI artifact `Jamoma057-windows-x64` of the latest green run
+  (`gh run download <id> -R seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`).
+  Claude unpacks it to `<DATA>/DATA/DEV/git/JamomaCore-0.5.7/build/ci-package/Jamoma057` (gitignored; on
+  Windows `<DATA>\DATA\DEV\git\JamomaCore-0.5.7\build\ci-package\Jamoma057`).
+
+## Steps
+
+1. Quit Max. Copy the folder `Jamoma057` into `Documents\Max 9\Packages\` (the whole folder; afterwards
+   `Packages\Jamoma057\externals\jcom.hub.mxe64` must exist).
+2. Start Max 9. In the Max Console, look for lines with `Jamoma`, `jcom` or `Error` right after start
+   (`jcom.loader` runs at launch). Note any message.
+3. **Single objects.** New patcher, create object boxes: `jcom.parameter`, `jcom.hub`, `jcom.ui`,
+   `jcom.meter~`, `jcom.gain≈` (the `≈` name tests UTF-8 file names; copy it from this text). A box with
+   a dashed border = not loaded; the Console says why.
+4. **Help files.** Right-click → Open Help on `jcom.parameter` and `jcom.hub`.
+5. **A Jamoma module.** Open `Packages\Jamoma057\patchers\modules\audio\filter~\jmod.filter~.maxhelp`, switch
+   audio on, play a sound through it.
+6. **The suite.** Open the suite's demo patcher (from the `ag.granular.suite-fork` package).
+7. After each step, or at the first failure: tell Claude. Claude reads `Max.log`.
+
+## What the messages mean
+
+| Message | Meaning | Next |
+|---|---|---|
+| `jcom.xxx: No such object` | file not found | check the folder name and place in `Packages` |
+| `Error 126 loading external jcom.xxx` | a DLL it needs was not found: Max does not search `support\` | fallback: DLL copies next to the externals, or `AddDllDirectory` in `jcom.loader` (research.md §9) |
+| `Error 193 ...` | wrong architecture | should not happen (x64 build) |
+| Max crashes at launch | `jcom.loader` | move `extensions\jcom.loader.mxe64` out, restart, report |
