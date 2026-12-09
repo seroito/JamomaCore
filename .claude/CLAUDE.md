@@ -28,7 +28,15 @@ and `notes/jcom-inventory.md` in the suite fork.
   6 ≈). Unit test groups foundation, dsp, extensions (known failures: `port-tools/known/`). Progress log:
   research.md §8; knowledge from the user's other Max workspaces: §9.
 - Step 3: `port-tools/make_package.py build/package/Jamoma057` fills the package around the binaries (CI runs
-  it; artifact `Jamoma057-windows-x64` is the whole package). Next: the user's first test in Max 9 on Windows.
+  it; artifact `Jamoma057-windows-x64` is the whole package). Package copies of patchers/help are cleaned
+  (dependency cache `[ ]`, absolute umenu prefixes cleared; Max 9 survey in research.md §8); sources stay.
+  Windows CI builds all 26 externals.
+- Next (step 4): download the latest green artifact into the gitignored `build/ci-package/Jamoma057`
+  (`gh run download <id> -R seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`),
+  read the CI step "DLLs each binary needs", give the user `port-notes/first-test-windows.md`, then read
+  Max.log from the Windows drive after the test.
+- Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
+  write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
   ctest --test-dir <tmp>/b` (needs libxml2-dev). Error check: `cmake --build ... > log 2>&1; grep -E 'error:' log`
   (not `| head` in an `if`, and `-k` only after `--`).
