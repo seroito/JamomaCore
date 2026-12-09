@@ -26,8 +26,8 @@ t_jit_err		GainClassInit	(void);
 GainObjectPtr	GainNew			(void);
 void			GainFree		(GainObjectPtr self);
 t_jit_err		GainMatrixCalc	(GainObjectPtr self, void *inputs, void *outputs);
-t_jit_err		GainGetGain		(GainObjectPtr self, Ptr attr, AtomCount* ac, AtomPtr* av);
-t_jit_err		GainSetGain		(GainObjectPtr self, Ptr attr, AtomCount ac, AtomPtr av);
+t_jit_err		GainGetGain		(GainObjectPtr self, void* attr, long* ac, t_atom** av);
+t_jit_err		GainSetGain		(GainObjectPtr self, void* attr, long ac, t_atom* av);
 
 
 // globals
@@ -108,13 +108,17 @@ t_jit_err GainMatrixCalc(GainObjectPtr self, void *inputs, void *outputs)
 	out_matrix 	= jit_object_method(outputs,_jit_sym_getindex,0);
 
 	if (self && in_matrix && out_matrix) {
-		in_savelock = TTMatrixReferenceJitterMatrix(self->x, in_matrix, false);		// we're just scaling, and this is a trivial example, so we don't copy
-		out_savelock = TTMatrixReferenceJitterMatrix(self->y, out_matrix, false);	// we're just scaling, and this is a trivial example, so we don't copy
+		// Jamoma057: copy as jcom.stencil% does. Referencing Jitter's data in place ignored dimstride, so rows that
+		// Jitter pads (widths whose row size is not a multiple of 16 bytes) were scaled at the wrong offsets.
+		in_savelock = TTMatrixReferenceJitterMatrix(self->x, in_matrix);
+		out_savelock = TTMatrixReferenceJitterMatrix(self->y, out_matrix);
 		
+		TTMatrixCopyDataFromJitterMatrix(self->x, in_matrix);
 		self->gainObject->calculate(self->x, self->y);
+		TTMatrixCopyDataToJitterMatrix(self->y, out_matrix);
 		
-		jit_object_method(out_matrix, _jit_sym_lock, out_savelock);
-		jit_object_method(in_matrix, _jit_sym_lock, in_savelock);
+		jit_object_method(out_matrix, _jit_sym_lock, (void*)(t_ptr_int)out_savelock);
+		jit_object_method(in_matrix, _jit_sym_lock, (void*)(t_ptr_int)in_savelock);
 	}
 	else
 		return JIT_ERR_INVALID_PTR;
@@ -126,7 +130,7 @@ t_jit_err GainMatrixCalc(GainObjectPtr self, void *inputs, void *outputs)
 /************************************************************************************/
 // Attribute Accessors
 
-t_jit_err GainGetGain(GainObjectPtr self, Ptr attr, AtomCount* ac, AtomPtr* av)
+t_jit_err GainGetGain(GainObjectPtr self, void* attr, long* ac, t_atom** av)
 {
 	TTFloat64 gain;
 	
@@ -134,7 +138,7 @@ t_jit_err GainGetGain(GainObjectPtr self, Ptr attr, AtomCount* ac, AtomPtr* av)
 		; // memory passed-in, use it
 	}
 	else {
-		*av = (AtomPtr)sysmem_newptr(sizeof(Atom));
+		*av = (t_atom*)jit_getbytes(sizeof(t_atom));
 	}
 	*ac = 1;
 	
@@ -144,7 +148,7 @@ t_jit_err GainGetGain(GainObjectPtr self, Ptr attr, AtomCount* ac, AtomPtr* av)
 }
 
 
-t_jit_err GainSetGain(GainObjectPtr self, Ptr attr, AtomCount ac, AtomPtr av)
+t_jit_err GainSetGain(GainObjectPtr self, void* attr, long ac, t_atom* av)
 {
 	self->gainObject->setAttributeValue(kTTSym_gain, atom_getfloat(av));
 	return JIT_ERR_NONE;

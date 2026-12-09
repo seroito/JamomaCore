@@ -14,7 +14,7 @@
 // types and structures
 typedef struct _jcom_max_stencil {
 	t_object	ob;
-	Ptr		obex;
+	void*		obex;
 } MaxStencilObject;
 
 typedef MaxStencilObject* MaxStencilObjectPtr;
@@ -27,7 +27,7 @@ void		MaxStencilFree		(MaxStencilObjectPtr self);
 
 
 // globals
-static ClassPtr sMaxStencilClass = NULL;
+static t_class* sMaxStencilClass = NULL;
 
 
 /************************************************************************************/
@@ -36,17 +36,20 @@ static int jamoma057_main(void);
 extern "C" C74_EXPORT void ext_main(void* r) { jamoma057_main(); }	// Jamoma057: the Max 9 entry point
 static int jamoma057_main(void)
 {
-	void *p, *q;
+	t_class	*c;
+	t_class	*q;
 	
 	TTFoundationInit();
 	StencilClassInit();	
-	setup((t_messlist**)&sMaxStencilClass, (method)MaxStencilNew, (method)MaxStencilFree, sizeof(MaxStencilObject), 0, A_GIMME, 0);
-	
-	p = max_jit_classex_setup(calcoffset(MaxStencilObject, obex));
-	q = jit_class_findbyname(gensym("jcom_stencil"));    
-    max_jit_classex_mop_wrap(p, q, 0);							// attrs & methods for name, type, dim, planecount, bang, outputmatrix, etc
-    max_jit_classex_standard_wrap(p, q, 0);						// attrs & methods for getattributes, dumpout, maxjitclassaddmethods, etc
-    addmess((method)max_jit_mop_assist, (char*)"assist", A_CANT, 0);	// standard matrix-operator (mop) assist fn
+	// Jamoma057: the Max 6+ Jitter class API (setup, max_jit_classex_* and addmess are gone in Max 9)
+	c = class_new("jcom.stencil%", (method)MaxStencilNew, (method)MaxStencilFree, sizeof(MaxStencilObject), NULL, A_GIMME, 0);
+	max_jit_class_obex_setup(c, calcoffset(MaxStencilObject, obex));
+	q = (t_class*)jit_class_findbyname(gensym("jcom_stencil"));
+	max_jit_class_mop_wrap(c, q, 0);								// attrs & methods for name, type, dim, planecount, bang, outputmatrix, etc
+	max_jit_class_wrap_standard(c, q, 0);							// attrs & methods for getattributes, dumpout, maxjitclassaddmethods, etc
+	class_addmethod(c, (method)max_jit_mop_assist, "assist", A_CANT, 0);	// standard matrix-operator (mop) assist fn
+	class_register(CLASS_BOX, c);
+	sMaxStencilClass = c;
 	return 0;
 }
 
@@ -60,7 +63,7 @@ void *MaxStencilNew(t_symbol *s, long argc, t_atom *argv)
 	MaxStencilObjectPtr	self;
 	void				*o;
 	
-	self = (MaxStencilObjectPtr)max_jit_obex_new(sMaxStencilClass, gensym("jcom_stencil"));
+	self = (MaxStencilObjectPtr)max_jit_object_alloc(sMaxStencilClass, gensym("jcom_stencil"));
 	if (self) {
 		o = jit_object_new(gensym("jcom_stencil"));
 		if (o) {
@@ -68,8 +71,8 @@ void *MaxStencilNew(t_symbol *s, long argc, t_atom *argv)
 			max_jit_attr_args(self, argc, argv);
 		} 
 		else {
-			jit_object_error(SELF, (char*)"could not allocate object");
-			object_free(SELF);
+			jit_object_error((t_object*)self, (char*)"could not allocate object");
+			freeobject((t_object*)self);		// as the SDK's jit.scalebias does: calls the free method
 			self = NULL;
 		}
 	}
@@ -80,7 +83,9 @@ void *MaxStencilNew(t_symbol *s, long argc, t_atom *argv)
 void MaxStencilFree(MaxStencilObjectPtr self)
 {
 	max_jit_mop_free(self);
-	jit_object_free(max_jit_obex_jitob_get(self));
-	max_jit_obex_free(self);
+	void* jitob = max_jit_obex_jitob_get(self);
+	if (jitob)							// Jamoma057: NULL when jit_object_new failed in the new method
+		jit_object_free(jitob);
+	max_jit_object_free(self);
 }
 
