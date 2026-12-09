@@ -25,6 +25,13 @@ jamoma057_extension(FunctionLib DSP/extensions/FunctionLib Jamoma057DSP)
 jamoma057_extension(EffectsLib DSP/extensions/EffectsLib Jamoma057DSP)
 jamoma057_extension(Crossfade DSP/extensions/Crossfade Jamoma057DSP)
 jamoma057_extension(GeneratorLib DSP/extensions/GeneratorLib Jamoma057DSP)
+# audio.offset (jcom.offset≈), audio.join/pick/split/sig. Missing in the first Max test: jcom.offset≈'s class
+# setup got NULL for audio.offset and crashed Max at launch (2026-12-09).
+# dcblock (TTLimiter, i.e. jcom.limiter~/≈ and jcom.out~) and operator (EffectsLib's pulsesub): missing in the
+# first Max test as well; port-tools/class_closure.py lists what the built code creates by name.
+jamoma057_extension(FilterLib DSP/extensions/FilterLib Jamoma057DSP)
+jamoma057_extension(MathLib DSP/extensions/MathLib Jamoma057DSP)
+jamoma057_extension(AudioGraphUtilityLib AudioGraph/extensions/AudioGraphUtilityLib Jamoma057DSP)
 target_include_directories(GeneratorLib PRIVATE "${PROJECT_SOURCE_DIR}/Foundation/library/Mersenne-1.1")
 # Export defines the old Visual Studio projects set (not in the ymls): without them the extension's own
 # classes are declared dllimport on Windows.

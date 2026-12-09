@@ -25,3 +25,9 @@ jamoma057_unit_test(extensions audiograph
 	dataspace.speed dataspace.temperature dataspace.time
 	freehand exponential crossFadeOut logarithm cosine linear crossFadeIn tanh smoothPolynomial power
 	gain thru ramp phasor)
+# The classes the 26 Max externals create by name (wrapAsMaxAudioGraph, wrapTTClassAsMaxClass, TTObjectInstantiate):
+# all must load from support/. audio.offset was missing in the first Max test (AudioGraphUtilityLib not built).
+# (audio.object needs the wrapped class as argument; the dsp group covers it.)
+jamoma057_unit_test(classes audiograph --create
+	audio.offset audio.join audio.pick audio.split audio.sig
+	gain limiter crossfade ramp dataspace dcblock operator)

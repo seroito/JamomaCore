@@ -1,6 +1,7 @@
 // Jamoma057: runs the unit tests built into the Jamoma libraries (the old builds ran them from Ruby).
-//   jamoma057_unit_tests foundation|audiograph CLASS...
-// Each CLASS is instantiated and sent the message "test". The assertions go to stderr (TTLogMessage),
+//   jamoma057_unit_tests foundation|audiograph [--create] CLASS...
+// Each CLASS is instantiated and sent the message "test"; with --create only instantiated (for classes the
+// Max externals create by name: a missing one crashed Max at launch before the wrappers checked for it). The assertions go to stderr (TTLogMessage),
 // the class summary to stdout; port-tools/check_tests.cmake compares the failures with a known list.
 #include "TTFoundationAPI.h"
 #ifdef JAMOMA057_WITH_AUDIOGRAPH	// set by cmake/tests; port-tools/probe_linux.sh builds Foundation only
@@ -21,12 +22,23 @@ int main(int argc, char** argv) {
 #endif
 
 	int failedClasses = 0;
-	for (int i = 2; i < argc; i++) {
+	int first = 2;
+	bool createOnly = argc > 2 && !strcmp(argv[2], "--create");
+	if (createOnly)
+		first = 3;
+	for (int i = first; i < argc; i++) {
 		TTObjectPtr o = NULL;
-		TTErr err = TTObjectInstantiate(TT(argv[i]), &o, kTTValNONE);
+		// --create: one channel, as the Max wrappers pass numChannels (limiter crashes without it)
+		TTErr err = createOnly ? TTObjectInstantiate(TT(argv[i]), &o, TTValue(1))
+		                       : TTObjectInstantiate(TT(argv[i]), &o, kTTValNONE);
 		if (err || !o) {
 			printf("=== %s: cannot instantiate (err %d)\n", argv[i], (int)err);
 			failedClasses++;
+			continue;
+		}
+		if (createOnly) {
+			printf("=== %s: created\n", argv[i]);
+			TTObjectRelease(&o);
 			continue;
 		}
 		TTValue none, info;
