@@ -19,6 +19,7 @@ installation or the `Packages` folder.
 
 - Test 1 (2026-12-09): Max crashed at launch while restoring suite patchers (Crash Recovery): extensions
   AudioGraphUtilityLib, FilterLib, MathLib were missing (research.md §8). Fixed; DLLs in `support/` were found.
+- Test 2 (open): package with all externals (CI of the latest push), steps 1-7 incl. 5b-5d.
 
 ## Steps
 
@@ -40,6 +41,11 @@ installation or the `Packages` folder.
    gradient should turn at once); a `jcom.textslider`: Ctrl+double-click should reset it to its default value
    (tell Claude if it does not: Windows key mapping); the `jcom.ui` menu (left of the title bar) and the m/b
    buttons of a module.
+5d. **All other externals** (new: built since 2026-12-09, ~105 of 0.5.7's objects; untested in Max). Create a
+   few boxes and open their help: `jcom.dataspace`, `jcom.oscinstance`, `jcom.savebang`, `jcom.map`,
+   `jcom.xfade~`, `jcom.overdrive~`, `jcom.unsig≈`, `jcom.pack#`, `jcom.gain%` (Jitter). Then
+   `jmod.output~` (uses jcom.xfade~, jcom.overdrive~): no dashed boxes. Not in the package on purpose:
+   jcom.audiounit≈, jcom.plug.*, jcom.soundfile.player≈/recorder≈ (see research.md §8).
 6. **The suite.** Open the suite's demo patcher (from the `ag.granular.suite-fork` package).
 7. After each step, or at the first failure: tell Claude. Claude reads `Max.log`.
 

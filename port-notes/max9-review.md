@@ -35,7 +35,8 @@ into research.md §8 as well.
 
 ## Checks (state 2026-12-09)
 
-1. **dsp64** in every audio external: done, all 0.5.7 audio objects have dsp64/perform64 (Max 6 code). The 32-bit
+1. **dsp64** in every audio external: done, all 0.5.7 audio objects have dsp64/perform64 (Max 6 code), except
+   jcom.unsig≈ (found when all externals were built, check 12; check_methods.py now reports such a file). The 32-bit
    "dsp" registrations are dead code in 64-bit Max (jcom.in registers it A_GIMME); left, harmless.
    **jcom.send~ / jcom.receive~** (internal classes of Jamoma057Modular) have only the 32-bit dsp: silent in Max 9.
    Not used by the suite or the 0.5.7 modules; the user asked for a careful dsp64 port (in progress).
@@ -83,7 +84,7 @@ into research.md §8 as well.
    with `jmod.degrade~` open (first-test-windows.md step 5b). Seen on the way, not changed (pre-existing):
    jcom.in~/jcom.out~ count connected channels but index them positionally (a module with only its 2nd channel
    connected processes the wrong one), and jcom.out~'s bypass reads `in_object->audioOut` without a NULL check
-   (a jcom.out~ without jcom.in~ in bypass would crash).
+   (a jcom.out~ without jcom.in~ in bypass would crash). Both fixed later (`0b8ef4d42`, check 12).
 9. **Attribute storage** (64-bit: an attribute's accessor reads and writes the size of its type at the offset).
    The SDK's CLASS_ATTR_LONG asserts a C `long` member (CHAR char, ATOM_LONG t_atom_long, ...) at compile time, so
    all macro attributes are checked by the build. Direct `attr_offset_new()` calls in the built externals,
@@ -109,7 +110,7 @@ into research.md §8 as well.
    exist (0.5.7's build.rb made it from a template; jmod.output~ and 6 more load it): make_package.py makes it
    (`549139fcc`). Left, outside the suite: 34 unknown classes = Jamoma externals not built (jcom.dataspace 30x,
    jcom.oscinstance 26x, jcom.savebang 9x, jcom.map, jcom.delta, jcom.xfade~, jcom.overdrive~ in jmod.output~,
-   ...: the open "build all ~105" decision) and third-party externals (ICST ambimonitor/ambiencode~, vbap,
+   ...: built since check 12; rerun check_patchers on the next package) and third-party externals (ICST ambimonitor/ambiencode~, vbap,
    cv.jit, xray, zeroconf, fluidsynth~, wacom, shell); jit.gl.text2d (gone from Max); case-only names (Uzi,
    jalg.sampleplayer~ - fine on case-insensitive file systems, not for kernel objects); audiounit~ -> vst~ on
    Windows; .pct pictures (Max 9 has only SliderDefault*.png; wfknob/wfmodes.pct nowhere); Geneva/Helvetica/
@@ -117,7 +118,46 @@ into research.md §8 as well.
    still lists default-definitions (.maxdefines) and default-settings (colour schemes); no other installed
    package uses them; Max 9 packages also have styles/*.maxstyle and interfaces/*-obj-qlookup.json (optional).
 
+12. **All other externals** (user asked 2026-12-09: "build all the other externals, too and investigate ... so
+   the code is working for MAX9"). 105 externals build now (Linux compile check + Windows CI); not built:
+   jcom.audiounit≈, jcom.plug.in≈/out≈/parameter# (Mac-only AudioUnit/Plugtastic) and
+   jcom.soundfile.player≈/recorder≈ (SoundfileLib needs libsndfile; the tree has only Mac builds; decision
+   for the user: vcpkg libsndfile as DLLs in support/, LGPL). Steps, each its own commit:
+   `port-tools/add_ext_main.py` (ext_main for 85 externals, `c5fa4a3fd`), Max 4 names Object/Atom
+   (`58323ef55`), formats (`cbdf949a1`, vimic~ `32f09ac73`), method registrations (`2e282d686`), 64-bit
+   audio (`d427587ac`), Jitter (`0086b3c1f`), SpatLib (`4f29dda67`), CMake + 9 extensions (`6d1ddbc83`),
+   jcom.in~/out~ (`0b8ef4d42`), warning audit (`a014df799`, `00532df6a`). Findings that matter in Max:
+   - **Registrations** (check_methods.py, 4 new checks): type lists without the closing 0 (jcom.hub
+     "algorithm_type:/get" - used by the suite -, jcom.ramp~ "list"): class_addmethod reads past its
+     arguments. jcom.pack# "float" registered A_LONG for a double function. "bang" registered A_CANT in
+     jcom.return (suite), cubicInterpolate, delta, envexp, push: typed calls do not reach it. New methods of
+     class_new with short/int argc (filter~ - demos -, folder, balance~, op~, ramp~, vimic~).
+   - **64-bit audio**: jcom.unsig≈ had only the 32-bit dsp (ported). balance~/gain~/op~ and **jcom.in~/
+     jcom.out~** (suite) counted connected channels but indexed by position (wrong channel, unwritten outlet,
+     setVector past the channel array): all channels now. jcom.out~ bypass without jcom.in~ crashed. jcom.ramp~
+     output nothing (getVector(double*) only sets a local pointer). jcom.gain~ attributes at the wrong offset.
+   - **Atoms read from the union** (vimic~, 82 places): int-for-float gave garbage; atom_get* now.
+   - **Jitter** (jcom.gain%, jcom.stencil%): Max 4 Jitter API -> Max 6+ (class_new, max_jit_class_*);
+     gain% ignored dimstride (padded rows).
+   - **SpatLib**: spat.matrix/spat.dbap need a class "audiomatrix" that 0.5.7 never had: NULL dereference;
+     silent + error now.
+   - **Build**: sources in folders with % or # compiled through generated wrapper files (Make took % as a
+     pattern); Linux compile-check outputs named after the target.
+13. **Run-time classes** (class_closure.py): all classes the built code creates by name are defined in a built
+   library or extension, except audiomatrix (above). Nine extensions added: AnalysisLib, Clipper, FFTLib,
+   ResamplingLib, SpatLib, TrajectoryLib, WindowFunctionLib, MatrixProcessingLib, NetworkLib.
+14. **Warning audit** (`-DJAMOMA057_WARNING_AUDIT=ON -DCMAKE_BUILD_TYPE=Release`, Linux): the normal build uses
+   `-w`; the audit turns on only bug-indicating warnings (uninitialised, array bounds, restrict, string-literal
+   compare, return type, ...). Found and fixed (`00532df6a`): TTNodeDirectory::LookFor passed an
+   uninitialised depth limit down the recursion for "no limit" (namespace lookups stopped at a random depth),
+   another overlapping snprintf in jcom.hub, TTWavetable `!=` on a TTSymbol and a C string (pointer compare),
+   jcom.pass/jcom.route/jcom.parameter unset values for unusual atom types, TTFreeHandFunction loop step,
+   oscpack's 8-byte swap through a 4-byte array, and small unset values (delta, dbap, TTCount,
+   ColorDataspace). Left: argv+offset compared with NULL (harmless), cuemanager tmp_line (false positive).
+
 How to rerun: `python3 -I port-tools/check_methods.py`, `python3 -I port-tools/class_closure.py`,
+`cmake -S . -B <tmp>/wa -DJAMOMA057_WARNING_AUDIT=ON -DCMAKE_BUILD_TYPE=Release && cmake --build <tmp>/wa -j8 -- -k` (then grep
+`maybe-uninit|array-bounds|Wrestrict|Waddress|return-type` in the log),
 `cmake -S . -B <tmp>/fmt -DJAMOMA057_FORMAT_CHECK=ON && cmake --build <tmp>/fmt` (Linux), and the MSVC warnings:
 `gh api repos/seroito/JamomaCore/actions/jobs/<windows job id>/logs | grep -oE 'warning C[0-9]+' | sort | uniq -c`
 (`gh run view --log` returned nothing for a finished job; the API works).

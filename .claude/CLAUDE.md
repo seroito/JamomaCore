@@ -13,7 +13,7 @@ seroito/ag.granular.suite branch `dev`) runs unchanged: its patchers, its two de
 modules they load (filter~, degrade~, multidelay~, cueManager, sur.*), the old GUI objects (`jcom.ui`,
 `jcom.meter~`, `jcom.textslider`) and `jcom.cuemanager` (user's requirements, 2026-12-04).
 
-**Read first:** `port-notes/research.md` (what 0.5.7 is, how it is built and loaded, the Linux probe's
+**After a reboot:** `port-notes/restart-prompt.md` (the prompt to continue). **Read first:** `port-notes/research.md` (what 0.5.7 is, how it is built and loaded, the Linux probe's
 evidence, Max 9 package lessons, the blocker, the proposed plan). Earlier: `notes/jamoma-0.5.7-research.md`
 and `notes/jcom-inventory.md` in the suite fork.
 
@@ -23,9 +23,9 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
   `.github/workflows/jamoma057.yml` builds on Windows x64 + Linux and runs Foundation's unit tests.
 - **No macOS builds until the user says "build for macos, too"** (user, 2026-12-09).
-- Built (Linux green; Windows: see `gh run list -R seroito/JamomaCore`): 5 libraries, 5 extensions
-  (loaded from Foundation's own folder), all 26 Max externals the suite needs (19 jcom.* + jcom.limiter~ +
-  6 ≈). Unit test groups foundation, dsp, extensions (known failures: `port-tools/known/`). Progress log:
+- Built (Linux green; Windows: see `gh run list -R seroito/JamomaCore`): 5 libraries, 17 extensions
+  (loaded from Foundation's own folder), 105 Max externals (the 26 the suite needs among them; list:
+  `python3 -I port-tools/externals_list.py`). Unit test groups foundation, dsp, extensions (known failures: `port-tools/known/`). Progress log:
   research.md §8; knowledge from the user's other Max workspaces: §9.
 - Step 3: `port-tools/make_package.py build/package/Jamoma057` fills the package around the binaries (CI runs
   it; artifact `Jamoma057-windows-x64` is the whole package). Package copies of patchers/help are cleaned
@@ -35,8 +35,11 @@ and `notes/jcom-inventory.md` in the suite fork.
   (`gh run download <id> -R seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`),
   read the CI step "DLLs each binary needs", give the user `port-notes/first-test-windows.md`, then read
   Max.log from the Windows drive after the test.
-- Max 9 review and fixes (2026-12-09): max9-review.md checks 1-11 (TTPtrSizedInt, format strings, jcom.send~/
-  receive~ now transmit audio, attribute storage, GUI objects, patchers). Pending: user test 2.
+- Max 9 review and fixes (2026-12-09): max9-review.md checks 1-14 (TTPtrSizedInt, format strings, jcom.send~/
+  receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 105 externals + 17 extensions
+  built** (user's request), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
+  jcom.plug.* (Mac-only), jcom.soundfile.* (libsndfile: user to decide). Pending: user test 2 (steps 1-7 incl.
+  5b-5d in first-test-windows.md).
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
@@ -69,6 +72,9 @@ and `notes/jcom-inventory.md` in the suite fork.
   package-info.json, licence and readme to the built package (see its header).
 - Max 9 checks (port-notes/max9-review.md, rerun commands at its end): `port-tools/check_methods.py` (method
   signatures, in CI), `port-tools/fmtcheck.h` + `-DJAMOMA057_FORMAT_CHECK=ON` (format strings, in CI),
+  `-DJAMOMA057_WARNING_AUDIT=ON -DCMAKE_BUILD_TYPE=Release` (bug-indicating warnings; local),
+  `port-tools/add_ext_main.py [--check]` (ext_main entry points), `port-tools/externals_list.py` (what
+  cmake/externals builds),
   `port-tools/class_closure.py`, `port-tools/check_patchers.py survey|check` (package patchers against a Max 9
   install's object list; local only, needs the Windows drive).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,

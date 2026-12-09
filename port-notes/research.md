@@ -344,3 +344,15 @@ Use these before building tools of our own.
 - **2026-12-09, GUI objects and patchers (user asked)**: max9-review.md checks 9-11: jcom.out~ num_outputs
   storage, jcom.ui / jcom.meter~ / jcom.textslider fixes, jcom.js_systeminfo.js generated, new
   port-tools/check_patchers.py (the suite's 21 Jamoma patchers are clean against Max 9's object list).
+- **2026-12-09 evening, all other externals (user asked: "build all the other externals, too and investigate
+  ... so the code is working for MAX9")**: 105 externals and 9 more extensions build (Linux; Windows CI of
+  `6d1ddbc83` and later). Details and commits: max9-review.md checks 12-14. Not built on purpose:
+  jcom.audiounit≈ and jcom.plug.* (Mac-only), jcom.soundfile.player≈/recorder≈ (SoundfileLib needs libsndfile:
+  open decision for the user, e.g. vcpkg's libsndfile as DLLs in `support/`, LGPL, with FLAC/ogg/vorbis/opus).
+  New tools: `port-tools/add_ext_main.py`, `port-tools/externals_list.py` (what cmake/externals builds; used by
+  check_methods.py and class_closure.py), CMake option JAMOMA057_WARNING_AUDIT. check_methods.py has four new
+  checks (type list without 0, A_LONG with double, bang/int/... registered A_CANT, new method argc). Fixes that
+  touch the suite: jcom.in~/jcom.out~ channel layout and bypass crash, jcom.hub type list and overlapping
+  snprintf, jcom.return bang, jcom.parameter array clip, TTNodeDirectory depth limit, jcom.filter~ argc.
+  Local: build, format check, warning audit (0 left), check_methods (0 errors), class_closure, ctest 4/4.
+  Max test of the new externals pending (first-test-windows.md step 5d).
