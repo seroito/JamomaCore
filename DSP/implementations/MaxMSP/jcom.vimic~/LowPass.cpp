@@ -112,7 +112,7 @@ void LowPass::init()
 
 void LowPass::print() const
 {
-    post("b1: %f, b2: %f, a0: %f, a1: %f, a2: %f, cutoff: %f", b1_, b2_, a0_, a1_, a2_, cutOff_);
+    post("b1: %f, b2: %f, a0: %f, a1: %f, a2: %f, cutoff: %ld", b1_, b2_, a0_, a1_, a2_, cutOff_);
 }
 
 // vim:sw=4:et:cindent:

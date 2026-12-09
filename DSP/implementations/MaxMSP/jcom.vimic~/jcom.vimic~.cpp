@@ -88,7 +88,7 @@ static int jamoma057_main(void)
 }
 
 /// Object creation method
-void *vimic_new(t_symbol *s, int argc, t_atom *argv)
+void *vimic_new(t_symbol *s, long argc, t_atom *argv)
 {
     long n;
     t_vimic *x = (t_vimic*)object_alloc(vimic_class);
@@ -106,12 +106,12 @@ void *vimic_new(t_symbol *s, int argc, t_atom *argv)
 		x->distModel = 1;	
 		
 		if(argc){
-			if(argv[0].a_w.w_long > 0 && argv[0].a_w.w_long <= Properties::MAXNUMCHANNELS)
-				x->numOfChannels = (int) argv[0].a_w.w_long;
+			if(atom_getlong(argv+0) > 0 && atom_getlong(argv+0) <= Properties::MAXNUMCHANNELS)
+				x->numOfChannels = (int) atom_getlong(argv+0);
 			else if (globWarningFlag) 
 				post("requested number of channels could not be set. Set to default of 8 instead");
-        /*if(argv[1].a_w.w_long >= 0 && argv[1].a_w.w_long <= Properties::REFLECTIONORDER)
-            x->maxReflOrder = (int) argv[1].a_w.w_long;
+        /*if(atom_getlong(argv+1) >= 0 && atom_getlong(argv+1) <= Properties::REFLECTIONORDER)
+            x->maxReflOrder = (int) atom_getlong(argv+1);
         else if (globWarningFlag) 
             post("requested reflection order could not be set. Set to default of 1 instead");*/
 		}
@@ -215,20 +215,20 @@ void vimic_free(t_vimic *x)
     delete x->room;
 }
 
-void vimic_sourcePosAbs(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_sourcePosAbs(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {   
     if (argc == 3)
     {
         if(argv[0].a_type == A_FLOAT) // First variable is x coordinate
         {
-            x->room->sources[0].xPosAbs(argv[0].a_w.w_float);
+            x->room->sources[0].xPosAbs(atom_getfloat(argv+0));
 
             if (argv[1].a_type == A_FLOAT) // Second variable is y coordinate
             {
-                x->room->sources[0].yPosAbs(argv[1].a_w.w_float);
+                x->room->sources[0].yPosAbs(atom_getfloat(argv+1));
 
                 if (argv[2].a_type == A_FLOAT) // Third variable is z coordinate
-                    x->room->sources[0].zPosAbs(argv[2].a_w.w_float);
+                    x->room->sources[0].zPosAbs(atom_getfloat(argv+2));
             }
         }
         if (x->directBang == 1) vimic_bang(x);
@@ -238,20 +238,20 @@ void vimic_sourcePosAbs(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 }
 
 
-void vimic_sourcePos(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_sourcePos(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {
     if (argc == 3)
     {
         if(argv[0].a_type == A_FLOAT) // First variable is x coordinate
         {
-            x->room->sources[0].xPosRel(argv[0].a_w.w_float);
+            x->room->sources[0].xPosRel(atom_getfloat(argv+0));
 
             if (argv[1].a_type == A_FLOAT) // Second variable is y coordinate
             {
-                x->room->sources[0].yPosRel(argv[1].a_w.w_float);
+                x->room->sources[0].yPosRel(atom_getfloat(argv+1));
 
                 if (argv[2].a_type == A_FLOAT) // Third variable is z coordinate
-                    x->room->sources[0].zPosRel(argv[2].a_w.w_float);
+                    x->room->sources[0].zPosRel(atom_getfloat(argv+2));
             }
         }
         if (x->directBang == 1) vimic_bang(x);
@@ -260,7 +260,7 @@ void vimic_sourcePos(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 }
 
 
-void vimic_micPos(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_micPos(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {    
     long b = 0;
 
@@ -269,32 +269,32 @@ void vimic_micPos(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         case 3: 		// All mics
             if(argv[0].a_type == A_FLOAT) // First variable is x coordinate
             {
-                x->room->mics.xPos(argv[0].a_w.w_float);
+                x->room->mics.xPos(atom_getfloat(argv+0));
                 if(argv[1].a_type == A_FLOAT) // Second variable is y coordinate
                 {
-                    x->room->mics.yPos(argv[1].a_w.w_float);
+                    x->room->mics.yPos(atom_getfloat(argv+1));
 
                     if(argv[2].a_type == A_FLOAT) // Third variable is z coordinate
-                        x->room->mics.zPos(argv[2].a_w.w_float);
+                        x->room->mics.zPos(atom_getfloat(argv+2));
                 }
             }
             break;			
         case 4:			// one mic
             if (argv[0].a_type == A_LONG)	 // index
-                b = argv[0].a_w.w_long; // get index
+                b = atom_getlong(argv+0); // get index
 
             if (x->room->mics.validChannel(b))
             {
                 // get X-coordinate
-                x->room->mics[b - 1].xPos(argv[1].a_w.w_float);   
+                x->room->mics[b - 1].xPos(atom_getfloat(argv+1));   
 
                 // get Y-coordinate
-                x->room->mics[b - 1].yPos(argv[2].a_w.w_float);   
+                x->room->mics[b - 1].yPos(atom_getfloat(argv+2));   
 
                 // get Z-coordinate
-                x->room->mics[b - 1].zPos(argv[3].a_w.w_float);   		
+                x->room->mics[b - 1].zPos(atom_getfloat(argv+3));   		
             }
-            else if (globWarningFlag) post("Invalid channel number %d", b);
+            else if (globWarningFlag) post("Invalid channel number %ld", b);
             break;			
         default:
             if (globWarningFlag) error("Incorrect # of args.");
@@ -306,7 +306,7 @@ void vimic_micPos(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 
 
 
-void vimic_micAngle(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_micAngle(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {   
     long b = 0;
 
@@ -314,17 +314,17 @@ void vimic_micAngle(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
     {
         if (argv[0].a_type == A_LONG) // index for microphone
         {
-            b = argv[0].a_w.w_long;
+            b = atom_getlong(argv+0);
             if (argv[1].a_type == A_FLOAT) // azimuth angle
             { 
                 if (x->room->mics.validChannel(b))
                 {
-                    x->room->mics[b - 1].azi(argv[1].a_w.w_float);
+                    x->room->mics[b - 1].azi(atom_getfloat(argv+1));
 
                     if (argv[2].a_type == A_FLOAT) // elevation angle
-                        x->room->mics[b - 1].ele(argv[2].a_w.w_float);
+                        x->room->mics[b - 1].ele(atom_getfloat(argv+2));
                 }
-                else if (globWarningFlag) post("Invalid channel number %d", b);
+                else if (globWarningFlag) post("Invalid channel number %ld", b);
             }
         }
         if (x->directBang == 1) vimic_bang(x);
@@ -333,7 +333,7 @@ void vimic_micAngle(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 } 
 
 
-void vimic_micDirectivity(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_micDirectivity(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {   
     long b = 0;
     switch (argc)
@@ -341,18 +341,18 @@ void vimic_micDirectivity(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         case 2: //two parameters
             if (argv[0].a_type == A_LONG)  //case 2: /directivity [index(int) value(float)] 
             {
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if (argv[1].a_type == A_FLOAT) // one mic with index b=argv[0]
                 {
                     if (x->room->mics.validChannel(b))
-                        x->room->mics[b - 1].dirGainA(argv[1].a_w.w_float);
-                    else if (globWarningFlag) post("Invalid channel number %d", b);
+                        x->room->mics[b - 1].dirGainA(atom_getfloat(argv+1));
+                    else if (globWarningFlag) post("Invalid channel number %ld", b);
                 }
             }
             break;
         case 1: //one parameter 
             if (argv[0].a_type == A_FLOAT)// else // all microphones
-                x->room->mics.dirGain(argv[0].a_w.w_float);
+                x->room->mics.dirGain(atom_getfloat(argv+0));
             break;
         default:
             if (globWarningFlag) error("Incorrect # of args.");
@@ -361,7 +361,7 @@ void vimic_micDirectivity(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
     if (x->directBang == 1) vimic_bang(x);
 }
 
-void vimic_micGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_micGain(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {
     long b = 0;
 
@@ -370,18 +370,18 @@ void vimic_micGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         case 2:
             if(argv[0].a_type == A_LONG)
             {
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if(argv[1].a_type == A_FLOAT) // one mic with index b=argv[0]
                 {
                     if (x->room->mics.validChannel(b))
-                        x->room->mics[b - 1].gain(argv[1].a_w.w_float);
-                    else if (globWarningFlag) error("Invalid channel number %d", b);
+                        x->room->mics[b - 1].gain(atom_getfloat(argv+1));
+                    else if (globWarningFlag) error("Invalid channel number %ld", b);
                 }
             }
             break;
         case 1:
             if (argv[0].a_type == A_FLOAT) // all microphones
-                x->room->mics.gain(argv[0].a_w.w_float);
+                x->room->mics.gain(atom_getfloat(argv+0));
             break;
         default:
             if (globWarningFlag) error("Incorrect # of args.");
@@ -392,20 +392,20 @@ void vimic_micGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 
 
 
-void vimic_roomSize(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_roomSize(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {  
     if (argc == 3)
     {
         if(argv[0].a_type == A_FLOAT) // First variable is x coordinate
         {
-            x->room->width(argv[0].a_w.w_float);
+            x->room->width(atom_getfloat(argv+0));
 
             if (argv[1].a_type == A_FLOAT) // Second variable is y coordinate
             {
-                x->room->depth(argv[1].a_w.w_float);
+                x->room->depth(atom_getfloat(argv+1));
 
                 if(argv[2].a_type == A_FLOAT) // Third variable is z coordinate
-                    x->room->height(argv[2].a_w.w_float);					
+                    x->room->height(atom_getfloat(argv+2));					
             }
         }
         if (x->directBang == 1) vimic_bang(x);
@@ -416,7 +416,7 @@ void vimic_roomSize(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 
 
 
-void vimic_reflGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv) //TODO change to long float
+void vimic_reflGain(t_vimic *x, t_symbol *s, long argc, t_atom *argv) //TODO change to long float
 {   
     long b = 0;
 
@@ -424,14 +424,14 @@ void vimic_reflGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv) //TODO ch
     {
         if (argv[0].a_type == A_LONG)
         {
-            b = argv[0].a_w.w_long;
+            b = atom_getlong(argv+0);
             if (b >= 0 && b < Properties::REFLECTIONORDER) 
             {
                 if (argv[1].a_type == A_FLOAT)
                 {
-                    //if (argv[1].a_w.w_float <= 8.0 && argv[1].a_w.w_float >= 0.0)
+                    //if (atom_getfloat(argv+1) <= 8.0 && atom_getfloat(argv+1) >= 0.0)
                     //{
-                    x->reflGains[b] = CLIP(argv[1].a_w.w_float,0.0, 8.0);
+                    x->reflGains[b] = TTClip(atom_getfloat(argv+1),0.0, 8.0);
 					
 					if (x->reflGains[2] > 0.0){
 						x->reflOrder = 2;
@@ -455,11 +455,11 @@ void vimic_reflGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv) //TODO ch
                     x->reflGainFlag = true;
 					
                     if (globReportFlag)
-                        post("Reflection order %d gain: %f", b, x->reflGains[b]);
+                        post("Reflection order %ld gain: %f", b, x->reflGains[b]);
 
                 }
             }
-            else if (globWarningFlag) post("Invalid channel number %d", b);
+            else if (globWarningFlag) post("Invalid channel number %ld", b);
         }
         if (x->directBang == 1) vimic_bang(x);	
     }
@@ -467,7 +467,7 @@ void vimic_reflGain(t_vimic *x, t_symbol *s, short argc, t_atom *argv) //TODO ch
 }
 
 
-void vimic_dirPow(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_dirPow(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {  
     long b = 0;
 
@@ -476,19 +476,19 @@ void vimic_dirPow(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         case 2:
             if(argv[0].a_type == A_LONG)
             {
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if(argv[1].a_type == A_LONG) // one mic with index b=argv[0]
                 {
                     if (x->room->mics.validChannel(b))
-                        x->room->mics[b - 1].dirPow(argv[1].a_w.w_long);
+                        x->room->mics[b - 1].dirPow(atom_getlong(argv+1));
                     else if (globWarningFlag)
-                        error("Invalid channel number %d", b);
+                        error("Invalid channel number %ld", b);
                 }
             }
             break;
         case 1:
             if (argv[0].a_type == A_LONG) // all microphones
-                x->room->mics.dirPow(argv[0].a_w.w_long);
+                x->room->mics.dirPow(atom_getlong(argv+0));
             break;
         default:
             if (globWarningFlag)
@@ -498,7 +498,7 @@ void vimic_dirPow(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
     if (x->directBang == 1) vimic_bang(x);
 }
 
-void vimic_disPow(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_disPow(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {	
     long b = 0;
     switch (argc)
@@ -506,19 +506,19 @@ void vimic_disPow(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         case 2:
             if(argv[0].a_type == A_LONG)
             {
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if(argv[1].a_type == A_FLOAT) // one mic with index b=argv[0]
                 {
                     if (x->room->mics.validChannel(b))
-                        x->room->mics[b - 1].distPow(argv[1].a_w.w_float);
+                        x->room->mics[b - 1].distPow(atom_getfloat(argv+1));
                     else if (globWarningFlag)
-                        error("Invalid channel number %d", b);
+                        error("Invalid channel number %ld", b);
                 }
             }
             break;
         case 1:
             if (argv[0].a_type == A_FLOAT) // all microphones
-                x->room->mics.distPow(argv[0].a_w.w_float);
+                x->room->mics.distPow(atom_getfloat(argv+0));
             break;
         default:
             if (globWarningFlag)
@@ -529,7 +529,7 @@ void vimic_disPow(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 }
 
 
-void vimic_dbUnit(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_dbUnit(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 { 
     long b = 0;
 
@@ -538,18 +538,18 @@ void vimic_dbUnit(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         case 2:
             if(argv[0].a_type == A_LONG)
             {
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if(argv[1].a_type == A_FLOAT) // one mic with index b=argv[0]
                 {
                     if (x->room->mics.validChannel(b))
-                        x->room->mics[b - 1].dbUnit(argv[1].a_w.w_float);
-                    else if (globWarningFlag) error("Invalid channel number %d", b);
+                        x->room->mics[b - 1].dbUnit(atom_getfloat(argv+1));
+                    else if (globWarningFlag) error("Invalid channel number %ld", b);
                 }
             }
             break;
         case 1:
             if (argv[0].a_type == A_FLOAT) // all microphones
-                x->room->mics.dbUnit(argv[0].a_w.w_float);
+                x->room->mics.dbUnit(atom_getfloat(argv+0));
             break;
         default:
             if (globWarningFlag) error("Incorrect # of args.");
@@ -611,7 +611,7 @@ void vimic_minSensi(t_vimic *x, double n)
 
 void vimic_distModel(t_vimic *x, long n)
 {   
-    x->distModel = CLIP(n,1,2);
+    x->distModel = TTClip<long>(n, 1, 2);
     x->room->sources[0].flag(true);
     if (x->directBang == 1) vimic_bang(x);
     // modelID 1 for inverse proportional decrease
@@ -817,7 +817,7 @@ void vimic_xFadeThreshold(t_vimic *x, long n) //fadelength in samples
 {
     if (n >= 1)	x->fades->fadeThreshold(n);
     else post("Crossfade threshold must be >= 1");
-    if (globReportFlag)	post("Crossfade threshold in samples: %d", x->fades->fadeThreshold());
+    if (globReportFlag)	post("Crossfade threshold in samples: %ld", x->fades->fadeThreshold());
 }
 
 
@@ -921,9 +921,9 @@ void vimic_highCf(t_vimic *x, long n, long freq)
                     x->room->walls[i][n + Properties::NUMWALLS - 1].highShelfFrequency(freq);
             }
         }
-        else if (globWarningFlag) post("Invalid wall index %d", n);		
+        else if (globWarningFlag) post("Invalid wall index %ld", n);		
         if (x->directBang == 1) vimic_bang(x);
-        if (globReportFlag) post("Wall %d high shelf centre frequency: %ld", n, freq);
+        if (globReportFlag) post("Wall %ld high shelf centre frequency: %ld", n, freq);
     //}
     //else if (globWarningFlag)	error("No filtering for reflection order of 0.");
 }
@@ -947,14 +947,14 @@ void vimic_lowCf(t_vimic *x, long n, long freq)
                     x->room->walls[i][n + Properties::NUMWALLS - 1].lowShelfFrequency(freq);
             }
         }
-        else if (globWarningFlag) post("Invalid wall index %d", n);
+        else if (globWarningFlag) post("Invalid wall index %ld", n);
         if (x->directBang == 1) vimic_bang(x);
-        if (globReportFlag) post("Wall %d low shelf centre frequency: %ld", n, freq);
+        if (globReportFlag) post("Wall %ld low shelf centre frequency: %ld", n, freq);
     //}
     //else if (globWarningFlag)	error("No filtering for reflection order of 0.");
 }
 
-void vimic_lowAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_lowAbsorption(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {
     //if (x->reflOrder > 0)
     //{   
@@ -964,7 +964,7 @@ void vimic_lowAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         {
             if (argv[0].a_type == A_LONG)
             { 
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if (argv[1].a_type == A_FLOAT) 
                 {
                     if (b > 0 && b <= Properties::NUMWALLS)
@@ -974,20 +974,20 @@ void vimic_lowAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
                             if (b == Properties::LEFT)	
                             {
                                 for (int filterNum = 0; filterNum < 2; filterNum++)	// set all filters to match
-                                    x->room->xfadeWalls[i][filterNum].lowGain(argv[1].a_w.w_float);
+                                    x->room->xfadeWalls[i][filterNum].lowGain(atom_getfloat(argv+1));
                             }
 
-                            x->room->walls[i][b - 1].lowGain(argv[1].a_w.w_float);
+                            x->room->walls[i][b - 1].lowGain(atom_getfloat(argv+1));
 
                             //if (x->reflOrder == 2)
                             //{
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].lowGain(argv[1].a_w.w_float);
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].lowGain(atom_getfloat(argv+1));
                             //}
                         }
                     }
-                    else if (globWarningFlag) post("Invalid wall index %d", b);
+                    else if (globWarningFlag) post("Invalid wall index %ld", b);
 
-                    if (globReportFlag) post("Wall %d low gain: %f", b, argv[1].a_w.w_float);
+                    if (globReportFlag) post("Wall %ld low gain: %f", b, atom_getfloat(argv+1));
                 }
             }
         }
@@ -1001,7 +1001,7 @@ void vimic_lowAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 
 
 
-void vimic_midAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_midAbsorption(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {
     //if (x->reflOrder > 0)
     //{
@@ -1011,7 +1011,7 @@ void vimic_midAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         {
             if (argv[0].a_type == A_LONG)
             { 
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
                 if (argv[1].a_type == A_FLOAT) 
                 {
                     if (b > 0 && b <= Properties::NUMWALLS)
@@ -1021,19 +1021,19 @@ void vimic_midAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
                             if (b == Properties::LEFT)	
                             {
                                 for (int filterNum = 0; filterNum < 2; filterNum++)		
-                                    x->room->xfadeWalls[i][filterNum].midGain(argv[1].a_w.w_float);
+                                    x->room->xfadeWalls[i][filterNum].midGain(atom_getfloat(argv+1));
                             }
 
-                            x->room->walls[i][b - 1].midGain(argv[1].a_w.w_float);
+                            x->room->walls[i][b - 1].midGain(atom_getfloat(argv+1));
 
                             //if (x->reflOrder == 2)
                             //{
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].midGain(argv[1].a_w.w_float);
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].midGain(atom_getfloat(argv+1));
                             //}
                         }
                     }					
-                    else if (globWarningFlag) post("Invalid wall index %d", b);
-                    if (globReportFlag) post("Wall %d mid gain: %f", b, argv[1].a_w.w_float);
+                    else if (globWarningFlag) post("Invalid wall index %ld", b);
+                    if (globReportFlag) post("Wall %ld mid gain: %f", b, atom_getfloat(argv+1));
                 }
             }
         }
@@ -1045,7 +1045,7 @@ void vimic_midAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 }
 
 
-void vimic_highAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_highAbsorption(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {
   //  if (x->reflOrder > 0)
    // {
@@ -1055,7 +1055,7 @@ void vimic_highAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         {
             if (argv[0].a_type == A_LONG)
             { 
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
 
                 if (argv[1].a_type == A_FLOAT) 
                 {
@@ -1066,21 +1066,21 @@ void vimic_highAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
                             if (b == Properties::LEFT)	// left filter controls filtering for lite sim
                             {
                                 for (int filterNum = 0; filterNum < 2; filterNum++)		// set all filters to match
-                                    x->room->xfadeWalls[i][filterNum].highGain(argv[1].a_w.w_float); 
+                                    x->room->xfadeWalls[i][filterNum].highGain(atom_getfloat(argv+1)); 
                             }
 
-                            x->room->walls[i][b - 1].highGain(argv[1].a_w.w_float);
+                            x->room->walls[i][b - 1].highGain(atom_getfloat(argv+1));
 
                             //if (x->reflOrder == 2)
                             //{
                                 //post("b: %d", b);
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].highGain(argv[1].a_w.w_float);
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].highGain(atom_getfloat(argv+1));
                             //}
                         }
                     }
-                    else if (globWarningFlag) post("Invalid wall index %d", b);
+                    else if (globWarningFlag) post("Invalid wall index %ld", b);
 
-                    if (globReportFlag) post("Wall %d high gain: %f", b, argv[1].a_w.w_float);
+                    if (globReportFlag) post("Wall %ld high gain: %f", b, atom_getfloat(argv+1));
                 }
             }
         }
@@ -1089,7 +1089,7 @@ void vimic_highAbsorption(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
     //else if (globWarningFlag) error("No filtering for reflection order of 0.");
 }
 
-void vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+void vimic_wallFilter(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
 {
   //  if (x->reflOrder > 0)
   //  {
@@ -1099,7 +1099,7 @@ void vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
         {
             if (argv[0].a_type == A_LONG)
             { 
-                b = argv[0].a_w.w_long;
+                b = atom_getlong(argv+0);
 
                 if ((argv[1].a_type == A_FLOAT) && (argv[2].a_type == A_FLOAT) &&  (argv[3].a_type == A_FLOAT) && (argv[4].a_type == A_LONG) && (argv[5].a_type == A_LONG))
                 {
@@ -1111,33 +1111,33 @@ void vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
                             {
                                 for (int filterNum = 0; filterNum < 2; filterNum++)
                                 {		// set all filters to match
-                                    x->room->xfadeWalls[i][filterNum].lowGain(argv[1].a_w.w_float); 
-                                    x->room->xfadeWalls[i][filterNum].midGain(argv[2].a_w.w_float); 
-                                    x->room->xfadeWalls[i][filterNum].highGain(argv[3].a_w.w_float); 
-                                    x->room->xfadeWalls[i][filterNum].lowShelfFrequency(argv[4].a_w.w_long); 
-                                    x->room->xfadeWalls[i][filterNum].highShelfFrequency(argv[5].a_w.w_long); 
+                                    x->room->xfadeWalls[i][filterNum].lowGain(atom_getfloat(argv+1)); 
+                                    x->room->xfadeWalls[i][filterNum].midGain(atom_getfloat(argv+2)); 
+                                    x->room->xfadeWalls[i][filterNum].highGain(atom_getfloat(argv+3)); 
+                                    x->room->xfadeWalls[i][filterNum].lowShelfFrequency(atom_getlong(argv+4)); 
+                                    x->room->xfadeWalls[i][filterNum].highShelfFrequency(atom_getlong(argv+5)); 
                                 }
                             }
 
-                            x->room->walls[i][b - 1].lowGain(argv[1].a_w.w_float);
-                            x->room->walls[i][b - 1].midGain(argv[2].a_w.w_float);
-                            x->room->walls[i][b - 1].highGain(argv[3].a_w.w_float);
-                            x->room->walls[i][b - 1].lowShelfFrequency(argv[4].a_w.w_long); 
-                            x->room->walls[i][b - 1].highShelfFrequency(argv[5].a_w.w_long);
+                            x->room->walls[i][b - 1].lowGain(atom_getfloat(argv+1));
+                            x->room->walls[i][b - 1].midGain(atom_getfloat(argv+2));
+                            x->room->walls[i][b - 1].highGain(atom_getfloat(argv+3));
+                            x->room->walls[i][b - 1].lowShelfFrequency(atom_getlong(argv+4)); 
+                            x->room->walls[i][b - 1].highShelfFrequency(atom_getlong(argv+5));
 
 
                             //if (x->reflOrder == 2)
                             //{
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].lowGain(argv[1].a_w.w_float);
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].midGain(argv[2].a_w.w_float);
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].highGain(argv[3].a_w.w_float);
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].lowShelfFrequency(argv[4].a_w.w_long); 
-                                x->room->walls[i][b + Properties::NUMWALLS - 1].highShelfFrequency(argv[5].a_w.w_long);
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].lowGain(atom_getfloat(argv+1));
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].midGain(atom_getfloat(argv+2));
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].highGain(atom_getfloat(argv+3));
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].lowShelfFrequency(atom_getlong(argv+4)); 
+                                x->room->walls[i][b + Properties::NUMWALLS - 1].highShelfFrequency(atom_getlong(argv+5));
                             //}
                         }
                     }
-                    else if (globWarningFlag) post("Invalid wall index %d", b);
-                    if (globReportFlag) post("Wall %d lowGain %f, midGain: %f, highGain: %f, lowShelfFreq %f, highShelfFreq %f", b, argv[1].a_w.w_float, argv[2].a_w.w_float, argv[3].a_w.w_float, argv[4].a_w.w_float, argv[5].a_w.w_float);
+                    else if (globWarningFlag) post("Invalid wall index %ld", b);
+                    if (globReportFlag) post("Wall %ld lowGain %f, midGain: %f, highGain: %f, lowShelfFreq %f, highShelfFreq %f", b, atom_getfloat(argv+1), atom_getfloat(argv+2), atom_getfloat(argv+3), atom_getfloat(argv+4), atom_getfloat(argv+5));
                 } 
                 else if (globWarningFlag) error("Incorrect syntax. wallFilter index <int> lowGain <float> midGain <float> highGain <float> lowShelfFrequency <int> highShelfFrequency <int>");
             }
@@ -1149,7 +1149,7 @@ void vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
 
 
 
-/*void vimic_anything(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
+/*void vimic_anything(t_vimic *x, t_symbol *s, long argc, t_atom *argv)
   {  // leftovers 
 
   if (s == gensym("/MicCenterDistance"))
@@ -1157,7 +1157,7 @@ void vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
   if (argc == 1)
   {
   if(argv[0].a_type == A_FLOAT) // First variable is Center Distance coordinate
-  x->room->mics.centerDistance(argv[0].a_w.w_float);	// renders all mics
+  x->room->mics.centerDistance(atom_getfloat(argv+0));	// renders all mics
   }
   else if (globWarningFlag)
   error("Incorrect # of args.");
@@ -1169,7 +1169,7 @@ void vimic_wallFilter(t_vimic *x, t_symbol *s, short argc, t_atom *argv)
   {
   if (argv[0].a_type == A_FLOAT) // variable is head angle in deg
   {
-  x->headAngle = argv[0].a_w.w_float;
+  x->headAngle = atom_getfloat(argv+0);
   if (globReportFlag)
   post("/HeadAngle= %f",x->headAngle);
   }

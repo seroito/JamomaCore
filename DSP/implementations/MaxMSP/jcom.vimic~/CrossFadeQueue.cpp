@@ -37,7 +37,7 @@ CrossFadeQueue::CrossFadeQueue(long newFadeThreshold, long newFadeLength, Proper
     {
         fadeLength_ = 64;
         if (globWarningFlag)
-            post ("Invalid fadelength, set to default of %d samps", fadeLength_);
+            post ("Invalid fadelength, set to default of %ld samps", fadeLength_);
     }
 
     notifyCrossFades();
@@ -76,10 +76,10 @@ void CrossFadeQueue::fadeLength(long newFadeLength)
         computeFadeTbl();
     }
     else if (globWarningFlag)
-        error("Invalid fadelength %d, no action taken", newFadeLength);
+        error("Invalid fadelength %ld, no action taken", newFadeLength);
 
     if (globReportFlag)
-        post("FadeLength: %d", fadeLength_);	
+        post("FadeLength: %ld", fadeLength_);	
 }
 
 void CrossFadeQueue::fadeFunction(Properties::fadeMode fadeType)
@@ -264,7 +264,7 @@ bool CrossFadeQueue::startFade()
         }*/
 
         if (globReportFlag)
-            post("new crossfade added, total crossfades = %d", fadeQueue_.size());
+            post("new crossfade added, total crossfades = %lu", (unsigned long)fadeQueue_.size());
         return true;
     }
     else
@@ -289,7 +289,7 @@ void CrossFadeQueue::fadeThreshold(long newThreshold)
         error("Invalid crossfade threshold %ld, must be >= 1", newThreshold);
 
     if (globReportFlag)
-        post("Crossfade threshold in samples: %d", fadeThreshold_);
+        post("Crossfade threshold in samples: %ld", fadeThreshold_);
 }
 
 void CrossFadeQueue::finishFade()
