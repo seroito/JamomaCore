@@ -19,8 +19,10 @@
 #include "TTAudioGraphGenerator.h"
 #include "TTAudioGraphObject.h"
 #include "TTAudioGraphInlet.h"		// required for windows build
+#ifndef JAMOMA057_NO_AUDIO_ENGINE	// Jamoma057: input/output need the PortAudio engine (see TTDSP.cpp)
 #include "TTAudioGraphInput.h"
 #include "TTAudioGraphOutput.h"
+#endif
 
 static bool initialized = false;
 
@@ -36,8 +38,10 @@ void TTAudioGraphInit(void)
 		
 		TTAudioGraphGenerator::registerClass();
 		TTAudioGraphObject::registerClass();
+#ifndef JAMOMA057_NO_AUDIO_ENGINE
 		TTAudioGraphInput::registerClass();
 		TTAudioGraphOutput::registerClass();
+#endif
 	}
 }
 

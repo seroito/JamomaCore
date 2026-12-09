@@ -15,7 +15,9 @@
 
 
 #include "TTDSP.h"
+#ifndef JAMOMA057_NO_AUDIO_ENGINE
 #include "TTAudioEngine.h"
+#endif
 
 
 static bool TTDSPHasInitialized = false;
@@ -45,6 +47,7 @@ void TTDSPInit(const char* pathToBinaries)
 		
 		TTDSPRegisterInternalClasses();
 		
+#ifndef JAMOMA057_NO_AUDIO_ENGINE
 		// create audio engine and
 		// store the audio engine singleton instance as an attribute of the environment
 		{
@@ -54,6 +57,7 @@ void TTDSPInit(const char* pathToBinaries)
 			ttEnvironment->registerAttribute("audioEngine", kTypeLocalValue, NULL);
 			ttEnvironment->setAttributeValue("audioEngine", v);
 		}
+#endif
 	}
 }
 
@@ -68,7 +72,9 @@ int main(void)
 // FIXME: this is never called right now!
 void TTDSPShutdown()
 {
+#ifndef JAMOMA057_NO_AUDIO_ENGINE
 	TTAudioEngine::destroy();
+#endif
 }
 
 
@@ -90,7 +96,11 @@ void TTDSPRegisterInternalClasses()
 	TTDelay::registerClass();
 	TTSampleMatrix::registerClass();
 		
-	TTAudioEngine::registerClass();	
+// Jamoma057: built without the PortAudio audio engine (JAMOMA057_NO_AUDIO_ENGINE); in Max, audio goes
+// through MSP (pack≈/unpack≈), the engine only drove dac≈/adc≈ outside Max.
+#ifndef JAMOMA057_NO_AUDIO_ENGINE
+	TTAudioEngine::registerClass();
+#endif
 }
 
 
