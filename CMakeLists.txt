@@ -39,8 +39,8 @@ add_subdirectory(cmake/AudioGraph)
 add_subdirectory(cmake/MaxSDK)
 add_subdirectory(cmake/Modular)
 add_subdirectory(cmake/extensions)
-# The Max externals: off until they all compile (then on by default).
-option(JAMOMA057_EXTERNALS "Build the Max externals" OFF)
+# The Max externals (need libxml2 for jcom.hub; on Windows from vcpkg, see the CI workflow).
+option(JAMOMA057_EXTERNALS "Build the Max externals" ON)
 if(JAMOMA057_EXTERNALS)
 	add_subdirectory(cmake/externals)
 endif()

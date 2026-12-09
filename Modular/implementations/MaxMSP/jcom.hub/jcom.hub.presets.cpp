@@ -630,7 +630,7 @@ void hub_preset_store_next(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	if (argc == 0)
 	{ // no argument: query preset name
 	  long result;
-	  char *text;
+	  const char *text;	// Jamoma057: jdialog_showtext returns const char*
 	  char buf[512];
 	
 	  strcpy(buf, "chateau de preset");
@@ -721,7 +721,7 @@ t_max_err hub_preset_doread(t_hub *x, t_symbol *userpath)
 	char 			filename[MAX_FILENAME_CHARS];	// for storing the name of the file locally
 	char 			fullpath[MAX_PATH_CHARS];		// path and name passed on to the xml parser
 	short 			path;					// pathID#
-    long			filetype = 'TEXT', outtype;  // the file type that is actually true    
+    t_fourcc		filetype = 'TEXT', outtype;	// Jamoma057: t_fourcc as the file functions expect  // the file type that is actually true    
 
 	// FIND THE FILE WE WANT TO READ
 	if (!userpath->s_name[0]) {											// Empty string
@@ -946,7 +946,7 @@ short hub_preset_validate(t_hub *x, char *xml_path)
 	char 					filename[256];			// for storing the name of the file locally
 	char 					fullpath[512];			// path and name passed on to the xml parser
 	short 					path = 0;				// pathID#
-	long					outtype = 0;			// the file type that is actually true
+	t_fourcc				outtype = 0;			// the file type that is actually true	// Jamoma057: t_fourcc as the file functions expect
 	xmlDocPtr				schema_doc = NULL;
 	xmlSchemaParserCtxtPtr	parser_context = NULL;
 	xmlSchemaPtr			schema = NULL;
@@ -1172,7 +1172,8 @@ void hub_preset_write(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 void writeList(t_filehandle *fh, long *eof, t_preset_item *item)
 {
 	char tempstring[512];
-	long len, err;
+	t_ptr_size len;	// Jamoma057: sysfile_write takes t_ptr_size* (64 bit)
+	long err;
 	t_symbol* sym;
 	len = err = 0;
 	
@@ -1210,11 +1211,11 @@ void writeList(t_filehandle *fh, long *eof, t_preset_item *item)
 
 void hub_preset_dowrite(t_hub *x, t_symbol *userpath)
 {
-	long 			type = 'TEXT';				// four-char code for Mac file type
+	t_fourcc		type = 'TEXT';				// four-char code for Mac file type	// Jamoma057: t_fourcc as the file functions expect
 	char 			filename[MAX_FILENAME_CHARS];	// for storing the name of the file locally
 	char 			fullpath[MAX_PATH_CHARS];	// for storing the absolute path of the file
 	short 			path, err;					// pathID#, error number
-	long			outtype;					// the file type that is actually true
+	t_fourcc		outtype;					// the file type that is actually true
 	t_filehandle	file_handle;				// a reference to our file (for opening it, closing it, etc.)
 	long			myEof = 0;
 	char 			tempstring[1024];
@@ -1341,8 +1342,8 @@ void hub_preset_interface(t_hub* x)
 {
 	char			filename[MAX_FILENAME_CHARS];
 	short			path;
-	long			type;
-	long			filetype = 'JSON';
+	t_fourcc		type;	// Jamoma057: t_fourcc as the file functions expect
+	t_fourcc		filetype = 'JSON';
 	t_dictionary*	d;
 	t_object*		p;
 	t_atom			a;

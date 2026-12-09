@@ -19,8 +19,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true   # max-sdk-base (Max SDK)
-      - name: Configure
+      - name: libxml2 (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y libxml2-dev
+      - name: libxml2 (Windows, static into jcom.hub)
+        if: runner.os == 'Windows'
+        run: vcpkg install libxml2:x64-windows-static-md
+      - name: Configure (Linux)
+        if: runner.os == 'Linux'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Configure (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: >
+          cmake -S . -B build -A x64
+          "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=x64-windows-static-md
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Unit tests

@@ -15,6 +15,14 @@ if(WIN32)
 	# The old export list, with this library's DLL name.
 	file(READ "${M}/jamoma.def" def)
 	string(REPLACE "JamomaModular.dll" "Jamoma057Modular.dll" def "${def}")
+	# Names in the old list that 0.5.7's code no longer defines (only commented out in JamomaSymbols.cpp);
+	# MSVC refuses to export what does not exist.
+	foreach(gone jps_ATTRIBUTES jps_audio_gain_midi jps_audio_sample_rate jps_BUILD jps_clipmode jps_inspector
+			jps_MENU_REBUILD jps_MODULE_NAME jps_MODULE_TITLE jps_NEW_PRESETS jps_NEW_PRESETS_START jps_PARAMETER
+			jps_poly jps_ramp_update jps_range jps_repetitions jps_skin jps_slash_audio_gain_midi
+			jps_slash_audio_sample_rate jps_voices)
+		string(REGEX REPLACE "\n[ \t]*${gone}[ \t]*\r?\n" "\n" def "${def}")
+	endforeach()
 	file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/Jamoma057Modular.def" "${def}")
 	list(APPEND modular_sources "${CMAKE_CURRENT_BINARY_DIR}/generated/Jamoma057Modular.def")
 endif()

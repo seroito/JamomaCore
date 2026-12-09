@@ -48,3 +48,8 @@ foreach(o gain info limiter offset pack unpack)
 	string(REPLACE "≈" "_approx" t "jcom.${o}≈")
 	target_include_directories(${t} PRIVATE "${PROJECT_SOURCE_DIR}/${AX}")
 endforeach()
+
+# jcom.hub stores presets as XML (jcom.hub.presets.cpp). Windows: vcpkg, triplet x64-windows-static-md, so
+# libxml2 is linked into jcom.hub.mxe64 (no extra DLL in the package). Linux: the system's libxml2.
+find_package(LibXml2 REQUIRED)
+target_link_libraries(jcom.hub PRIVATE LibXml2::LibXml2)
