@@ -175,6 +175,30 @@ the account's Actions billing/limits; or another label (`macos-15-intel`, `macos
     instance items below, the empty instance included (`listNameInstance`), so `/parent/name` finds the
     empty instance of `name`. Upstream corrected the test in 77e5acba9 and 49090967b (2013); ported.
     Now 314/314 assertions pass on Linux and Windows (CI run 48304547366); known list is empty.
-- Next: DSP (without PortAudio), Graph, AudioGraph, Modular library (needs libxml2: vcpkg on Windows),
-  extensions (DataspaceLib, FunctionLib, EffectsLib, Crossfade, GeneratorLib), then the Max externals
-  (add `max-sdk-base` as submodule).
+- **2026-12-09, step 1 continued**: `Jamoma057DSP`, `Jamoma057Graph`, `Jamoma057AudioGraph` build (CMake in
+  `cmake/DSP`, `cmake/Graph`, `cmake/AudioGraph`; Linux links with `--no-undefined` like Windows).
+  - **Without the PortAudio audio engine** (`JAMOMA057_NO_AUDIO_ENGINE`, set PUBLIC by Jamoma057DSP): it
+    leaves out `TTAudioEngine` (DSP) and `TTAudioGraphInput`/`Output` (AudioGraph). Checked: they only serve
+    `dac≈`/`adc≈` (audio to/from the sound card outside Max), which 0.5.7 does not even ship as Max
+    externals; nothing in Modular, the Max `≈` externals or the suite/demo patchers uses the engine. The
+    suite needs `gain≈ info≈ limiter≈ offset≈ pack≈ unpack≈` (+ the demos' `mixer≈ op≈` ...), which pass
+    audio through MSP. Benefit: no device scan in Max at load, no PortAudio/ASIO dependency.
+  - Unit tests: `port-tools/unit_tests.cpp` (was foundation_tests.cpp) `foundation|audiograph CLASS...`;
+    `cmake/tests` runs `foundation` (string symbol value interpolate nodelib: 314 assertions) and `dsp`
+    (delay buffer samplematrix array: 49). `check_tests.cmake` gets the classes comma-separated (`-DARGS=`).
+  - **Delay cubic interpolation**: the 0.5.7 test had no expected values for 1.8 samples ("I DON'T KNOW WHAT
+    TO EXPECT"). 0.5.7 computes 4-point **Lagrange** (with 1/6 written 0.1666667); upstream later switched to
+    Catmull-Rom (901271424, Octave values in 6d1a367bf). We keep 0.5.7's sound; the test now expects
+    Lagrange exactly.
+  - MSVC: `std::mem_fun_ref` (removed) → `std::mem_fn` + `<functional>` in 5 files (incl. AnalysisLib,
+    FilterLib for later).
+  - Lesson: build locally and check the result **before** committing (`if cmake --build ... | grep error`).
+- **Open (CI run 48307189995)**: Linux green; Windows link error in Jamoma057Graph: `TTParameter.obj: unresolved
+  __declspec(dllimport) TTParameter::vftable` → TTParameter is declared with an export macro that resolves to
+  dllimport inside the Graph DLL (check TTParameter.h: probably TTDSP_EXPORT or TTGRAPH_EXPORT without
+  `_DLL_EXPORT`); fix the macro, rebuild, push.
+- Next: green Windows CI for the three libraries; then the Modular library (links MaxAPI: add `max-sdk-base`
+  as submodule; Linux can only compile it, or link it with stubs), the extensions (DataspaceLib,
+  FunctionLib, EffectsLib, Crossfade, GeneratorLib; run their built-in tests too), then the Max externals.
+  libxml2 is only needed by `jcom.hub` (presets); the bundled `Foundation/library/libxml2/win32` is 32-bit:
+  use vcpkg (x64-windows-static-md) or build from source.

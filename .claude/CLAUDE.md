@@ -23,7 +23,10 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
   `.github/workflows/jamoma057.yml` builds on Windows x64 + Linux and runs Foundation's unit tests.
 - **No macOS builds until the user says "build for macos, too"** (user, 2026-12-09).
+- Built so far: Jamoma057Foundation, DSP, Graph, AudioGraph (no PortAudio engine, see research.md §8);
+  unit tests `foundation` and `dsp` pass. Next: Modular library, extensions, Max externals.
 - Local build: `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 && ctest --test-dir <tmp>/b`.
+  Check the build locally before every commit; CI (`gh run list -R seroito/JamomaCore`) is the Windows check.
 
 ## Rules
 
