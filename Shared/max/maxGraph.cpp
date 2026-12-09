@@ -141,7 +141,7 @@ TTErr MaxGraphDrop(ObjectPtr x, long inletNumber, ObjectPtr sourceMaxObject, lon
 	TTGraphObjectPtr	sourceObject = NULL;
 	TTErr 				err;
 	
-	err = (TTErr)long(object_method(sourceMaxObject, GENSYM("graph.object"), &sourceObject));
+	err = (TTErr)(t_ptr_int)object_method(sourceMaxObject, GENSYM("graph.object"), &sourceObject);
 	if (self->graphObject && sourceObject && !err)
 		err = self->graphObject->drop(sourceObject, sourceOutletNumber, inletNumber);	
 	return err;

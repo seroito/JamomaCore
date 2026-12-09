@@ -673,7 +673,7 @@ long TTMatrixReferenceJitterMatrix(TTMatrixPtr aTTMatrix, TTPtr aJitterMatrix, T
 {
 	t_jit_matrix_info	jitterMatrixInfo;
 	TTBytePtr			jitterMatrixData;
-	long				jitterMatrixLock = (long)jit_object_method(aJitterMatrix, _sym_lock, 1);
+	long				jitterMatrixLock = (long)(t_ptr_int)jit_object_method(aJitterMatrix, _sym_lock, (void*)1);
 	long				jitterDimensionCount;
 	TTValue				dimensions;
 	

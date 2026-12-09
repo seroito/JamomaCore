@@ -241,7 +241,7 @@ static void in_send_to_algorithm_patchers(t_in *x, t_symbol *msg, long argc, t_a
 		}
 		if (target) {
 			if (argc)
-				object_method(target, msg, (void*)argc, argv);	// 'setrock' as pcontrol sends it: (long, t_atom*)
+				object_method(target, msg, (void*)(t_ptr_int)argc, argv);	// 'setrock' as pcontrol sends it: (long, t_atom*)
 			else
 				object_method(target, msg);
 		}
