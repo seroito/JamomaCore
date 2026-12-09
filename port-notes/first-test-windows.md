@@ -19,8 +19,16 @@ installation or the `Packages` folder.
 
 - Test 1 (2026-12-09): Max crashed at launch while restoring suite patchers (Crash Recovery): extensions
   AudioGraphUtilityLib, FilterLib, MathLib were missing (research.md §8). Fixed; DLLs in `support/` were found.
-- Test 2 (open): package with all 107 externals incl. soundfile (CI run 48386625889, `d6e4f567e`, or later),
-  steps 1-7 incl. 5b-5e.
+- Test 2 (2026-12-09 evening, CI run 48386625889, `d6e4f567e`): externals load. Found:
+  **Max crashed opening the suite's demo** (3 crash dumps, heap corruption 0xC0000374 in jcom.return: a
+  sysmem_newptr buffer freed with delete[]; research.md §8); "class jcom.message does not have attr
+  priority" at start; jcom.parameter help: twice "Untitled module: preset file not found"; jcom.send~ /
+  receive~ help not in help/, silent, empty target menu (no degrade~ module in the help); soundfile player
+  help with 2009 Mac paths; the suite's modules not found by the demo's bpatchers ("bpatcher: error loading
+  patcher jmod.ag.granular.*": the suite's copy in Packages has the repository layout, whose module folders
+  are not on Max's search path). Seen in Max.log: a second Jamoma package (0.7.0, folder `Jamoma`) is
+  installed; Max runs under Prism (x64 emulation on Windows on ARM). Fixed, see research.md §8.
+- Test 3 (open): package from the CI run of `68aca7ca6` or later.
 
 ## Steps
 

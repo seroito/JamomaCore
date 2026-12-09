@@ -38,8 +38,10 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Max 9 review and fixes (2026-12-09): max9-review.md checks 1-14 (TTPtrSizedInt, format strings, jcom.send~/
   receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
   built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
-  jcom.plug.* (Mac-only). Latest green CI: run 48386625889 (`d6e4f567e`), package unpacked in
-  build/ci-package/Jamoma057. Pending: user test 2 (steps 1-7 incl. 5b-5e in first-test-windows.md).
+  jcom.plug.* (Mac-only). User test 2 done (2026-12-09): crash in jcom.return fixed and the other findings
+  (first-test-windows.md History, research.md §8); next: user test 3 with the package of `68aca7ca6` or
+  later. Open decisions for the user: the suite's package layout (its module folders are not on Max's
+  search path), where the recorder help writes.
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
@@ -77,6 +79,10 @@ and `notes/jcom-inventory.md` in the suite fork.
   cmake/externals builds),
   `port-tools/class_closure.py`, `port-tools/check_patchers.py survey|check` (package patchers against a Max 9
   install's object list; local only, needs the Windows drive).
+- Crash and package checks (test 2): `port-tools/read_minidump.py DUMP` (Max crash dumps on Linux; venv
+  with pip `minidump`), `port-tools/check_alloc_pairs.py DIR...` (memory freed by another allocator),
+  `port-tools/check_media_refs.py DIR MAX_RESOURCES` (media named by path or missing in Max 9; rule: Max 9
+  media by file name only), `port-tools/max_file_index.py MAXDB --paths/--file` (Max's search path).
 - `port-tools/stubs/`: stand-ins used by the probe (Carbon.h, mach headers, generated TTModularVersion.h,
   include-case fixes).
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),

@@ -361,6 +361,25 @@ Use these before building tools of our own.
   has sndfile.dll + 11 codec DLLs (FLAC, FLAC++, ogg, vorbis, vorbisenc, vorbisfile, opus, mpg123, out123,
   syn123, libmp3lame), licenses/ 7 files. Afterwards (user's OK) the local backup branch, reflog entries and
   .git/filter-repo were deleted and `git gc --prune=now` run: no commit with the path is left locally.
+- **2026-12-09 night, user test 2** (first-test-windows.md History). **Crash** opening the suite's demo: three
+  minidumps, all `0xC0000374` (heap corruption, noticed in Max's allocator) on the same path umenu ->
+  jcom.oscroute -> jcom.return `return_symbol` -> `return_list` -> hub. Disassembly of jcom.return.mxe64
+  (`objdump -d`): `return_symbol` ends with a tail jump to `operator delete[]` on its list, which came from
+  `sysmem_newptr`: two allocators, two heaps on Windows (`bac279dfe`). The same root cause was searched in the
+  whole tree (`port-tools/check_alloc_pairs.py`: per file, allocation and free by variable name; plus memory
+  the Max API allocates - atom_gettext, object_attr_getvalueof, getvalueof - and memory functions hand out -
+  TTAtomsFromValue, param_convert_units, jamoma_patcher_getargs, TTMalloc16/TTFree16): it was the only
+  free into the wrong heap. Found on the way: jcom.parameter's unit conversion leaked a sysmem block and
+  read past the converted atoms (`7adcc7442`); new[]/delete and new/delete[] pairs (`da78932dc`). Other
+  findings: jcom.message's attribute order named priority, which it lacks (`7adc7a5a0`); an Untitled hub
+  looked for Untitled.xml (`7dd6aed0e`); jcom.soundfile.player≈'s filePath now takes a bare name and finds
+  it in Max's search path (`3f9209f72`), so help files name Max 9's media by file name (`275c5cb1e`; user's
+  rule: media by file name only, Max 9 default media); Max 5 picture names .pct/.pict -> Max 9's .png
+  (`a44f19464`; Jamoma ships no PICT files); jcom.send~/receive~ help got the degrade~ module it addresses
+  and moved to help/ (`68aca7ca6`). New tools: `port-tools/read_minidump.py`, `check_alloc_pairs.py`,
+  `check_media_refs.py`, `max_file_index.py` (Max's file database: showed the suite's module folders are
+  not on the search path). Open (user to decide): the suite's package layout; where
+  jcom.soundfile.recorder≈'s help writes its file.
   New tools: `port-tools/add_ext_main.py`, `port-tools/externals_list.py` (what cmake/externals builds; used by
   check_methods.py and class_closure.py), CMake option JAMOMA057_WARNING_AUDIT. check_methods.py has four new
   checks (type list without 0, A_LONG with double, bang/int/... registered A_CANT, new method argc). Fixes that
