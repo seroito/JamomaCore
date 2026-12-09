@@ -121,7 +121,9 @@ def check(package, name_files, verbose):
                     found['UNKNOWN'][name].add(rel)
             # files the box loads
             wanted = []
-            if cls == 'bpatcher' and box.get('name'):
+            # an embedded bpatcher (embed 1, content in the box) needs no file; its name only labels it
+            # (false alarm found 2026-12-09: stereo-out_channel_wrap.maxpat in the suite's control/modulate)
+            if cls == 'bpatcher' and box.get('name') and not (box.get('embed') and 'patcher' in box):
                 wanted.append(box['name'])
             if cls in ('js', 'jsui', 'v8', 'v8ui'):
                 text = (box.get('text') or '').split()
