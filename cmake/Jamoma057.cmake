@@ -11,10 +11,15 @@ else()
 endif()
 
 # Compiler options for old code: no warnings as errors, permissive MSVC, exceptions on.
+option(JAMOMA057_FORMAT_CHECK "Linux only: check post/error/TTLog format strings with Windows types (port-tools/fmtcheck.h); compile only" OFF)
 function(jamoma057_old_code_options target)
 	target_compile_definitions(${target} PRIVATE ${JAMOMA057_PLATFORM_DEFINES})
 	if(MSVC)
 		target_compile_options(${target} PRIVATE /EHsc /permissive /bigobj /W1 /utf-8)
+	elseif(JAMOMA057_FORMAT_CHECK)
+		# Format-string check build (port-tools/fmtcheck.h): only format warnings, as errors, with Windows types.
+		target_compile_options(${target} PRIVATE -include "${PROJECT_SOURCE_DIR}/port-tools/fmtcheck.h"
+			-Wformat -Werror=format -Wno-error=format-truncation -Wno-format-zero-length)
 	else()
 		target_compile_options(${target} PRIVATE -w)
 	endif()

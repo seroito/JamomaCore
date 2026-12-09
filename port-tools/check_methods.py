@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Compare every class_addmethod() of the built Max externals with the function it registers.
+
+    python3 -I port-tools/check_methods.py [-v]
+
+Max 9 (64 bit) calls a method with the types its registration names (Max SDK, x64 appendix):
+A_LONG/A_DEFLONG -> t_atom_long (64 bit; `long` is 32 bit on Windows), A_FLOAT/A_DEFFLOAT -> double,
+A_GIMME -> (t_symbol*, long argc, t_atom*), A_CANT -> whatever Max passes for the methods it calls itself.
+Reports, per external (sources from cmake/externals via the old .yml files, plus the Max wrappers):
+  ERROR   A_FLOAT with a float/long parameter, A_GIMME with a short/int argc, a method Max calls itself
+          (save, jsave, appendtodictionary, notify, assist, inletinfo, dblclick, dsp64, ...) not registered A_CANT,
+          or a registration whose function takes a list (A_GIMME signature) for typed arguments
+  WARN    A_LONG with a long/int parameter (values above 2^31 truncated on Windows; works otherwise)
+  info    32-bit "dsp" methods (never called by 64-bit Max)
+Lessons: LitterPower (A_FLOAT registration of a list function crashed), JamomaMax3 (a message named like a
+method Max calls on saving crashed Max). Only reads files.
+"""
+import os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CALLED_BY_MAX = {'save', 'jsave', 'appendtodictionary', 'notify', 'assist', 'inletinfo', 'dblclick', 'dsp64',
+                 'dsp', 'paint', 'mousedown', 'mouseup', 'mousedrag', 'mouseenter', 'mouseleave', 'mousemove',
+                 'mousewheel', 'key', 'keyfilter', 'focusgained', 'focuslost', 'oksize', 'getdrawparams',
+                 'patcherview_vis', 'patcherview_invis', 'getvalueof', 'setvalueof', 'preset', 'edclose',
+                 'okclose', 'fileusage', 'stdargs', 'acant', 'savestate', 'loadbang', 'closebang', 'attr_modified',
+                 'documentation', 'quickref', 'connectupdate', 'linenotify', 'subpatcher', 'parentpatcher'}
+# methods Max sends with plain atoms (not A_CANT): bang, int, float, list, anything, and user messages
+TYPED = {'A_LONG', 'A_FLOAT', 'A_SYM', 'A_DEFLONG', 'A_DEFFLOAT', 'A_DEFSYM', 'A_OBJ'}
+
+
+def external_sources():
+    cm = open(os.path.join(ROOT, 'cmake/externals/CMakeLists.txt'), encoding='utf-8').read()
+    mx = re.search(r'foreach\(o ([^)]*)\)\s*\n\s*jamoma057_max_external\(jcom', cm).group(1).split()
+    ax = re.search(r'set\(AX[^)]*\)\s*\nforeach\(o ([^)]*)\)', cm).group(1).split()
+    ymls = {f'jcom.{o}': f'Modular/implementations/MaxMSP/jcom.{o}/jcom.{o}.yml' for o in mx}
+    ymls['jcom.limiter~'] = 'DSP/implementations/MaxMSP/jcom.limiter~/jcom.limiter~.yml'
+    ymls.update({f'jcom.{o}≈': f'AudioGraph/implementations/MaxMSP/jcom.{o}≈/jcom.{o}≈.yml' for o in ax})
+    out = {}
+    for name, yml in ymls.items():
+        d = os.path.dirname(yml)
+        text = open(os.path.join(ROOT, yml), encoding='latin-1').read()
+        srcs = []
+        for m in re.finditer(r'^\s*-\s*(\S+\.(?:cpp|c))\b', text.split('includes:')[0], re.M):
+            p = re.sub(r'^(\.\./)+Core/', '', os.path.normpath(os.path.join(d, m.group(1))))
+            p = os.path.normpath(p)
+            if os.path.exists(os.path.join(ROOT, p)) and 'commonsyms' not in p:
+                srcs.append(p)
+        out[name] = srcs
+    out['(Modular library)'] = ['Modular/library/source/jcom.core.cpp', 'Modular/library/source/Jamoma.cpp']
+    return out
+
+
+def functions(text):
+    """name -> parameter list text, for C/C++ function definitions."""
+    defs = {}
+    for m in re.finditer(r'^[A-Za-z_][\w\s\*:<>,]*?\b(\w+)\s*\(([^()]*)\)\s*\{', text, re.M):
+        defs.setdefault(m.group(1), m.group(2))
+    return defs
+
+
+def params(plist):
+    return [p.strip() for p in plist.split(',')] if plist.strip() not in ('', 'void') else []
+
+
+def check(name, files, verbose):
+    texts = {f: open(os.path.join(ROOT, f), encoding='latin-1').read() for f in files}
+    defs = {}
+    for t in texts.values():
+        defs.update(functions(t))
+    found = []
+    for f, t in texts.items():
+        for m in re.finditer(r'class_addmethod\s*\(\s*[\w\->.]+\s*,\s*\(method\)\s*&?\s*(?:\w+::)?(\w+)\s*,\s*(?:"([^"]+)"|(\w+))\s*,\s*([^;]*?)\)\s*;', t):
+            fn, msg, types = m.group(1), m.group(2) or '<' + m.group(3) + '>', [x.strip() for x in m.group(4).split(',')]
+            types = [x for x in types if x not in ('0', '0L', 'NULL')]
+            line = t.count('\n', 0, m.start()) + 1
+            where = f'{f}:{line}'
+            ps = params(defs.get(fn, ''))
+            if fn not in defs:
+                if verbose:
+                    found.append(('info', where, f'{msg}: {fn} not found in these sources'))
+                continue
+            args = ps[1:]  # after the object pointer
+            if msg in CALLED_BY_MAX and types != ['A_CANT'] and msg not in ('dsp',):
+                found.append(('ERROR', where, f'"{msg}" is called by Max with C arguments but registered {types}'))
+            if msg == 'dsp':
+                found.append(('info', where, f'32-bit "dsp" ({types}): never called by 64-bit Max'))
+                continue
+            if types == ['A_GIMME']:
+                if len(args) >= 2 and re.match(r'(short|int|unsigned short)\b', args[1]):
+                    found.append(('ERROR', where, f'{msg}: A_GIMME but argc is "{args[1]}" (Max passes long)'))
+                continue
+            if any(t_ in TYPED for t_ in types):
+                if len(args) >= 2 and re.search(r'\bt_atom\s*\*|\bAtomPtr\b|\bt_symbol\s*\*\s*\w*\s*$', args[0]) and \
+                        re.search(r'long|short|int|AtomCount', args[1]):
+                    found.append(('ERROR', where, f'{msg}: registered {types} but {fn} takes a list ({", ".join(args)})'))
+                    continue
+                for i, t_ in enumerate(types):
+                    if i >= len(args):
+                        found.append(('ERROR', where, f'{msg}: registered {types} but {fn} has only {len(args)} arguments'))
+                        break
+                    a = args[i]
+                    if t_ in ('A_FLOAT', 'A_DEFFLOAT') and not re.match(r'(double|t_atom_float|TTFloat64)\b', a):
+                        found.append(('ERROR', where, f'{msg}: {t_} but parameter is "{a}" (Max passes double)'))
+                    if t_ in ('A_LONG', 'A_DEFLONG') and not re.match(r'(t_atom_long|t_ptr_int|TTInt64|long long|int64_t)\b', a):
+                        found.append(('WARN', where, f'{msg}: {t_} but parameter is "{a}" (Max passes t_atom_long)'))
+    return found
+
+
+def main():
+    verbose = '-v' in sys.argv
+    total = {'ERROR': 0, 'WARN': 0, 'info': 0}
+    for name, files in external_sources().items():
+        res = check(name, files, verbose)
+        if res:
+            print(f'== {name}')
+            for kind, where, text in res:
+                total[kind] += 1
+                print(f'  {kind:5} {where}: {text}')
+    print(f"\n{total['ERROR']} errors, {total['WARN']} warnings, {total['info']} notes")
+    return 1 if total['ERROR'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

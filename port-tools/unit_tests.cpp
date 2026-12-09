@@ -1,7 +1,9 @@
 // Jamoma057: runs the unit tests built into the Jamoma libraries (the old builds ran them from Ruby).
-//   jamoma057_unit_tests foundation|audiograph [--create] CLASS...
+//   jamoma057_unit_tests foundation|audiograph [--create|--messages] CLASS...
 // Each CLASS is instantiated and sent the message "test"; with --create only instantiated (for classes the
-// Max externals create by name: a missing one crashed Max at launch before the wrappers checked for it). The assertions go to stderr (TTLogMessage),
+// Max externals create by name: a missing one crashed Max at launch before the wrappers checked for it);
+// with --messages also lists the message and attribute names, which the Max wrappers register as A_GIMME
+// methods (port-tools/check_methods.py compares them with the methods Max calls itself). The assertions go to stderr (TTLogMessage),
 // the class summary to stdout; port-tools/check_tests.cmake compares the failures with a known list.
 #include "TTFoundationAPI.h"
 #ifdef JAMOMA057_WITH_AUDIOGRAPH	// set by cmake/tests; port-tools/probe_linux.sh builds Foundation only
@@ -23,7 +25,8 @@ int main(int argc, char** argv) {
 
 	int failedClasses = 0;
 	int first = 2;
-	bool createOnly = argc > 2 && !strcmp(argv[2], "--create");
+	bool listMessages = argc > 2 && !strcmp(argv[2], "--messages");
+	bool createOnly = listMessages || (argc > 2 && !strcmp(argv[2], "--create"));
 	if (createOnly)
 		first = 3;
 	for (int i = first; i < argc; i++) {
@@ -35,6 +38,20 @@ int main(int argc, char** argv) {
 			printf("=== %s: cannot instantiate (err %d)\n", argv[i], (int)err);
 			failedClasses++;
 			continue;
+		}
+		if (listMessages) {
+			TTValue names;
+			TTSymbol name;
+			o->getMessageNames(names);
+			for (TTUInt32 k = 0; k < names.getSize(); k++) {
+				names.get(k, name);
+				printf("message %s %s\n", argv[i], name.c_str());
+			}
+			o->getAttributeNames(names);
+			for (TTUInt32 k = 0; k < names.getSize(); k++) {
+				names.get(k, name);
+				printf("attribute %s %s\n", argv[i], name.c_str());
+			}
 		}
 		if (createOnly) {
 			printf("=== %s: created\n", argv[i]);
