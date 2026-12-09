@@ -40,7 +40,7 @@ jobs:
           "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
           -DVCPKG_TARGET_TRIPLET=x64-windows-static-md
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --parallel 4   # a bare --parallel is an unlimited make -j on Linux (out of memory)
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Max 9 code checks (Linux; port-notes/max9-review.md)
@@ -49,7 +49,7 @@ jobs:
           python3 -I port-tools/check_methods.py
           python3 -I port-tools/class_closure.py
           cmake -S . -B build-fmt -DCMAKE_BUILD_TYPE=Release -DJAMOMA057_FORMAT_CHECK=ON
-          cmake --build build-fmt --parallel
+          cmake --build build-fmt --parallel 4
       - name: Assemble package (Windows)
         if: runner.os == 'Windows'
         run: python -I port-tools/make_package.py build/package/Jamoma057
