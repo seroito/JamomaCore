@@ -71,10 +71,10 @@ static int jamoma057_main(void)
 	CLASS_ATTR_CHAR(c,		"bypass",	0,		t_gain,	attrBypass);
 	CLASS_ATTR_ACCESSORS(c,	"bypass",	NULL,	attr_set_bypass);
 	
-	CLASS_ATTR_FLOAT(c,		"mix",		0,		t_gain,	attrBypass);
+	CLASS_ATTR_FLOAT(c,		"mix",		0,		t_gain,	attrMix);		// Jamoma057: was attrBypass (a char)
 	CLASS_ATTR_ACCESSORS(c,	"mix",		NULL,	attr_set_mix);
 	
-	CLASS_ATTR_FLOAT(c,		"gain",		0,		t_gain,	attrBypass);
+	CLASS_ATTR_FLOAT(c,		"gain",		0,		t_gain,	attrGain);		// Jamoma057: was attrBypass (a char)
 	CLASS_ATTR_ACCESSORS(c,	"gain",		NULL,	attr_set_gain);
 		
 	// Setup our class to work with MSP
@@ -285,9 +285,9 @@ void gain_perform64(t_gain *x, t_object *dsp64, double **ins, long numins, doubl
 	TTUInt16	vs = x->signalIn->getVectorSizeAsInt();
 
 	// We sort audioIn so that all channels of signalA comes first, then all channels of signalB
-	for(i=0; i < numouts; i++){
+	for(i=0; i < x->numChannels; i++){
 		x->signalIn->setVector(i, vs, ins[i]);
-		x->signalIn->setVector(i+numouts, vs, ins[i+numouts]); 
+		x->signalIn->setVector(i+x->numChannels, vs, ins[i+x->numChannels]); 
 	}
 	
 	//if(!x->obj.z_disabled){								// Max6 takes care of the muting now 
@@ -296,7 +296,7 @@ void gain_perform64(t_gain *x, t_object *dsp64, double **ins, long numins, doubl
 		
 	//}
 	
-	for(i=0; i < numouts; i++)
+	for(i=0; i < x->numChannels; i++)
 		x->signalOut->getVectorCopy(i, vs, outs[i]); //getVector doesn't seem to work
 }
 
@@ -304,16 +304,9 @@ void gain_perform64(t_gain *x, t_object *dsp64, double **ins, long numins, doubl
 
 void gain_dsp64(t_gain *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	short		i, k, j; 
-	TTUInt16	numChannels = 0;
-	
-	for (i=0; i < x->numChannels; i++) {
-		j = x->numChannels + i;
-		k = x->numChannels*2 + i;
-		if (count[i] && count[j] && count[k]) {
-			numChannels++;			
-		}
-	}
+	// Jamoma057: 64-bit Max passes a vector for every signal inlet and outlet, connected or not, so all channels
+	// are processed; counting only the connected ones (as 0.5.7 did) mismatched the channel layout below.
+	TTUInt16	numChannels = x->numChannels;
 	
 	x->signalIn->setNumChannels(numChannels*2);
 	x->signalOut->setNumChannels(numChannels);

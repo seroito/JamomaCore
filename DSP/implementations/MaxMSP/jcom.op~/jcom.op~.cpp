@@ -34,7 +34,7 @@ typedef struct _op {
 
 
 // Prototypes for methods: need a method for each incoming message type
-void*		op_new(t_symbol *msg, short argc, t_atom *argv);					// New Object Creation Method
+void*		op_new(t_symbol *msg, long argc, t_atom *argv);					// New Object Creation Method
 void		op_free(t_op *x);
 void		op_assist(t_op *x, void *b, long msg, long arg, char *dst);	// Assistance Method
 t_int*		op_perform(t_int *w);												// An MSP Perform (signal) Method
@@ -84,7 +84,7 @@ static int jamoma057_main(void)
 /************************************************************************************/
 // Object Creation Method
 
-void* op_new(t_symbol *msg, short argc, t_atom *argv)
+void* op_new(t_symbol *msg, long argc, t_atom *argv)
 {
     t_op	*x;
 	TTValue		sr(sys_getsr());
@@ -95,7 +95,7 @@ void* op_new(t_symbol *msg, short argc, t_atom *argv)
     if(x){
 		x->maxNumChannels = 2;		// An initial argument to this object will set the maximum number of channels
 		if(attrstart && argv)
-			x->maxNumChannels = atom_getlong(argv);
+			x->maxNumChannels = TTClip<long>(atom_getlong(argv), 1, 256);	// Jamoma057: no 0 or negative channel count
 
 		ttEnvironment->setAttributeValue(kTTSym_sampleRate, sr);
 		TTObjectInstantiate(TT("operator"), &x->op, x->maxNumChannels);
@@ -252,16 +252,10 @@ void op_perform64(t_op *x, t_object *dsp64, double **ins, long numins, double **
 void op_dsp64(t_op *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
 	
-	short		i, j; 
-	
-	x->numChannels = 0;
+	// Jamoma057: 64-bit Max passes a vector for every signal inlet and outlet, connected or not, so all channels
+	// are processed; counting only the connected ones (as 0.5.7 did) mismatched the channel layout below.
+	x->numChannels = x->maxNumChannels;
 	x->vs = (TTUInt16)maxvectorsize;
-	
-	for(i=0; i < x->maxNumChannels; i++){
-		j = x->maxNumChannels + i;
-		if(count[i] && count[j])
-			x->numChannels++;		
-	}
 	
 	x->audioIn->setAttributeValue(kTTSym_numChannels, x->maxNumChannels);
 	x->audioOut->setAttributeValue(kTTSym_numChannels, x->maxNumChannels);

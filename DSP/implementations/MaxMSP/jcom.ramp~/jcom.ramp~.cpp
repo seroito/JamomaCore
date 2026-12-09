@@ -31,7 +31,7 @@ typedef struct _ramp {
 
 
 // Prototypes for methods: need a method for each incoming message type
-void*		ramp_new(t_symbol *msg, short argc, t_atom *argv);					// New Object Creation Method
+void*		ramp_new(t_symbol *msg, long argc, t_atom *argv);					// New Object Creation Method
 void		ramp_free(t_ramp *x);
 void		ramp_assist(t_ramp *x, void *b, long msg, long arg, char *dst);	// Assistance Method
 t_int*		ramp_perform(t_int *w);												// An MSP Perform (signal) Method
@@ -65,9 +65,9 @@ static int jamoma057_main(void)
 	c = class_new("jcom.ramp~",(method)ramp_new, (method)ramp_free, (short)sizeof(t_ramp), 
 		(method)0L, A_GIMME, 0);
 
-    class_addmethod(c, (method)ramp_int,				"int",		A_FLOAT, 0L);
+    class_addmethod(c, (method)ramp_int,				"int",		A_LONG, 0L);		// Jamoma057: A_LONG matches ramp_int(long)
     class_addmethod(c, (method)ramp_float,				"float",	A_FLOAT, 0L);
-    class_addmethod(c, (method)ramp_list,				"list",		A_FLOAT, A_FLOAT);
+    class_addmethod(c, (method)ramp_list,				"list",		A_FLOAT, A_FLOAT, 0L);	// Jamoma057: the argument list needs its 0 end
  	class_addmethod(c, (method)ramp_stop,				"stop",		0L);		
  	class_addmethod(c, (method)ramp_dsp,				"dsp",		A_CANT, 0L);
 	class_addmethod(c, (method)ramp_dsp64,				"dsp64",	A_CANT, 0);
@@ -88,7 +88,7 @@ static int jamoma057_main(void)
 /************************************************************************************/
 // Object Creation Method
 
-void* ramp_new(t_symbol *msg, short argc, t_atom *argv)
+void* ramp_new(t_symbol *msg, long argc, t_atom *argv)
 {
     t_ramp	*x;
 	TTValue		sr(sys_getsr());
@@ -215,7 +215,7 @@ t_max_err ramp_setMode(t_ramp *x, void *attr, long argc, t_atom *argv)
 void ramp_perform64(t_ramp *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
 	x->ramp->process(*x->audioOut);
-	x->audioOut->getVector(0, x->vs, outs[0]);
+	x->audioOut->getVectorCopy(0, x->vs, outs[0]);	// Jamoma057: getVector(double*) only set its own copy of the pointer, so nothing came out
 }
 
 void ramp_dsp64(t_ramp *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)

@@ -51,9 +51,9 @@ TTErr	OutConnect(OutPtr self, TTAudioGraphObjectPtr audioSourceObject, long sour
 void	OutIterateResetCallback(OutPtr self, ObjectPtr obj);
 void	OutIterateSetupCallback(OutPtr self, ObjectPtr obj);
 void	OutAttachToPatchlinesForPatcher(OutPtr self, ObjectPtr patcher);
-t_int*	OutPerform(t_int* w);
+void	OutPerform64(OutPtr self, ObjectPtr dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam);
 void	OutTick(OutPtr self);
-void	OutDsp(OutPtr self, t_signal** sp, short* count);
+void	OutDsp64(OutPtr self, ObjectPtr dsp64, short *count, double samplerate, long maxvectorsize, long flags);
 //MaxErr	OutSetGain(OutPtr self, void* attr, AtomCount argc, AtomPtr argv);
 
 
@@ -80,7 +80,7 @@ static int jamoma057_main(void)
 	class_addmethod(c, (method)OutConnect,			"audio.connect",	A_OBJ, A_LONG, 0);
 	class_addmethod(c, (method)MaxAudioGraphDrop,	"audio.drop",		A_CANT, 0);
 	class_addmethod(c, (method)MaxAudioGraphObject,	"audio.object",		A_CANT, 0);
- 	class_addmethod(c, (method)OutDsp,				"dsp",					A_CANT, 0);		
+ 	class_addmethod(c, (method)OutDsp64,			"dsp64",				A_CANT, 0);	// Jamoma057: 64-bit Max calls only dsp64		
 	class_addmethod(c, (method)OutAssist,			"assist",				A_CANT, 0); 
     class_addmethod(c, (method)object_obex_dumpout,	"dumpout",				A_CANT, 0);  
 	
@@ -110,7 +110,7 @@ OutPtr OutNew(SymbolPtr msg, AtomCount argc, AtomPtr argv)
     if (self) {
 		self->maxNumChannels = 2;		// An initial argument to this object will set the maximum number of channels
 		if(attrstart && argv)
-			self->maxNumChannels = atom_getlong(argv);
+			self->maxNumChannels = TTClip<TTUInt16>(atom_getlong(argv), 1, 1024);	// Jamoma057: no 0 or negative-size buffer
 
 		ttEnvironment->setAttributeValue(kTTSym_sampleRate, sr);
 		// setup the output_buffer according to channnel number 
@@ -261,7 +261,7 @@ void OutIterateResetCallback(OutPtr self, ObjectPtr obj)
 	method audioResetMethod = zgetfn(obj, gensym("audio.reset"));
 	
 	if (audioResetMethod)
-		err = (MaxErr)audioResetMethod(obj, self->vectorSize);
+		err = (MaxErr)((TTErr (*)(ObjectPtr, long))audioResetMethod)(obj, self->vectorSize);	// Jamoma057: typed call (Apple Silicon)
 }
 
 
@@ -299,33 +299,28 @@ void OutAttachToPatchlinesForPatcher(OutPtr self, ObjectPtr patcher)
 
 
 // Perform (signal) Method for generating list outlet
-t_int* OutPerform(t_int* w)
+// Jamoma057: the 64-bit perform routine (dsp_add64); MSP's 32-bit perform is never called in 64-bit Max
+void OutPerform64(OutPtr self, ObjectPtr dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
-   	OutPtr		self = (OutPtr)(w[1]);
 	TTUInt16	numChannels;
 	
-	if (!self->obj.z_disabled) {
-		if (self->hasConnections) {
-			self->audioGraphObject->lockProcessing();
-			self->audioGraphObject->preprocess(self->initData);
-			self->audioGraphObject->process(self->audioSignal, self->sampleCount);
-			self->sampleCount += self->vectorSize;
-			self->audioGraphObject->unlockProcessing();
-			
-			numChannels = TTClip<TTUInt16>(self->maxNumChannels, 0, self->audioSignal->getNumChannelsAsInt());	
-			
-			for(TTUInt16 channel=0; channel<numChannels; channel++) {
-			    atom_setfloat(self->output_buffer+channel, self->audioSignal->getSample(channel, 0));
-			}
-			self->numChannels = numChannels;
-			clock_delay(self->clock, 0);			
-			//outlet_list(self->s_out, NULL, numChannels, self->output_buffer); //list output
+	if (self->hasConnections) {
+		self->audioGraphObject->lockProcessing();
+		self->audioGraphObject->preprocess(self->initData);
+		self->audioGraphObject->process(self->audioSignal, self->sampleCount);
+		self->sampleCount += sampleframes;
+		self->audioGraphObject->unlockProcessing();
+		
+		numChannels = TTClip<TTUInt16>(self->maxNumChannels, 0, self->audioSignal->getNumChannelsAsInt());	
+		
+		for(TTUInt16 channel=0; channel<numChannels; channel++) {
+			atom_setfloat(self->output_buffer+channel, self->audioSignal->getSample(channel, 0));	// first sample of the vector
 		}
+		self->numChannels = numChannels;
+		clock_delay(self->clock, 0);			// the list goes out in OutTick, in the scheduler
 	}
 	
 	self->hasReset = false;
-	return (w + 2);
-	
 }
 
 void OutTick(OutPtr self)
@@ -334,15 +329,12 @@ void OutTick(OutPtr self)
 }
 
 // DSP Method
-void OutDsp(OutPtr self, t_signal** sp, short* count)
+void OutDsp64(OutPtr self, ObjectPtr dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	//TTUInt16	i; 
-	TTUInt16	k=0;
-	void		**audioVectors = NULL;
 	MaxErr		err;
 	long		result = 0;
 	
-	self->vectorSize = sp[0]->s_n;
+	self->vectorSize = maxvectorsize;
 	
 	#ifdef DEBUG_NOTIFICATIONS
 	object_post(SELF, "dsp method called");
@@ -400,26 +392,12 @@ void OutDsp(OutPtr self, t_signal** sp, short* count)
 	// this is how we will know if one is deleted
 	OutAttachToPatchlinesForPatcher(self, self->patcher);
 
-	// Setup the perform method
-	//audioVectors = (void**)sysmem_newptr(sizeof(void*) * (self->maxNumChannels + 1));
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * (1));
-
-	audioVectors[k] = self;
-	k++;
-	
-	//self->numChannels = 0;
-	/*for (i=1; i <= self->maxNumChannels; i++) {
-		self->numChannels++;				
-		audioVectors[k] = sp[i]->s_vec;
-		k++;
-	}*/
 	self->numChannels = self->maxNumChannels; //[np]
-	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
+	self->audioGraphObject->getUnitGenerator()->setAttributeValue(kTTSym_sampleRate, samplerate);
 	self->audioGraphObject->resetSampleStamp();
 	self->sampleCount = 0;
 	
-	dsp_addv(OutPerform, k, audioVectors);
-	sysmem_freeptr(audioVectors);
-	
 	self->initData.vectorSize = self->vectorSize;
+	
+	object_method(dsp64, gensym("dsp_add64"), self, OutPerform64, 0, NULL);
 }

@@ -35,7 +35,7 @@ typedef struct _balance	{
 
 
 // Prototypes for methods: need a method for each incoming message type
-void*		balance_new(t_symbol *msg, short argc, t_atom *argv);					// New Object Creation Method
+void*		balance_new(t_symbol *msg, long argc, t_atom *argv);					// New Object Creation Method
 void		balance_free(t_balance *x);
 void		balance_assist(t_balance *x, void *b, long msg, long arg, char *dst);	// Assistance Method
 t_int*		balance_perform(t_int *w);												// An MSP Perform (signal) Method
@@ -91,7 +91,7 @@ static int jamoma057_main(void)
 /************************************************************************************/
 // Object Creation Method
 
-void* balance_new(t_symbol *msg, short argc, t_atom *argv)
+void* balance_new(t_symbol *msg, long argc, t_atom *argv)
 {
     t_balance	*x;
 	TTValue		sr(sys_getsr());
@@ -107,7 +107,7 @@ void* balance_new(t_symbol *msg, short argc, t_atom *argv)
 		// Two input channels are required for each processed channel (source and comperator)
 		x->maxNumChannels = 1;		
 		if(attrstart && argv)
-			x->maxNumChannels = atom_getlong(argv);
+			x->maxNumChannels = TTClip<long>(atom_getlong(argv), 1, 256);	// Jamoma057: no 0 or negative channel count
 
 		ttEnvironment->setAttributeValue(kTTSym_sampleRate, sr);
 		TTObjectInstantiate(TT("balance"), &x->balance, x->maxNumChannels);
@@ -263,9 +263,9 @@ void balance_perform64(t_balance *x, t_object *dsp64, double **ins, long numins,
 	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
 	
 	// We sort audioIn so that all channels of signalA comes first, then all channels of signalB
-	for(i=0; i < numouts; i++){
+	for(i=0; i < x->numChannels; i++){
 		x->audioIn->setVector(i, vs, ins[i]);
-		x->audioIn->setVector(i+numouts, vs, ins[i+numouts]); 
+		x->audioIn->setVector(i+x->numChannels, vs, ins[i+x->numChannels]); 
 	}
 	
 		x->balance->process(*x->audioIn, *x->audioOut);		// Actual balance process
@@ -280,18 +280,13 @@ void balance_perform64(t_balance *x, t_object *dsp64, double **ins, long numins,
 
 void balance_dsp64(t_balance *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
-	short		i, j, k;
-	
-	x->numChannels = 0;
+	// Jamoma057: 64-bit Max passes a vector for every signal inlet and outlet, connected or not, so all channels
+	// are processed; counting only the connected ones (as 0.5.7 did) mismatched the channel layout below.
+	// (0.5.7 also set audioOut's channel count twice instead of audioIn's.)
+	x->numChannels = x->maxNumChannels;
 	x->vs = maxvectorsize;
-	for(i=0; i < x->maxNumChannels; i++){
-		j = x->maxNumChannels + i;
-		k = x->maxNumChannels*2 + i;
-		if(count[i] && count[j] && count[k])
-			x->numChannels++;			
-	}
 	
-	x->audioOut->setAttributeValue(kTTSym_numChannels, x->numChannels*2);
+	x->audioIn->setAttributeValue(kTTSym_numChannels, x->numChannels*2);
 	x->audioOut->setAttributeValue(kTTSym_numChannels, x->numChannels);
 	x->audioIn->setAttributeValue(kTTSym_vectorSize, (TTUInt16)maxvectorsize);
 	x->audioOut->setAttributeValue(kTTSym_vectorSize, (TTUInt16)maxvectorsize);
