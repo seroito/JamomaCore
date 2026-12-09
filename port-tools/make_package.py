@@ -8,7 +8,9 @@ externals/*.mxe64, extensions/jcom.loader.mxe64 and support/ (the five Jamoma057
 extensions) there. This script adds what Jamoma 0.5.7 installed beside its binaries (see
 port-notes/research.md §9):
 
-  patchers/library        Modular/Max/library (components such as jcom.initialized, javascript, jamoma.xsd)
+  patchers/library        Modular/Max/library (components such as jcom.initialized, javascript, jamoma.xsd),
+                          plus javascript/jcom.js_systeminfo.js made from its template with the version, as
+                          0.5.7's Shared/build.rb did (jmod.output~ and six other patchers load it)
   patchers/modules        Modular/Max/modules (jmod.*/jalg.* modules with their help, html and media)
   patchers/documentation  Modular/Max/documentation (overview, tutorials, help abstractions, media)
   help/                   the .maxhelp of every external in externals/ and extensions/
@@ -109,6 +111,23 @@ def help_files(names):
     return found
 
 
+def make_systeminfo_js(pkg):
+    """jcom.js_systeminfo.js from its template, with the version and revision the libraries report
+    (port-tools/stubs/TTModularVersion.h), as Shared/build.rb did for 0.5.7 releases."""
+    import re
+    stub = open(os.path.join(ROOT, 'port-tools', 'stubs', 'TTModularVersion.h'), encoding='utf-8').read()
+    version = re.search(r'TT_MODULAR_VERSION "([^"]*)"', stub).group(1)
+    rev = re.search(r'TT_MODULAR_REV "([^"]*)"', stub).group(1)
+    js = os.path.join(pkg, 'patchers', 'library', 'javascript')
+    text = open(os.path.join(js, 'jcom.js_systeminfo.template.js'), encoding='utf-8').read()
+    text, n1 = re.subn(r'MODULAR_VERSION = "[^"]*"', f'MODULAR_VERSION = "{version}"', text)
+    text, n2 = re.subn(r'MODULAR_REV = "[^"]*"', f'MODULAR_REV = "{rev}"', text)
+    assert n1 == 1 and n2 == 1, 'template changed'
+    with open(os.path.join(js, 'jcom.js_systeminfo.js'), 'w', encoding='utf-8', newline='') as f:
+        f.write(text)
+    return f'jcom.js_systeminfo.js ({version}, {rev})'
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -120,6 +139,7 @@ def main():
     for sub in ('library', 'modules', 'documentation'):
         n = copy_tree(os.path.join(MAX, sub), os.path.join(pkg, 'patchers', sub))
         print(f'patchers/{sub}: {n} files')
+    print('patchers/library/javascript: ' + make_systeminfo_js(pkg))
 
     # The unit-test runner is built into support/ (it needs the DLLs beside it) but is not part of the package.
     for f in os.listdir(os.path.join(pkg, 'support')) if os.path.isdir(os.path.join(pkg, 'support')) else []:
