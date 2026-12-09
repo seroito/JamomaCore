@@ -210,25 +210,44 @@ void in_assist(t_in *x, void *b, long msg, long arg, char *dst)
 
 #include "jpatcher_api.h"
 
-typedef struct dll {
-	t_object d_ob;
-	struct dll *d_next;
-	struct dll *d_prev;
-	void *d_x1;
-} t_dll;
+// Jamoma057: 0.5.7 found the patchers connected to the algorithm outlet by redefining Max's private
+// outlet/inlet structures and walking the outlet's connection list. Max 9's SDK hides those structures,
+// so walk the patch cords of our own patcher with the public patcher API instead. A connected subpatcher
+// box ("p", "patcher") is itself a jpatcher (what 0.5.7 looked for); for a bpatcher take the patcher inside.
+static void in_send_to_algorithm_patchers(t_in *x, t_symbol *msg, long argc, t_atom *argv)
+{
+	t_object	*box = NULL;
+	t_object	*patcher = NULL;
 
-typedef struct outlet {
-	struct tinyobject o_ob;
-	struct dll *o_dll;
-} t_outlet;
+	object_obex_lookup(x, _sym_pound_B, &box);
+	object_obex_lookup(x, _sym_pound_P, &patcher);
+	if (!box || !patcher)
+		return;
 
-typedef struct inlet {
-	struct tinyobject i_ob;
-	void *i_who;
-	struct object *i_owner;
-} t_inlet;
+	for (t_object *line = jpatcher_get_firstline(patcher); line; line = jpatchline_get_nextline(line)) {
+		if (jpatchline_get_box1(line) != box || jpatchline_get_outletnum(line) != x->numInputs)
+			continue;
 
-// end of required stuff for our built-in pcontrol functionality
+		t_object	*o = jbox_get_object(jpatchline_get_box2(line));
+		t_object	*target = NULL;
+
+		if (!o)
+			continue;
+		if (object_classname(o) == _sym_jpatcher)
+			target = o;
+		else if (object_classname(o) == gensym("bpatcher")) {
+			long index = 0;
+			target = (t_object*)object_subpatcher(o, &index, NULL);
+		}
+		if (target) {
+			if (argc)
+				object_method(target, msg, (void*)argc, argv);	// 'setrock' as pcontrol sends it: (long, t_atom*)
+			else
+				object_method(target, msg);
+		}
+	}
+}
+
 
 
 // messages received from jcom.hub for the algorithm
@@ -241,35 +260,11 @@ void in_algorithm_message(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 		x->attr_mute = atom_getlong(argv+1);
 		if (x->attr_algorithm_type == _sym_patcher) {
 			t_atom		a[2];
-			t_dll*		connecteds = NULL;
-			t_object*	o;
-			t_symbol*	name;
-			t_object*	box;
-			t_outlet*	myoutlet = NULL;
-			
+
 			atom_setlong(a+0, !x->attr_mute);
 			atom_setlong(a+1, 1);
-
-			object_obex_lookup(x, _sym_pound_B, &box);
-			myoutlet = (t_outlet*)jbox_getoutlet((t_jbox*)box, x->numInputs);
-			if (myoutlet)
-				connecteds = (t_dll*)myoutlet->o_dll;
-			
-			// search through all connected objects for an inlet object (which indicates that we found a patcher to mute)
-			while (connecteds) {
-				o = (t_object*)connecteds->d_x1;
-				name = object_classname(o);
-				if (name == _sym_inlet) {
-					o = ((t_inlet *)connecteds->d_x1)->i_owner;
-					name = object_classname(o);
-					if (name == _sym_jpatcher)
-						// 'setrock' is the message that is used for pcontrol sends to the patcher of enabling
-						object_method(o, gensym("setrock"), 2, a);
-				}
-				o = NULL;
-				name = NULL;
-				connecteds = connecteds->d_next;
-			}
+			// 'setrock' is the message that is used for pcontrol sends to the patcher of enabling
+			in_send_to_algorithm_patchers(x, gensym("setrock"), 2, a);
 		}
 	}
 	else if ((argv->a_w.w_sym == jps_video_mute) || (argv->a_w.w_sym == jps_slash_video_mute) || (argv->a_w.w_sym == jps_mute) || (argv->a_w.w_sym == jps_slash_mute))
@@ -293,37 +288,8 @@ void in_algorithm_message(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 
 void in_view_internals(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 {
-	if (x->attr_algorithm_type == _sym_patcher) {
-		t_atom		a[2];
-		t_dll*		connecteds = NULL;
-		t_object*	o;
-		t_symbol*	name;
-		t_object*	box;
-		t_outlet*	myoutlet = NULL;
-		
-		atom_setlong(a+0, !x->attr_mute);
-		atom_setlong(a+1, 1);
-		
-		object_obex_lookup(x, _sym_pound_B, &box);
-		myoutlet = (t_outlet*)jbox_getoutlet((t_jbox*)box, x->numInputs);
-		if (myoutlet)
-			connecteds = (t_dll*)myoutlet->o_dll;
-		
-		// search through all connected objects for an inlet object (which indicates that we found a patcher to mute)
-		while (connecteds) {
-			o = (t_object*)connecteds->d_x1;
-			name = object_classname(o);
-			if (name == _sym_inlet) {
-				o = ((t_inlet *)connecteds->d_x1)->i_owner;
-				name = object_classname(o);
-				if (name == _sym_jpatcher)
-					object_method(o, gensym("vis"));
-			}
-			o = NULL;
-			name = NULL;
-			connecteds = connecteds->d_next;
-		}
-	}
+	if (x->attr_algorithm_type == _sym_patcher)
+		in_send_to_algorithm_patchers(x, gensym("vis"), 0, NULL);
 	outlet_anything(x->algout, jps_open, 0, 0L);
 }
 
