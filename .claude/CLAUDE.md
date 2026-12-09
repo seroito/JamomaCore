@@ -36,10 +36,10 @@ and `notes/jcom-inventory.md` in the suite fork.
   read the CI step "DLLs each binary needs", give the user `port-notes/first-test-windows.md`, then read
   Max.log from the Windows drive after the test.
 - Max 9 review and fixes (2026-12-09): max9-review.md checks 1-14 (TTPtrSizedInt, format strings, jcom.send~/
-  receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 105 externals + 17 extensions
-  built** (user's request), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
-  jcom.plug.* (Mac-only), jcom.soundfile.* (libsndfile: user to decide). Pending: user test 2 (steps 1-7 incl.
-  5b-5d in first-test-windows.md).
+  receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
+  built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
+  jcom.plug.* (Mac-only),Pending: user test 2 (steps 1-7 incl.
+  5b-5e in first-test-windows.md).
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&

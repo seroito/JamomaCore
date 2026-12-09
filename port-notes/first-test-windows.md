@@ -19,7 +19,7 @@ installation or the `Packages` folder.
 
 - Test 1 (2026-12-09): Max crashed at launch while restoring suite patchers (Crash Recovery): extensions
   AudioGraphUtilityLib, FilterLib, MathLib were missing (research.md §8). Fixed; DLLs in `support/` were found.
-- Test 2 (open): package with all externals (CI of the latest push), steps 1-7 incl. 5b-5d.
+- Test 2 (open): package with all externals (CI of the latest push), steps 1-7 incl. 5b-5e.
 
 ## Steps
 
@@ -45,7 +45,11 @@ installation or the `Packages` folder.
    few boxes and open their help: `jcom.dataspace`, `jcom.oscinstance`, `jcom.savebang`, `jcom.map`,
    `jcom.xfade~`, `jcom.overdrive~`, `jcom.unsig≈`, `jcom.pack#`, `jcom.gain%` (Jitter). Then
    `jmod.output~` (uses jcom.xfade~, jcom.overdrive~): no dashed boxes. Not in the package on purpose:
-   jcom.audiounit≈, jcom.plug.*, jcom.soundfile.player≈/recorder≈ (see research.md §8).
+   jcom.audiounit≈, jcom.plug.* (Mac-only).
+5e. **Soundfiles** (libsndfile DLLs in `support/`): `jcom.soundfile.player≈` with `open <a .wav or .aif>`
+   and `play`, then a file in a folder with umlauts in its name; `jcom.soundfile.recorder≈` writes a file
+   that the player can open again. Max.log: "sndfile.dll" or "module could not be found" means a DLL
+   is missing from `support/`.
 6. **The suite.** Open the suite's demo patcher (from the `ag.granular.suite-fork` package).
 7. After each step, or at the first failure: tell Claude. Claude reads `Max.log`.
 

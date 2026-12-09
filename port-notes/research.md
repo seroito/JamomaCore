@@ -347,8 +347,15 @@ Use these before building tools of our own.
 - **2026-12-09 evening, all other externals (user asked: "build all the other externals, too and investigate
   ... so the code is working for MAX9")**: 105 externals and 9 more extensions build (Linux; Windows CI of
   `704c00444` and later). Details and commits: max9-review.md checks 12-14. Not built on purpose:
-  jcom.audiounit≈ and jcom.plug.* (Mac-only), jcom.soundfile.player≈/recorder≈ (SoundfileLib needs libsndfile:
-  open decision for the user, e.g. vcpkg's libsndfile as DLLs in `support/`, LGPL, with FLAC/ogg/vorbis/opus).
+  jcom.audiounit≈ and jcom.plug.* (Mac-only), jcom.soundfile.player≈/recorder≈ (built since, see below).
+- **2026-12-09 night, libsndfile (user: "please add libsndfile on Windows as DLLs in the package's support/
+  folder")**: SoundfileLib and jcom.soundfile.player≈/recorder≈ build against vcpkg's `libsndfile:x64-windows`
+  (DLLs with FLAC/ogg/vorbis/opus/mpg123/lame copied to `support/`, each port's copyright to
+  `licenses/<port>.txt`, LGPL notice in ReadMe). Windows opens files with `sf_wchar_open` (UTF-8 path to
+  UTF-16), so paths with umlauts work. Player zeroes the buffer tail at the end of the file. New ctest
+  `soundfile` (round trip through a 24-bit WAV with a non-ASCII name). Commits `9bdf5f710`, `db8a32a27`,
+  `0308a42fb`. The same day the branch history was rewritten with git-filter-repo (a local drive path in
+  a note) and force-pushed, with the user's OK.
   New tools: `port-tools/add_ext_main.py`, `port-tools/externals_list.py` (what cmake/externals builds; used by
   check_methods.py and class_closure.py), CMake option JAMOMA057_WARNING_AUDIT. check_methods.py has four new
   checks (type list without 0, A_LONG with double, bang/int/... registered A_CANT, new method argc). Fixes that

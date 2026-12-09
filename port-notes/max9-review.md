@@ -120,9 +120,8 @@ into research.md §8 as well.
 
 12. **All other externals** (user asked 2026-12-09: "build all the other externals, too and investigate ... so
    the code is working for MAX9"). 105 externals build now (Linux compile check + Windows CI); not built:
-   jcom.audiounit≈, jcom.plug.in≈/out≈/parameter# (Mac-only AudioUnit/Plugtastic) and
-   jcom.soundfile.player≈/recorder≈ (SoundfileLib needs libsndfile; the tree has only Mac builds; decision
-   for the user: vcpkg libsndfile as DLLs in support/, LGPL). Steps, each its own commit:
+   jcom.audiounit≈, jcom.plug.in≈/out≈/parameter# (Mac-only AudioUnit/Plugtastic) ; jcom.soundfile.player≈/recorder≈
+   followed later (libsndfile DLLs from vcpkg in support/, LGPL; research.md §8, `9bdf5f710`, `db8a32a27`). Steps, each its own commit:
    `port-tools/add_ext_main.py` (ext_main for 85 externals, `5c91ee27f`), Max 4 names Object/Atom
    (`bba2a2bed`), formats (`4342de90b`, vimic~ `4685cce4f`), method registrations (`eaa23ee9b`), 64-bit
    audio (`264f13caf`), Jitter (`bd5299fd9`), SpatLib (`860332d30`), CMake + 9 extensions (`704c00444`),

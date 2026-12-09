@@ -21,12 +21,13 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 4. When CI is green: download the package (`gh run download <id> -R seroito/JamomaCore -n
    Jamoma057-windows-x64 -D build/ci-package/Jamoma057`), run `python3 -I port-tools/check_patchers.py check
    build/ci-package/Jamoma057 <tmp>/max9.json` (survey the Windows Max 9 install first if the json is gone),
-   and give me the test steps of first-test-windows.md (test 2: steps 1-7 incl. 5b, 5c, 5d).
+   and give me the test steps of first-test-windows.md (test 2: steps 1-7 incl. 5b-5e).
 5. After my test, read Max.log from the Windows drive (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling
    '74/Max 9/Logs/`), and crash dumps if Max crashed (method in research.md §8).
 
-Open decisions for me (ask, do not decide): SoundfileLib/libsndfile for jcom.soundfile.player≈/recorder≈
-(vcpkg DLLs in support/, LGPL); optional styles/ and interfaces/ obj-qlookup.json in the package.
+Done since: libsndfile (vcpkg x64-windows DLLs in support/, licences in licenses/, LGPL) for
+jcom.soundfile.player≈/recorder≈; history rewritten once (private path removed, user's OK 2026-12-09).
+Open decisions for me (ask, do not decide): optional styles/ and interfaces/ obj-qlookup.json in the package.
 Rules as always: Windows only (no macOS builds until I say "build for macos, too"); push only to origin;
 every fix its own commit; no private data in commits; I install and test in Max myself; answer my messages
 at once, even mid-task; run long builds in the background.
