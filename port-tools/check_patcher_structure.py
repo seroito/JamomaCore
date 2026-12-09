@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Check that edited patchers are still whole: valid JSON, unique box ids, every cord between boxes of its
-own (sub)patcher.
+own (sub)patcher, no umenu item number sent as a target name.
 
 Usage:  check_patcher_structure.py [--known FILE] FILE_OR_DIR...
 
 Run it after editing .maxpat/.maxhelp files as text. Written after a cord meant for a help patch's top
 level landed in a nested subpatcher (the first "lines" in a file can belong to a subpatcher; the top-level
-list is the last one). Exit status 1 when something is wrong that FILE (port-tools/known/
+list is the last one). Also flags a umenu's left outlet (the item number) wired into "prepend target":
+jcom.send~/jcom.receive~ help sent "target 0" instead of the module name (user test 3, 2026-12-10); the
+name comes out of the middle outlet. Exit status 1 when something is wrong that FILE (port-tools/known/
 patcher_structure.known, one problem per line as printed; # comments) does not list.
 """
 import json
@@ -19,11 +21,17 @@ def check(patcher, where, problems):
     if len(ids) != len(set(ids)):
         problems.append('%s: duplicate box ids' % where)
     known = set(ids)
+    boxes = {b['box']['id']: b['box'] for b in patcher.get('boxes', [])}
     for line in patcher.get('lines', []):
         src = line['patchline']['source'][0]
         dst = line['patchline']['destination'][0]
         if src not in known or dst not in known:
             problems.append('%s: cord %s -> %s leaves this patcher' % (where, src, dst))
+            continue
+        if (boxes[src].get('maxclass') == 'umenu' and line['patchline']['source'][1] == 0
+                and str(boxes[dst].get('text', '')).split()[:2] == ['prepend', 'target']):
+            problems.append('%s: umenu %s sends its item number to "prepend target" %s (use outlet 1)'
+                            % (where, src, dst))
     for b in patcher.get('boxes', []):
         if 'patcher' in b['box']:
             check(b['box']['patcher'], where + ' > ' + b['box'].get('text', b['box']['id']), problems)
