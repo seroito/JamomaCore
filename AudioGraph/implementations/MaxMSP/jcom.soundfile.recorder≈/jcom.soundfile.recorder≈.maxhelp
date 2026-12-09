@@ -18,7 +18,85 @@
 		"enablehscroll" : 1,
 		"enablevscroll" : 1,
 		"devicewidth" : 0.0,
-		"boxes" : [ 			{
+		"boxes" : [ {
+				"box": {
+					"fontname": "Verdana",
+					"fontsize": 10.0,
+					"id": "obj-60",
+					"maxclass": "comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						539.0,
+						245.0,
+						210.0,
+						19.0
+					],
+					"text": "or record to a file you choose:"
+				}
+			}
+, {
+				"box": {
+					"fontname": "Verdana",
+					"fontsize": 10.0,
+					"id": "obj-61",
+					"maxclass": "button",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						539.0,
+						268.0,
+						20.0,
+						20.0
+					]
+				}
+			}
+, {
+				"box": {
+					"fontname": "Verdana",
+					"fontsize": 10.0,
+					"id": "obj-62",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"bang"
+					],
+					"patching_rect": [
+						565.0,
+						268.0,
+						70.0,
+						19.0
+					],
+					"text": "savedialog"
+				}
+			}
+, {
+				"box": {
+					"fontname": "Verdana",
+					"fontsize": 10.0,
+					"id": "obj-63",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						565.0,
+						294.0,
+						92.0,
+						19.0
+					],
+					"text": "prepend filePath"
+				}
+			}
+, 			{
 				"box" : 				{
 					"fontname" : "Verdana",
 					"fontsize" : 10.0,
@@ -128,12 +206,303 @@
 					"fontname" : "Verdana",
 					"fontsize" : 10.0,
 					"id" : "obj-36",
-					"maxclass" : "message",
-					"numinlets" : 2,
+					"maxclass" : "newobj",
+					"numinlets" : 1,
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
-					"patching_rect" : [ 330.0, 175.0, 116.0, 17.0 ],
-					"text" : "filePath /bubbles.flac"
+					"patcher" : {
+						"fileversion": 1,
+						"rect": [
+							100.0,
+							100.0,
+							520.0,
+							240.0
+						],
+						"bglocked": 0,
+						"defrect": [
+							100.0,
+							100.0,
+							520.0,
+							240.0
+						],
+						"openrect": [
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"openinpresentation": 0,
+						"default_fontsize": 10.0,
+						"default_fontface": 0,
+						"default_fontname": "Verdana",
+						"gridonopen": 0,
+						"gridsize": [
+							5.0,
+							5.0
+						],
+						"gridsnaponopen": 0,
+						"toolbarvisible": 1,
+						"boxanimatetime": 200,
+						"imprint": 0,
+						"enablehscroll": 1,
+						"enablevscroll": 1,
+						"devicewidth": 0.0,
+						"boxes": [
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-1",
+									"maxclass": "inlet",
+									"numinlets": 0,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										15.0,
+										25.0,
+										25.0
+									],
+									"comment": ""
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-2",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										50.0,
+										140.0,
+										19.0
+									],
+									"text": "js jcom.js_systeminfo.js"
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-3",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 2,
+									"outlettype": [
+										"",
+										""
+									],
+									"patching_rect": [
+										20.0,
+										78.0,
+										60.0,
+										19.0
+									],
+									"text": "route os"
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-4",
+									"maxclass": "newobj",
+									"numinlets": 1,
+									"numoutlets": 3,
+									"outlettype": [
+										"bang",
+										"bang",
+										""
+									],
+									"patching_rect": [
+										20.0,
+										106.0,
+										140.0,
+										19.0
+									],
+									"text": "sel windows macintosh"
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-5",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										20.0,
+										140.0,
+										220.0,
+										17.0
+									],
+									"text": "filePath C:/Users/Public/bubbles.flac"
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-6",
+									"maxclass": "message",
+									"numinlets": 2,
+									"numoutlets": 1,
+									"outlettype": [
+										""
+									],
+									"patching_rect": [
+										250.0,
+										140.0,
+										220.0,
+										17.0
+									],
+									"text": "filePath /Users/Shared/bubbles.flac"
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-7",
+									"maxclass": "outlet",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										20.0,
+										190.0,
+										25.0,
+										25.0
+									],
+									"comment": ""
+								}
+							},
+							{
+								"box": {
+									"fontname": "Verdana",
+									"fontsize": 10.0,
+									"id": "obj-8",
+									"maxclass": "comment",
+									"numinlets": 1,
+									"numoutlets": 0,
+									"patching_rect": [
+										180.0,
+										50.0,
+										320.0,
+										31.0
+									],
+									"linecount": 2,
+									"text": "the shared folder every user may write to: Windows C:/Users/Public, macOS /Users/Shared"
+								}
+							}
+						],
+						"lines": [
+							{
+								"patchline": {
+									"destination": [
+										"obj-2",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-1",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"obj-3",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-2",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"obj-4",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-3",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"obj-5",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-4",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"obj-6",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-4",
+										1
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"obj-7",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-5",
+										0
+									]
+								}
+							},
+							{
+								"patchline": {
+									"destination": [
+										"obj-7",
+										0
+									],
+									"hidden": 0,
+									"source": [
+										"obj-6",
+										0
+									]
+								}
+							}
+						]
+					},
+					"patching_rect" : [ 330.0, 175.0, 100.0, 19.0 ],
+					"text" : "p default_path"
 				}
 
 			}
@@ -6371,7 +6740,46 @@
 
 			}
  ],
-		"lines" : [ 			{
+		"lines" : [ {
+				"patchline": {
+					"destination": [
+						"obj-62",
+						0
+					],
+					"hidden": 0,
+					"source": [
+						"obj-61",
+						0
+					]
+				}
+			}
+, {
+				"patchline": {
+					"destination": [
+						"obj-63",
+						0
+					],
+					"hidden": 0,
+					"source": [
+						"obj-62",
+						0
+					]
+				}
+			}
+, {
+				"patchline": {
+					"destination": [
+						"obj-27",
+						0
+					],
+					"hidden": 0,
+					"source": [
+						"obj-63",
+						0
+					]
+				}
+			}
+, 			{
 				"patchline" : 				{
 					"destination" : [ "obj-27", 0 ],
 					"hidden" : 0,
