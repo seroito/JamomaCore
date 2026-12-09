@@ -5,7 +5,8 @@
 extern void TTFoundationInit(const char* pathToBinaries);
 int main(int argc, char** argv) {
     TTFoundationInit(argc > 1 ? argv[1] : NULL);
-    const char* names[] = {"string.test", "symbol.test", "value.test", "interpolate.test", "nodelib.test", "matrix.test", "environment.test"};
+    // the test classes TTFoundationInit registers in 0.5.7 (Foundation/library/source/TTFoundation.cpp)
+    const char* names[] = {"string.test", "symbol.test", "value.test", "interpolate.test", "nodelib.test"};
     int failedClasses = 0;
     for (const char* n : names) {
         TTObjectPtr o = NULL;

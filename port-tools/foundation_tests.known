@@ -1,0 +1,6 @@
+# Assertions of Foundation's built-in unit tests that already fail on the unchanged 0.5.7 code
+# (first seen in the 64-bit Linux probe, 2026-12-09; whether they failed in 2013 is unknown).
+# check_tests.cmake fails the test if any other assertion fails, or if one of these starts to pass
+# (then remove it here).
+FAIL -- TTAddressItem: Test fails if the namespace is not named "name" or have no parent or is empty
+FAIL -- TTAddressItem: Test fails if the namespace is not named "instance" or have no parent or is not empty

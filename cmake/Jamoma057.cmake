@@ -1,0 +1,39 @@
+# Helpers shared by the Jamoma057 targets.
+
+# Platform defines as the old projects set them (Foundation/library/includes/TTBase.h sniffs the rest).
+if(WIN32)
+	set(JAMOMA057_PLATFORM_DEFINES TT_PLATFORM_WIN WIN_VERSION WIN32 _WINDOWS _CRT_SECURE_NO_WARNINGS
+		_CRT_NONSTDC_NO_DEPRECATE _SCL_SECURE_NO_WARNINGS _USE_MATH_DEFINES)
+elseif(APPLE)
+	set(JAMOMA057_PLATFORM_DEFINES TT_PLATFORM_MAC)
+else()
+	set(JAMOMA057_PLATFORM_DEFINES TT_PLATFORM_LINUX)
+endif()
+
+# Compiler options for old code: no warnings as errors, permissive MSVC, exceptions on.
+function(jamoma057_old_code_options target)
+	target_compile_definitions(${target} PRIVATE ${JAMOMA057_PLATFORM_DEFINES})
+	if(MSVC)
+		target_compile_options(${target} PRIVATE /EHsc /permissive /bigobj /W1 /utf-8)
+	else()
+		target_compile_options(${target} PRIVATE -w)
+	endif()
+endfunction()
+
+# Read the 'sources:' list of an old Jamoma .yml file (relative to the yml's folder) into OUT_VAR.
+function(jamoma057_yml_sources yml out_var)
+	file(STRINGS "${yml}" lines)
+	get_filename_component(dir "${yml}" DIRECTORY)
+	set(in_sources FALSE)
+	set(result "")
+	foreach(line IN LISTS lines)
+		if(line MATCHES "^sources:")
+			set(in_sources TRUE)
+		elseif(line MATCHES "^[A-Za-z_]+:")
+			set(in_sources FALSE)
+		elseif(in_sources AND line MATCHES "^[ \t]*-[ \t]*\"?([^\" \t#]+)")
+			list(APPEND result "${dir}/${CMAKE_MATCH_1}")
+		endif()
+	endforeach()
+	set(${out_var} "${result}" PARENT_SCOPE)
+endfunction()
