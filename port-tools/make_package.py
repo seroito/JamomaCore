@@ -13,7 +13,8 @@ port-notes/research.md §9):
                           0.5.7's Shared/build.rb did (jmod.output~ and six other patchers load it)
   patchers/modules        Modular/Max/modules (jmod.*/jalg.* modules with their help, html and media)
   patchers/documentation  Modular/Max/documentation (overview, tutorials, help abstractions, media)
-  help/                   the .maxhelp of every external in externals/ and extensions/
+  help/                   the .maxhelp of every external in externals/ and extensions/, and of the
+                          library's classes (from documentation/jamoma-help)
   default-definitions/    jcom.ui.maxdefines, jcom.textslider.maxdefines (Object Defaults of the UI objects)
   default-settings/       the eight Jamoma*.maxdefaults colour schemes
   init/                   port-tools/package/init (jamoma057-keycommands.txt: Jamoma's patcher keys J M I X,
@@ -152,6 +153,17 @@ def main():
     os.makedirs(os.path.join(pkg, 'help'), exist_ok=True)
     for name, p in sorted(helps.items()):
         shutil.copy2(p, os.path.join(pkg, 'help', os.path.basename(p)))
+    # Help of the library's own classes (jcom.send~, jcom.receive~, jcom.send, jcom.receive) and of two
+    # JavaScript objects lives in documentation/jamoma-help in 0.5.7; Max 9 packages keep help in help/.
+    # Moved, not copied: two files of the same name on the search path make Max warn.
+    jhelp = os.path.join(pkg, 'patchers', 'documentation', 'jamoma-help')
+    moved = []
+    for f in sorted(os.listdir(jhelp)) if os.path.isdir(jhelp) else []:
+        if f.endswith('.maxhelp') and not os.path.exists(os.path.join(pkg, 'help', f)):
+            shutil.move(os.path.join(jhelp, f), os.path.join(pkg, 'help', f))
+            moved.append(f[:-len('.maxhelp')])
+    if moved:
+        print(f'help: moved from documentation/jamoma-help: {" ".join(moved)}')
     missing = [n for n in names if n not in helps]
     print(f'help: {len(helps)} of {len(names)} externals' + (f'; without help: {" ".join(missing)}' if missing else ''))
     if not names:
