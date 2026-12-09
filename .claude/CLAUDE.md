@@ -51,6 +51,10 @@ and `notes/jcom-inventory.md` in the suite fork.
 
 ## Rules
 
+- **"prepare for restart"** (user, 2026-12-10): save everything useful for both repos (scripts and checks
+  committed, problems and solutions in the notes and both CLAUDE.md, `port-notes/restart-prompt.md` in
+  JamomaCore-0.5.7 updated, memory updated), check that both repos are clean and pushed and list running CI runs,
+  then print the restart prompt ready to paste.
 - Push only to `origin` (the fork), only with the user's OK; nothing goes upstream.
 - **Originals stay comparable**: the base commit contains the unchanged 0.5.7 code; every fix is a separate
   commit.
