@@ -57,7 +57,9 @@ static t_jrgba		s_color_darkgreen			= {0.05,		0.4,		0.05,		1.0};
 #pragma mark -
 #pragma mark life cycle
 
-int JAMOMA_EXPORT_MAXOBJ main(void)
+static int jamoma057_main(void);
+extern "C" C74_EXPORT void ext_main(void* r) { jamoma057_main(); }	// Jamoma057: the Max 9 entry point
+static int jamoma057_main(void)
 {
 	long	flags;
 	t_class *c;

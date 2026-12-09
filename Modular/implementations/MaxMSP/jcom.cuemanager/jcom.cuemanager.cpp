@@ -24,7 +24,9 @@ t_class *this_class;
 #pragma mark Class Definition
 #endif 0
 
-int JAMOMA_EXPORT_MAXOBJ main(void)
+static int jamoma057_main(void);
+extern "C" C74_EXPORT void ext_main(void* r) { jamoma057_main(); }	// Jamoma057: the Max 9 entry point
+static int jamoma057_main(void)
 {	
 	t_class *c;
 
