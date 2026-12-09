@@ -413,7 +413,7 @@ void paramui_paint(t_paramui *x, t_object *view)
 				if (x->attr_type == jps_decimal)
 					snprintf(data, 256, "%.4f", atom_getfloat(av));
 				else if (x->attr_type == jps_integer || x->attr_type == jps_boolean)
-					snprintf(data, 256, "%ld", atom_getlong(av));
+					snprintf(data, 256, "%lld", (long long)atom_getlong(av));
 				else if (x->attr_type == jps_string)
 					strcpy(data, atom_getsym(av)->s_name);
 				

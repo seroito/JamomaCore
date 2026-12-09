@@ -333,7 +333,7 @@ void dbap_sourceweight(t_dbap *x, t_symbol *msg, long argc, t_atom *argv)
 			source = atom_getlong(argv)-1;				// we start counting from 1 for sources
 		
 			if ((source < 0)||(source >= x->attr_num_sources)) {
-				object_error((t_object*)x, "src_weight : the source n°%d doesn't exist", source+1);
+				object_error((t_object*)x, "src_weight : the source n°%ld doesn't exist", (long)(source+1));
 				return;
 			}
 		}
@@ -1099,11 +1099,11 @@ void dbap_calculate_hull2D(t_dbap *x, long n)
 void dbap_hull2_postpoint(t_dbap *x, t_H2D h2)
 {
 	long i;
-	post("H2D : %d points", h2.nb_point);
+	post("H2D : %ld points", (long)h2.nb_point);
 	for (i = 0; i<x->attr_num_destinations; i++)
 		if (!h2.point[i].del)
-			post("vnum = %d, x = %f, y = %f", 
-			h2.point[i].vnum, h2.point[i].v[X], h2.point[i].v[Y]);
+			post("vnum = %ld, x = %f, y = %f", 
+			(long)h2.point[i].vnum, h2.point[i].v[X], h2.point[i].v[Y]);
 }
 
 void dbap_calculate_hull3D(t_dbap *x, long n)
