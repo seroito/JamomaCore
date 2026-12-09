@@ -1,0 +1,128 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXFileReference section */
+		A75CB3471517C033006D45D3 /* jcom.hub.autodoc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = jcom.hub.autodoc.cpp; sourceTree = "<group>"; };
+		A75CB3481517C033006D45D3 /* jcom.hub.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = jcom.hub.cpp; sourceTree = "<group>"; };
+		A75CB3491517C033006D45D3 /* jcom.hub.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = jcom.hub.h; sourceTree = "<group>"; };
+		A75CB34A1517C033006D45D3 /* jcom.hub.internals.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = jcom.hub.internals.cpp; sourceTree = "<group>"; };
+		A75CB34B1517C033006D45D3 /* jcom.hub.presets.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = jcom.hub.presets.cpp; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		A75CB3211517B935006D45D3 = {
+			isa = PBXGroup;
+			children = (
+				A75CB3451517C011006D45D3 /* Sources */,
+			);
+			sourceTree = "<group>";
+		};
+		A75CB3451517C011006D45D3 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A75CB3471517C033006D45D3 /* jcom.hub.autodoc.cpp */,
+				A75CB3481517C033006D45D3 /* jcom.hub.cpp */,
+				A75CB3491517C033006D45D3 /* jcom.hub.h */,
+				A75CB34A1517C033006D45D3 /* jcom.hub.internals.cpp */,
+				A75CB34B1517C033006D45D3 /* jcom.hub.presets.cpp */,
+			);
+			name = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXLegacyTarget section */
+		A75CB3281517B936006D45D3 /* jcom.hub */ = {
+			isa = PBXLegacyTarget;
+			buildArgumentsString = "$(ACTION) $(CONFIGURATION)";
+			buildConfigurationList = A75CB32B1517B936006D45D3 /* Build configuration list for PBXLegacyTarget "jcom.hub" */;
+			buildPhases = (
+			);
+			buildToolPath = /usr/bin/make;
+			buildWorkingDirectory = "";
+			dependencies = (
+			);
+			name = jcom.hub;
+			passBuildSettingsInEnvironment = 1;
+			productName = jcom;
+		};
+/* End PBXLegacyTarget section */
+
+/* Begin PBXProject section */
+		A75CB3231517B935006D45D3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 0420;
+				ORGANIZATIONNAME = "BEK - Bergen senter for elektronisk kunst";
+			};
+			buildConfigurationList = A75CB3261517B935006D45D3 /* Build configuration list for PBXProject "jcom.hub" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = English;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+			);
+			mainGroup = A75CB3211517B935006D45D3;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A75CB3281517B936006D45D3 /* jcom.hub */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin XCBuildConfiguration section */
+		A75CB3291517B936006D45D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A75CB32A1517B936006D45D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		A75CB32C1517B936006D45D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A75CB32D1517B936006D45D3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A75CB3261517B935006D45D3 /* Build configuration list for PBXProject "jcom.hub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A75CB3291517B936006D45D3 /* Debug */,
+				A75CB32A1517B936006D45D3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A75CB32B1517B936006D45D3 /* Build configuration list for PBXLegacyTarget "jcom.hub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A75CB32C1517B936006D45D3 /* Debug */,
+				A75CB32D1517B936006D45D3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A75CB3231517B935006D45D3 /* Project object */;
+}
