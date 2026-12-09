@@ -1,5 +1,0 @@
-# Assertions of Foundation's built-in unit tests that are allowed to fail (one "FAIL -- ..." line each).
-# check_tests.cmake fails the test if any other assertion fails, or if one of these starts to pass
-# (then remove it here).
-# Empty since 2026-12-09: the 2 TTAddressItem failures of the unchanged 0.5.7 code were wrong expectations
-# in the test itself; upstream corrected the test (not the library) in 77e5acba9 and 49090967b (2013).

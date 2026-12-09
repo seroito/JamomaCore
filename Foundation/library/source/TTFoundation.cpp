@@ -118,95 +118,47 @@ void TTFoundationShutdown()
 
 /****************************************************************************************************/
 
+// Jamoma057: extensions are loaded from one folder only: the folder given to TTFoundationInit(), else the
+// folder this library itself was loaded from (support/ in the Max package Jamoma057). 0.5.7 looked in
+// system-wide places (Program Files\Common Files\Jamoma\Extensions, /usr/local/jamoma/extensions, ...),
+// which a Max package does not install to and which could hold another Jamoma version's extensions.
+static TTString TTFoundationOwnFolder()
+{
+	TTString folder;
+#ifdef TT_PLATFORM_WIN
+	HMODULE	module = NULL;
+	char	modulePath[4096];
+
+	if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+						   (LPCSTR)&TTFoundationOwnFolder, &module)
+		&& GetModuleFileNameA(module, modulePath, sizeof(modulePath)) > 0) {
+		modulePath[sizeof(modulePath) - 1] = 0;
+		char* s = strrchr(modulePath, '\\');
+		if (s)
+			*s = 0;
+		folder = modulePath;
+	}
+#else
+	Dl_info info;
+
+	if (dladdr((void*)&TTFoundationOwnFolder, &info) && info.dli_fname) {
+		const char* s = strrchr(info.dli_fname, '/');
+		if (s)
+			folder = std::string(info.dli_fname, s - info.dli_fname);
+	}
+#endif
+	return folder;
+}
+
+
 void TTFoundationLoadExternalClasses()
 {
-#ifdef TT_PLATFORM_MAC
-	if (!TTFoundationBinaryPath.empty()) {
-		// Look in the specified folder rather than the default location
-		TTString extensionsPath = TTFoundationBinaryPath;
-		extensionsPath += "/Extensions";
-		TTFoundationLoadExternalClassesFromFolder(extensionsPath);
-	}
-	else {
-		OSErr		err = noErr;
-		TTString	fullpath;
-		
-		// Look in the folder of the host application
-		CFBundleRef mainBundle = CFBundleGetMainBundle();
-		CFURLRef	mainBundleURL = CFBundleCopyBundleURL(mainBundle);
-		CFStringRef mainBundlePath = CFURLCopyFileSystemPath(mainBundleURL, kCFURLPOSIXPathStyle);
-		char		mainBundleStr[4096];
-		
-		CFStringGetCString(mainBundlePath, mainBundleStr, 4096, kCFStringEncodingUTF8);
-		strncat(mainBundleStr, "/Contents/Jamoma/Extensions", 4096);
-		mainBundleStr[4095] = 0;
-		
-		CFRelease(mainBundlePath);
-		
-		err = TTFoundationLoadExternalClassesFromFolder(mainBundleStr);
-		if (!err)
-			return; // if we loaded classes out of a standalone app, then we don't want to be corrupted by global extensions Redmine #348
-					// it could be that you want to create a standalone with a plug-in architecture -- for now that problem is ignored.
+	TTString folder = TTFoundationBinaryPath.empty() ? TTFoundationOwnFolder() : TTFoundationBinaryPath;
 
-#ifdef OLD_MAC_EXTENSIONS_PATH
-		// Look in ~/Library/Application Support/Jamoma/Extensions
-		err = FSFindFolder(kLocalDomain, kApplicationSupportFolderType, kCreateFolder, &ref);
-		if (!err) {
-			FSRefMakePath(&ref, path, 4096);
-			fullpath = (char*)path;
-			fullpath += "/Jamoma/Extensions";
-			TTFoundationLoadExternalClassesFromFolder(fullpath);
-		}
-
-		// Look in /Library/Application Support/Jamoma/Extensions
-		err = FSFindFolder(kUserDomain, kApplicationSupportFolderType, kCreateFolder, &ref);
-		if (!err) {
-			FSRefMakePath(&ref, path, 4096);
-			fullpath = (char*)path;
-			fullpath += "/Jamoma/Extensions";
-			TTFoundationLoadExternalClassesFromFolder(fullpath);
-		}
-#else // NEW_MAC_EXTENSIONS_PATH
-	    TTFoundationLoadExternalClassesFromFolder("/usr/local/jamoma/extensions");	
-#endif
-
-	}
-#elif TT_PLATFORM_WIN
-	TTString	fullpath;
-	char		temppath[4096];
-	HKEY		hKey = 0;
-	LONG		lRes;
-	DWORD		dwSize = sizeof(temppath);
-	HRESULT		hr;
-	HINSTANCE	hInstance = GetModuleHandle(NULL);
-
-	// Look in C:\Program Files\Common Files\TTBlue\Extensions
-	hr = SHGetFolderPath(NULL, CSIDL_PROGRAM_FILES_COMMON, NULL, SHGFP_TYPE_CURRENT, (LPSTR)temppath);
-	if (!FAILED(hr)) {
-		fullpath = temppath;
-		fullpath += "\\Jamoma\\Extensions\\";
-		lRes = SHCreateDirectory(NULL, (LPCWSTR)fullpath.c_str());
-		TTFoundationLoadExternalClassesFromFolder(fullpath);
-	}
-
-	// TODO: Look in some user-level directory like we do on the Mac?
-
-	// Look in the support folder of the host application
-	if (hInstance) {
-		GetModuleFileName(hInstance, (LPSTR)temppath, 4096);
-		if (temppath[0]) {
-			char *s = strrchr(temppath, '\\');
-			if (s)
-				*s = 0;
-			fullpath = temppath;
-			fullpath += "\\Jamoma\\Extensions\\";
-			lRes = SHCreateDirectory(NULL, (LPCWSTR)fullpath.c_str());
-			TTFoundationLoadExternalClassesFromFolder(fullpath);
-		}
-	}
-#else // Some other platform, like Linux
-    TTFoundationLoadExternalClassesFromFolder("/usr/local/lib/jamoma/extensions");
-#endif
+	if (folder.empty())
+		TTLogMessage("Jamoma057: cannot find the folder of the extensions\n");
+	else if (TTFoundationLoadExternalClassesFromFolder(folder))
+		TTLogMessage("Jamoma057: cannot list the extensions folder %s\n", folder.c_str());
 }
 
 
@@ -245,13 +197,16 @@ TTErr TTFoundationLoadExternalClassesFromFolder(const TTString& fullpath)
 				continue;
 
 #ifdef TT_PLATFORM_WIN
-			handle = LoadLibrary(aPathString.c_str());
+			// Jamoma057: also resolve the extension's own dependencies from its folder
+			handle = LoadLibraryExA(aPathString.c_str(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
 #else
             handle = dlopen(aPathString.c_str(), RTLD_LAZY);
 #endif
 //            cout << "HANDLE: " << handle << endl;
-            if (!handle)
+            if (!handle) {
+                TTLogMessage("Jamoma057: cannot load the extension %s\n", aPathString.c_str());
                 continue;
+            }
 
             // TODO: assert -- or at least do a log post -- if handle is NULL
 			aPath.getStem(extensionFilename);
