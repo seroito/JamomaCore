@@ -902,9 +902,9 @@ void ui_menu_do(t_ui *x, t_object *patcherview, t_pt px, long modifiers)
 		}
 	}
 
-	object_method(patcherview, gensym("canvastoscreen"), 0.0, 0.0, &coord_x, &coord_y);	
-	coord_x += x->box.b_patching_rect.x;
-	coord_y += x->box.b_patching_rect.y;
+	// Jamoma057: canvastoscreen took two doubles through object_method(), which 64-bit Max cannot pass
+	// (SDK, x64 appendix); the menu opens at the mouse position instead (public API).
+	jmouse_getposition_global(&coord_x, &coord_y);
 	pt.x = coord_x;
 	pt.y = coord_y;
 	selectedId = jpopupmenu_popup(p, pt, x->refmenu_selection+1);
@@ -1065,10 +1065,9 @@ void ui_refmenu_do(t_ui *x, t_object *patcherview, t_pt px, long modifiers)
 		}
 	}
 
-	object_method(patcherview, gensym("canvastoscreen"), 0.0, 0.0, &coord_x, &coord_y);	
-	coord_x += x->box.b_patching_rect.x;
-	coord_y += x->box.b_patching_rect.y;
-	pt.x = coord_x + 20.0;
+	// Jamoma057: see ui_menu_do (canvastoscreen with doubles through object_method()).
+	jmouse_getposition_global(&coord_x, &coord_y);
+	pt.x = coord_x;
 	pt.y = coord_y;
 
 	selectedId = jpopupmenu_popup(p, pt, x->refmenu_selection+1);

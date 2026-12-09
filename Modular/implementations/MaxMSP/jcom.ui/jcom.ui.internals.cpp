@@ -426,7 +426,7 @@ t_max_err attr_set_gain(t_ui *obj, void *attr, long argc, t_atom *argv)
 		obj->attr_gain = value;
 		err = hashtab_lookup(obj->hash_internals, gensym("gain"), (t_object**)&anObject);
 		if (!err)
-			object_method(anObject->theObject, _sym_float, obj->attr_gain);
+			object_method_double(anObject->theObject, _sym_float, obj->attr_gain, NULL);	// Jamoma057: no floats through object_method() in 64-bit Max
 	}
 	return err;
 }
@@ -469,7 +469,7 @@ t_max_err attr_set_mix(t_ui *obj, void *attr, long argc, t_atom *argv)
 		obj->attr_mix = value;
 		err = hashtab_lookup(obj->hash_internals, gensym("mix"), (t_object**)&anObject);
 		if (!err)
-			object_method(anObject->theObject, _sym_float, obj->attr_mix);
+			object_method_double(anObject->theObject, _sym_float, obj->attr_mix, NULL);	// Jamoma057: no floats through object_method() in 64-bit Max
 	}
 	return err;
 }
