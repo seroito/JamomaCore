@@ -27,7 +27,9 @@ emptied (`[ ]`, the form Max itself writes for "no dependencies"; it is a record
 for collectives and standalones, not for loading, and Max refills it on save; current packages such as
 Data Knot ship it empty) and absolute `umenu` prefixes are cleared. Module labels on jcom.ui get the background behind
 them and, if they have none, Jamoma's black text (`port-tools/check_label_colors.py`; Max 9 themes would draw
-them light on light, and black alone would not read on the dark editing background). The sources stay unchanged. Left out:
+them light on light, and black alone would not read on the dark editing background).
+Windows that would open above or left of the screen get top 100 / left 0, and thispatcher objects lose
+their saved Mac window state (`port-tools/check_windows.py`). The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
 reference pages (converted later), editor and OS junk. Files are copied; only the copied patchers are cleaned; the script
 is idempotent (it replaces only the folders it writes). The originals in the repo stay unchanged.
@@ -189,6 +191,14 @@ def main():
     spec.loader.exec_module(labels)
     n, files = labels.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], fix=True)
     print(f'patchers and help: {n} module labels on jcom.ui given background and text colour in {files} files')
+
+    # Windows off the screen on Windows (Mac window positions, saved thispatcher window states): check_windows.py
+    spec = importlib.util.spec_from_file_location('check_windows', os.path.join(ROOT, 'port-tools', 'check_windows.py'))
+    windows = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(windows)
+    counts, files = windows.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], do_fix=True)
+    print(f"patchers and help: {counts['rect']} windows moved on screen, {counts['thispatcher']} saved window "
+          f"states removed, in {files} files")
 
     support = os.path.join(MAX, 'support')
     for sub, ext in (('default-definitions', '.maxdefines'), ('default-settings', '.maxdefaults')):
