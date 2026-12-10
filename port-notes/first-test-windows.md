@@ -70,6 +70,28 @@ installation or the `Packages` folder.
   Test 4 (next): install the runtime, move `Jamoma` out, open the demo again: no error 126, no "ftm.mess: no
   such object"; FTM scope warning still there?; then play with the demo; the remaining test 3 steps 2-7 and
   the jcom.ui menu, m/b buttons.
+  Test 4 (user, 2026-12-10, console + Max.log): runtime installed: FTM loads (no error 126, no "ftm.mess: no
+  such object", the FTM scope warning is gone; check_dll_deps.py: nothing missing). The old `Jamoma` 0.7.0
+  was still loaded ("Jamoma 0.7.0 ... loaded"; folder `Jamoma` in Packages). New: "jcom.hub: can't find
+  preset 0" once at load: the suite's /mixpad builds `preset/mix` from its FTM matrix, probably still 0 at
+  load; harmless if mixing works (ask). Side finding: jcom.hub.presets.cpp hub_preset_interpolate prints the
+  first preset's number when the second is missing (argv instead of argv+1 in the 2nd snprintf; message only;
+  fix later). "cannot open audio file chain_chucks..." = demo samples not downloaded (not a port problem).
+  "@type array is deprecated, set to decimalArray": Jamoma 0.5.7's own info about 5 objects in the suite's
+  /mixpad, harmless (jcom.return: type is documentation only; the others carry numbers); user: leave it.
+  **Low-contrast labels** (user's screenshot, in `win/`, not committed): module labels had no colour of
+  their own; Max 5 drew them black, Max 9's dark theme draws them light grey on jcom.ui's light grey. Fixed
+  in the package copies only (sources and suite originals unchanged): each label on jcom.ui gets the
+  background behind it (jcom.ui's bgcolor, else the patcher's, else 0.933) and, if none, black text (white
+  on dark) - readable in the module and in the dark editing view (user's choice). Jamoma057: 393 labels in
+  104 files (`43522f332`, `1c4744ad3`, CI `4dd3a3f12`, background `d6b8f7950`); suite: 25 in 4 files
+  (suite `scripts/make_package.py`). Check: `port-tools/check_label_colors.py` (CI on the built package).
+  Package: CI run 48529653479, green, checked (labels 0 to fix, structure, media, 10 known unknowns, DLLs
+  0 missing), in build/ci-package/Jamoma057.
+  Test 5 (next): move `Jamoma` out; replace Jamoma057 and ag.granular.suite; start Max (no "Jamoma 0.7.0");
+  demo: labels readable in /mixpad and /multioutput; a module patcher unlocked: labels as light boxes; drag
+  the /mixpad dot: preset mixing works? "can't find preset 0" only once?; then test 3 steps 2-7, jcom.ui
+  menu, m/b buttons; play with the demo (needs the downloaded samples).
 
 ## Steps
 

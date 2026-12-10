@@ -400,3 +400,7 @@ Use these before building tools of our own.
   installs Microsoft's vcredist 2010 SP1 x64. New tool `port-tools/check_dll_deps.py` (imports followed
   through support/ folders, Max's resources/support and System32). Open: FTM "incomplete scope information"
   warning for two suite patchers (recheck after the runtime).
+- **2026-12-10, user test 4**: FTM works after the VC++ 2010 runtime. Low-contrast module labels (Max 9 theme
+  colour on jcom.ui's light grey): the package scripts give each label on jcom.ui the background behind it and
+  black text if it had none (`port-tools/check_label_colors.py`, also in the suite's make_package.py; CI checks
+  the built package). Package of CI run 48529653479 checked. Next: user test 5 (first-test-windows.md History).
