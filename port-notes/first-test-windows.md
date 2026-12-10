@@ -92,6 +92,24 @@ installation or the `Packages` folder.
   demo: labels readable in /mixpad and /multioutput; a module patcher unlocked: labels as light boxes; drag
   the /mixpad dot: preset mixing works? "can't find preset 0" only once?; then test 3 steps 2-7, jcom.ui
   menu, m/b buttons; play with the demo (needs the downloaded samples).
+  Test 5 (user, 2026-12-10, partly): (1) /mixpad labels still light grey: the installed ag.granular.suite
+  was the older build (its 4 differing files = the 4 colour-fixed ones; installed Jamoma057 = current).
+  (2) Samples "cannot open audio file": the user had put them in `patchers/samples_for_ag.granular.suite.demo.all`
+  of the installed suite package; all 119 names of example_sample_collection.txt were there (since before Max
+  started), but Max's file database (port-tools/max_file_index.py) had every suite folder except that one,
+  so FTM's `fmat import` (bare names, resolved via the search path; env.spike.*.wav in engine~ works) found
+  nothing; reason not found. The demo's message box is right (upstream Readme: samples "in Max/MSP search
+  path"). Fix: suite `scripts/make_package.py --samples DIR` copies them into the package's `media/samples`
+  and checks every collection name (119 found). (3) "undefined function 'cols'": follow-up of the failed
+  import. Also in Max.log: 429 x "can't find match for parameter view/highlight of preset 0 in preset 1/2/3"
+  (same /mixpad preset-0 matter as "can't find preset 0"; investigate after the user's mixing result).
+  Old `Jamoma` 0.7.0 was still loaded: no file-name, `jcom.*` or mapping conflict with Jamoma057 (checked);
+  moving it out is only a test precaution, a test with both comes later.
+  Test 6 (next): with Max closed, delete the installed ag.granular.suite (with the user's samples folder),
+  copy in the suite fork's `build/package/ag.granular.suite` (74 MB, media/samples), move `Jamoma` out,
+  keep Jamoma057; demo: labels, sample loading (message box), /mixpad mixing, the preset messages; after
+  the test, check with max_file_index.py that media/samples is indexed; open test 3 steps 2-7, jcom.ui
+  menu, m/b buttons.
 
 ## Steps
 

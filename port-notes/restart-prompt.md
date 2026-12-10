@@ -1,22 +1,26 @@
 # Prompt to continue after a reboot
 
 Paste this into a new Claude Code session opened in the suite fork (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`).
-Updated 2026-12-10 midday: test 4 evaluated (FTM works, labels fixed); waiting for user test 5.
+Updated 2026-12-10 afternoon: test 5 partly evaluated (samples into the suite package); waiting for test 6.
 
 ---
 
 Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for ag.granular.suite.
 
-State: user tests 2-4 are evaluated and fixed (crash in jcom.return, help, media, the suite's package layout:
+State: user tests 2-5 are evaluated (crash in jcom.return, help, media, the suite's package layout:
 the suite fork's `scripts/make_package.py` builds `ag.granular.suite`; FTM needs the VC++ 2010 runtime, now
 installed; low-contrast module labels: both package scripts give labels on jcom.ui the background behind
-them and black text, `port-tools/check_label_colors.py`). The suite demo opens without crash. Latest green
-CI run 48529653479; its package is in `build/ci-package/Jamoma057` and checked; the suite package is in
-the suite fork's `build/package/ag.granular.suite`.
-**Waiting for my test 5** (first-test-windows.md History: old `Jamoma` folder moved out?, labels readable
-in the module and in the editing view, /mixpad preset mixing and "can't find preset 0", the open test 3
-steps 2-7, jcom.ui menu and m/b buttons). Known small to-do: jcom.hub.presets.cpp hub_preset_interpolate
-prints the wrong preset number when the second is missing (message only). Open decision for me (ask, do not decide): optional styles/ and
+them and black text, `port-tools/check_label_colors.py`; demo samples: Max did not index a samples folder
+in the suite's patchers/, so `make_package.py --samples DIR` puts them into the package's media/samples).
+The suite demo opens without crash. Latest green CI run 48529653479; its package is in
+`build/ci-package/Jamoma057` and checked (installed, current); the suite package with samples is in the
+suite fork's `build/package/ag.granular.suite` (built with --samples from my installed samples folder; to
+rebuild: the same option with the samples from the Readme's download).
+**Waiting for my test 6** (first-test-windows.md History: new suite package installed, old `Jamoma` moved
+out, labels, sample loading, /mixpad preset mixing and the "preset 0" / "view/highlight" messages; after
+it check with max_file_index.py that media/samples is indexed; the open test 3 steps 2-7, jcom.ui menu,
+m/b buttons). Known small to-do: jcom.hub.presets.cpp hub_preset_interpolate prints the wrong preset number
+when the second is missing (message only). Open decision for me (ask, do not decide): optional styles/ and
 interfaces/ obj-qlookup.json in the package.
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

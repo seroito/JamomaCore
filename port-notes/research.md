@@ -404,3 +404,7 @@ Use these before building tools of our own.
   colour on jcom.ui's light grey): the package scripts give each label on jcom.ui the background behind it and
   black text if it had none (`port-tools/check_label_colors.py`, also in the suite's make_package.py; CI checks
   the built package). Package of CI run 48529653479 checked. Next: user test 5 (first-test-windows.md History).
+- **2026-12-10, user test 5 (partly)**: suite package was not yet the new build (labels); demo samples in a folder of
+  the user's own in the suite's patchers/ were missing from Max's file database, so `fmat import` failed. The
+  suite's make_package.py got `--samples DIR` (into media/samples, collection names checked). Open: /mixpad
+  "preset 0" messages (view/highlight), user's mixing result. Next: test 6 (first-test-windows.md History).

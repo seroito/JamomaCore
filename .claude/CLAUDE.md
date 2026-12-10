@@ -41,7 +41,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   jcom.plug.* (Mac-only). User test 2 done (2026-12-09): crash in jcom.return fixed and the other findings
   (first-test-windows.md History, research.md §8); user test 3 (first-test-windows.md History): 5c ok;
   suite demo opens without crash; test 4: FTM works with the VC++ 2010 runtime, module labels made readable
-  in the packages (check_label_colors.py); test 5 next, latest checked package: CI run 48529653479 (in build/ci-package/Jamoma057). Decided (user): the suite is installed as the package built by its
+  in the packages (check_label_colors.py); test 5 partly (old suite build installed; samples: suite
+  make_package.py `--samples` into media/samples); test 6 next, latest checked package: CI run 48529653479 (in build/ci-package/Jamoma057). Decided (user): the suite is installed as the package built by its
   `scripts/make_package.py`; the recorder help writes to the OS shared folder plus a save dialog. Optional,
   ask the user: styles/ and interfaces/ obj-qlookup.json in the package.
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
