@@ -639,13 +639,8 @@ void hub_private(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 			hub_module_view_alg(x, NULL, 0, NULL);
 		else if (private_message == jps_slash_module_slash_help)            // /module/help
 			hub_module_help(x);
-		else if (private_message == jps_slash_module_slash_reference) {     // /module/reference
-			char refstr[MAX_FILENAME_CHARS];
-			
-			strncpy_zero(refstr, x->attr_name->s_name, MAX_FILENAME_CHARS);
-			object_method_sym(gensym("max")->s_thing, gensym("html_ref"), gensym(refstr), NULL);
-			//hub_module_reference(x);
-		}
+		else if (private_message == jps_slash_module_slash_reference)       // /module/reference
+			hub_module_reference(x);	// Jamoma057: <module>.maxref.xml instead of Max 5's "max html_ref"
 		else if (private_message == jps_slash_preset_slash_interface) //preset/interface
 			hub_preset_interface(x);		
 		else if (private_message == jps_slash_getstate)  // /getstate
