@@ -25,8 +25,9 @@ Folders keep their old layout, so relative references inside the patchers stay v
 patchers are cleaned of the developers' machine paths (`clean_patcher`): Max's dependency cache is
 emptied (`[ ]`, the form Max itself writes for "no dependencies"; it is a record of the last save, used
 for collectives and standalones, not for loading, and Max refills it on save; current packages such as
-Data Knot ship it empty) and absolute `umenu` prefixes are cleared. Module labels on jcom.ui without a colour of their own get
-Jamoma's black (`port-tools/check_label_colors.py`; Max 9 themes would draw them light on light). The sources stay unchanged. Left out:
+Data Knot ship it empty) and absolute `umenu` prefixes are cleared. Module labels on jcom.ui get the background behind
+them and, if they have none, Jamoma's black text (`port-tools/check_label_colors.py`; Max 9 themes would draw
+them light on light, and black alone would not read on the dark editing background). The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
 reference pages (converted later), editor and OS junk. Files are copied; only the copied patchers are cleaned; the script
 is idempotent (it replaces only the folders it writes). The originals in the repo stay unchanged.
@@ -180,14 +181,14 @@ def main():
                     files += 1 if n else 0
     print(f'patchers and help: dependency caches emptied, {cleaned} machine paths removed in {files} files')
 
-    # Module labels on jcom.ui get Jamoma's black (Max 9 themes make unset text light): check_label_colors.py
+    # Module labels on jcom.ui: background behind them + Jamoma's black text (Max 9 themes): check_label_colors.py
     import importlib.util
     spec = importlib.util.spec_from_file_location('check_label_colors',
                                                   os.path.join(ROOT, 'port-tools', 'check_label_colors.py'))
     labels = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(labels)
     n, files = labels.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], fix=True)
-    print(f'patchers and help: {n} module labels on jcom.ui coloured black in {files} files')
+    print(f'patchers and help: {n} module labels on jcom.ui given background and text colour in {files} files')
 
     support = os.path.join(MAX, 'support')
     for sub, ext in (('default-definitions', '.maxdefines'), ('default-settings', '.maxdefaults')):
