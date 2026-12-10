@@ -408,3 +408,10 @@ Use these before building tools of our own.
   the user's own in the suite's patchers/ were missing from Max's file database, so `fmat import` failed. The
   suite's make_package.py got `--samples DIR` (into media/samples, collection names checked). Open: /mixpad
   "preset 0" messages (view/highlight), user's mixing result. Next: test 6 (first-test-windows.md History).
+- **2026-12-11, user test 6**: windows off the screen on Windows (Mac rects at top 44, saved thispatcher window
+  states) fixed in the package copies (`port-tools/check_windows.py`); theme-black controls get the 2014 light
+  look through a package style (`port-tools/check_light_style.py`, user's choice A); jcom.hub `/module/reference`
+  opens `<module>.maxref.xml` (was Max 5's `max html_ref`); the suite package gets reference pages and help
+  files of its modules (suite `scripts/module_docs.py`). Proposed, waiting for the user: windows on the
+  caller's display as LitterPower's lp.mrsnorris (confirmed working there). Next: test 7 (first-test-windows.md
+  History).

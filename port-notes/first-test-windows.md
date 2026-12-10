@@ -110,6 +110,29 @@ installation or the `Packages` folder.
   keep Jamoma057; demo: labels, sample loading (message box), /mixpad mixing, the preset messages; after
   the test, check with max_file_index.py that media/samples is indexed; open test 3 steps 2-7, jcom.ui
   menu, m/b buttons.
+- **2026-12-11, test 6** (new suite package with media/samples, old `Jamoma` moved out): (1) the window
+  opened with "+" in /control and /modulate sat with its title bar above the screen and could not be moved:
+  Mac window rects at top 44 plus saved thispatcher window states (`window size 9 44 1392 783`,
+  `savewindow 1`) replayed at load. Fix in both package scripts: rects to top >= 100 / left >= 0, saved
+  states removed (`port-tools/check_windows.py`; 1155 windows / 20 states in Jamoma057, 271 / 30 in the
+  suite). (2) Number boxes, toggles, menus without own colours drawn deep black by Max 9's dark theme in the
+  light panels: user's choice A, the 2014 light look via a package style (`styles/<package>.maxstyle`, class
+  sections number/flonum/toggle/button/umenu/textedit, every patcher copy gets it; textbuttons without
+  bgcolor get explicit colours; `port-tools/check_light_style.py`). (3) HTML pages but no reference pages or
+  help: the suite's `scripts/module_docs.py` writes docs/refpages/ag.granular.suite/<module>.maxref.xml (8,
+  from Jamoma's own HTML autodoc plus the patcher) and help patchers for the 7 modules without one; jcom.hub
+  `/module/reference` (jcom.ui menu "Open Reference Page") sent Max 5's `max html_ref`, now
+  classname_openrefpage. (4) Same-display opening of windows (user's question): LitterPower solved it with
+  lp.mrsnorris (its item 32; user confirmed 2026-12-11 that it works with several monitors); proposed port:
+  a small Jamoma057 external beside every thispatcher that gets "front" (the "+" path: jcom.ui ->
+  /view/panel -> jcom.oscroute -> t front -> thispatcher). Waiting for the user's go.
+  Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
+  --samples); "+" windows in /control and /modulate (position, movable); the light look of number boxes,
+  toggles, menus, buttons (in the suite modules and Jamoma's own modules; patching and presentation
+  view); jcom.ui menu "Open Reference Page" and "Open Help Patch" on a suite module; the new help files
+  (HTML button, video buttons, demo buttons); still open from test 6: sample loading, /mixpad mixing and
+  the "preset 0" / "view/highlight" messages, max_file_index.py on media/samples, test 3 steps 2-7, m/b
+  buttons.
 
 ## Steps
 
