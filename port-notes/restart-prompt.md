@@ -15,7 +15,11 @@ Latest green CI run 48432836458 (`3324e1843`); its package is in `build/ci-packa
 and the jcom.ui menu and m/b buttons). Open decision for me (ask, do not decide): optional styles/ and
 interfaces/ obj-qlookup.json in the package.
 
-1. Read first, in this order: the memory notes `open-checks` (READ FIRST), `media-by-filename`,
+Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
+are in the memory note `local-paths`. Resolve them yourself; never write the real values into a repo. If the
+Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
+
+1. Read first, in this order: the memory notes `open-checks` (READ FIRST), `local-paths`, `media-by-filename`,
    `lessons-into-checks` and `prepare-for-restart`, then in
    `<DATA>/DATA/DEV/git/JamomaCore-0.5.7`: `.claude/CLAUDE.md` (state, rules, tools),
    `port-notes/first-test-windows.md`, the end of `port-notes/research.md` §8, `port-notes/max9-review.md`.
@@ -40,3 +44,5 @@ every fix its own commit; no private data in commits; media by file name only (M
 test in Max myself; answer my messages at once, even mid-task; run long builds in the background; store
 tools in port-tools/ and commit them at once; every solved problem becomes a check; on "prepare for restart"
 save everything and print this prompt.
+
+My test results follow below (if nothing follows, ask me for them).
