@@ -39,8 +39,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
   built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
   jcom.plug.* (Mac-only). User test 2 done (2026-12-09): crash in jcom.return fixed and the other findings
-  (first-test-windows.md History, research.md §8); user test 3 running (steps in first-test-windows.md History;
-  5c ok), latest checked package: CI run 48432836458 (`3324e1843`, in build/ci-package/Jamoma057; adds the
+  (first-test-windows.md History, research.md §8); user test 3 (first-test-windows.md History): 5c ok;
+  suite demo opens without crash, FTM needs the VC++ 2010 runtime (user installs it; test 4 next), latest checked package: CI run 48432836458 (`3324e1843`, in build/ci-package/Jamoma057; adds the
   send~/receive~ help menu fix). Decided (user): the suite is installed as the package built by its
   `scripts/make_package.py`; the recorder help writes to the OS shared folder plus a save dialog. Optional,
   ask the user: styles/ and interfaces/ obj-qlookup.json in the package.
@@ -88,7 +88,8 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Crash and package checks (test 2): `port-tools/read_minidump.py DUMP` (Max crash dumps on Linux; venv
   with pip `minidump`), `port-tools/check_alloc_pairs.py DIR...` (memory freed by another allocator),
   `port-tools/check_media_refs.py DIR MAX_RESOURCES` (media named by path or missing in Max 9; rule: Max 9
-  media by file name only), `port-tools/max_file_index.py MAXDB --paths/--file` (Max's search path).
+  media by file name only), `port-tools/max_file_index.py MAXDB --paths/--file` (Max's search path),
+  `port-tools/check_dll_deps.py WINROOT MAXDIR PACKAGES TARGET...` (DLLs not found = Max error 126; local).
   `port-tools/check_patcher_structure.py` (JSON, ids, cords inside their patcher, umenu item number into
   "prepend target"; after editing patchers as text). In CI (Linux job): check_alloc_pairs, check_patcher_structure, check_media_refs --paths-only, each
   with its list of checked exceptions in `port-tools/known/*.known`. **Rule: every solved problem becomes a

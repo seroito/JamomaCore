@@ -54,6 +54,22 @@ installation or the `Packages` folder.
   Next CI package: run 48432836458 (`3324e1843`), green, checked (same results as above; differs from the
   test 3 package only in these two help files and the rebuilt binaries), in build/ci-package/Jamoma057. The
   user may continue test 3 with either; with the new one, step 4 also: choosing /degrade~ in the menu works.
+  Step 8 (user, 2026-12-10, console + Max.log): the suite demo opens, **no crash**, no "error loading patcher",
+  no "attr priority" error. Jamoma's own info "@type array is deprecated, set to decimalArray" (harmless).
+  **FTM failed:** "Error 126 loading external" ftm.mess, gbr.wind=, gbr.timer~, gbr.fire~, gbr.copy,
+  gbr.resample, gbr.ola~, then thousands of "ftm.mess: no such object". Cause: FTM's support/pthreadVC2.dll
+  needs MSVCR100.dll (Visual C++ 2010 runtime), not installed on the user's Windows; 68 of FTM's 88
+  externals import pthreadVC2.dll. Found with the new `port-tools/check_dll_deps.py` (Jamoma057, randdist,
+  freeverb~: nothing missing). Fix: the user installs Microsoft's "Visual C++ 2010 SP1 Redistributable x64"
+  (vcredist_x64.exe 10.0.40219.325, downloaded by the user into `win/` here, excluded locally by .git/info/exclude).
+  Also: FTM warns "incomplete FTM scope information" for jmod.ag.granular.control.maxpat and
+  multislider_bpatcher_float.maxpat ("please open and save"); probably a result of the ftm.mess boxes that
+  did not load (the files have ftm_scope entries); recheck after the runtime, do not re-save the originals.
+  freeverb~ is found twice (max-thirdParty_externals, ppooll): harmless. The old `Jamoma` 0.7.0 package is
+  still in Packages: the user moves it out.
+  Test 4 (next): install the runtime, move `Jamoma` out, open the demo again: no error 126, no "ftm.mess: no
+  such object"; FTM scope warning still there?; then play with the demo; the remaining test 3 steps 2-7 and
+  the jcom.ui menu, m/b buttons.
 
 ## Steps
 

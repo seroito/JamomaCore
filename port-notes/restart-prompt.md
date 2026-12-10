@@ -1,18 +1,21 @@
 # Prompt to continue after a reboot
 
 Paste this into a new Claude Code session opened in the suite fork (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`).
-Updated 2026-12-10: user test 3 running (5c ok); package of CI run 48432836458 checked.
+Updated 2026-12-10 night: test 3 done in part (demo opens, no crash); FTM needs the VC++ 2010 runtime.
 
 ---
 
 Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for ag.granular.suite.
 
 State: user test 2 is evaluated and fixed (crash in jcom.return, help, media, the suite's package layout:
-the suite fork's `scripts/make_package.py` builds `ag.granular.suite`). User test 3 is running: 5c works
-(meter orientation, textslider reset); the jcom.send~/receive~ help menu fix came after the test 3 package.
-Latest green CI run 48432836458 (`3324e1843`); its package is in `build/ci-package/Jamoma057` and checked.
-**Waiting for the rest of my user test 3** (steps in first-test-windows.md History; still open: steps 1-8
-and the jcom.ui menu and m/b buttons). Open decision for me (ask, do not decide): optional styles/ and
+the suite fork's `scripts/make_package.py` builds `ag.granular.suite`). User test 3: 5c works; the suite demo
+opens without crash or "error loading patcher"; FTM externals failed with error 126 because FTM's
+pthreadVC2.dll needs MSVCR100.dll (VC++ 2010 runtime), found with `port-tools/check_dll_deps.py`. I install
+Microsoft's vcredist 2010 SP1 x64 and move the old `Jamoma` package out of Packages. Latest green CI run
+48432836458 (`3324e1843`); its package is in `build/ci-package/Jamoma057` and checked.
+**Waiting for my test 4** (first-test-windows.md History: demo again with FTM, the FTM "incomplete scope
+information" warning, the open test 3 steps 2-7, jcom.ui menu and m/b buttons). After it, rerun
+check_dll_deps.py on the FTM package (expect nothing missing). Open decision for me (ask, do not decide): optional styles/ and
 interfaces/ obj-qlookup.json in the package.
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

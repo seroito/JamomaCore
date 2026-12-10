@@ -395,3 +395,8 @@ Use these before building tools of our own.
   `scripts/make_package.py`; recorder help writes to the OS shared folder plus a save dialog. CI run 48432836458
   green; its package (only these two help files differ from the test 3 package, plus rebuilt binaries) is in
   build/ci-package/Jamoma057.
+- **2026-12-10, user test 3, suite demo**: opens without a crash and without "error loading patcher". FTM objects
+  fail with error 126: FTM's pthreadVC2.dll needs MSVCR100.dll (VC++ 2010 runtime, not installed); the user
+  installs Microsoft's vcredist 2010 SP1 x64. New tool `port-tools/check_dll_deps.py` (imports followed
+  through support/ folders, Max's resources/support and System32). Open: FTM "incomplete scope information"
+  warning for two suite patchers (recheck after the runtime).
