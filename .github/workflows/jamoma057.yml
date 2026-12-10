@@ -59,7 +59,9 @@ jobs:
           cmake --build build-fmt --parallel 4
       - name: Assemble package (Windows)
         if: runner.os == 'Windows'
-        run: python -I port-tools/make_package.py build/package/Jamoma057
+        run: |
+          python -I port-tools/make_package.py build/package/Jamoma057
+          python -I port-tools/check_label_colors.py build/package/Jamoma057
       - name: DLLs each binary needs (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
