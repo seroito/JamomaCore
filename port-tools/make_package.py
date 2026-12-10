@@ -29,7 +29,9 @@ Data Knot ship it empty) and absolute `umenu` prefixes are cleared. Module label
 them and, if they have none, Jamoma's black text (`port-tools/check_label_colors.py`; Max 9 themes would draw
 them light on light, and black alone would not read on the dark editing background).
 Windows that would open above or left of the screen get top 100 / left 0, and thispatcher objects lose
-their saved Mac window state (`port-tools/check_windows.py`). The sources stay unchanged. Left out:
+their saved Mac window state (`port-tools/check_windows.py`).
+Patchers get the package style styles/<package>.maxstyle: the 2014 light look for number boxes, toggles,
+menus, buttons and text fields without colours of their own (`port-tools/check_light_style.py`). The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
 reference pages (converted later), editor and OS junk. Files are copied; only the copied patchers are cleaned; the script
 is idempotent (it replaces only the folders it writes). The originals in the repo stay unchanged.
@@ -199,6 +201,15 @@ def main():
     counts, files = windows.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], do_fix=True)
     print(f"patchers and help: {counts['rect']} windows moved on screen, {counts['thispatcher']} saved window "
           f"states removed, in {files} files")
+
+    # The 2014 light look for theme-coloured controls (style styles/Jamoma057.maxstyle): check_light_style.py
+    spec = importlib.util.spec_from_file_location('check_light_style',
+                                                  os.path.join(ROOT, 'port-tools', 'check_light_style.py'))
+    light = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(light)
+    _, c = light.run(pkg, do_fix=True)
+    print(f"patchers and help: {c['patcher']} patchers given the style {os.path.basename(pkg)}, "
+          f"{c['textbutton']} textbuttons given colours, in {c['files']} files")
 
     support = os.path.join(MAX, 'support')
     for sub, ext in (('default-definitions', '.maxdefines'), ('default-settings', '.maxdefaults')):
