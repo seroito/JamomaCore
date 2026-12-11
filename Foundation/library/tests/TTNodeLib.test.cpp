@@ -436,6 +436,18 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 					size == 3,
 					testAssertionCount,
 					errorCount);
+	
+	// Jamoma057: remove() deletes the items that became empty, up to the item it was called on (it read the
+	// parent of an item it had just deleted; found by clang-tidy, shown by AddressSanitizer)
+	TTAddressItemPtr tree = new TTAddressItem(kTTSymEmpty);
+	tree->append(TTAddress("/a/b"), &f);
+	err = tree->remove(TTAddress("/a/b"));
+	
+	TTTestAssertion("TTAddressItem: Test fails if removing the only address does not leave the namespace empty",
+					!err && tree->isEmpty(),
+					testAssertionCount,
+					errorCount);
+	delete tree;
 }
 
 void TTNodeLibTestAddressComparison(int& errorCount, int& testAssertionCount)

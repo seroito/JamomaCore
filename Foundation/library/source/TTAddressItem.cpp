@@ -122,15 +122,22 @@ TTErr TTAddressItem::remove(TTAddress addressToRemove)
 	// if the item exist
 	if (!this->find(addressToRemove, &anItem)) {
 		
+		if (anItem == this)		// Jamoma057: never delete the item remove() was called on
+			return kTTErrGeneric;
+		
+		// Jamoma057: delete the item, then each parent that became empty, up to (not including) this item.
+		// The loop read the parent of the item it had just deleted (use after free, AddressSanitizer).
 		do {
 			parentItem = anItem->getParent();
-			((TTListPtr)parentItem)->remove((TTPtr)anItem);
+			if (parentItem)
+				((TTListPtr)parentItem)->remove((TTPtr)anItem);
 			delete anItem;
 			
-			if (!parentItem) 
+			if (!parentItem || parentItem == this)
 				break;
+			anItem = parentItem;
 			
-		} while (parentItem->isEmpty());
+		} while (anItem->isEmpty());
 			
 		return kTTErrNone;
 	}
@@ -224,7 +231,7 @@ TTErr TTAddressItem::destroy(const TTAddressItemPtr anItemToRemove)
 
 TTBoolean TTAddressItem::exist(TTAddressItemPtr anItemToCheck, TTAddressItemPtr *returnedItem)
 {
-	TTAddressItemPtr	anItem;
+	TTAddressItemPtr	anItem = NULL;	// Jamoma057: was handed back uninitialized when this item has no children
 	TTBoolean				same = anItemToCheck->getSymbol() == this->symbol;
 
 	if (same) {
