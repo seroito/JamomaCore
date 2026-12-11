@@ -63,15 +63,15 @@ public:
 		// If then looked-up in the symbol table we corrupt the symbol table with two entries for the same string!
 		TTBoolean resized = NO;
 		
-		for (TTPtrSizedInt i=newsize-1; i>0; i--) {
-			if (at(i) != 0) {
+		for (TTPtrSizedInt i=newsize-1; i>=0; i--) {	// Jamoma057: was i>0, so a 1-character range with its
+			if (at(i) != 0) {							// NULL ("a\0") kept the NULL and made a second symbol "a"
 				resize(i+1);
 				resized = YES;
 				break;
 			}
 		}
 		if (!resized)
-			resize(newsize); // ensure NULL termination
+			resize(0);	// only NULLs (or nothing): the empty string (was resize(newsize), "\0" != "")
 	}
 	
 	/** Destructor */
