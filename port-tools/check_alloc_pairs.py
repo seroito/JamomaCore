@@ -75,6 +75,9 @@ def main():
     if args[:1] == ['--known']:
         KNOWN.update(l.strip() for l in open(args[1], encoding='utf-8') if l.strip() and not l.startswith('#'))
         args = args[2:]
+    if any(a.startswith('-') or not os.path.isdir(a) for a in args):   # no check that passes on nothing
+        print(__doc__)
+        return 2
     hits = 0
     for root in args or ['.']:
         for dp, dn, fn in os.walk(root):

@@ -27,6 +27,9 @@ NEW = ('static int jamoma057_main(void);\n'
 
 
 def main():
+    if any(a != '--check' for a in sys.argv[1:]):
+        print(__doc__)
+        return 2
     check = '--check' in sys.argv
     changed = []
     for tree in TREES:

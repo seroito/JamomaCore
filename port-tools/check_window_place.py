@@ -144,7 +144,7 @@ def main():
     args = sys.argv[1:]
     do_fix = '--fix' in args
     args = [a for a in args if a != '--fix']
-    if not args:
+    if not args or any(a.startswith('-') or not os.path.exists(a) for a in args):   # no check that passes on nothing
         print(__doc__)
         return 2
     n, nfiles = run(args, do_fix)
