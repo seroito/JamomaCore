@@ -146,6 +146,9 @@ installation or the `Packages` folder.
   now"), so the 64-bit behaviour is unchanged; test 7 checks muting. jcom.in~ registered "dsp" A_GIMME for a
   function taking signals (a "dsp" message would have crashed). `check_methods.py` now fails on any "dsp"
   method or dsp_add/dsp_addv.
+  The removal of the Max 5/6 flags broke only the Windows build: jamoma.def still exported `max5` (MSVC
+  LNK2001; Linux builds ignore .def files). Fixed, and `check_def_exports.py` (in CI) checks every exported
+  name. Lesson: do not cancel a superseded CI run whose Windows job has not run on that change yet.
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
   --samples); "+" windows in /control and /modulate (position, movable; with the demo window on a second
   monitor the panel must open on that monitor; also engine~ and mixpad panels, a Jamoma module's panel); the light look of number boxes,

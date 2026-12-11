@@ -23,6 +23,7 @@ New external `jcom.place` puts windows opened with thispatcher "front" on the pa
 package scripts, `check_window_place.py`).
 Old-code audit (first-test-windows.md History): rule "nothing with a working function is removed; dead code
 only after proof"; the 32-bit audio code is gone (proof there), `check_methods.py` keeps it out.
+Windows-only link errors (removed names still in jamoma.def): `check_def_exports.py`.
 **Waiting for my test 7** (first-test-windows.md History). Known small to-do: jcom.hub.presets.cpp
 hub_preset_interpolate prints the wrong preset number when the second is missing (message only). Open
 decision for me (ask, do not decide): interfaces/ obj-qlookup.json in the package.
