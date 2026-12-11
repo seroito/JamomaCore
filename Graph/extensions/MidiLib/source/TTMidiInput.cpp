@@ -80,7 +80,9 @@ void* TTMidiPoll(TTMidiInput* self)
 	int		result;
 	
 	while (self->mRunning) {
-		if (Pm_Poll(self->mStream)) {
+		// Jamoma057: Pm_Poll returns TRUE, FALSE or a negative error (pmBadPtr for a stream that did not open);
+		// 0.5.7 took an error for "data waiting" and logged a failed Pm_Read every millisecond.
+		if (Pm_Poll(self->mStream) > 0) {
 			result = Pm_Read(self->mStream, buffer, 64);
 			if (result < 0) {
 				// result is an error number
@@ -162,7 +164,12 @@ TTErr TTMidiInput::setDevice(TTValue& newDeviceName)
 		
 		err = Pm_OpenInput(&mStream, mID, NULL, kMidiBufferSize, NULL, NULL);
 		if (err) {
-			logError("uh oh\n");
+			// Jamoma057: say which device (0.5.7: "uh oh") and start no polling thread for a stream that is not open
+			// (e.g. "default" on a computer without a MIDI input)
+			logError("cannot open MIDI input %s (PortMidi error %ld)\n", mDevice.c_str(), (long)err);
+			mPollingThread = NULL;
+			mStream = NULL;
+			return kTTErrNone;
 		}
 		
 		mRunning = YES;
