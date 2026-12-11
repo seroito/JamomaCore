@@ -40,8 +40,8 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
    `port-notes/first-test-windows.md`, the end of `port-notes/research.md` §8, `port-notes/max9-review.md`.
 2. Check git state there: `git status`, `git log --oneline origin/jamoma057..jamoma057` and `gh run list -R
    seroito/JamomaCore -L 3`. Unpushed commits: check them for private data, build locally (`cmake --build
-   <tmp>/b -j8 -- -k`, `ctest`; libsndfile headers: `apt-get download libsndfile1-dev`, `dpkg -x` into the
-   scratchpad, `-DJAMOMA057_SNDFILE_ROOT=<that>/usr`), then push to origin only. Failed CI job: read its log
+   <tmp>/b -j8 -- -k`, `ctest`; libsndfile and PortMidi come from the system packages libsndfile1-dev and libportmidi-dev, which I
+   installed; if a package is missing, tell me which one to install, never install it yourself), then push to origin only. Failed CI job: read its log
    (`gh api repos/seroito/JamomaCore/actions/jobs/<id>/logs`) and fix.
 3. When CI is green and I have not tested yet: download the package (`gh run download <id> -R
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
@@ -51,7 +51,7 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
 4. After my test: read Max.log (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/`, newest) and,
    if Max crashed, the dumps in `AppData/Local/CrashDumps` with `port-tools/read_minidump.py`.
 5. The scratchpad is empty after a reboot; rebuild only when needed: minidump venv (`python3 -m venv <scratch>/venv
-   && <scratch>/venv/bin/pip install minidump`), libsndfile headers (step 2), the Max 9 object survey for
+   && <scratch>/venv/bin/pip install minidump`), the Max 9 object survey for
    check_patchers (`check_patchers.py survey "<WINDOWS>/Program Files/Cycling '74/Max 9" <scratch>/max9.json`
    and `survey "<WINDOWS>/Users/<user>/Documents/Max 9/Packages" <scratch>/packages.json`; read-only).
 
