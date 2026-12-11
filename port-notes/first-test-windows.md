@@ -157,7 +157,9 @@ installation or the `Packages` folder.
   static; licence in licenses/portmidi.txt). Two 0.5.7 MidiLib bugs fixed on the way: midi.in started its
   polling thread for a device that did not open and then logged an error every millisecond; midi.out
   opened the default INPUT as output (never worked). Tested on Linux with a MIDI keyboard attached and with
-  no MIDI device at all. The two tutorials of Modular/Resources/Tutorials are in the package now
+  no MIDI device at all. Third fix (CI crash): PortMidi 2.x (Ubuntu 2.0.8, vcpkg on Windows) no longer checks
+  the device id in Pm_OpenInput/Output, so "default" without a MIDI device (-1) crashed when midi.in was
+  created; the id is checked now (tested with 2.0.8 built with its null backend). The two tutorials of Modular/Resources/Tutorials are in the package now
   (patchers/documentation/tutorials, user's request). Not ported: ChaosLib (an empty placeholder in 0.5.7),
   FutureDev prototypes and deprecated patchers.
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
