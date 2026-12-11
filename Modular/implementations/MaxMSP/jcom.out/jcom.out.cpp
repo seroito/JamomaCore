@@ -61,7 +61,6 @@ static int jamoma057_main(void)
 	class_addmethod(c, (method)out_register_preview,	"register_preview",		A_CANT, 0L);
 #ifdef JCOM_OUT_TILDE
 	class_addmethod(c, (method)out_getAudioForChannel,	"getAudioForChannel",	A_CANT, 0);
-	class_addmethod(c, (method)out_dsp,					"dsp", 					A_CANT, 0L);
 	class_addmethod(c, (method)out_dsp64,				"dsp64",				A_CANT, 0);		
 #else
 	class_addmethod(c, (method)out_anything,			"anything",				A_GIMME, 0L);
@@ -373,71 +372,6 @@ void update_meters(t_out *x)
 }
 
 
-// Perform Method - just pass the whole vector straight through
-// (the work is all done in the dsp method)
-t_int *out_perform(t_int *w)
-{
-  	t_out*			x = (t_out *)(w[1]);
-	short			i, j;
-	TTUInt16		n;
-	float			currentvalue = 0;
-	float			peakvalue = 0;	// values for calculating metering
-	
-	// Store the input from the inlets
-	for (i=0; i<x->numChannels; i++) {
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, x->vectorSize, (TTFloat32*)w[j+1]);
-	}
-	
-	if (x->attr_bypass)
-		TTAudioSignal::copy(*x->in_object->audioOut, *x->audioOut);
-	else if (x->attr_mute)
-		TTAudioSignal::copy(*x->zeroSignal, *x->audioOut);
-	else {
-		if (x->in_object && x->in_object->numChannels)
-			x->xfade->process(x->in_object->audioOut, x->audioIn, x->audioTemp);	// perform bypass/mix control
-		else
-			TTAudioSignal::copy(*x->audioIn, *x->audioTemp);
-	
-		x->gain->process(x->audioTemp, x->audioOut);								// perform gain control
-	}
-	
-	// Send the input on to the outlets for the algorithm
-	for (i=0; i<x->numChannels; i++) {
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, x->vectorSize, (TTFloat32*)w[j+2]);
-		
-		// since we are already looping through the channels here, we will also do the per-channel metering here
-		if (!x->attr_defeat_meters && x->num_meter_objects && !x->attr_mute) {
-			t_float* envelope = (t_float *)(w[j+2]);
-			peakvalue = 0.0;
-			
-			n = x->vectorSize;
-			while (n--) {
-				if ((*envelope) < 0 )						// get the current sample's absolute value
-					currentvalue = -(*envelope);
-				else
-					currentvalue = *envelope;
-			
-				if (currentvalue > peakvalue) 					// if it's a new peak amplitude...
-					peakvalue = currentvalue;
-				envelope++; 										// increment pointer in the vector
-			}
-//			if (peakvalue != x->peakamp[i]) {					// filter out repetitions
-			if (peakvalue > x->peakamp[i])
-				x->peakamp[i] = peakvalue;
-//				if (x->clock_is_set == 0) {
-//					clock_delay(x->clock, POLL_INTERVAL); 		// start the clock
-//					x->clock_is_set = 1;
-//				}
-//			}
-		}		
-	}
-
-	return w + ((x->numChannels*2)+2);
-}
-
-
 // Max 9 (64-bit) port: jcom.receive~ calls this directly from its perform64; NULL means "no audio" (silence).
 // The vector is the module's output after mix, gain and mute (audioOut), valid until this object's next vector:
 // when jcom.receive~ runs after this jcom.out~ in Max's DSP chain it gets the current vector, otherwise the last one.
@@ -455,66 +389,6 @@ void out_getAudioForChannel(t_out *x, long channel, double **vector, long *frame
 //	*vector = x->out_vectors[channel];
 }
 
-
-// DSP Method
-void out_dsp(t_out *x, t_signal **sp, short *count)
-{
-	short		i, j, k=0;
-	void**		audioVectors = NULL;
-	TTUInt8		numChannels = 0;
-	TTUInt16	vs = sp[0]->s_n;
-	int			sr = sp[0]->s_sr;
-
-	x->ramp_gain->setAttributeValue(TT("sampleRate"), sr);	// convert midi to db for tap_gain
-	x->gain->setAttributeValue(TT("interpolated"), 1);
-	x->ramp_xfade->setAttributeValue(TT("sampleRate"), sr);	// convert midi to db for tap_gain
-
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->numOutputs * 2) + 1));
-	audioVectors[k] = x;
-	k++;
-	
-	for (i=0; i < x->numOutputs; i++) {
-		j = x->numOutputs + i;
-		if (count[i] || count[j]) {
-			numChannels++;
-			if (sp[i]->s_n > vs)
-				vs = sp[i]->s_n;
-				
-			audioVectors[k] = sp[i]->s_vec;
-			k++;
-			audioVectors[k] = sp[j]->s_vec;
-			k++;
-		}
-	}
-	
-	x->numChannels = numChannels;
-	x->audioIn->setAttributeValue(TT("numChannels"), numChannels);
-	x->audioOut->setAttributeValue(TT("numChannels"), numChannels);
-	x->audioTemp->setAttributeValue(TT("numChannels"), numChannels);
-	x->zeroSignal->setAttributeValue(TT("numChannels"), numChannels);
-	
-	x->vectorSize = vs;
-	x->audioIn->setAttributeValue(TT("vectorSize"), vs);
-	x->audioOut->setAttributeValue(TT("vectorSize"), vs);
-	x->audioTemp->setAttributeValue(TT("vectorSize"), vs);
-	x->zeroSignal->setAttributeValue(TT("vectorSize"), vs);
-	
-	//audioIn will be set in the perform method
-	x->audioOut->sendMessage(TT("alloc"));
-	x->audioTemp->sendMessage(TT("alloc"));
-	x->zeroSignal->sendMessage(TT("alloc"));
-	x->zeroSignal->sendMessage(TT("clear"));
-		
-	dsp_addv(out_perform, k, audioVectors);
-	sysmem_freeptr(audioVectors);
-
-	// start the meters
-	if (x->num_meter_objects) {
-		for (i=0; i<MAX_NUM_CHANNELS; i++)
-			x->peakamp[i] = 0;
-		clock_delay(x->clock, kPollIntervalDefault); 			// start the clock
-	}
-}
 
 void out_perform64(t_out *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {

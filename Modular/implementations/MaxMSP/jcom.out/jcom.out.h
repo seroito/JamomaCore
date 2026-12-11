@@ -35,14 +35,12 @@ void out_release(t_out *x);
 void out_getAudioForChannel(t_out *x, long channel, double **vector, long *frames);
 
 /** jcom.out~ DSP method */
-void out_dsp(t_out *x, t_signal **sp, short *count);
 void out_dsp64(t_out *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags);
 
 /** Max assistance method */
 void out_assist(t_out *x, void *b, long m, long a, char *s);
 
 /** jcom.out~ MSP perform method */
-t_int *out_perform(t_int *w);
 
 void out_alloc(t_out *x, int vector_size);
 
