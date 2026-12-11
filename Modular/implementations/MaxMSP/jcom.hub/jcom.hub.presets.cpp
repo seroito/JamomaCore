@@ -572,6 +572,10 @@ void hub_preset_store(t_hub *x, t_symbol *msg, long argc, t_atom *argv)		// numb
 	p = (t_preset *)sysmem_newptr(sizeof(t_preset));
 	p->number = preset_num;
 	p->name = preset_name;
+	// Jamoma057: valid "last recalled" fields: a preset that becomes the first one of the list (lower number than
+	// all others) kept garbage there, which "Store Current Preset", preset/write and the preset window read
+	p->last_preset_num = preset_num;
+	p->last_preset_name = preset_name;
 	// If there are no presets yet don't mess up the list
 	if (!x->preset->empty()) {
 		// Store the number of the preset we recalled last in the first preset (the one being recalled now)
@@ -831,6 +835,9 @@ void hub_preset_parse(t_hub *x, char *path)
 					//preset->name = gensym((char *)xmlTextReaderGetAttribute(reader, (xmlChar *)"name"));
 					preset->name = gensym((char *)name);
 					preset->item = new presetItemList;	
+					// Jamoma057: valid "last recalled" fields before any recall (were garbage; see hub_preset_store)
+					preset->last_preset_num = preset->number;
+					preset->last_preset_name = preset->name;
 	
 					xmlFree((void *)number);
 					number = NULL;
