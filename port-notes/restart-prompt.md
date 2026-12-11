@@ -10,11 +10,14 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-11):
-- Test 7 done (results and analysis: first-test-windows.md History, "Test 7 results"). Last step: analysis given
-  to me; waiting for my decisions on the proposed fixes (window place retry, theme/style, contrast check,
-  reference pages, TTRamp vector mode, jcom.array≈ resize, jcom.midi.in# help, mixpad questions).
-- Next after the fixes: test 8 with a new CI package; then test-plan.md item 2 (max-test on Windows).
-- Open: mixpad pad window (needs my description), presets (test 4 of test 7 later).
+- Test 7 fixes approved by me, in this order (1-6). Done, local, not pushed: 1 jcom.place waits for the window
+  (6c95cdc5f); 2 TTRamp vector mode (e2aa6f075, ported test efc9192b7). 3 in progress: make_style_test.py
+  (3df872c93, writes build/local/style-test.maxpat for me). Next step: contrast check (WCAG >= 4.5:1) of all GUI
+  elements of both packages, with fixes and counter-test; then 4 jcom.midi.in# help (jcom.log# -> jcom.iter# ->
+  print), 5 jcom.array≈ keeps settings on setSize, 6 refpages (inlets/outlets/examples, no "See the help file.").
+- Then: all local CI steps, push with my OK, test 8 package; tell me: toggle style names are right (Max 9
+  refpages), 261210 screenshot's right window is TotalMix, "Follow Live Theme" is mine to switch off.
+- Open: mixpad (my readme description given, look into it after 6), presets (item 4 of test 7 later).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

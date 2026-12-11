@@ -237,8 +237,9 @@ installation or the `Packages` folder.
     new window's view (jamoma057_window_place returns without a view). Fix: defer and retry until the view exists.
   - Controls pitch black: the user's Max 9 follows the Ableton Live theme (followlivetheme 1), whose control
     background (0.08) is darker than any Max theme (default 0.26, dark-over-medium 0.37); new object boxes and help
-    frames come from the theme too. Our style: number/flonum bgcolor right; toggle uses the Max 6 names color/
-    elementcolor (Max 9: bgcolor, checkedcolor, uncheckedcolor). Light grey text on light grey in the control
+    frames come from the theme too. Our style names are right: the Max 9 toggle refpage maps checkedcolor to the
+    style slot "color" and uncheckedcolor to "elementcolor" (an earlier claim that they were Max 6 names was wrong;
+    test patcher: port-tools/make_style_test.py, theme vs style vs box colours). Light grey text on light grey in the control
     panel-algorithm presentation and engine~: a contrast check of all GUI elements is proposed.
   - Reference pages: 282 "See the help file." placeholders in 42 Jamoma057 pages; inlets/outlets in 17/118 pages
     (Max 9: 454/473), no examples (Max 9: 472/473).
