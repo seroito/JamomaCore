@@ -68,7 +68,7 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
      LIBXML_STATIC + bcrypt, no .def but --export-all-symbols, % names like Linux).
    - `basan`: AddressSanitizer build of the libraries and unit tests (as the CI step): `cmake -S . -B
      build/local/basan -DCMAKE_BUILD_TYPE=Debug -DJAMOMA057_EXTERNALS=OFF -DCMAKE_C_FLAGS=-fsanitize=address
-     -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"` plus the three *_LINKER_FLAGS
+     -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer -D_GLIBCXX_ASSERTIONS"` plus the three *_LINKER_FLAGS
      =-fsanitize=address; `ctest --test-dir build/local/basan`.
    - `tidy/`: `python3 -I port-tools/tidy_audit.py build/local/b build/local/tidy -j 4` (needs
      -DCMAKE_EXPORT_COMPILE_COMMANDS=ON in build/local/b, set) IN THE BACKGROUND (~714 sources, long); report.txt and

@@ -215,6 +215,12 @@ installation or the `Packages` folder.
   A unit test landed in the wrong commit (`git commit -a`); the unpushed commits were rewritten on the user's OK
   (trees identical). The local private-data hooks failed open in a git worktree (`--git-dir`); fixed outside the
   repository (`--git-common-dir`, refuse when the pattern file is missing).
+  CI run 48767919376 failed on Linux only (dsp unit test abort): TTAudioObjectArray::setSize (behind jcom.array≈)
+  sized its instance vector sizeof(TTPtr) = 8 instead of the channel count (0.5.7 bug): more than 8 channels were
+  indexed past the vector's end (inside its capacity, so AddressSanitizer saw nothing), fewer got 8 instances.
+  CI's GCC 15 checks std::vector bounds in debug builds by default, the local GCC 14 does not; the CI ASan step
+  and build/local/basan now set -D_GLIBCXX_ASSERTIONS. Fixed with a unit test (fails on the old code). Test 7:
+  jcom.array≈ (help patcher) with its default and with more than 8 channels.
   Test 7 additions: presets in a module (store, Store Current Preset from the jcom.ui menu right after opening,
   preset/copy, preset/write, preset window, interpolation, /mixpad mixing; "can't find preset" now names the
   module), object box autocomplete shows jcom.* and jmod.ag.* with descriptions and categories.
