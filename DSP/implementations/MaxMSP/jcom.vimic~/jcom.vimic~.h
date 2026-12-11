@@ -71,7 +71,6 @@ static t_class *vimic_class; // changed [NP]
 //int	main();	// declaring this proto causes linker errors with MSVC [TAP]
 void*	vimic_new(t_symbol *s, long argc, t_atom *argv);
 void	vimic_free(t_vimic *x);
-void	vimic_dsp(t_vimic *x, t_signal **p, short *count);		
 void	vimic_dsp64(t_vimic *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 void	vimic_bang(t_vimic *x);
 void    vimic_sourcePosAbs(t_vimic *x, t_symbol *s, long argc, t_atom *argv);
@@ -113,7 +112,6 @@ void	vimic_reportAll(t_vimic *x);
 void	vimic_warnings(t_vimic *x, long n);
 void    vimic_assist(t_vimic *x, t_object *b, long msg, long arg, char *s);
 void	vimic_anything(t_vimic *x, t_symbol *message, long argc, t_atom *argv);
-t_int*	vimic_perform(t_int *w);
 
 
 #endif // _JCOM_VIMIC_H_
