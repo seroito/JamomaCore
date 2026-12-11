@@ -205,7 +205,7 @@ TTErr TTAudioObject::setMute(const TTValue& value)
 TTErr TTAudioObject::calculateMessage(TTValueConstRef input, TTValue& output)
 {
 	TTFloat64	x = input;
-	TTFloat64	y;
+	TTFloat64	y = 0.0;	// Jamoma057: calculate() leaves y unset when the object is not valid
 	TTErr		err;
 	
 	err = calculate(x, y);
