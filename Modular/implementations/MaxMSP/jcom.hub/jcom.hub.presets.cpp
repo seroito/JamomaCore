@@ -396,6 +396,7 @@ void mix_presets(t_hub *x, int nmix, t_preset **p, float *factor)
 
 	for (i = 0; i < item1->list_size; i++)
 	    val[i] = 0;	// init all elems when array or list param
+	val[0] = 0;		// Jamoma057: also for an item without a value (list_size 0): the sum started from garbage
 
 	// mix first preset (todo: ensure string is taken)
 	sum = mix_one_preset(item1, nmix, factor[0], val, newValue);
