@@ -70,6 +70,15 @@ jobs:
         run: cmake --build build --config Release --parallel 4   # a bare --parallel is an unlimited make -j on Linux (out of memory)
       - name: Unit tests
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Unit tests with AddressSanitizer (Linux; use after free, leaks)
+        if: runner.os == 'Linux'
+        run: |
+          f=-fsanitize=address
+          cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DJAMOMA057_EXTERNALS=OFF \
+            -DCMAKE_C_FLAGS="$f" -DCMAKE_CXX_FLAGS="$f -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS=$f \
+            -DCMAKE_SHARED_LINKER_FLAGS=$f -DCMAKE_MODULE_LINKER_FLAGS=$f
+          cmake --build build-asan -j4
+          ctest --test-dir build-asan --output-on-failure
       - name: Max 9 code checks (Linux; port-notes/max9-review.md)
         if: runner.os == 'Linux'
         run: |
