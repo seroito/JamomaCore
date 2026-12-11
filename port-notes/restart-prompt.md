@@ -10,14 +10,13 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-11):
-- Test 7 fixes approved by me, in this order (1-6). Done, local, not pushed: 1 jcom.place waits for the window
-  (6c95cdc5f); 2 TTRamp vector mode (e2aa6f075, ported test efc9192b7). 3 in progress: make_style_test.py
-  (3df872c93, writes build/local/style-test.maxpat for me). Next step: contrast check (WCAG >= 4.5:1) of all GUI
-  elements of both packages, with fixes and counter-test; then 4 jcom.midi.in# help (jcom.log# -> jcom.iter# ->
-  print), 5 jcom.array≈ keeps settings on setSize, 6 refpages (inlets/outlets/examples, no "See the help file.").
-- Then: all local CI steps, push with my OK, test 8 package; tell me: toggle style names are right (Max 9
-  refpages), 261210 screenshot's right window is TotalMix, "Follow Live Theme" is mine to switch off.
-- Open: mixpad (my readme description given, look into it after 6), presets (item 4 of test 7 later).
+- Test 7 fixes 1-6 (my order). Done, local, not pushed: 1 jcom.place waits (6c95cdc5f); 2 TTRamp (e2aa6f075,
+  efc9192b7); 3 style embedded in every patcher as Max 9 saves it (c7418c2ab, suite 44bc8f2) + check_contrast.py
+  (9111d6dd7, suite copy 58a61c9, identity check 9fcdfd416); 4 jcom.midi.in# help + check_patchers.py own (b2f5b8890).
+  Next step: 5 jcom.array≈ keeps settings on setSize (unit test in dsp_tests.cpp), then 6 refpages.
+- Then: full local CI (run_ci_checks, b/basan ctest, bfmt), push with my OK, test 8 package; tell me: toggle names
+  right, 261210 screenshot is TotalMix, "Follow Live Theme" mine, 3 jcom.* never in 0.5.7 (own_classes.known).
+- Open: mixpad (my readme description given; after 6), presets (item 4 of test 7 later).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
