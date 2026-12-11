@@ -481,8 +481,6 @@ void paramui_menu_do(t_paramui *x, t_object *patcherview, t_pt px, long modifier
 	long				size, i;
 	int 				selectedId;
 	t_jfont 			*font;
-	int					coord_x=0, coord_y=0;
-	t_pt				pt;
 
 	jbox_set_mousedragdelta((t_object *)x, 0);
 	p = jpopupmenu_create();
@@ -502,11 +500,8 @@ void paramui_menu_do(t_paramui *x, t_object *patcherview, t_pt px, long modifier
 			jpopupmenu_additem(p, i+1, item->sym->s_name, NULL, 0, item->flags, NULL);
 	}
 
-	object_method(patcherview, gensym("canvastoscreen"), 0.0, 0.0, &coord_x, &coord_y);	
-	coord_x += x->box.b_patching_rect.x;
-	coord_y += x->box.b_patching_rect.y;
-	pt.x = coord_x;
-	pt.y = coord_y;
+	// Jamoma057: removed a Max 4-era "canvastoscreen" call whose result was not used (it passed doubles
+	// through object_method's varargs, undefined on 64-bit); the menu opens with jpopupmenu_popup_nearbox.
 	selectedId = jpopupmenu_popup_nearbox(p, (t_object*)x, patcherview, x->menu_selection+1); 
 	if (selectedId) {
 		x->menu_selection = selectedId -1;
