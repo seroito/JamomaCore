@@ -17,6 +17,9 @@ The fix, in package copies only:
     (newobj, message, comment, panels) are not in the style and stay as they are.
   - every patcher (and subpatcher) in patchers/ and help/ without a style of its own gets "style": NAME.
     Colours set on an object keep priority over the style, so the authors' own colours stay.
+  - every patcher with "style": NAME also carries the style itself in its "styles" list, as Max 9 saves it
+    (survey of the user's Max 9 packages, 2026-12-11: 1050 patchers that name a style carry it, 23 do not;
+    user test 7: controls still drawn by the theme with only the name and styles/NAME.maxstyle).
   - textbutton draws with Live colours (live_control_*), which a style cannot set: a textbutton without a
     bgcolor gets the 2014 grey, black text and orange when on, explicitly.
 
@@ -46,21 +49,27 @@ def style_file(name):
     return dict({'name': name, 'parentstyle': '', 'multi': 0}, **SECTIONS)
 
 
-def walk(patcher, where, found):
+def embedded(patcher, name):
+    return any(isinstance(s, dict) and s.get('name') == name for s in patcher.get('styles') or [])
+
+
+def walk(patcher, where, found, name):
     if not patcher.get('style'):
         found.append(('patcher', where, patcher))
+    elif patcher['style'] == name and not embedded(patcher, name):
+        found.append(('embed', where, patcher))
     for b in patcher.get('boxes', []):
         b = b.get('box', {})
         if b.get('maxclass') == 'textbutton' and 'bgcolor' not in b:
             found.append(('textbutton', f'{where} {b.get("id")}', b))
         if isinstance(b.get('patcher'), dict):
-            walk(b['patcher'], f'{where}/{str(b.get("text", b.get("maxclass")))[:30]}', found)
+            walk(b['patcher'], f'{where}/{str(b.get("text", b.get("maxclass")))[:30]}', found, name)
 
 
 def run(pkg, name=None, do_fix=False):
     """Returns (problems, counts): problems = text lines left after the run."""
     name = name or os.path.basename(os.path.normpath(pkg))
-    problems, counts = [], {'patcher': 0, 'textbutton': 0, 'files': 0}
+    problems, counts = [], {'patcher': 0, 'embed': 0, 'textbutton': 0, 'files': 0}
     sf = os.path.join(pkg, 'styles', name + '.maxstyle')
     try:
         with open(sf, encoding='utf-8') as f:
@@ -87,19 +96,22 @@ def run(pkg, name=None, do_fix=False):
                 except (OSError, ValueError):
                     continue
                 found = []
-                walk(data.get('patcher', {}), os.path.relpath(path, pkg), found)
+                walk(data.get('patcher', {}), os.path.relpath(path, pkg), found, name)
                 if not found:
                     continue
                 counts['files'] += 1
                 for kind, where, obj in found:
                     counts[kind] += 1
-                    if do_fix and kind == 'patcher':
+                    if do_fix and kind in ('patcher', 'embed'):
                         obj['style'] = name
+                        if not embedded(obj, name):
+                            obj.setdefault('styles', []).append(style_file(name))
                     elif do_fix:
                         for k, v in TEXTBUTTON.items():
                             obj.setdefault(k, list(v))
                     else:
-                        problems.append(f'{where}: {"no style" if kind == "patcher" else "textbutton without colours"}')
+                        problems.append(f'{where}: ' + {'patcher': 'no style', 'embed': 'style not embedded',
+                                                        'textbutton': 'textbutton without colours'}[kind])
                 if do_fix:
                     with open(path, 'w', encoding='utf-8', newline='\n') as f:
                         json.dump(data, f, indent='\t', ensure_ascii=False)
@@ -117,15 +129,19 @@ def main():
         i = args.index('--style')
         name = args[i + 1]
         del args[i:i + 2]
-    if len(args) != 1:
+    if len(args) != 1 or args[0].startswith('-'):
         print(__doc__)
+        return 2
+    if not os.path.isdir(os.path.join(args[0], 'patchers')):
+        print(f'check_light_style.py: {args[0]}: not a package (no patchers folder)')
         return 2
     problems, c = run(args[0], name, do_fix)
     for p in problems[:50]:
         print(p)
     if len(problems) > 50:
         print(f'... {len(problems) - 50} more')
-    print(f"{'fixed' if do_fix else 'to fix'}: {c['patcher']} patchers without a style, {c['textbutton']} "
+    print(f"{'fixed' if do_fix else 'to fix'}: {c['patcher']} patchers without a style, {c['embed']} with the "
+          f"style not embedded, {c['textbutton']} "
           f"textbuttons without colours, in {c['files']} files")
     return 1 if problems else 0
 
