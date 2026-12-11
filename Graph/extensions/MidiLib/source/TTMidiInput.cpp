@@ -29,7 +29,7 @@ TT_OBJECT_CONSTRUCTOR,
 	PmError err = Pm_Initialize();
 
 	if (err) {
-		logError("err %ld from Pm_Initialize()", err);
+		logError("err %ld from Pm_Initialize()", (long)err);	// Jamoma057: PmError is an int
 	}
 	
 	addAttribute(Owner,				kTypePointer);
@@ -86,7 +86,7 @@ void* TTMidiPoll(TTMidiInput* self)
 			result = Pm_Read(self->mStream, buffer, 64);
 			if (result < 0) {
 				// result is an error number
-				TTLogError("TTMidiPoll result: %ld\n", result);
+				TTLogError("TTMidiPoll result: %ld\n", (long)result);	// Jamoma057: result is an int
 			}
 			else {
 				// result is the number of midi events

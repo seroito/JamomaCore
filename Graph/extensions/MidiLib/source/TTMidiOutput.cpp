@@ -26,7 +26,7 @@ TT_OBJECT_CONSTRUCTOR,
 	PmError err = Pm_Initialize();
 
 	if (err) {
-		logError("err %ld from Pm_Initialize()", err);
+		logError("err %ld from Pm_Initialize()", (long)err);	// Jamoma057: PmError is an int
 	}
 	
 	addAttributeWithSetter(Device,	kTypeSymbol);
