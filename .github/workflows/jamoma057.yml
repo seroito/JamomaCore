@@ -19,6 +19,11 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # vcpkg's binary cache (Windows): finished libraries are stored in this folder and reused, so libxml2,
+      # PortMidi and libsndfile with its codecs (~7 min) are not compiled again on every run. vcpkg checks each
+      # cached library against a hash of version, compiler and options and rebuilds what does not match.
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/../vcpkg-cache,readwrite
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +31,18 @@ jobs:
       - name: libxml2, libsndfile, PortMidi (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxml2-dev libsndfile1-dev libportmidi-dev
+      - name: vcpkg binary cache folder (Windows)
+        if: runner.os == 'Windows'
+        run: New-Item -ItemType Directory -Force -Path "${{ github.workspace }}/../vcpkg-cache" | Out-Null
+      - name: vcpkg binary cache (Windows; GitHub Actions cache, removed after 7 days without use)
+        if: runner.os == 'Windows'
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/../vcpkg-cache
+          # exact hit: nothing new to store; otherwise restore the newest one and save what vcpkg added
+          key: vcpkg-${{ runner.os }}-${{ env.ImageVersion }}-${{ hashFiles('.github/workflows/jamoma057.yml') }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-
       - name: libxml2 (static into jcom.hub), PortMidi (static into MidiLib) (Windows)
         if: runner.os == 'Windows'
         run: vcpkg install libxml2:x64-windows-static-md portmidi:x64-windows-static-md
