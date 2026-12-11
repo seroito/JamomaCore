@@ -17,6 +17,8 @@ port-notes/research.md §9):
                           library's classes (from documentation/jamoma-help)
   default-definitions/    jcom.ui.maxdefines, jcom.textslider.maxdefines (Object Defaults of the UI objects)
   default-settings/       the eight Jamoma*.maxdefaults colour schemes
+  docs/refpages/jamoma057 reference pages of the jcom.* objects (port-tools/make_refpages.py, committed in
+                          port-tools/package/docs)
   init/                   port-tools/package/init (jamoma057-keycommands.txt: Jamoma's patcher keys J M I X,
                           the Max 9 way; 0.5.7 set them in C and also took x, B, D, O)
   package-info.json, License.txt, ReadMe.txt
@@ -232,6 +234,10 @@ def main():
 
     n = copy_tree(os.path.join(ROOT, 'port-tools', 'package', 'init'), os.path.join(pkg, 'init'))
     print(f'init: {n} files')
+
+    # Reference pages of the jcom.* objects (port-tools/make_refpages.py; committed, so CI needs no PyYAML)
+    n = copy_tree(os.path.join(ROOT, 'port-tools', 'package', 'docs'), os.path.join(pkg, 'docs'))
+    print(f'docs: {n} reference pages')
 
     shutil.copy2(os.path.join(ROOT, 'Modular', 'License.txt'), os.path.join(pkg, 'License.txt'))
     with open(os.path.join(pkg, 'ReadMe.txt'), 'w', encoding='utf-8', newline='\n') as f:
