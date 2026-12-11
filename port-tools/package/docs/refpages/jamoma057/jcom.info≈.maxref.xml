@@ -12,20 +12,44 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>multichannel audio connection and control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>multichannel audio connection, passing the input thru to the output</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>sample rate of the input signal</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>vector size of the input signal</digest>
+		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>number of channels in the input signal</digest>
+		</outlet>
+		<outlet id='4' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='audio.connect'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>audio.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 

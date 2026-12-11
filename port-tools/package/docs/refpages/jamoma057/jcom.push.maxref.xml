@@ -12,50 +12,65 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>(list) force applied to object</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='float'>
+			<digest>(list) resulting position of object</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='force'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>force</digest>
-			<description>See the help file.</description>
+			<description>The force message, with arguments.</description>
 		</method>
 		<method name='position'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>position</digest>
-			<description>See the help file.</description>
+			<description>The position message, with arguments.</description>
 		</method>
 		<method name='clear'>
 			<digest>clear</digest>
-			<description>See the help file.</description>
+			<description>Clears the stored contents.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='friction' get='1' set='1' type='atom' size='1'>
 			<digest>friction</digest>
-			<description>See the help file.</description>
+			<description>The friction attribute.</description>
 		</attribute>
 		<attribute name='dimensions' get='1' set='1' type='atom' size='1'>
 			<digest>dimensions</digest>
-			<description>See the help file.</description>
+			<description>The dimensions attribute.</description>
 		</attribute>
 		<attribute name='size' get='1' set='1' type='atom' size='1'>
 			<digest>size</digest>
-			<description>See the help file.</description>
+			<description>The size attribute.</description>
 		</attribute>
 		<attribute name='boundary' get='1' set='1' type='atom' size='1'>
 			<digest>boundary</digest>
-			<description>See the help file.</description>
+			<description>The boundary attribute.</description>
 		</attribute>
 	</attributelist>
 

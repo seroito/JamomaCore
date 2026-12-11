@@ -12,6 +12,33 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='signal'>
+			<digest>signal input, control messages</digest>
+		</inlet>
+		<inlet id='1' type='signal'>
+			<digest>signal input</digest>
+		</inlet>
+		<inlet id='2' type='signal'>
+			<digest>signal input</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='signal'>
+			<digest>signal output</digest>
+		</outlet>
+		<outlet id='1' type='signal'>
+			<digest>signal output</digest>
+		</outlet>
+		<outlet id='2' type='signal'>
+			<digest>signal output</digest>
+		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 

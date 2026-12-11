@@ -12,88 +12,103 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>input</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>ramping value</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='1' type='int' />
 			</arglist>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='1' type='float' />
 			</arglist>
 			<digest>float</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>list</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a list (or does what the object does with several values).</description>
 		</method>
 		<method name='set'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>set</digest>
-			<description>See the help file.</description>
+			<description>The set message, with arguments.</description>
 		</method>
 		<method name='stop'>
 			<digest>stop</digest>
-			<description>See the help file.</description>
+			<description>Stops what is running.</description>
 		</method>
 		<method name='attrset'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>attrset</digest>
-			<description>See the help file.</description>
+			<description>The attrset message, with arguments.</description>
 		</method>
 		<method name='attrget'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>attrget</digest>
-			<description>See the help file.</description>
+			<description>The attrget message, with arguments.</description>
 		</method>
 		<method name='function.parameter.get'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>function.parameter.get</digest>
-			<description>See the help file.</description>
+			<description>The function.parameter.get message, with arguments.</description>
 		</method>
 		<method name='function.parameter'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>function.parameter</digest>
-			<description>See the help file.</description>
+			<description>The function.parameter message, with arguments.</description>
 		</method>
 		<method name='drives.get'>
 			<digest>drives.get</digest>
-			<description>See the help file.</description>
+			<description>The drives.get message, without arguments.</description>
 		</method>
 		<method name='functions.get'>
 			<digest>functions.get</digest>
-			<description>See the help file.</description>
+			<description>The functions.get message, without arguments.</description>
 		</method>
 		<method name='clock'>
 			<arglist>
 				<arg name='value' optional='0' type='symbol' />
 			</arglist>
 			<digest>clock</digest>
-			<description>See the help file.</description>
+			<description>The clock message, with a symbol.</description>
 		</method>
 	</methodlist>
 

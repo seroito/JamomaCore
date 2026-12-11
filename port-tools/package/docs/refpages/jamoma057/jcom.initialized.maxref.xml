@@ -5,7 +5,7 @@
 <c74object name='jcom.initialized' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Send a bang when a module has been initialized</digest>
-	<description>jcom.initialized is somewhat similar to Max's #loadbang and sends a @bang@ when a particular module has been initialized.</description>
+	<description>jcom.initialized is somewhat similar to Max's loadbang and sends a bang when a particular module has been initialized.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -18,18 +18,18 @@
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>A @bang@ is returned when the defined module is initialized.</digest>
+			<digest>A bang is returned when the defined module is initialized.</digest>
 		</outlet>
 	</outletlist>
 
 	<objarglist>
 		<objarg name='name' optional='0' type='string'>
-			<digest>Defines the module name (such as @/myModule.1@) to get initialization notification from</digest>
-			<description>Defines the module name (such as @/myModule.1@) to get initialization notification from.</description>
+			<digest>Defines the module name (such as /myModule.1) to get initialization notification from</digest>
+			<description>Defines the module name (such as /myModule.1) to get initialization notification from.</description>
 		</objarg>
 		<objarg name='output_delay' optional='1' type='integer/decimal'>
-			<digest>This optional argument defines a delay time before outputting a @bang@</digest>
-			<description>This optional argument defines a delay time before outputting a @bang@.</description>
+			<digest>This optional argument defines a delay time before outputting a bang</digest>
+			<description>This optional argument defines a delay time before outputting a bang.</description>
 		</objarg>
 	</objarglist>
 
@@ -38,6 +38,10 @@
 
 	<attributelist>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.initialized.png' caption='Send a bang when a module has been initialized' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.init' />

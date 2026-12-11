@@ -49,6 +49,10 @@
 	<attributelist>
 	</attributelist>
 
+	<examplelist>
+		<example img='jcom.oscroute.png' caption='Route and split OSC messages' />
+	</examplelist>
+
 	<seealsolist>
 		<seealso name='jcom.pass' />
 		<seealso name='jcom.instance2instance' />

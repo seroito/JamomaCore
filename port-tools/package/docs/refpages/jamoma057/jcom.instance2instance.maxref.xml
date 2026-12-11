@@ -25,6 +25,9 @@
 		<outlet id='0' type='anything'>
 			<digest>osc messages.</digest>
 		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>non-matching</digest>
+		</outlet>
 	</outletlist>
 
 	<objarglist>
@@ -47,6 +50,10 @@
 			<description>Offset added to incomming instance number N. (default 0) Default: 0.</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.instance2instance.png' caption='Convert an OSC instance into another' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.ambimonitor2position' />

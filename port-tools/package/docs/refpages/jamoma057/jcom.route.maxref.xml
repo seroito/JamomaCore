@@ -12,27 +12,45 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>Input</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>Matching Output</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>Unmatching Output</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>Dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>list</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a list (or does what the object does with several values).</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>anything</digest>
-			<description>See the help file.</description>
+			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
 		</method>
 	</methodlist>
 

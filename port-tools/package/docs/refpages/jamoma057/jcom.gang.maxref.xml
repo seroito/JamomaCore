@@ -12,24 +12,57 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>connect to ui object</digest>
+		</inlet>
+		<inlet id='1' type='anything'>
+			<digest>connect to pp</digest>
+		</inlet>
+		<inlet id='2' type='anything'>
+			<digest>aux object 1</digest>
+		</inlet>
+		<inlet id='3' type='anything'>
+			<digest>aux object 2</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='float'>
+			<digest>connect to ui object</digest>
+		</outlet>
+		<outlet id='1' type='float'>
+			<digest>connect to pp</digest>
+		</outlet>
+		<outlet id='2' type='float'>
+			<digest>aux object 1</digest>
+		</outlet>
+		<outlet id='3' type='float'>
+			<digest>aux object 2</digest>
+		</outlet>
+		<outlet id='4' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='float'>
 			<digest>float</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
 		</method>
 		<method name='int'>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>list</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a list (or does what the object does with several values).</description>
 		</method>
 	</methodlist>
 

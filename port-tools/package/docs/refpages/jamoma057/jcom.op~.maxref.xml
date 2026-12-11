@@ -12,6 +12,33 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='signal'>
+			<digest>(signal) input %ld, control messages</digest>
+		</inlet>
+		<inlet id='1' type='signal'>
+			<digest>(signal) input %ld, control messages</digest>
+		</inlet>
+		<inlet id='2' type='signal'>
+			<digest>(signal) input %ld, control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='signal'>
+			<digest>(signal) input %ld</digest>
+		</outlet>
+		<outlet id='1' type='signal'>
+			<digest>(signal) input %ld</digest>
+		</outlet>
+		<outlet id='2' type='signal'>
+			<digest>(signal) processed audio (ch. %ld)</digest>
+		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,11 +48,11 @@
 	<attributelist>
 		<attribute name='operator' get='1' set='1' type='atom' size='1'>
 			<digest>operator</digest>
-			<description>See the help file.</description>
+			<description>Mathematical operator applied to each sample or value.</description>
 		</attribute>
 		<attribute name='operand' get='1' set='1' type='atom' size='1'>
 			<digest>operand</digest>
-			<description>See the help file.</description>
+			<description>Second operand of the operator.</description>
 		</attribute>
 	</attributelist>
 

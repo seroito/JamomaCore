@@ -12,6 +12,18 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,75 +33,75 @@
 	<attributelist>
 		<attribute name='patching_rect' get='1' set='1' type='atom' size='1'>
 			<digest>patching_rect</digest>
-			<description>See the help file.</description>
+			<description>Position and size of the box in the patching view (Max standard attribute).</description>
 		</attribute>
 		<attribute name='fontname' get='1' set='1' type='atom' size='1'>
 			<digest>fontname</digest>
-			<description>See the help file.</description>
+			<description>Font of the text (Max standard attribute).</description>
 		</attribute>
 		<attribute name='fontsize' get='1' set='1' type='atom' size='1'>
 			<digest>fontsize</digest>
-			<description>See the help file.</description>
+			<description>Font size of the text (Max standard attribute).</description>
 		</attribute>
 		<attribute name='name' get='1' set='1' type='atom' size='1'>
-			<digest>name</digest>
-			<description>See the help file.</description>
+			<digest>Parameter Name</digest>
+			<description>Parameter Name</description>
 		</attribute>
 		<attribute name='label' get='1' set='1' type='atom' size='1'>
-			<digest>label</digest>
-			<description>See the help file.</description>
+			<digest>Parameter Label</digest>
+			<description>Parameter Label</description>
 		</attribute>
 		<attribute name='type' get='1' set='1' type='atom' size='1'>
-			<digest>type</digest>
-			<description>See the help file.</description>
+			<digest>Data Type</digest>
+			<description>Data Type</description>
 		</attribute>
 		<attribute name='value/default' get='1' set='1' type='atom' size='1'>
-			<digest>value/default</digest>
-			<description>See the help file.</description>
+			<digest>Default Value</digest>
+			<description>Default Value</description>
 		</attribute>
 		<attribute name='ramp/drive' get='1' set='1' type='atom' size='1'>
-			<digest>ramp/drive</digest>
-			<description>See the help file.</description>
+			<digest>Ramp Drive</digest>
+			<description>Ramp Drive</description>
 		</attribute>
 		<attribute name='ramp/function' get='1' set='1' type='atom' size='1'>
-			<digest>ramp/function</digest>
-			<description>See the help file.</description>
+			<digest>Ramp Function/Shape</digest>
+			<description>Ramp Function/Shape</description>
 		</attribute>
 		<attribute name='view/freeze' get='1' set='1' type='atom' size='1'>
-			<digest>view/freeze</digest>
-			<description>See the help file.</description>
+			<digest>Freeze the UI</digest>
+			<description>Freeze the UI</description>
 		</attribute>
 		<attribute name='value/stepsize' get='1' set='1' type='atom' size='1'>
-			<digest>value/stepsize</digest>
-			<description>See the help file.</description>
+			<digest>Step Size for inc/dec</digest>
+			<description>Step Size for inc/dec</description>
 		</attribute>
 		<attribute name='priority' get='1' set='1' type='atom' size='1'>
-			<digest>priority</digest>
-			<description>See the help file.</description>
+			<digest>Priority when Recalled from Presets</digest>
+			<description>Priority when Recalled from Presets</description>
 		</attribute>
 		<attribute name='range/bounds' get='1' set='1' type='atom' size='1'>
-			<digest>range/bounds</digest>
-			<description>See the help file.</description>
+			<digest>Range</digest>
+			<description>Range</description>
 		</attribute>
 		<attribute name='repetitions/allow' get='1' set='1' type='atom' size='1'>
-			<digest>repetitions/allow</digest>
-			<description>See the help file.</description>
+			<digest>Allow Repeated Values</digest>
+			<description>Allow Repeated Values</description>
 		</attribute>
 		<attribute name='range/clipmode' get='1' set='1' type='atom' size='1'>
-			<digest>range/clipmode</digest>
-			<description>See the help file.</description>
+			<digest>Mode for Clipping to Range</digest>
+			<description>Mode for Clipping to Range</description>
 		</attribute>
 		<attribute name='description' get='1' set='1' type='atom' size='1'>
-			<digest>description</digest>
-			<description>See the help file.</description>
+			<digest>Parameter Description</digest>
+			<description>Parameter Description</description>
 		</attribute>
 		<attribute name='dataspace' get='1' set='1' type='atom' size='1'>
-			<digest>dataspace</digest>
-			<description>See the help file.</description>
+			<digest>Dataspace</digest>
+			<description>Dataspace</description>
 		</attribute>
 		<attribute name='dataspace/unit' get='1' set='1' type='atom' size='1'>
-			<digest>dataspace/unit</digest>
-			<description>See the help file.</description>
+			<digest>Active Unit within the Dataspace</digest>
+			<description>Active Unit within the Dataspace</description>
 		</attribute>
 	</attributelist>
 

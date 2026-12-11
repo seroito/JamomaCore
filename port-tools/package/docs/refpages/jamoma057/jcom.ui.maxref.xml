@@ -12,6 +12,18 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,99 +33,99 @@
 	<attributelist>
 		<attribute name='patching_rect' get='1' set='1' type='atom' size='1'>
 			<digest>patching_rect</digest>
-			<description>See the help file.</description>
+			<description>Position and size of the box in the patching view (Max standard attribute).</description>
 		</attribute>
 		<attribute name='fontname' get='1' set='1' type='atom' size='1'>
 			<digest>fontname</digest>
-			<description>See the help file.</description>
+			<description>Font of the text (Max standard attribute).</description>
 		</attribute>
 		<attribute name='fontsize' get='1' set='1' type='atom' size='1'>
 			<digest>fontsize</digest>
-			<description>See the help file.</description>
+			<description>Font size of the text (Max standard attribute).</description>
 		</attribute>
 		<attribute name='bgcolor' get='1' set='1' type='atom' size='1'>
 			<digest>bgcolor</digest>
-			<description>See the help file.</description>
+			<description>The bgcolor attribute.</description>
 		</attribute>
 		<attribute name='bordercolor' get='1' set='1' type='atom' size='1'>
 			<digest>bordercolor</digest>
-			<description>See the help file.</description>
+			<description>The bordercolor attribute.</description>
 		</attribute>
 		<attribute name='headercolor' get='1' set='1' type='atom' size='1'>
 			<digest>headercolor</digest>
-			<description>See the help file.</description>
+			<description>The headercolor attribute.</description>
 		</attribute>
 		<attribute name='textcolor' get='1' set='1' type='atom' size='1'>
 			<digest>textcolor</digest>
-			<description>See the help file.</description>
+			<description>The textcolor attribute.</description>
 		</attribute>
 		<attribute name='highlightcolor' get='1' set='1' type='atom' size='1'>
-			<digest>highlightcolor</digest>
-			<description>See the help file.</description>
+			<digest>Module highlight color tint</digest>
+			<description>Module highlight color tint</description>
 		</attribute>
 		<attribute name='prefix' get='1' set='1' type='atom' size='1'>
-			<digest>prefix</digest>
-			<description>See the help file.</description>
+			<digest>OSC prefix for parameter names</digest>
+			<description>OSC prefix for parameter names</description>
 		</attribute>
 		<attribute name='has_panel' get='1' set='1' type='atom' size='1'>
 			<digest>has_panel</digest>
-			<description>See the help file.</description>
+			<description>The has_panel attribute.</description>
 		</attribute>
 		<attribute name='has_mute' get='1' set='1' type='atom' size='1'>
 			<digest>has_mute</digest>
-			<description>See the help file.</description>
+			<description>The has_mute attribute.</description>
 		</attribute>
 		<attribute name='is_muted' get='1' set='1' type='atom' size='1'>
 			<digest>is_muted</digest>
-			<description>See the help file.</description>
+			<description>The is_muted attribute.</description>
 		</attribute>
 		<attribute name='has_bypass' get='1' set='1' type='atom' size='1'>
 			<digest>has_bypass</digest>
-			<description>See the help file.</description>
+			<description>The has_bypass attribute.</description>
 		</attribute>
 		<attribute name='is_bypassed' get='1' set='1' type='atom' size='1'>
 			<digest>is_bypassed</digest>
-			<description>See the help file.</description>
+			<description>The is_bypassed attribute.</description>
 		</attribute>
 		<attribute name='has_freeze' get='1' set='1' type='atom' size='1'>
 			<digest>has_freeze</digest>
-			<description>See the help file.</description>
+			<description>The has_freeze attribute.</description>
 		</attribute>
 		<attribute name='is_frozen' get='1' set='1' type='atom' size='1'>
 			<digest>is_frozen</digest>
-			<description>See the help file.</description>
+			<description>The is_frozen attribute.</description>
 		</attribute>
 		<attribute name='has_preview' get='1' set='1' type='atom' size='1'>
 			<digest>has_preview</digest>
-			<description>See the help file.</description>
+			<description>The has_preview attribute.</description>
 		</attribute>
 		<attribute name='is_previewing' get='1' set='1' type='atom' size='1'>
 			<digest>is_previewing</digest>
-			<description>See the help file.</description>
+			<description>The is_previewing attribute.</description>
 		</attribute>
 		<attribute name='has_gain' get='1' set='1' type='atom' size='1'>
 			<digest>has_gain</digest>
-			<description>See the help file.</description>
+			<description>The has_gain attribute.</description>
 		</attribute>
 		<attribute name='gain' get='1' set='1' type='atom' size='1'>
 			<digest>gain</digest>
-			<description>See the help file.</description>
+			<description>Gain applied to the signal.</description>
 		</attribute>
 		<attribute name='has_mix' get='1' set='1' type='atom' size='1'>
 			<digest>has_mix</digest>
-			<description>See the help file.</description>
+			<description>The has_mix attribute.</description>
 		</attribute>
 		<attribute name='mix' get='1' set='1' type='atom' size='1'>
 			<digest>mix</digest>
-			<description>See the help file.</description>
+			<description>Mix of the processed (wet) and the unprocessed (dry) signal, in percent.</description>
 		</attribute>
 		<attribute name='module_name' get='1' set='1' type='atom' size='1'>
 			<digest>module_name</digest>
-			<description>See the help file.</description>
+			<description>The module_name attribute.</description>
 		</attribute>
 		<attribute name='ui_is_frozen' get='1' set='1' type='atom' size='1'>
 			<digest>ui_is_frozen</digest>
-			<description>See the help file.</description>
+			<description>The ui_is_frozen attribute.</description>
 		</attribute>
 	</attributelist>
 

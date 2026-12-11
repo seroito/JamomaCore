@@ -12,40 +12,67 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='signal'>
+			<digest>(signal) Frequency</digest>
+		</inlet>
+		<inlet id='1' type='signal'>
+			<digest>(signal) Frequency</digest>
+		</inlet>
+		<inlet id='2' type='signal'>
+			<digest>(signal) Frequency</digest>
+		</inlet>
+		<inlet id='3' type='signal'>
+			<digest>(signal) Frequency</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='signal'>
+			<digest>(signal) Q-value</digest>
+		</outlet>
+		<outlet id='1' type='signal'>
+			<digest>(signal) input 1, control messages</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>(signal) input %ld</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='getTypes'>
 			<digest>getTypes</digest>
-			<description>See the help file.</description>
+			<description>The getTypes message, without arguments.</description>
 		</method>
 		<method name='clear'>
 			<digest>clear</digest>
-			<description>See the help file.</description>
+			<description>Clears the stored contents.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='bypass' get='1' set='1' type='atom' size='1'>
 			<digest>bypass</digest>
-			<description>See the help file.</description>
+			<description>When on (1), the input passes through unprocessed.</description>
 		</attribute>
 		<attribute name='frequency' get='1' set='1' type='atom' size='1'>
 			<digest>frequency</digest>
-			<description>See the help file.</description>
+			<description>Frequency in Hz.</description>
 		</attribute>
 		<attribute name='q' get='1' set='1' type='atom' size='1'>
 			<digest>q</digest>
-			<description>See the help file.</description>
+			<description>Quality factor (resonance) of the filter.</description>
 		</attribute>
 		<attribute name='type' get='1' set='1' type='atom' size='1'>
 			<digest>type</digest>
-			<description>See the help file.</description>
+			<description>Type of the processing or of the value (the help file lists the types).</description>
 		</attribute>
 		<attribute name='mode' get='1' set='1' type='atom' size='1'>
 			<digest>mode</digest>
-			<description>See the help file.</description>
+			<description>Mode of operation (the help file lists the modes).</description>
 		</attribute>
 	</attributelist>
 

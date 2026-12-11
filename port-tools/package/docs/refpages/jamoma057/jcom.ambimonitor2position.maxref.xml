@@ -61,6 +61,10 @@
 		</attribute>
 	</attributelist>
 
+	<examplelist>
+		<example img='jcom.ambimonitor2position.png' caption='Translate ambimonitor messages to Jamoma&apos;s position osc-messages' />
+	</examplelist>
+
 	<seealsolist>
 		<seealso name='jcom.position2ambimonitor' />
 		<seealso name='jcom.spatdif2ambimonitor' />

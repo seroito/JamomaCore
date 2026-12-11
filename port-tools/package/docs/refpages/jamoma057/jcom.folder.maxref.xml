@@ -12,6 +12,18 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>(int/symbol/list) Input</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,15 +33,15 @@
 				<arg name='value' optional='0' type='symbol' />
 			</arglist>
 			<digest>make</digest>
-			<description>See the help file.</description>
+			<description>The make message, with a symbol.</description>
 		</method>
 		<method name='copy'>
 			<arglist>
 				<arg name='value1' optional='0' type='symbol' />
 				<arg name='value2' optional='0' type='symbol' />
 			</arglist>
-			<digest>copy</digest>
-			<description>See the help file.</description>
+			<digest>Copies the folder 'queries' to a copy named 'QueriesCopy'</digest>
+			<description>Copies the folder 'queries' to a copy named 'QueriesCopy'</description>
 		</method>
 	</methodlist>
 

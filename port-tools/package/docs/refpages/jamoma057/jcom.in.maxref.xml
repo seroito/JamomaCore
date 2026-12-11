@@ -12,6 +12,30 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>(signal) input to the module</digest>
+		</inlet>
+		<inlet id='1' type='anything'>
+			<digest>(signal) input to the module</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>(signal) connect to the algorithm</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>connect to algorithm</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>connect to algorithm</digest>
+		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,46 +45,46 @@
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>open</digest>
-			<description>See the help file.</description>
+			<description>Opens the file or window.</description>
 		</method>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>float</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>list</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a list (or does what the object does with several values).</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>anything</digest>
-			<description>See the help file.</description>
+			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='algorithm/type' get='1' set='1' type='atom' size='1'>
 			<digest>algorithm/type</digest>
-			<description>See the help file.</description>
+			<description>Type of the processing or of the value (the help file lists the types).</description>
 		</attribute>
 	</attributelist>
 

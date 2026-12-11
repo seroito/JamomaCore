@@ -12,105 +12,117 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>Input</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>Output</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>float</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
 		</method>
 		<method name='set'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>set</digest>
-			<description>See the help file.</description>
+			<description>The set message, with a floating-point number.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='patching_rect' get='1' set='1' type='atom' size='1'>
 			<digest>patching_rect</digest>
-			<description>See the help file.</description>
+			<description>Position and size of the box in the patching view (Max standard attribute).</description>
 		</attribute>
 		<attribute name='patching_size' get='1' set='1' type='atom' size='1'>
 			<digest>patching_size</digest>
-			<description>See the help file.</description>
+			<description>Size of the box in the patching view (Max standard attribute).</description>
 		</attribute>
 		<attribute name='fontname' get='1' set='1' type='atom' size='1'>
 			<digest>fontname</digest>
-			<description>See the help file.</description>
+			<description>Font of the text (Max standard attribute).</description>
 		</attribute>
 		<attribute name='fontsize' get='1' set='1' type='atom' size='1'>
 			<digest>fontsize</digest>
-			<description>See the help file.</description>
+			<description>Font size of the text (Max standard attribute).</description>
 		</attribute>
 		<attribute name='bgcolor' get='1' set='1' type='atom' size='1'>
-			<digest>bgcolor</digest>
-			<description>See the help file.</description>
+			<digest>Background Color</digest>
+			<description>Background Color</description>
 		</attribute>
 		<attribute name='fgcolor' get='1' set='1' type='atom' size='1'>
-			<digest>fgcolor</digest>
-			<description>See the help file.</description>
+			<digest>Foreground Color</digest>
+			<description>Foreground Color</description>
 		</attribute>
 		<attribute name='bordercolor' get='1' set='1' type='atom' size='1'>
-			<digest>bordercolor</digest>
-			<description>See the help file.</description>
+			<digest>Border Color</digest>
+			<description>Border Color</description>
 		</attribute>
 		<attribute name='textcolor' get='1' set='1' type='atom' size='1'>
-			<digest>textcolor</digest>
-			<description>See the help file.</description>
+			<digest>Text Color</digest>
+			<description>Text Color</description>
 		</attribute>
 		<attribute name='knobcolor' get='1' set='1' type='atom' size='1'>
-			<digest>knobcolor</digest>
-			<description>See the help file.</description>
+			<digest>Knob Color</digest>
+			<description>Knob Color</description>
 		</attribute>
 		<attribute name='range' get='1' set='1' type='atom' size='1'>
-			<digest>range</digest>
-			<description>See the help file.</description>
+			<digest>Range</digest>
+			<description>Range</description>
 		</attribute>
 		<attribute name='textpos' get='1' set='1' type='atom' size='1'>
-			<digest>textpos</digest>
-			<description>See the help file.</description>
+			<digest>Text position</digest>
+			<description>Text position</description>
 		</attribute>
 		<attribute name='text' get='1' set='1' type='atom' size='1'>
-			<digest>text</digest>
-			<description>See the help file.</description>
+			<digest>Displayed Text</digest>
+			<description>Displayed Text</description>
 		</attribute>
 		<attribute name='unit' get='1' set='1' type='atom' size='1'>
-			<digest>unit</digest>
-			<description>See the help file.</description>
+			<digest>Displayed Unit</digest>
+			<description>Displayed Unit</description>
 		</attribute>
 		<attribute name='tracking' get='1' set='1' type='atom' size='1'>
-			<digest>tracking</digest>
-			<description>See the help file.</description>
+			<digest>Mouse Tracking</digest>
+			<description>Mouse Tracking</description>
 		</attribute>
 		<attribute name='clickjump' get='1' set='1' type='atom' size='1'>
-			<digest>clickjump</digest>
-			<description>See the help file.</description>
+			<digest>Jump to Value on Mouse Down</digest>
+			<description>Jump to Value on Mouse Down</description>
 		</attribute>
 		<attribute name='showvalue' get='1' set='1' type='atom' size='1'>
-			<digest>showvalue</digest>
-			<description>See the help file.</description>
+			<digest>Shows Value while editing &amp; hovering</digest>
+			<description>Shows Value while editing &amp; hovering</description>
 		</attribute>
 		<attribute name='defaultvalue' get='1' set='1' type='atom' size='1'>
-			<digest>defaultvalue</digest>
-			<description>See the help file.</description>
+			<digest>Default value</digest>
+			<description>Default value</description>
 		</attribute>
 	</attributelist>
 

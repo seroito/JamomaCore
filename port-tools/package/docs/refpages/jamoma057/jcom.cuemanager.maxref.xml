@@ -12,197 +12,212 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>output</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='temp'>
-			<digest>temp</digest>
-			<description>See the help file.</description>
+			<digest>temp cue</digest>
+			<description>temp cue</description>
 		</method>
 		<method name='edit'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>edit</digest>
-			<description>See the help file.</description>
+			<digest>edit by id or name</digest>
+			<description>edit by id or name</description>
 		</method>
 		<method name='trigger'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>trigger</digest>
-			<description>See the help file.</description>
+			<digest>trigger by id or name</digest>
+			<description>trigger by id or name</description>
 		</method>
 		<method name='triggerK'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>triggerK</digest>
-			<description>See the help file.</description>
+			<description>The triggerK message, with arguments.</description>
 		</method>
 		<method name='new'>
 			<digest>new</digest>
-			<description>See the help file.</description>
+			<description>Starts a new, empty document.</description>
 		</method>
 		<method name='load'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>load</digest>
-			<description>See the help file.</description>
+			<digest>load a cuelist file</digest>
+			<description>load a cuelist file</description>
 		</method>
 		<method name='writeagain'>
 			<digest>writeagain</digest>
-			<description>See the help file.</description>
+			<description>Writes again to the last file written.</description>
 		</method>
 		<method name='write'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>write</digest>
-			<description>See the help file.</description>
+			<description>Writes to a file (a dialog asks for the name if none is given).</description>
 		</method>
 		<method name='open'>
-			<digest>open</digest>
-			<description>See the help file.</description>
+			<digest>open the cuelist file in a text editor</digest>
+			<description>open the cuelist file in a text editor</description>
 		</method>
 		<method name='doramp'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>doramp</digest>
-			<description>See the help file.</description>
+			<description>The doramp message, with an integer.</description>
 		</method>
 		<method name='set_ramp'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>set_ramp</digest>
-			<description>See the help file.</description>
+			<digest>set the ramp time of the current</digest>
+			<description>set the ramp time of the current</description>
 		</method>
 		<method name='set_name'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>set_name</digest>
-			<description>See the help file.</description>
+			<description>The set_name message, with arguments.</description>
 		</method>
 		<method name='set_mode'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>set_mode</digest>
-			<description>See the help file.</description>
+			<digest>switch the mode of the current from KEYCUE to CUE or from CUE to KEYCUE</digest>
+			<description>switch the mode of the current from KEYCUE to CUE or from CUE to KEYCUE</description>
 		</method>
 		<method name='set_comment'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>set_comment</digest>
-			<description>See the help file.</description>
+			<digest>set the comment of the current</digest>
+			<description>set the comment of the current</description>
 		</method>
 		<method name='insert'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>insert</digest>
-			<description>See the help file.</description>
+			<description>The insert message, with arguments.</description>
 		</method>
 		<method name='append'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>append</digest>
-			<description>See the help file.</description>
+			<digest>append to the current</digest>
+			<description>append to the current</description>
 		</method>
 		<method name='replace'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>replace</digest>
-			<description>See the help file.</description>
+			<description>The replace message, with arguments.</description>
 		</method>
 		<method name='clear'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>clear</digest>
-			<description>See the help file.</description>
+			<description>Clears the stored contents.</description>
 		</method>
 		<method name='delete'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>delete</digest>
-			<description>See the help file.</description>
+			<digest>remove the current</digest>
+			<description>remove the current</description>
 		</method>
 		<method name='copy'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>copy</digest>
-			<description>See the help file.</description>
+			<digest>copy the current</digest>
+			<description>copy the current</description>
 		</method>
 		<method name='recall'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>recall</digest>
-			<description>See the help file.</description>
+			<description>The recall message, with arguments.</description>
 		</method>
 		<method name='optimize'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>optimize</digest>
-			<description>See the help file.</description>
+			<description>The optimize message, with arguments.</description>
 		</method>
 		<method name='union'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>union</digest>
-			<description>See the help file.</description>
+			<digest>make an union with the current</digest>
+			<description>make an union with the current</description>
 		</method>
 		<method name='exclusion'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>exclusion</digest>
-			<description>See the help file.</description>
+			<digest>make an exclusion on the current</digest>
+			<description>make an exclusion on the current</description>
 		</method>
 		<method name='difference'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>difference</digest>
-			<description>See the help file.</description>
+			<description>The difference message, with arguments.</description>
 		</method>
 		<method name='modify'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>modify</digest>
-			<description>See the help file.</description>
+			<digest>modify the current</digest>
+			<description>modify the current</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>anything</digest>
-			<description>See the help file.</description>
+			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
 		</method>
 	</methodlist>
 

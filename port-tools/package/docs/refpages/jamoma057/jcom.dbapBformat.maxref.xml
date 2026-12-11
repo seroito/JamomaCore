@@ -12,6 +12,21 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>set source and speaker positions</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>(list) messages for matrix~</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,89 +36,89 @@
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>blur</digest>
-			<description>See the help file.</description>
+			<description>The blur message, with arguments.</description>
 		</method>
 		<method name='blurall'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>blurall</digest>
-			<description>See the help file.</description>
+			<description>The blurall message, with a floating-point number.</description>
 		</method>
 		<method name='polarity'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>polarity</digest>
-			<description>See the help file.</description>
+			<description>The polarity message, with arguments.</description>
 		</method>
 		<method name='polarityall'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>polarityall</digest>
-			<description>See the help file.</description>
+			<description>The polarityall message, with a floating-point number.</description>
 		</method>
 		<method name='src_position'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>src_position</digest>
-			<description>See the help file.</description>
+			<description>The src_position message, with arguments.</description>
 		</method>
 		<method name='dst_position'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>dst_position</digest>
-			<description>See the help file.</description>
+			<description>The dst_position message, with arguments.</description>
 		</method>
 		<method name='src_gain'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>src_gain</digest>
-			<description>See the help file.</description>
+			<description>The src_gain message, with arguments.</description>
 		</method>
 		<method name='src_weight'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>src_weight</digest>
-			<description>See the help file.</description>
+			<description>The src_weight message, with arguments.</description>
 		</method>
 		<method name='master_gain'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>master_gain</digest>
-			<description>See the help file.</description>
+			<description>The master_gain message, with a floating-point number.</description>
 		</method>
 		<method name='src_mute'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>src_mute</digest>
-			<description>See the help file.</description>
+			<description>The src_mute message, with arguments.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='num_sources' get='1' set='1' type='atom' size='1'>
 			<digest>num_sources</digest>
-			<description>See the help file.</description>
+			<description>The num_sources attribute.</description>
 		</attribute>
 		<attribute name='num_destinations' get='1' set='1' type='atom' size='1'>
 			<digest>num_destinations</digest>
-			<description>See the help file.</description>
+			<description>The num_destinations attribute.</description>
 		</attribute>
 		<attribute name='rolloff' get='1' set='1' type='atom' size='1'>
 			<digest>rolloff</digest>
-			<description>See the help file.</description>
+			<description>The rolloff attribute.</description>
 		</attribute>
 		<attribute name='vicinity' get='1' set='1' type='atom' size='1'>
 			<digest>vicinity</digest>
-			<description>See the help file.</description>
+			<description>The vicinity attribute.</description>
 		</attribute>
 	</attributelist>
 

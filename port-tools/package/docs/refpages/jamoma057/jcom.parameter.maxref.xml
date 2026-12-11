@@ -46,79 +46,79 @@
 				<arg name='value' optional='1' type='int' />
 			</arglist>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='1' type='float' />
 			</arglist>
 			<digest>float</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>list</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a list (or does what the object does with several values).</description>
 		</method>
 		<method name='symbol'>
 			<arglist>
 				<arg name='value' optional='1' type='symbol' />
 			</arglist>
 			<digest>symbol</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a symbol.</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>anything</digest>
-			<description>See the help file.</description>
+			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
 		</method>
 		<method name='view/refresh'>
 			<digest>view/refresh</digest>
-			<description>See the help file.</description>
+			<description>Redraws the user interface.</description>
 		</method>
 		<method name='value/inc'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>value/inc</digest>
-			<description>See the help file.</description>
+			<description>Increments the value by one step.</description>
 		</method>
 		<method name='value/dec'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>value/dec</digest>
-			<description>See the help file.</description>
+			<description>Decrements the value by one step.</description>
 		</method>
 		<method name='+'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>+</digest>
-			<description>See the help file.</description>
+			<description>Adds the argument to the current value.</description>
 		</method>
 		<method name='-'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>-</digest>
-			<description>See the help file.</description>
+			<description>Subtracts the argument from the current value.</description>
 		</method>
 		<method name='dump'>
 			<digest>dump</digest>
-			<description>See the help file.</description>
+			<description>Outputs the current state from the dumpout outlet.</description>
 		</method>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='reset'>
 			<digest>reset</digest>
-			<description>See the help file.</description>
+			<description>Goes back to the initial state.</description>
 		</method>
 	</methodlist>
 
@@ -188,6 +188,10 @@
 			<description>If set to 0.0, the parameter is excluded from taking part in preset mixing. Default: 1.0.</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.parameter.png' caption='Handling parameters in the Jamoma modules' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.message' />

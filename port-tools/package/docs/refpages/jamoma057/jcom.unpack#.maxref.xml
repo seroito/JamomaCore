@@ -12,6 +12,18 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>multichannel input and control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>multichannel output</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,7 +33,7 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>graph.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 

@@ -12,6 +12,12 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest></digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 

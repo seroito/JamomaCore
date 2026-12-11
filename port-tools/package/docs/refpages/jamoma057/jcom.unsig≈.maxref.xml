@@ -12,6 +12,21 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>multichannel audio connection</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='list'>
+			<digest>dumpout</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>unsig list</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,7 +36,7 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>audio.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 

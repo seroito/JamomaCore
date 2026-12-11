@@ -12,6 +12,27 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='signal'>
+			<digest>(signal) input 1, control messages</digest>
+		</inlet>
+		<inlet id='1' type='signal'>
+			<digest>(signal) input 1, control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='signal'>
+			<digest>(signal) input %ld</digest>
+		</outlet>
+		<outlet id='1' type='signal'>
+			<digest>dumpout</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>(signal) Filtered output %ld</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,14 +42,14 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>int</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with an integer (or does what the object does with a number).</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>float</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
 		</method>
 		<method name='list'>
 			<arglist>
@@ -36,11 +57,11 @@
 				<arg name='value2' optional='0' type='float' />
 			</arglist>
 			<digest>list</digest>
-			<description>See the help file.</description>
+			<description>Sets the value with a list (or does what the object does with several values).</description>
 		</method>
 		<method name='stop'>
 			<digest>stop</digest>
-			<description>See the help file.</description>
+			<description>Stops what is running.</description>
 		</method>
 	</methodlist>
 

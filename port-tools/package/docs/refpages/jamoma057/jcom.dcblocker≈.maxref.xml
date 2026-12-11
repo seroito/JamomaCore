@@ -12,27 +12,42 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>multichannel input and control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>multichannel output</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='clear'>
 			<digest>clear</digest>
-			<description>See the help file.</description>
+			<description>Clears the stored contents.</description>
 		</method>
 		<method name='audio.connect'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>audio.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='bypass' get='1' set='1' type='atom' size='1'>
 			<digest>bypass</digest>
-			<description>See the help file.</description>
+			<description>When on (1), the input passes through unprocessed.</description>
 		</attribute>
 	</attributelist>
 

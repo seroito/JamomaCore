@@ -102,6 +102,10 @@
 		</attribute>
 	</attributelist>
 
+	<examplelist>
+		<example img='jcom.message.png' caption='Handling message in the Jamoma modules' />
+	</examplelist>
+
 	<seealsolist>
 		<seealso name='jcom.parameter' />
 		<seealso name='jcom.hub' />

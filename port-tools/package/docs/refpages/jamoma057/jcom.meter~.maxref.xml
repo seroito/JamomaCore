@@ -33,8 +33,8 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>A @bang@ message sent at the input clears peak indication</digest>
-			<description>A @bang@ message sent at the input clears peak indication.</description>
+			<digest>A bang message sent at the input clears peak indication</digest>
+			<description>A bang message sent at the input clears peak indication.</description>
 		</method>
 		<method name='int'>
 			<digest>An integer sent at the input is converted to float</digest>
@@ -52,24 +52,24 @@
 
 	<attributelist>
 		<attribute name='orientation' get='1' set='1' type='atom' size='1'>
-			<digest>orientation</digest>
-			<description>See the help file.</description>
+			<digest>Orientation</digest>
+			<description>Orientation</description>
 		</attribute>
 		<attribute name='bgcolor' get='1' set='1' type='atom' size='1'>
-			<digest>bgcolor</digest>
-			<description>See the help file.</description>
+			<digest>Background Color</digest>
+			<description>Background Color</description>
 		</attribute>
 		<attribute name='defeat' get='1' set='1' type='atom' size='1'>
 			<digest>defeat</digest>
-			<description>See the help file.</description>
+			<description>defeat</description>
 		</attribute>
 		<attribute name='patching_rect' get='1' set='1' type='atom' size='1'>
 			<digest>patching_rect</digest>
-			<description>See the help file.</description>
+			<description>Position and size of the box in the patching view (Max standard attribute).</description>
 		</attribute>
 		<attribute name='patching_size' get='1' set='1' type='atom' size='1'>
 			<digest>patching_size</digest>
-			<description>See the help file.</description>
+			<description>Size of the box in the patching view (Max standard attribute).</description>
 		</attribute>
 	</attributelist>
 

@@ -39,7 +39,7 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>graph.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 
@@ -57,6 +57,10 @@
 			<description>set the output unit</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.dataspace#.png' caption='A swiss-army knife unit converter for the Jamoma Graph' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.parameter' />

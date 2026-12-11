@@ -12,6 +12,39 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+		<inlet id='1' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+		<inlet id='2' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+		<inlet id='3' type='anything'>
+			<digest>messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>output</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>output</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>output</digest>
+		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>output</digest>
+		</outlet>
+		<outlet id='4' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 

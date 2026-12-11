@@ -12,6 +12,27 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>(signal) connect to the module algorithm</digest>
+		</inlet>
+		<inlet id='1' type='anything'>
+			<digest>(signal) connect to the module algorithm</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>(signal) connect to the module's outlets</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>(signal) connect to the module's outlets</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,7 +42,7 @@
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>anything</digest>
-			<description>See the help file.</description>
+			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
 		</method>
 	</methodlist>
 

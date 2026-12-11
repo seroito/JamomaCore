@@ -41,8 +41,8 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>A @bang@ sent at the input calculates and outputs difference, second order difference and velocity using currently stored values</digest>
-			<description>A @bang@ sent at the input calculates and outputs difference, second order difference and velocity using currently stored values.</description>
+			<digest>A bang sent at the input calculates and outputs difference, second order difference and velocity using currently stored values</digest>
+			<description>A bang sent at the input calculates and outputs difference, second order difference and velocity using currently stored values.</description>
 		</method>
 		<method name='int'>
 			<digest>An integer sent at the input is converted to decimal value</digest>
@@ -53,17 +53,21 @@
 			<description>A decimal sent at the input is stored as the most recent value x[n] , and difference, second order difference and velocity is calculated and output.</description>
 		</method>
 		<method name='clear'>
-			<digest>The message @clear@ sent at the input clears the history of previously received values</digest>
-			<description>The message @clear@ sent at the input clears the history of previously received values. Next time a value is received, x[n-1] and x[n-2] are set equal to x[n].</description>
+			<digest>The message clear sent at the input clears the history of previously received values</digest>
+			<description>The message clear sent at the input clears the history of previously received values. Next time a value is received, x[n-1] and x[n-2] are set equal to x[n].</description>
 		</method>
 		<method name='set'>
-			<digest>The message @set@ followed by a decimal sent at the input stores its value as the most recent (x[n]) without performing any calculation or producing any output</digest>
-			<description>The message @set@ followed by a decimal sent at the input stores its value as the most recent (x[n]) without performing any calculation or producing any output.</description>
+			<digest>The message set followed by a decimal sent at the input stores its value as the most recent (x[n]) without performing any calculation or producing any output</digest>
+			<description>The message set followed by a decimal sent at the input stores its value as the most recent (x[n]) without performing any calculation or producing any output.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.delta.png' caption='Calculate difference, second order difference and velocity of incoming data stream.' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.stats' />

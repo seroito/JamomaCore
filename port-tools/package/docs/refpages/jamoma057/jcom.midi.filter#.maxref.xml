@@ -12,6 +12,21 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>dictionary input and control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>dictionary output</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,14 +36,14 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>graph.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='type' get='1' set='1' type='atom' size='1'>
 			<digest>type</digest>
-			<description>See the help file.</description>
+			<description>Type of the processing or of the value (the help file lists the types).</description>
 		</attribute>
 	</attributelist>
 

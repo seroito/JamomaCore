@@ -30,6 +30,15 @@
 		<outlet id='2' type='anything'>
 			<digest>The scaled values when the input is a list of numbers.</digest>
 		</outlet>
+		<outlet id='3' type='float'>
+			<digest>(float) mean</digest>
+		</outlet>
+		<outlet id='4' type='float'>
+			<digest>(float) standard deviation</digest>
+		</outlet>
+		<outlet id='5' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
 	</outletlist>
 
 	<objarglist>
@@ -68,6 +77,10 @@
 			<description>flag indicating if calculation history is windowed or infinite Default: 1.</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.stats.png' caption='calculate statistics on running data' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.average~' />

@@ -35,24 +35,24 @@
 
 	<methodlist>
 		<method name='getinput'>
-			<digest>A @getinput@ message returns the current input unit at the dumpout outlet</digest>
-			<description>A @getinput@ message returns the current input unit at the dumpout outlet</description>
+			<digest>A getinput message returns the current input unit at the dumpout outlet</digest>
+			<description>A getinput message returns the current input unit at the dumpout outlet</description>
 		</method>
 		<method name='getoutput'>
-			<digest>A @getoutput@ message returns the current output unit at the dumpout outlet</digest>
-			<description>A @getoutput@ message returns the current output unit at the dumpout outlet</description>
+			<digest>A getoutput message returns the current output unit at the dumpout outlet</digest>
+			<description>A getoutput message returns the current output unit at the dumpout outlet</description>
 		</method>
 		<method name='getdataspace'>
-			<digest>A @getdataspace@ message returns the current dataspace at the dumpout outlet</digest>
-			<description>A @getdataspace@ message returns the current dataspace at the dumpout outlet</description>
+			<digest>A getdataspace message returns the current dataspace at the dumpout outlet</digest>
+			<description>A getdataspace message returns the current dataspace at the dumpout outlet</description>
 		</method>
 		<method name='units.get'>
-			<digest>A @units.get@ message returns a list of all units of the selected dataspace at the dumpout outlet</digest>
-			<description>A @units.get@ message returns a list of all units of the selected dataspace at the dumpout outlet</description>
+			<digest>A units.get message returns a list of all units of the selected dataspace at the dumpout outlet</digest>
+			<description>A units.get message returns a list of all units of the selected dataspace at the dumpout outlet</description>
 		</method>
 		<method name='dataspaces.get'>
-			<digest>A @dataspaces.get@ message returns a list of all implemented dataspaces at the dumpout outlet</digest>
-			<description>A @dataspaces.get@ message returns a list of all implemented dataspaces at the dumpout outlet</description>
+			<digest>A dataspaces.get message returns a list of all implemented dataspaces at the dumpout outlet</digest>
+			<description>A dataspaces.get message returns a list of all implemented dataspaces at the dumpout outlet</description>
 		</method>
 	</methodlist>
 
@@ -70,6 +70,10 @@
 			<description>set the output unit</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.dataspace.png' caption='A swiss-army knife unit converter' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.parameter' />

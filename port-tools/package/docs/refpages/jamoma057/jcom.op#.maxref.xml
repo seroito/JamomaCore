@@ -12,6 +12,18 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>multichannel input and control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>multichannel output</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,18 +33,18 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>graph.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='operator' get='1' set='1' type='atom' size='1'>
 			<digest>operator</digest>
-			<description>See the help file.</description>
+			<description>Mathematical operator applied to each sample or value.</description>
 		</attribute>
 		<attribute name='operand' get='1' set='1' type='atom' size='1'>
 			<digest>operand</digest>
-			<description>See the help file.</description>
+			<description>Second operand of the operator.</description>
 		</attribute>
 	</attributelist>
 

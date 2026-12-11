@@ -12,6 +12,21 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>multichannel audio connection and control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='anything'>
+			<digest>multichannel audio connection</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
@@ -21,30 +36,30 @@
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>audio.connect</digest>
-			<description>See the help file.</description>
+			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='waveform' get='1' set='1' type='atom' size='1'>
 			<digest>waveform</digest>
-			<description>See the help file.</description>
+			<description>The waveform attribute.</description>
 		</attribute>
 		<attribute name='interpolation' get='1' set='1' type='atom' size='1'>
 			<digest>interpolation</digest>
-			<description>See the help file.</description>
+			<description>The interpolation attribute.</description>
 		</attribute>
 		<attribute name='frequency' get='1' set='1' type='atom' size='1'>
 			<digest>frequency</digest>
-			<description>See the help file.</description>
+			<description>Frequency in Hz.</description>
 		</attribute>
 		<attribute name='gain' get='1' set='1' type='atom' size='1'>
 			<digest>gain</digest>
-			<description>See the help file.</description>
+			<description>Gain applied to the signal.</description>
 		</attribute>
 		<attribute name='numChannels' get='1' set='1' type='atom' size='1'>
 			<digest>numChannels</digest>
-			<description>See the help file.</description>
+			<description>The numChannels attribute.</description>
 		</attribute>
 	</attributelist>
 

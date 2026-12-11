@@ -5,7 +5,7 @@
 <c74object name='jcom.pass' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Efficent way to route (OSC) messages and numbers to different outlets</digest>
-	<description>jcom.pass routes entire (OSC) messages to dedicated outlets and optionally strips away the leading slash. It is faster than jcom.oscroute, because jcom.pass does not parse and process the osc string further. In contrast to @route@, jcom.pass does not delete the message name.</description>
+	<description>jcom.pass routes entire (OSC) messages to dedicated outlets and optionally strips away the leading slash. It is faster than jcom.oscroute, because jcom.pass does not parse and process the osc string further. In contrast to route, jcom.pass does not delete the message name.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -26,6 +26,12 @@
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout / overflow from non-matching inputs</digest>
+		</outlet>
+		<outlet id='2' type='anything'>
+			<digest>dumpout / overflow from non-matching input</digest>
+		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>dumpout / overflow from non-matching input</digest>
 		</outlet>
 	</outletlist>
 
@@ -57,6 +63,10 @@
 			<description>Strip any leading slashes from the messages at the overflow outlet. Default: 0.</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.pass.png' caption='Efficent way to route (OSC) messages and numbers to different outlets' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.oscroute' />

@@ -5,7 +5,7 @@
 <c74object name='jcom.init' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Utility for initialization of module</digest>
-	<description>jcom.init is a kind of #loadbang that outputs a @bang@ when a module is initialized. It connects to jcom.hub in order to link to all other instances of jcom.init within the same module. It also makes jcom.hub reset all parameters to the default preset.</description>
+	<description>jcom.init is a kind of loadbang that outputs a bang when a module is initialized. It connects to jcom.hub in order to link to all other instances of jcom.init within the same module. It also makes jcom.hub reset all parameters to the default preset.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,9 +14,18 @@
 		<metadata name='tag'>loadbang</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>bang is passed through to the outlet</digest>
+		</inlet>
+	</inletlist>
+
 	<outletlist>
-		<outlet id='0' type='Outputs a @bang@ when the module containingit is initialized.'>
-			<digest>1</digest>
+		<outlet id='0' type='anything'>
+			<digest>Outputs a bang when the module containingit is initialized.</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>dumpout</digest>
 		</outlet>
 	</outletlist>
 
@@ -44,6 +53,10 @@
 			<description>Set a name for jcom.init.</description>
 		</attribute>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.init.png' caption='Utility for initialization of module' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jmod.initialized' />

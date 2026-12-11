@@ -30,6 +30,9 @@
 		<outlet id='2' type='anything'>
 			<digest>dumpout/overflow from non-matching input</digest>
 		</outlet>
+		<outlet id='3' type='anything'>
+			<digest>dumpout / overflow from non-matching input</digest>
+		</outlet>
 	</outletlist>
 
 	<objarglist>
@@ -48,6 +51,10 @@
 
 	<attributelist>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.oscinstance.png' caption='Retrieve instance number or ID from incomming OSC messages' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.oscroute' />

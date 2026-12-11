@@ -14,6 +14,15 @@
 		<metadata name='tag'>difference</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>First number to calculate the absolute difference with.</digest>
+		</inlet>
+		<inlet id='1' type='anything'>
+			<digest>Second number to calculate the absolute difference with.</digest>
+		</inlet>
+	</inletlist>
+
 	<outletlist>
 		<outlet id='0' type='anything'>
 			<digest>The absolute difference between the two numbers received at the inputs.</digest>
@@ -37,13 +46,17 @@
 			<description>A bang sent to the first inlet recalculate the absolute difference and makes the result output out of the object.</description>
 		</method>
 		<method name='set'>
-			<digest>The message @set@ in the first inlet sets the number to be used for absolute difference but does not cause the jcom.absdiff to output the result</digest>
-			<description>The message @set@ in the first inlet sets the number to be used for absolute difference but does not cause the jcom.absdiff to output the result.</description>
+			<digest>The message set in the first inlet sets the number to be used for absolute difference but does not cause the jcom.absdiff to output the result</digest>
+			<description>The message set in the first inlet sets the number to be used for absolute difference but does not cause the jcom.absdiff to output the result.</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 	</attributelist>
+
+	<examplelist>
+		<example img='jcom.absdiff.png' caption='Calculate the absolute difference between two numbers.' />
+	</examplelist>
 
 	<seealsolist>
 		<seealso name='jcom.op!' />

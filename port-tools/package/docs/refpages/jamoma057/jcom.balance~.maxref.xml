@@ -12,13 +12,31 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='signal'>
+			<digest>(signal) to balance (ch. %ld), control messages</digest>
+		</inlet>
+		<inlet id='1' type='signal'>
+			<digest>(signal) to balance (ch. %ld), control messages</digest>
+		</inlet>
+	</inletlist>
+
+	<outletlist>
+		<outlet id='0' type='signal'>
+			<digest>(signal) to balance (ch. %ld)</digest>
+		</outlet>
+		<outlet id='1' type='anything'>
+			<digest>(signal) Comperator (ch. %ld)</digest>
+		</outlet>
+	</outletlist>
+
 	<objarglist>
 	</objarglist>
 
 	<methodlist>
 		<method name='clear'>
 			<digest>clear</digest>
-			<description>See the help file.</description>
+			<description>Clears the stored contents.</description>
 		</method>
 	</methodlist>
 

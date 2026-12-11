@@ -18,221 +18,221 @@
 	<methodlist>
 		<method name='bang'>
 			<digest>bang</digest>
-			<description>See the help file.</description>
+			<description>Outputs or triggers the current value or state.</description>
 		</method>
 		<method name='sourcePosAbs'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>sourcePosAbs</digest>
-			<description>See the help file.</description>
+			<description>The sourcePosAbs message, with arguments.</description>
 		</method>
 		<method name='sourcePos'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>sourcePos</digest>
-			<description>See the help file.</description>
+			<description>The sourcePos message, with arguments.</description>
 		</method>
 		<method name='reflGain'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>reflGain</digest>
-			<description>See the help file.</description>
+			<description>The reflGain message, with arguments.</description>
 		</method>
 		<method name='micPos'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>micPos</digest>
-			<description>See the help file.</description>
+			<description>The micPos message, with arguments.</description>
 		</method>
 		<method name='micAngle'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>micAngle</digest>
-			<description>See the help file.</description>
+			<description>The micAngle message, with arguments.</description>
 		</method>
 		<method name='directivity'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>directivity</digest>
-			<description>See the help file.</description>
+			<description>The directivity message, with arguments.</description>
 		</method>
 		<method name='micGain'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>micGain</digest>
-			<description>See the help file.</description>
+			<description>The micGain message, with arguments.</description>
 		</method>
 		<method name='roomSize'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>roomSize</digest>
-			<description>See the help file.</description>
+			<description>The roomSize message, with arguments.</description>
 		</method>
 		<method name='disPow'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>disPow</digest>
-			<description>See the help file.</description>
+			<description>The disPow message, with arguments.</description>
 		</method>
 		<method name='dirPow'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>dirPow</digest>
-			<description>See the help file.</description>
+			<description>The dirPow message, with arguments.</description>
 		</method>
 		<method name='dbUnit'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>dbUnit</digest>
-			<description>See the help file.</description>
+			<description>The dbUnit message, with arguments.</description>
 		</method>
 		<method name='temperature'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>temperature</digest>
-			<description>See the help file.</description>
+			<description>The temperature message, with a floating-point number.</description>
 		</method>
 		<method name='minSensi'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>minSensi</digest>
-			<description>See the help file.</description>
+			<description>The minSensi message, with a floating-point number.</description>
 		</method>
 		<method name='directBang'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>directBang</digest>
-			<description>See the help file.</description>
+			<description>The directBang message, with an integer.</description>
 		</method>
 		<method name='micPolarity'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>micPolarity</digest>
-			<description>See the help file.</description>
+			<description>The micPolarity message, with an integer.</description>
 		</method>
 		<method name='distModel'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>distModel</digest>
-			<description>See the help file.</description>
+			<description>The distModel message, with an integer.</description>
 		</method>
 		<method name='renderType'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>renderType</digest>
-			<description>See the help file.</description>
+			<description>The renderType message, with an integer.</description>
 		</method>
 		<method name='report'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>report</digest>
-			<description>See the help file.</description>
+			<description>The report message, with an integer.</description>
 		</method>
 		<method name='sourceYaw'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>sourceYaw</digest>
-			<description>See the help file.</description>
+			<description>The sourceYaw message, with an integer.</description>
 		</method>
 		<method name='renderintervall'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>renderintervall</digest>
-			<description>See the help file.</description>
+			<description>The renderintervall message, with an integer.</description>
 		</method>
 		<method name='sourceDirectivityFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>sourceDirectivityFlag</digest>
-			<description>See the help file.</description>
+			<description>The sourceDirectivityFlag message, with an integer.</description>
 		</method>
 		<method name='normalizeSensiFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>normalizeSensiFlag</digest>
-			<description>See the help file.</description>
+			<description>The normalizeSensiFlag message, with an integer.</description>
 		</method>
 		<method name='minimumDelayFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>minimumDelayFlag</digest>
-			<description>See the help file.</description>
+			<description>The minimumDelayFlag message, with an integer.</description>
 		</method>
 		<method name='minSensiFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>minSensiFlag</digest>
-			<description>See the help file.</description>
+			<description>The minSensiFlag message, with an integer.</description>
 		</method>
 		<method name='xFadeLength'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>xFadeLength</digest>
-			<description>See the help file.</description>
+			<description>The xFadeLength message, with an integer.</description>
 		</method>
 		<method name='xFadeFunction'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>xFadeFunction</digest>
-			<description>See the help file.</description>
+			<description>The xFadeFunction message, with an integer.</description>
 		</method>
 		<method name='xFadeThreshold'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>xFadeThreshold</digest>
-			<description>See the help file.</description>
+			<description>The xFadeThreshold message, with an integer.</description>
 		</method>
 		<method name='reportAll'>
 			<digest>reportAll</digest>
-			<description>See the help file.</description>
+			<description>The reportAll message, without arguments.</description>
 		</method>
 		<method name='warnings'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>warnings</digest>
-			<description>See the help file.</description>
+			<description>The warnings message, with an integer.</description>
 		</method>
 		<method name='airfilter'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>airfilter</digest>
-			<description>See the help file.</description>
+			<description>The airfilter message, with an integer.</description>
 		</method>
 		<method name='getDirTable'>
 			<arglist>
 				<arg name='value' optional='1' type='symbol' />
 			</arglist>
 			<digest>getDirTable</digest>
-			<description>See the help file.</description>
+			<description>The getDirTable message, with a symbol (optional).</description>
 		</method>
 		<method name='highCf'>
 			<arglist>
@@ -240,7 +240,7 @@
 				<arg name='value2' optional='0' type='int' />
 			</arglist>
 			<digest>highCf</digest>
-			<description>See the help file.</description>
+			<description>The highCf message, with an integer and an integer.</description>
 		</method>
 		<method name='lowCf'>
 			<arglist>
@@ -248,35 +248,35 @@
 				<arg name='value2' optional='0' type='int' />
 			</arglist>
 			<digest>lowCf</digest>
-			<description>See the help file.</description>
+			<description>The lowCf message, with an integer and an integer.</description>
 		</method>
 		<method name='lowAbsorption'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>lowAbsorption</digest>
-			<description>See the help file.</description>
+			<description>The lowAbsorption message, with arguments.</description>
 		</method>
 		<method name='midAbsorption'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>midAbsorption</digest>
-			<description>See the help file.</description>
+			<description>The midAbsorption message, with arguments.</description>
 		</method>
 		<method name='highAbsorption'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>highAbsorption</digest>
-			<description>See the help file.</description>
+			<description>The highAbsorption message, with arguments.</description>
 		</method>
 		<method name='wallFilter'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>wallFilter</digest>
-			<description>See the help file.</description>
+			<description>The wallFilter message, with arguments.</description>
 		</method>
 	</methodlist>
 
