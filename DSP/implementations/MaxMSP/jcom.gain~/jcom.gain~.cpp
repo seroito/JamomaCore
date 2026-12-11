@@ -35,10 +35,8 @@ typedef struct _gain{
 // Prototypes for methods
 void*		gain_new(t_symbol *s, long argc, t_atom *argv);					// New Object Creation Method
 void		gain_free(t_gain *x);											// Object Deletion Method
-void		gain_dsp(t_gain *x, t_signal **sp, short *count);				// DSP Method
 void		gain_dsp64(t_gain *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 void		gain_assist(t_gain *x, void *b, long m, long a, char *s);		// Assistance Method
-t_int*		gain_perform(t_int *w);											// MSP Perform Method
 t_max_err	attr_set_gain(t_gain *x, void *attr, long argc, t_atom *argv);
 t_max_err	attr_set_mix(t_gain *x, void *attr, long argc, t_atom *argv);
 t_max_err	attr_set_bypass(t_gain *x, void *attr, long argc, t_atom *argv);
@@ -63,7 +61,6 @@ static int jamoma057_main(void)
 	c = class_new("jcom.gain~", (method)gain_new, (method)gain_free, sizeof(t_gain), (method)0L, A_GIMME, 0);
 
 	// Make methods accessible for our class: 
-	class_addmethod(c, (method)gain_dsp, 				"dsp", A_CANT, 0L);
 	class_addmethod(c, (method)gain_dsp64,				"dsp64", A_CANT, 0);
     class_addmethod(c, (method)object_obex_dumpout, 	"dumpout", A_CANT,0);
     class_addmethod(c, (method)gain_assist, 			"assist", A_CANT, 0L);
@@ -198,86 +195,6 @@ t_max_err attr_set_bypass(t_gain *x, void *attr, long argc, t_atom *argv)
 	return MAX_ERR_NONE;
 }
 
-
-// Perform Method
-t_int* gain_perform(t_int *w)
-{
-	t_gain*		x = (t_gain *)(w[1]);
-	short		i, j;
-	TTUInt16	numChannels = x->signalOut->getNumChannelsAsInt();
-	TTUInt16	vs = x->signalIn->getVectorSizeAsInt();
-	
-	// We sort audioIn so that all channels of signalA comes first, then all channels of signalB
-	for(i=0; i < numChannels; i++){
-		j = (i*3) + 1;
-		x->signalIn->setVector(i, vs, (t_float*)(w[j+1]));
-		x->signalIn->setVector(i+numChannels, vs, (t_float*)(w[j+2]));
-	}
-	
-	if(!x->obj.z_disabled){								// if we are not muted...
-		x->xfade->process(x->signalIn, x->signalTemp);	// perform bypass and/or mix operation on processed input
-		x->gain->process(x->signalTemp, x->signalOut);	// perform gain boost/cut on processed/bypassed input
-	}
-	
-	for(i=0; i < numChannels; i++){
-		j = (i*3) + 1;
-		x->signalOut->getVector(i, vs, (t_float*)(w[j+3]));
-	}
-	
-	return w + ((numChannels*3)+2);				// +2 = +1 for the x pointer and +1 to point to the next object
-}
-
-
-// DSP Method
-void gain_dsp(t_gain *x, t_signal **sp, short *count)
-{
-	short		i, j, k, l=0;
-	void**		audioVectors = NULL;
-	TTUInt16	numChannels = 0;
-	TTUInt16	vs = 0;
-	
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->numChannels * 3) + 1));
-	audioVectors[l] = x;
-	l++;
-	
-	// audioVectors[] passed to gain_perform() as:
-	//	{x, audioInL[0], audioInR[0], audioOut[0], audioInL[1], audioInR[1], audioOut[1],...}
-	for(i=0; i < x->numChannels; i++){
-		j = x->numChannels + i;
-		k = x->numChannels*2 + i;
-		if(count[i] && count[j] && count[k]){
-			numChannels++;
-			if(sp[i]->s_n > vs)
-				vs = sp[i]->s_n;
-			
-			audioVectors[l] = sp[i]->s_vec;
-			l++;
-			audioVectors[l] = sp[j]->s_vec;
-			l++;
-			audioVectors[l] = sp[k]->s_vec;
-			l++;
-		}
-	}
-	
-	x->signalIn->setNumChannels(TTUInt16(numChannels*2));
-	x->signalOut->setNumChannels(numChannels);
-	x->signalTemp->setNumChannels(numChannels);
-	
-	x->signalIn->setVectorSizeWithInt(vs);
-	x->signalOut->setVectorSizeWithInt(vs);
-	x->signalTemp->setVectorSizeWithInt(vs);
-
-	//signalIn will be set in the perform method
-	x->signalOut->alloc();
-	x->signalTemp->alloc();
-	
-	x->xfade->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	x->gain->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	x->gain->setAttributeValue(TT("interpolated"), true);
-	
-	dsp_addv(gain_perform, l, audioVectors);
-	sysmem_freeptr(audioVectors);
-}
 
 void gain_perform64(t_gain *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
