@@ -319,7 +319,7 @@ void hub_preset_interpolate(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	  if (argv[1].a_type == A_SYM)
 	    pid = atom_getsym(argv + 1)->s_name;
 	  else
-	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv));
+	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv + 1));	// Jamoma057: the second preset, not the first
 
 	  object_error((t_object*)x, "can't find preset %s", pid);
 	  return;
