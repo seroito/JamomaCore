@@ -43,7 +43,9 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
 2. Check git state there: `git status`, `git log --oneline origin/jamoma057..jamoma057` and `gh run list -R
    seroito/JamomaCore -L 3`. Unpushed commits: check them for private data, build locally (`cmake --build
    <tmp>/b -j8 -- -k`, `ctest`; libsndfile and PortMidi come from the system packages libsndfile1-dev and libportmidi-dev, which I
-   installed; if a package is missing, tell me which one to install, never install it yourself), then push to origin only. Failed CI job: read its log
+   installed; if a package is missing, tell me which one to install, never install it yourself), also every CI step
+   that runs on Linux (the "Max 9 code checks": the python checks and the format-check build `cmake -S . -B
+   <tmp>/bfmt -DJAMOMA057_FORMAT_CHECK=ON`, `cmake --build <tmp>/bfmt -- -k`), then push to origin only. Failed CI job: read its log
    (`gh api repos/seroito/JamomaCore/actions/jobs/<id>/logs`) and fix.
 3. When CI is green and I have not tested yet: download the package (`gh run download <id> -R
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
