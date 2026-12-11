@@ -1,0 +1,5 @@
+# Allowed failures of the test group 'ported' (port-tools/foundation_tests.cpp): one "FAIL -- ..." line each.
+# check_tests.cmake fails the test if any other assertion fails, or if one of these starts to pass.
+# None. Found by these tests and fixed (2026-12-11): TTDictionary::getKeys crashed (keys stored as symbol ids,
+# read back as pointers; jcom.iter# calls it); TTString's range constructor kept the NULL of a 1-character
+# range, so address names like "a" in "/a" became a second symbol "a" (cases /a, /a/b:attr, dir:/a, a/b).

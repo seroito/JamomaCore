@@ -58,7 +58,7 @@ for o in sorted(os.listdir('obj')):
 print('\n'.join(order))
 EOF
 g++ -shared -o libJamomaFoundation.so $(cat order.txt) -lpthread -ldl && echo "link: ok" >> summary.txt
-$CXX -DTT_PLATFORM_LINUX -IF/includes -IF/tests -IF/boost "$REPO/port-tools/unit_tests.cpp" -L. -lJamomaFoundation -Wl,-rpath,'$ORIGIN' -o foundation_tests
+$CXX -DTT_PLATFORM_LINUX -IF/includes -IF/tests -IF/boost "$REPO/port-tools/unit_tests.cpp" "$REPO/port-tools/foundation_tests.cpp" -L. -lJamomaFoundation -Wl,-rpath,'$ORIGIN' -o foundation_tests
 timeout 120 ./foundation_tests foundation string.test symbol.test value.test interpolate.test nodelib.test > tests.log 2>&1; echo "unit tests exit: $?" >> summary.txt
 grep -E '^===|TEST CLASSES' tests.log >> summary.txt
 echo "assertions: $(grep -c 'PASS --' tests.log) pass, $(grep -c 'FAIL --' tests.log) fail" >> summary.txt

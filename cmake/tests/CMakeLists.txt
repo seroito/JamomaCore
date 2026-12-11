@@ -1,6 +1,7 @@
 # Runs the unit tests built into the libraries (port-tools/unit_tests.cpp; the old builds ran them from Ruby).
 # Allowed failures per group: port-tools/known/<group>.known.
-add_executable(jamoma057_unit_tests "${PROJECT_SOURCE_DIR}/port-tools/unit_tests.cpp")
+add_executable(jamoma057_unit_tests "${PROJECT_SOURCE_DIR}/port-tools/unit_tests.cpp"
+	"${PROJECT_SOURCE_DIR}/port-tools/foundation_tests.cpp")
 target_link_libraries(jamoma057_unit_tests PRIVATE Jamoma057AudioGraph)
 target_compile_definitions(jamoma057_unit_tests PRIVATE JAMOMA057_WITH_AUDIOGRAPH)
 jamoma057_old_code_options(jamoma057_unit_tests)
@@ -18,6 +19,8 @@ function(jamoma057_unit_test name)
 endfunction()
 
 jamoma057_unit_test(foundation foundation string.test symbol.test value.test interpolate.test nodelib.test)
+# Tests ported from Jamoma 1.0 for Foundation classes 0.5.7 does not test itself (port-notes/test-plan.md).
+jamoma057_unit_test(ported foundation --ported)
 jamoma057_unit_test(dsp audiograph delay buffer samplematrix array)
 # Loaded at run time from the libraries' own folder (support/); "cannot instantiate" = not found or not loaded.
 jamoma057_unit_test(extensions audiograph
