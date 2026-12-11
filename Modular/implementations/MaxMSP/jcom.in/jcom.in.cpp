@@ -212,6 +212,7 @@ void in_assist(t_in *x, void *b, long msg, long arg, char *dst)
 // this stuff is needed for muting the algorithm patchers without using the pcontrol object
 
 #include "jpatcher_api.h"
+#include "Jamoma057WindowPlace.h"
 
 // Jamoma057: 0.5.7 found the patchers connected to the algorithm outlet by redefining Max's private
 // outlet/inlet structures and walking the outlet's connection list. Max 9's SDK hides those structures,
@@ -245,8 +246,12 @@ static void in_send_to_algorithm_patchers(t_in *x, t_symbol *msg, long argc, t_a
 		if (target) {
 			if (argc)
 				object_method(target, msg, (void*)(t_ptr_int)argc, argv);	// 'setrock' as pcontrol sends it: (long, t_atom*)
-			else
+			else {
 				object_method(target, msg);
+				// Jamoma057: "View internals" opens the algorithm window on the module window's display
+				if (msg == _sym_vis)
+					jamoma057_window_place(target, patcher);
+			}
 		}
 	}
 }
