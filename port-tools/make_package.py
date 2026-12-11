@@ -12,7 +12,9 @@ port-notes/research.md §9):
                           plus javascript/jcom.js_systeminfo.js made from its template with the version, as
                           0.5.7's Shared/build.rb did (jmod.output~ and six other patchers load it)
   patchers/modules        Modular/Max/modules (jmod.*/jalg.* modules with their help, html and media)
-  patchers/documentation  Modular/Max/documentation (overview, tutorials, help abstractions, media)
+  patchers/documentation  Modular/Max/documentation (overview, tutorials, help abstractions, media), plus
+                          documentation/tutorials: Modular/Resources/Tutorials/Patches (the qmetro module
+                          tutorial with its HTML page, the MetaModules examples; user's request 2026-12-11)
   help/                   the .maxhelp of every external in externals/ and extensions/, and of the
                           library's classes (from documentation/jamoma-help)
   default-definitions/    jcom.ui.maxdefines, jcom.textslider.maxdefines (Object Defaults of the UI objects)
@@ -150,6 +152,9 @@ def main():
     for sub in ('library', 'modules', 'documentation'):
         n = copy_tree(os.path.join(MAX, sub), os.path.join(pkg, 'patchers', sub))
         print(f'patchers/{sub}: {n} files')
+    n = copy_tree(os.path.join(ROOT, 'Modular', 'Resources', 'Tutorials', 'Patches'),
+                  os.path.join(pkg, 'patchers', 'documentation', 'tutorials'))
+    print(f'patchers/documentation/tutorials: {n} files')
     print('patchers/library/javascript: ' + make_systeminfo_js(pkg))
 
     # The unit-test runner is built into support/ (it needs the DLLs beside it) but is not part of the package.
