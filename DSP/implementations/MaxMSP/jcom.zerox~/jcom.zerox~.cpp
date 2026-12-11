@@ -32,8 +32,6 @@ void*		zerox_new(t_symbol *msg, long argc, t_atom *argv);
 void		zerox_free(t_zerox *x);
 void		zerox_assist(t_zerox *x, void *b, long m, long a, char *s);
 t_max_err	attr_set_size(t_zerox *x, void *attr, long argc, t_atom *argv);
-t_int*		zerox_perform(t_int *w);
-void		zerox_dsp(t_zerox *x, t_signal **sp, short *count);
 void		zerox_dsp64(t_zerox *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 
 // Globals
@@ -55,7 +53,6 @@ static int jamoma057_main(void)
 
 	c = class_new("jcom.zerox~", (method)zerox_new, (method)zerox_free, sizeof(t_zerox), (method)0L, A_GIMME, 0);
 
-	class_addmethod(c, (method)zerox_dsp, 		"dsp",		A_CANT, 0L);		
 	class_addmethod(c, (method)zerox_dsp64,		"dsp64",	A_CANT, 0);
     class_addmethod(c, (method)zerox_assist, 	"assist",	A_CANT, 0L); 
 
@@ -128,40 +125,6 @@ t_max_err attr_set_size(t_zerox *x, void *attr, long argc, t_atom *argv)
 	x->attr_size = atom_getfloat(argv);
 	x->zeroxUnit->setAttributeValue(TT("size"), (TTUInt16)x->attr_size);
 	return MAX_ERR_NONE;
-}
-
-
-// Perform (signal) Method
-t_int *zerox_perform(t_int *w)
-{
-   	t_zerox *x = (t_zerox *)(w[1]);						// Pointer
-    t_float *in = (t_float *)(w[2]); 	// Input
-    t_float *out1 = (t_float *)(w[3]);	// Output
-    t_float *out2 = (t_float *)(w[4]);	// Output
-	TTUInt16	vs = x->signalIn->getVectorSizeAsInt();
-
-	if(!x->obj.z_disabled){								// if we are not muted...
-		x->signalIn->setVector(0, vs, (t_float *)in);
-		x->zeroxUnit->process(x->signalIn, x->signalOut);
-		x->signalOut->getVector(0, vs, (t_float *)out1);
-		x->signalOut->getVector(1, vs, (t_float *)out2);
-	}
-	return w+6;	
-}
-
-
-// DSP Method
-void zerox_dsp(t_zerox *x, t_signal **sp, short *count)
-{
-	x->zeroxUnit->sendMessage(TT("clear"));
-	x->zeroxUnit->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	dsp_add(zerox_perform, 5, x, sp[0]->s_vec, sp[1]->s_vec, sp[2]->s_vec, sp[0]->s_n);
-		
-	x->signalIn->setAttributeValue(kTTSym_vectorSize, (TTUInt16)sp[0]->s_n);
-	x->signalOut->setAttributeValue(kTTSym_vectorSize, (int) sp[0]->s_n);
-	
-	//signalIn will be set (alloc'd) in the perform method
-	x->signalOut->sendMessage(TT("alloc"));
 }
 
 
