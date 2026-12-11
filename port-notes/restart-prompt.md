@@ -10,9 +10,9 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-11):
-- Waiting for: the CI run on the push of 2026-12-11 evening (TTDictionary, TTString fixes, ported tests); then my
-  test 7 after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
-- Packages for test 7: Jamoma057 from that run when green (download and check it, step 3; not 48771622330, which lacks
+- Waiting for: CI run 48773729647 (ee8aacd01: TTDictionary, TTString fixes, ported tests; was running at the
+  restart, check it first); then my test 7 after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
+- Packages for test 7: Jamoma057 from 48773729647 (or a newer run) when green (download and check it, step 3; not 48771622330, which lacks
   the two fixes); the suite from the suite fork's build/package/ag.granular.suite (rebuild: `scripts/make_package.py --samples build/local/samples`).
 - Done last: jcom.array≈ fix, ported Foundation tests (port-notes/test-plan.md item 1) with 2 bug fixes.
 - Next after test 7: test-plan.md item 2 (max-test on Windows); item 3 later.
@@ -32,8 +32,8 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
    build folders (step 5): `cmake --build build/local/b -j8 -- -k`, `ctest --test-dir build/local/b`; libsndfile and
    PortMidi come from the system packages libsndfile1-dev and libportmidi-dev, which I installed; if a package is
    missing, tell me which one to install, never install it yourself. Also run every CI step that runs on Linux
-   (the "Max 9 code checks": the python checks and the format-check build `cmake --build build/local/bfmt -j8 -- -k`,
-   no "error:"), then push to origin only and cancel older CI runs whose changes the new run contains. Failed CI
+   (the "Max 9 code checks": `python3 -I port-tools/run_ci_checks.py`, the format-check build `cmake --build
+   build/local/bfmt -j8 -- -k`, no "error:", and `ctest --test-dir build/local/basan`), then push to origin only and cancel older CI runs whose changes the new run contains. Failed CI
    job: read its log (`gh api repos/seroito/JamomaCore/actions/jobs/<id>/logs`) and fix.
 3. When CI is green and I have not tested yet: download the package (`gh run download <id> -R
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
