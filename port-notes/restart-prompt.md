@@ -10,12 +10,11 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-12):
-- Test 7 fixes 1-6 done + label overlap fix (fb4b99b3d, suite 2ca2c5b); local, not pushed (JamomaCore 19, suite 4
-  commits); push needs my OK; then test 8 package and steps (incl. the mixpad questions below).
-- Mixpad: COLUMNS 28 / ROWS ?9 appear on their own (History, 2026-12-12). Asked me: values right after opening the
-  demo, after "preset mixing demo", in the mixpad help alone; lines while dragging.
-- Running/next: whisper.cpp transcripts of the 7 tutorial videos -> suite build/local/video-transcripts (background
-  at save time); read them for the mixpad and presets, tell me what they say.
+- Test 8 package READY: CI 48895442957 (f9f84f4ca, green), downloaded to build/ci-package/Jamoma057, all package
+  checks 0 problems; suite package rebuilt (2822fc4). Steps given to me; waiting for my test 8 results.
+- Mixpad: COLUMNS 28 / ROWS ?9 grow step by step (matrix "1. 2. 1. 1 ..."; tutorial_04: new cells get ones).
+  Hypothesis: Max 9 number boxes follow the scroll wheel. Asked in test 8.
+- Transcripts of the 7 videos: suite build/local/video-transcripts (tutorial_04 read; others when done).
 - Open: 10 overlapping comments with contrast backgrounds; presets (item 4 of test 7 later).
 <!-- /STATE NOW -->
 
