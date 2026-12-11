@@ -94,6 +94,8 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
   package-info.json, licence and readme to the built package (see its header).
 - `port-tools/make_qlookup.py [--check PKG]` (CI): interfaces/jamoma057-obj-qlookup.json from the reference pages.
 - `port-tools/check_cli.py [DIR...]` (CI): every script refuses an unknown option (also for the suite's scripts/).
+- `port-tools/foundation_tests.cpp` (CI, ctest group "ported"): Foundation tests ported from Jamoma 1.0 (TTDictionary,
+  TTList, TTObject, TTAddress); plan for more: `port-notes/test-plan.md`.
 - `port-tools/check_restart_prompt.py [--suite DIR] [FILE]` (CI, + `--self-test`): restart-prompt.md has one short
   "State now" block, every named script/note exists and compiles, no local paths.
 - `port-tools/check_workflow.py WORKFLOW...` (CI): actions/cache paths with '..', env.X the workflow never sets.

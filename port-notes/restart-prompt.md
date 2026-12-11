@@ -10,13 +10,12 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-11):
-- Waiting for: the push of 5 local JamomaCore commits and 1 suite commit (user's OK), then a green CI run; then my
+- Waiting for: the CI run on the push of 2026-12-11 evening (TTDictionary, TTString fixes, ported tests); then my
   test 7 after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
-- CI run 48767919376 failed (Linux only, jcom.array≈ vector bug, fixed in c4573540a): NOT the test 7 package.
-- Packages for test 7: Jamoma057 from the first green run after the push (download and check it, step 3); the suite
-  from the suite fork's build/package/ag.granular.suite (rebuild: `scripts/make_package.py --samples build/local/samples`).
-- Done last: one place for the state (this block, check_restart_prompt.py in CI), TTAudioObjectArray fix,
-  -D_GLIBCXX_ASSERTIONS in the CI ASan step and in build/local/basan.
+- Packages for test 7: Jamoma057 from that run when green (download and check it, step 3; not 48771622330, which lacks
+  the two fixes); the suite from the suite fork's build/package/ag.granular.suite (rebuild: `scripts/make_package.py --samples build/local/samples`).
+- Done last: jcom.array≈ fix, ported Foundation tests (port-notes/test-plan.md item 1) with 2 bug fixes.
+- Next after test 7: test-plan.md item 2 (max-test on Windows); item 3 later.
 - Open: /mixpad "can't find preset 0" (the suite's presetmixpad sends preset 0; read the patch after test 7).
 <!-- /STATE NOW -->
 

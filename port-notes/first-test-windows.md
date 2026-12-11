@@ -221,6 +221,11 @@ installation or the `Packages` folder.
   CI's GCC 15 checks std::vector bounds in debug builds by default, the local GCC 14 does not; the CI ASan step
   and build/local/basan now set -D_GLIBCXX_ASSERTIONS. Fixed with a unit test (fails on the old code). Test 7:
   jcom.array≈ (help patcher) with its default and with more than 8 channels.
+  Tests ported from Jamoma 1.0 (port-notes/test-plan.md item 1; port-tools/foundation_tests.cpp, ctest group
+  "ported", 27 assertions on TTDictionary, TTList, TTObject, TTAddress) found two 0.5.7 bugs, fixed on the user's
+  OK: TTDictionary::getKeys crashed (keys stored as symbol ids, read back as pointers; upstream ece4e95f6 did the
+  same fix; jcom.iter# calls it) and TTString's range constructor kept the NULL of a 1-character range (loop
+  i>0), so "a" from an address became a second symbol "a" (not fixed upstream). Test 7: jcom.iter# (help patcher).
   Test 7 additions: presets in a module (store, Store Current Preset from the jcom.ui menu right after opening,
   preset/copy, preset/write, preset window, interpolation, /mixpad mixing; "can't find preset" now names the
   module), object box autocomplete shows jcom.* and jmod.ag.* with descriptions and categories.
