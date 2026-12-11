@@ -41,28 +41,34 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
    `<DATA>/DATA/DEV/git/JamomaCore-0.5.7`: `.claude/CLAUDE.md` (state, rules, tools),
    `port-notes/first-test-windows.md`, the end of `port-notes/research.md` §8, `port-notes/max9-review.md`.
 2. Check git state there: `git status`, `git log --oneline origin/jamoma057..jamoma057` and `gh run list -R
-   seroito/JamomaCore -L 3`. Unpushed commits: check them for private data, build locally (`cmake --build
-   <tmp>/b -j8 -- -k`, `ctest`; libsndfile and PortMidi come from the system packages libsndfile1-dev and libportmidi-dev, which I
-   installed; if a package is missing, tell me which one to install, never install it yourself), also every CI step
-   that runs on Linux (the "Max 9 code checks": the python checks and the format-check build `cmake -S . -B
-   <tmp>/bfmt -DJAMOMA057_FORMAT_CHECK=ON`, `cmake --build <tmp>/bfmt -- -k`), then push to origin only. Failed CI job: read its log
-   (`gh api repos/seroito/JamomaCore/actions/jobs/<id>/logs`) and fix.
+   seroito/JamomaCore -L 3`. Unpushed commits: check them for private data, build locally in the permanent
+   build folders (step 5): `cmake --build build/local/b -j8 -- -k`, `ctest --test-dir build/local/b`; libsndfile and
+   PortMidi come from the system packages libsndfile1-dev and libportmidi-dev, which I installed; if a package is
+   missing, tell me which one to install, never install it yourself. Also run every CI step that runs on Linux
+   (the "Max 9 code checks": the python checks and the format-check build `cmake --build build/local/bfmt -j8 -- -k`,
+   no "error:"), then push to origin only and cancel older CI runs whose changes the new run contains. Failed CI
+   job: read its log (`gh api repos/seroito/JamomaCore/actions/jobs/<id>/logs`) and fix.
 3. When CI is green and I have not tested yet: download the package (`gh run download <id> -R
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
-   `port-tools/check_patchers.py check`, `check_media_refs.py`, `check_label_colors.py`, `check_windows.py`,
-   `check_light_style.py`, `check_window_place.py` and `check_dll_deps.py`, and on the suite package `scripts/module_docs.py --check`,
+   `port-tools/check_patchers.py check build/ci-package/Jamoma057 build/local/max9.json build/local/packages.json`,
+   `check_media_refs.py`, `check_label_colors.py`, `check_windows.py`, `check_light_style.py`,
+   `check_window_place.py` and `check_dll_deps.py`, and on the suite package `scripts/module_docs.py --check`,
    and give me the steps for the next test (only what changed, plus what I could not test).
 4. After my test: read Max.log (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/`, newest) and,
    if Max crashed, the dumps in `AppData/Local/CrashDumps` with `port-tools/read_minidump.py`.
-5. The scratchpad is empty after a reboot; rebuild only when needed: minidump venv (`python3 -m venv <scratch>/venv
-   && <scratch>/venv/bin/pip install minidump`), the Max 9 object survey for
-   check_patchers (`check_patchers.py survey "<WINDOWS>/Program Files/Cycling '74/Max 9" <scratch>/max9.json`
-   and `survey "<WINDOWS>/Users/<user>/Documents/Max 9/Packages" <scratch>/packages.json`; read-only).
-   PortMidi 2.x test without MIDI devices (the CI/Windows case; Debian's own PortMidi is 217): `git clone --depth 1
-   --branch v2.0.8 https://github.com/PortMidi/portmidi.git <scratch>/pm208src/src` (own folder), `cmake -S .../src
-   -B <scratch>/pm208build -DLINUX_DEFINES=PMNULL -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=<scratch>/pm208`,
-   build + install, then a second build folder with `-DJAMOMA057_EXTERNALS=OFF -DJAMOMA057_PORTMIDI_ROOT=<scratch>/pm208`
-   and `LD_LIBRARY_PATH=<scratch>/pm208/lib <runner> audiograph --create midi.in midi.out`.
+5. Permanent local helpers in `build/local/` (gitignored, survive a reboot; never commit; rebuild a missing one):
+   - `b` (normal build), `bfmt` (`-DJAMOMA057_FORMAT_CHECK=ON`), `b208` (`-DJAMOMA057_EXTERNALS=OFF
+     -DJAMOMA057_PORTMIDI_ROOT=build/local/portmidi-2.0.8/install`): `cmake -S . -B build/local/<name> -DCMAKE_BUILD_TYPE=Release ...`.
+   - `max9.json`, `packages.json`: the survey for check_patchers (`check_patchers.py survey "<WINDOWS>/Program
+     Files/Cycling '74/Max 9" build/local/max9.json` and `survey "<WINDOWS>/Users/<user>/Documents/Max 9/Packages"
+     build/local/packages.json`; read-only; redo after a Max or package update).
+   - `maxstrings.txt`: the strings of the Max 9 program files (`port-tools/max_strings.py "<WINDOWS>/Program
+     Files/Cycling '74/Max 9" build/local/maxstrings.txt`), to check whether a Max call still exists.
+   - `portmidi-2.0.8/` (src, build, install): PortMidi 2.x with its null backend, no MIDI devices (the CI/Windows
+     case; Debian's own PortMidi is 217): `LD_LIBRARY_PATH=build/local/portmidi-2.0.8/install/lib <b208 runner>
+     audiograph --create midi.in midi.out`. Source: `git clone --depth 1 --branch v2.0.8
+     https://github.com/PortMidi/portmidi.git`, `-DLINUX_DEFINES=PMNULL -DBUILD_SHARED_LIBS=ON`.
+   - minidump reader: `python3 -m venv build/local/venv && build/local/venv/bin/pip install minidump` (when needed).
 
 Rules as always: Windows only (no macOS builds until I say "build for macos, too"); push only to origin;
 every fix its own commit; no private data in commits; media by file name only (Max 9 media); I install and

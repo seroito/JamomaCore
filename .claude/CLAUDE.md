@@ -88,6 +88,9 @@ and `notes/jcom-inventory.md` in the suite fork.
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/make_package.py PACKAGE_DIR`: adds patchers, help, default-definitions/-settings,
   package-info.json, licence and readme to the built package (see its header).
+- `port-tools/max_strings.py MAXDIR OUT`: the strings of the Max 9 program files (does a Max call still exist?).
+- `build/local/` (gitignored, survives a reboot): build folders b, bfmt (format check), b208 (PortMidi 2.0.8
+  without devices), the Max 9 surveys, maxstrings.txt, portmidi-2.0.8; how to rebuild: port-notes/restart-prompt.md step 5.
 - `port-tools/check_def_exports.py`: every name Jamoma057Modular.dll exports on Windows (jamoma.def minus the
   CMake `gone` list) is defined in the sources (MSVC LNK2001 otherwise; Linux builds do not see it). In CI.
 - Max 9 checks (port-notes/max9-review.md, rerun commands at its end): `port-tools/check_methods.py` (method
