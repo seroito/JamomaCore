@@ -27,6 +27,17 @@ static int soundfileRoundTrip(const char* dir)
 	TTAudioSignalPtr in = NULL, out = NULL, playOut = NULL, playhead = NULL;
 	TTAudioObjectPtr recorder = NULL, player = NULL;
 	int failures = 0;
+	// every object is released on every way out (AddressSanitizer's leak check runs this test)
+	auto done = [&](int result) {
+		for (TTAudioSignalPtr* s : {&in, &out, &playOut, &playhead})
+			if (*s)
+				TTObjectRelease((TTObjectPtr*)s);
+		if (recorder)
+			TTObjectRelease((TTObjectPtr*)&recorder);
+		if (player)
+			TTObjectRelease((TTObjectPtr*)&player);
+		return result;
+	};
 
 	TTObjectInstantiate(kTTSym_audiosignal, (TTObjectPtr*)&in, channels);
 	TTObjectInstantiate(kTTSym_audiosignal, (TTObjectPtr*)&out, channels);
@@ -38,7 +49,7 @@ static int soundfileRoundTrip(const char* dir)
 	}
 	if (TTObjectInstantiate(TT("soundfile.recorder"), (TTObjectPtr*)&recorder, channels) || !recorder) {
 		printf("=== soundfile.recorder: cannot instantiate\n");
-		return 1;
+		return done(1);
 	}
 	recorder->setAttributeValue(kTTSym_sampleRate, 44100);
 	recorder->setAttributeValue(TT("format"), TT("WAV-24bit"));
@@ -56,11 +67,11 @@ static int soundfileRoundTrip(const char* dir)
 
 	if (TTObjectInstantiate(TT("soundfile.player"), (TTObjectPtr*)&player, channels) || !player) {
 		printf("=== soundfile.player: cannot instantiate\n");
-		return 1;
+		return done(1);
 	}
 	if (player->setAttributeValue(TT("filePath"), TT(path.c_str()))) {
 		printf("=== soundfile.player: cannot open %s\n", path.c_str());
-		return 1;
+		return done(1);
 	}
 	player->setAttributeValue(TT("play"), kTTBoolYes);
 	double worst = 0;
@@ -77,9 +88,8 @@ static int soundfileRoundTrip(const char* dir)
 		failures++;
 	printf("=== soundfile round trip (%d channels, %d frames, worst error %g): %s\n", channels, (int)total, worst,
 		failures ? "FAILED" : "passed");
-	TTObjectRelease((TTObjectPtr*)&player);
 	remove(path.c_str());		// (on Windows the UTF-8 name is not found by remove(); the file stays in DIR)
-	return failures;
+	return done(failures);
 }
 #endif
 
