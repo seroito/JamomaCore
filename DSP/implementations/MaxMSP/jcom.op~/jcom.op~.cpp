@@ -37,8 +37,6 @@ typedef struct _op {
 void*		op_new(t_symbol *msg, long argc, t_atom *argv);					// New Object Creation Method
 void		op_free(t_op *x);
 void		op_assist(t_op *x, void *b, long msg, long arg, char *dst);	// Assistance Method
-t_int*		op_perform(t_int *w);												// An MSP Perform (signal) Method
-void		op_dsp(t_op *x, t_signal **sp, short *count);					// DSP Method
 void		op_dsp64(t_op *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 t_max_err	op_setOperator(t_op *x, void *attr, long argc, t_atom *argv);
 t_max_err	op_setOperand(t_op *x, void *attr, long argc, t_atom *argv);
@@ -62,7 +60,6 @@ static int jamoma057_main(void)
 
 	c = class_new("jcom.op~",(method)op_new, (method)op_free, sizeof(t_op), (method)0L, A_GIMME, 0);
 	
- 	class_addmethod(c, (method)op_dsp,					"dsp",			A_CANT, 0);
 	class_addmethod(c, (method)op_dsp64,				"dsp64",		A_CANT, 0);
 	class_addmethod(c, (method)op_assist,				"assist",		A_CANT, 0); 
     class_addmethod(c, (method)object_obex_dumpout,		"dumpout", 		A_CANT, 0);  
@@ -146,70 +143,6 @@ void op_assist(t_op *x, void *b, long msg, long arg, char *dst)
 
 
 
-
-
-// Perform (signal) Method
-t_int *op_perform(t_int *w)
-{
-   	t_op	*x = (t_op *)(w[1]);
-	short		i, j;
-	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
-	
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, vs, (t_float *)w[j+1]);
-	}
-
-	if(!x->obj.z_disabled)
-		x->op->process(x->audioIn, x->audioOut);
-
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)w[j+2]);
-	}
-
-	return w + ((x->numChannels*2)+2);
-}
-
-
-// DSP Method
-void op_dsp(t_op *x, t_signal **sp, short *count)
-{
-	short		i, j, k=0;
-	void		**audioVectors = NULL;
-
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->maxNumChannels * 2) + 1));
-	audioVectors[k] = x;
-	k++;
-	
-	x->numChannels = 0;
-	x->vs = 0;
-	for(i=0; i < x->maxNumChannels; i++){
-		j = x->maxNumChannels + i;
-		if(count[i] && count[j]){
-			x->numChannels++;
-			if(sp[i]->s_n > x->vs)
-				x->vs = sp[i]->s_n;
-				
-			audioVectors[k] = sp[i]->s_vec;
-			k++;
-			audioVectors[k] = sp[j]->s_vec;
-			k++;
-		}
-	}
-	
-	x->audioIn->setAttributeValue(kTTSym_numChannels, x->maxNumChannels);
-	x->audioOut->setAttributeValue(kTTSym_numChannels, x->maxNumChannels);
-	x->audioIn->setAttributeValue(kTTSym_vectorSize, x->vs);
-	x->audioOut->setAttributeValue(kTTSym_vectorSize, x->vs);
-	//audioIn will be set in the perform method
-	x->audioOut->sendMessage(TT("alloc"));
-	
-	x->op->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	
-	dsp_addv(op_perform, k, audioVectors);
-	sysmem_freeptr(audioVectors);
-}
 
 
 t_max_err op_setOperator(t_op *x, void *attr, long argc, t_atom *argv)
