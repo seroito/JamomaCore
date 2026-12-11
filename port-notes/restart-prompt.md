@@ -9,13 +9,14 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
-State now (2026-12-11):
-- Test 7 fixes 1-6 all done, local, not pushed: 1 jcom.place (6c95cdc5f); 2 TTRamp (e2aa6f075); 3 style embedded
-  (c7418c2ab, suite 44bc8f2) + check_contrast.py (9111d6dd7, suite 58a61c9); 4 jcom.midi.in# help + check_patchers own
-  (b2f5b8890); 5 TTAudioObjectArray (470d638a8, d8558e3f9); 6 refpages (Jamoma057 + suite ab36eff); MinGW test fix 77dfe0945.
-  Last step: all fixes committed. Next step: local builds green -> ask me to push -> test 8 package and steps.
-- Tell me: toggle names right, 261210 screenshot is TotalMix, "Follow Live Theme" mine, 3 jcom.* never in 0.5.7.
-- Open: mixpad (my readme description given), presets (item 4 of test 7 later).
+State now (2026-12-12):
+- Test 7 fixes 1-6 done + label overlap fix (fb4b99b3d, suite 2ca2c5b); local, not pushed (JamomaCore 19, suite 4
+  commits); push needs my OK; then test 8 package and steps (incl. the mixpad questions below).
+- Mixpad: COLUMNS 28 / ROWS ?9 appear on their own (History, 2026-12-12). Asked me: values right after opening the
+  demo, after "preset mixing demo", in the mixpad help alone; lines while dragging.
+- Running/next: whisper.cpp transcripts of the 7 tutorial videos -> suite build/local/video-transcripts (background
+  at save time); read them for the mixpad and presets, tell me what they say.
+- Open: 10 overlapping comments with contrast backgrounds; presets (item 4 of test 7 later).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

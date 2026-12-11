@@ -255,6 +255,21 @@ installation or the `Packages` folder.
     hidden jcom.place in "p pad"; cause not found yet (needs the user's description).
   - Max crashed when quitting, in Max's own sfrecord~ (Jamoma's jalg.sur.output~), no Jamoma code on the stack.
   - "p: doesn't understand enable": "enable" goes to a pcontrol, not to a p.
+  Test 7 fixes (2026-12-11/12, user's order 1-6): jcom.place waits for the window; TTRamp vector mode; package
+  style embedded in every patcher as Max 9 saves it (survey: 1050 of 1073 patchers naming a style carry it) and
+  check_contrast.py (WCAG 4.5:1 in five Max 9 themes incl. the user's follow-live); jcom.midi.in# help through
+  jcom.iter# (jcom.log# never existed; check_patchers.py own); TTAudioObjectArray keeps instances on resize (+ no
+  read past the instances); refpages with inlets/outlets/examples. Found by the local MinGW build: TTInt32 is long
+  on Windows, TTValue has no long constructor (unit test code, MSVC accepted it).
+  Mixpad (2026-12-12): the 2011 videos (user's folder, see the suite's CLAUDE.md; frames with ffmpeg) show the
+  working pad: default 2x2 zones, black lines from the dot to its zone's corners while dragging, /control follows.
+  In test 7: COLUMNS 28, ROWS ?9 (user did not set them; every preset file and the demo's cue list say 2x2, nothing
+  else feeds the mixpad), so zones of 9 px: the corner lines vanish under the dot. Cause of 28 not found yet: user
+  test asked (values right after opening, after "preset mixing demo", help patch alone). Package bug found on the
+  way: labels with color_labels' opaque background covered overlapping number boxes ("column:", "ROWS:"): fixed,
+  overlapping labels get text colour only (check_label_colors.py reports it). The contrast fix still gives 10
+  overlapping comments a background (theme-dependent place: sur.speaker.delay~ "Bypass on" letters, ...): open.
+  User: keep Max 9's toolbars in the pad window.
 
 ## Steps
 
