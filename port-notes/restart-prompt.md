@@ -51,8 +51,11 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
 3. When CI is green and I have not tested yet: download the package (`gh run download <id> -R
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
    `port-tools/check_patchers.py check build/ci-package/Jamoma057 build/local/max9.json build/local/packages.json`,
-   `check_media_refs.py`, `check_label_colors.py`, `check_windows.py`, `check_light_style.py`,
-   `check_window_place.py` and `check_dll_deps.py`, and on the suite package `scripts/module_docs.py --check`,
+   `check_media_refs.py --known port-tools/known/media_refs.known build/ci-package/Jamoma057 "<WINDOWS>/Program
+   Files/Cycling '74/Max 9/resources"`, `check_label_colors.py`, `check_windows.py`, `check_light_style.py`,
+   `check_window_place.py` and `check_dll_deps.py <WINDOWS> "<WINDOWS>/Program Files/Cycling '74/Max 9"
+   "<WINDOWS>/Users/<user>/Documents/Max 9/Packages" build/ci-package/Jamoma057` (`<WINDOWS>` = the drive root;
+   without all arguments both only print their usage), and on the suite package `scripts/module_docs.py --check`,
    and give me the steps for the next test (only what changed, plus what I could not test).
 4. After my test: read Max.log (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/`, newest) and,
    if Max crashed, the dumps in `AppData/Local/CrashDumps` with `port-tools/read_minidump.py`.
