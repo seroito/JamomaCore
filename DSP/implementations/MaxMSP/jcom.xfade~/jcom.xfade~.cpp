@@ -36,9 +36,6 @@ typedef struct _fade{
 
 // Prototypes for methods
 void *fade_new(t_symbol *s, long argc, t_atom *argv);				// New Object Creation Method
-t_int *fade_perform1(t_int *w);										// An MSP Perform (signal) Method
-t_int *fade_perform2(t_int *w);										// An MSP Perform (signal) Method
-void fade_dsp(t_fade *x, t_signal **sp, short *count);				// DSP Method
 void fade_dsp64(t_fade *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 void fade_assist(t_fade *x, void *b, long m, long a, char *s);		// Assistance Method
 void fade_float(t_fade *x, double value );							// Float Method
@@ -72,7 +69,6 @@ static int jamoma057_main(void)				// main recieves a copy of the Max function m
 	
 	// Make methods accessible for our class: 
 	class_addmethod(c, (method)fade_float,				"float",	A_FLOAT,0L);
-	class_addmethod(c, (method)fade_dsp, 				"dsp",		A_CANT, 0L);
 	class_addmethod(c, (method)fade_dsp64,				"dsp64",	A_CANT, 0);
     class_addmethod(c, (method)object_obex_dumpout, 	"dumpout",	A_CANT,	0);
     class_addmethod(c, (method)fade_assist, 			"assist",	A_CANT, 0L);
@@ -219,30 +215,6 @@ t_max_err attr_set_mode(t_fade *x, void *attr, long argc, t_atom *argv)
 }
 
 
-// control rate fading
-t_int *fade_perform1(t_int *w)
-{
-   	t_fade		*x = (t_fade *)(w[1]);
-	short		i, j;
-	TTUInt8		numChannels = x->audioIn1->getNumChannelsAsInt();
-	TTUInt16	vs = x->audioIn1->getVectorSizeAsInt();
-	
-	for(i=0; i<numChannels; i++){
-		j = (i*3) + 1;
-		x->audioIn1->setVector(i, vs, (t_float *)(w[j+1]));
-		x->audioIn2->setVector(i, vs, (t_float *)(w[j+2]));
-	}
-	
-	x->xfade->process(*x->audioIn1, *x->audioIn2, *x->audioOut);
-	
-	for(i=0; i<numChannels; i++){
-		j = (i*3) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)(w[j+3]));
-	}
-	
-	return w + ((numChannels*3)+2);
-}
-
 void fade_perform64_1(t_fade *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
 	short		i;
@@ -258,32 +230,6 @@ void fade_perform64_1(t_fade *x, t_object *dsp64, double **ins, long numins, dou
 	
 	for(i=0; i<numChannels; i++)
 		x->audioOut->getVectorCopy(i, vs, outs[i]);
-}
-
-// signal rate fading
-t_int *fade_perform2(t_int *w)
-{
-   	t_fade		*x = (t_fade *)(w[1]);
-	short		i, j;
-	TTUInt16	numChannels = x->audioIn1->getNumChannelsAsInt();
-	TTUInt16	vs = x->audioIn1->getVectorSizeAsInt();
-	
-	for(i=0; i<numChannels; i++){
-		j = (i*3) + 1;
-		x->audioIn1->setVector(i, vs, (t_float *)(w[j+1]));
-		x->audioIn2->setVector(i, vs, (t_float *)(w[j+2]));
-	}
-	object_attr_setfloat(x, _sym_position, *((t_float *)(w[(numChannels*3)+2])));
-	
-	x->xfade->process(*x->audioIn1, *x->audioIn2, *x->audioOut);
-	
-	for(i=0; i<numChannels; i++){
-		j = (i*3) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)(w[j+3]));
-	}
-	
-	return w + ((numChannels*3)+3);
-	
 }
 
 void fade_perform64_2(t_fade *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
@@ -303,63 +249,6 @@ void fade_perform64_2(t_fade *x, t_object *dsp64, double **ins, long numins, dou
 	
 	for(i=0; i<numChannels; i++)
 		x->audioOut->getVectorCopy(i, vs, outs[i]);
-}
-
-// DSP Method
-void fade_dsp(t_fade *x, t_signal **sp, short *count)
-{
-	short		i, j, k, l=0;
-	void		**audioVectors = NULL;
-	TTUInt8		numChannels = 0;
-	TTUInt16	vs = 0;
-	
-	if(count[x->numChannels * 2])			// SIGNAL RATE CROSSFADE CONNECTED
-		audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->numChannels * 3) + 2));
-	else									// CONTROL RATE CROSSFADE
-		audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->numChannels * 3) + 1));
-	audioVectors[l] = x;
-	l++;
-	
-	// audioVectors[] passed to balance_perform() as {x, audioInL[0], audioInR[0], audioOut[0], audioInL[1], audioInR[1], audioOut[1],...}
-	for(i=0; i < x->numChannels; i++){
-		j = x->numChannels + i;
-		k = x->numChannels*2 + i + 1;	// + 1 to account for the position input
-		if(count[i] && count[j] && count[k]){
-			numChannels++;
-			if(sp[i]->s_n > vs)
-				vs = sp[i]->s_n;
-			
-			audioVectors[l] = sp[i]->s_vec;
-			l++;
-			audioVectors[l] = sp[j]->s_vec;
-			l++;
-			audioVectors[l] = sp[k]->s_vec;
-			l++;
-		}
-	}
-	
-	if(count[x->numChannels * 2]){		// SIGNAL RATE CROSSFADE CONNECTED
-		audioVectors[l] = sp[x->numChannels*2]->s_vec;
-		l++;
-	}
-	
-	x->audioIn1->setNumChannels(numChannels);
-	x->audioIn2->setNumChannels(numChannels);
-	x->audioOut->setNumChannels(numChannels);
-	x->audioIn1->setVectorSizeWithInt(vs);
-	x->audioIn2->setVectorSizeWithInt(vs);
-	x->audioOut->setVectorSizeWithInt(vs);
-	//audioIn will be set in the perform method
-	x->audioOut->alloc();	
-	
-	x->xfade->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	
-	if(count[x->numChannels * 2])		// SIGNAL RATE CROSSFADE CONNECTED
-		dsp_addv(fade_perform2, l, audioVectors);
-	else
-		dsp_addv(fade_perform1, l, audioVectors);
-	
-	sysmem_freeptr(audioVectors);
 }
 
 void fade_dsp64(t_fade *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
