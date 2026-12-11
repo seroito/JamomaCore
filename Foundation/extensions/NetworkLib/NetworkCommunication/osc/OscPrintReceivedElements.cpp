@@ -122,6 +122,7 @@ std::ostream& operator<<( std::ostream & os,
                     s[ len - 1 ] = '\0';
                     
                 os << " " << s;
+                delete [] s;	// Jamoma057: as in later oscpack (was leaked)
             }
             break;
                 
