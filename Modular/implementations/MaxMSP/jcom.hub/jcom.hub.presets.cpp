@@ -816,7 +816,7 @@ void hub_preset_parse(t_hub *x, char *path)
 		while (ret==1) {
 			element_name = xmlTextReaderConstName(reader);
 			if (element_name == NULL)
-				return;
+				break;	// Jamoma057: not return: free the reader and leave the critical region below
 			
 			if (!strcmp((char *)element_name, "preset")) {
 				if (xmlTextReaderNodeType(reader) == 1) {				// element start
