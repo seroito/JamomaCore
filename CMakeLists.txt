@@ -22,6 +22,11 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
 set(JAMOMA057_PACKAGE_DIR "${CMAKE_BINARY_DIR}/package/Jamoma057" CACHE PATH "Where the Max package is assembled")
 set(JAMOMA057_SUPPORT_DIR "${JAMOMA057_PACKAGE_DIR}/support")
+# Mark the package folder as ours from the start: port-tools/make_package.py rebuilds only a folder whose
+# package-info.json carries "name": "Jamoma057" (it then writes the full file).
+if(NOT EXISTS "${JAMOMA057_PACKAGE_DIR}/package-info.json")
+	file(WRITE "${JAMOMA057_PACKAGE_DIR}/package-info.json" "{\n\t\"name\": \"Jamoma057\"\n}\n")
+endif()
 foreach(cfg "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
 	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY${cfg} "${JAMOMA057_SUPPORT_DIR}")
 	set(CMAKE_LIBRARY_OUTPUT_DIRECTORY${cfg} "${JAMOMA057_SUPPORT_DIR}")

@@ -141,16 +141,26 @@ def make_systeminfo_js(pkg):
     return f'jcom.js_systeminfo.js ({version}, {rev})'
 
 
+
+def is_own_package(folder, name):
+    """True if FOLDER is missing, empty, or a package whose package-info.json carries NAME (every Max 9 package
+    has a package-info.json, so the file alone proves nothing; its name does). Guards the deletes below."""
+    if not os.path.isdir(folder) or not os.listdir(folder):
+        return True
+    try:
+        with open(os.path.join(folder, 'package-info.json'), encoding='utf-8') as f:
+            return json.load(f).get('name') == name
+    except (OSError, ValueError, AttributeError):
+        return False
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
         sys.exit(__doc__)
     pkg = os.path.abspath(sys.argv[1])
-    # subfolders of PKG are deleted and rebuilt: only in a folder of the Jamoma057 build (a wrong argument must not
-    # lose someone's patchers/ or help/)
-    own = {'default-definitions', 'default-settings', 'docs', 'extensions', 'externals', 'help', 'init', 'licenses',
-           'License.txt', 'package-info.json', 'patchers', 'ReadMe.txt', 'styles', 'support', 'interfaces', 'media'}
-    if os.path.isdir(pkg) and not set(os.listdir(pkg)) <= own:
-        sys.exit(f'{pkg} is not a Jamoma057 package folder (has {sorted(set(os.listdir(pkg)) - own)}): nothing changed')
+    # subfolders of PKG are deleted and rebuilt: only in a Jamoma057 package (CMake writes its package-info.json
+    # first); a wrong argument must not lose someone's patchers/ or help/
+    if not is_own_package(pkg, 'Jamoma057'):
+        sys.exit(f'{pkg} is not a Jamoma057 package (package-info.json with "name": "Jamoma057"): nothing changed')
     os.makedirs(pkg, exist_ok=True)
     for sub in ('patchers', 'help', 'default-definitions', 'default-settings', 'init'):
         shutil.rmtree(os.path.join(pkg, sub), ignore_errors=True)
