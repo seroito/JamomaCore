@@ -142,9 +142,15 @@ def make_systeminfo_js(pkg):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
         sys.exit(__doc__)
     pkg = os.path.abspath(sys.argv[1])
+    # subfolders of PKG are deleted and rebuilt: only in a folder of the Jamoma057 build (a wrong argument must not
+    # lose someone's patchers/ or help/)
+    own = {'default-definitions', 'default-settings', 'docs', 'extensions', 'externals', 'help', 'init', 'licenses',
+           'License.txt', 'package-info.json', 'patchers', 'ReadMe.txt', 'styles', 'support', 'interfaces', 'media'}
+    if os.path.isdir(pkg) and not set(os.listdir(pkg)) <= own:
+        sys.exit(f'{pkg} is not a Jamoma057 package folder (has {sorted(set(os.listdir(pkg)) - own)}): nothing changed')
     os.makedirs(pkg, exist_ok=True)
     for sub in ('patchers', 'help', 'default-definitions', 'default-settings', 'init'):
         shutil.rmtree(os.path.join(pkg, sub), ignore_errors=True)
