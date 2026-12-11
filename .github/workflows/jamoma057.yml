@@ -23,12 +23,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true   # max-sdk-base (Max SDK)
-      - name: libxml2, libsndfile (Linux)
+      - name: libxml2, libsndfile, PortMidi (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y libxml2-dev libsndfile1-dev
-      - name: libxml2 (Windows, static into jcom.hub)
+        run: sudo apt-get install -y libxml2-dev libsndfile1-dev libportmidi-dev
+      - name: libxml2 (static into jcom.hub), PortMidi (static into MidiLib) (Windows)
         if: runner.os == 'Windows'
-        run: vcpkg install libxml2:x64-windows-static-md
+        run: vcpkg install libxml2:x64-windows-static-md portmidi:x64-windows-static-md
       - name: libsndfile (Windows, DLLs for support/; LGPL, so dynamic)
         if: runner.os == 'Windows'
         run: vcpkg install libsndfile:x64-windows --host-triplet x64-windows-release

@@ -109,9 +109,15 @@ if(JAMOMA057_HAVE_SNDFILE)
 endif()
 
 set(GX Graph/implementations/MaxMSP)
-foreach(o append dataspace iter midi.filter midi.format midi.in midi.out op pack unpack)
+foreach(o append dataspace iter op pack unpack)
 	jamoma057_max_external("jcom.${o}#" "${GX}/jcom.${o}#/jcom.${o}#.yml" LIBS Jamoma057Graph jamoma057_maxsdk)
 endforeach()
+# the MIDI objects only with MidiLib (PortMidi, see cmake/extensions): without it they would only post an error
+if(JAMOMA057_HAVE_PORTMIDI)
+	foreach(o midi.filter midi.format midi.in midi.out)
+		jamoma057_max_external("jcom.${o}#" "${GX}/jcom.${o}#/jcom.${o}#.yml" LIBS Jamoma057Graph jamoma057_maxsdk)
+	endforeach()
+endif()
 
 # Jamoma057's own (2026, not in 0.5.7): jcom.place puts a subpatcher window on its parent window's display
 # (the package scripts put one beside every thispatcher that gets "front"; port-tools/check_window_place.py).

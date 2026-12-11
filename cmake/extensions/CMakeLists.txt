@@ -100,3 +100,39 @@ else()
 	message(WARNING "libsndfile not found: SoundfileLib and jcom.soundfile.player≈/recorder≈ are not built")
 	set(JAMOMA057_HAVE_SNDFILE OFF CACHE INTERNAL "SoundfileLib is built")
 endif()
+
+# DictionaryLib (dictionary.append: jcom.append#). Not built before 2026-12-11 (overlooked; found by
+# port-tools/class_closure.py once it also saw class names passed as values).
+jamoma057_extension(DictionaryLib Graph/extensions/DictionaryLib Jamoma057Graph Jamoma057DSP)
+
+# MidiLib (midi.in, midi.out, midi.filter, midi.format: jcom.midi.in#/out#/filter#/format#) needs PortMidi
+# (MIT-style licence). The 2011 copies in Graph/extensions/MidiLib/portmidi (32-bit Windows .lib, Mac .a) are
+# not used and its old pm_common headers are not on the include path. Windows: vcpkg's static build (triplet
+# x64-windows-static-md like libxml2, found through the vcpkg toolchain; no DLL to ship), its licence to
+# licenses/portmidi.txt. Linux: the system's (libportmidi-dev). MidiLib uses only PortMidi's basic API
+# (Pm_Initialize, Pm_OpenInput/Output, Pm_Read, Pm_WriteShort, device info), the same in 217 and 2.x.
+set(JAMOMA057_PORTMIDI_ROOT "" CACHE PATH "PortMidi prefix (include/portmidi.h, lib/portmidi.lib); empty: vcpkg or system")
+find_path(JAMOMA057_PORTMIDI_INCLUDE portmidi.h HINTS "${JAMOMA057_PORTMIDI_ROOT}/include")
+find_library(JAMOMA057_PORTMIDI_LIBRARY NAMES portmidi portmidi_s HINTS "${JAMOMA057_PORTMIDI_ROOT}/lib")
+if(JAMOMA057_PORTMIDI_INCLUDE AND JAMOMA057_PORTMIDI_LIBRARY)
+	jamoma057_extension(MidiLib Graph/extensions/MidiLib Jamoma057Graph Jamoma057DSP)
+	target_include_directories(MidiLib BEFORE PRIVATE "${JAMOMA057_PORTMIDI_INCLUDE}")
+	target_link_libraries(MidiLib PRIVATE "${JAMOMA057_PORTMIDI_LIBRARY}")
+	set(JAMOMA057_HAVE_PORTMIDI ON CACHE INTERNAL "MidiLib is built")
+	if(WIN32)
+		# static PortMidi: Windows MIDI (winmm) and the registry calls of its pmwin.c (advapi32)
+		target_link_libraries(MidiLib PRIVATE winmm advapi32)
+		get_filename_component(portmidi_prefix "${JAMOMA057_PORTMIDI_INCLUDE}" DIRECTORY)
+		if(EXISTS "${portmidi_prefix}/share/portmidi/copyright")
+			configure_file("${portmidi_prefix}/share/portmidi/copyright" "${JAMOMA057_PACKAGE_DIR}/licenses/portmidi.txt" COPYONLY)
+		else()
+			message(FATAL_ERROR "PortMidi licence not found in ${portmidi_prefix}/share/portmidi")
+		endif()
+	endif()
+	message(STATUS "PortMidi: ${JAMOMA057_PORTMIDI_LIBRARY}")
+elseif(WIN32)
+	message(FATAL_ERROR "PortMidi not found (vcpkg install portmidi:x64-windows-static-md)")
+else()
+	message(WARNING "PortMidi not found: MidiLib and jcom.midi.in#/out#/filter#/format# are not built")
+	set(JAMOMA057_HAVE_PORTMIDI OFF CACHE INTERNAL "MidiLib is built")
+endif()

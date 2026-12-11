@@ -28,9 +28,15 @@ jamoma057_unit_test(extensions audiograph
 # The classes the 26 Max externals create by name (wrapAsMaxAudioGraph, wrapTTClassAsMaxClass, TTObjectInstantiate):
 # all must load from support/. audio.offset was missing in the first Max test (AudioGraphUtilityLib not built).
 # (audio.object needs the wrapped class as argument; the dsp group covers it.)
+# dictionary.append (DictionaryLib: jcom.append#) and the MIDI classes (MidiLib: jcom.midi.*#) were not built
+# before 2026-12-11; without a MIDI device midi.in/midi.out log "cannot open MIDI ... default" once and are created.
+set(graph_classes dictionary.append)
+if(JAMOMA057_HAVE_PORTMIDI)
+	list(APPEND graph_classes midi.filter midi.format midi.in midi.out)
+endif()
 jamoma057_unit_test(classes audiograph --create
 	audio.offset audio.join audio.pick audio.split audio.sig
-	gain limiter crossfade ramp dataspace dcblock operator)
+	gain limiter crossfade ramp dataspace dcblock operator ${graph_classes})
 
 # SoundfileLib (libsndfile): record a file under a UTF-8 name and play it back (port-tools/unit_tests.cpp).
 if(JAMOMA057_HAVE_SNDFILE)
