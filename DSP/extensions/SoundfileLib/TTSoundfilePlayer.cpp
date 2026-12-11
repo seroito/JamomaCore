@@ -104,7 +104,7 @@ TTErr TTSoundfilePlayer::setFilePath(const TTValue& newValue)
 		textInfo = sf_get_string(soundfile, SF_STR_DATE);
 		if (textInfo) mDate = TT(textInfo);
 		else mDate =  kTTSymEmpty;
-		mDuration = mSoundFileInfo.frames / mSoundFileInfo.samplerate; 
+		mDuration = (TTFloat64)mSoundFileInfo.frames / mSoundFileInfo.samplerate;	// Jamoma057: in seconds with fraction, as later Jamoma (940c0c789); was cut to whole seconds
 		
 		// TODO: fill in things like the NumChannels attr here
 		
