@@ -1,0 +1,3 @@
+# Jamoma057 (2026): not part of Jamoma 0.5.7. Built by cmake/externals with the Max SDK only.
+sources:
+  - jcom.place.c

@@ -113,6 +113,10 @@ foreach(o append dataspace iter midi.filter midi.format midi.in midi.out op pack
 	jamoma057_max_external("jcom.${o}#" "${GX}/jcom.${o}#/jcom.${o}#.yml" LIBS Jamoma057Graph jamoma057_maxsdk)
 endforeach()
 
+# Jamoma057's own (2026, not in 0.5.7): jcom.place puts a subpatcher window on its parent window's display
+# (the package scripts put one beside every thispatcher that gets "front"; port-tools/check_window_place.py).
+jamoma057_max_external(jcom.place ${MX}/jcom.place/jcom.place.yml LIBS jamoma057_maxsdk)
+
 # jcom.loader loads the Jamoma057 libraries when Max starts: Max runs what is in a package's extensions/.
 if(WIN32)
 	foreach(cfg "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
