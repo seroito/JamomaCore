@@ -87,7 +87,7 @@ TTErr TTMidiOutput::getAvailableDeviceNames(const TTValue&, TTValue& returnedDev
 	
     for (int i=0; i<deviceCount; i++) {
         deviceInfo = Pm_GetDeviceInfo(i);
-		if (deviceInfo->output)
+		if (deviceInfo && deviceInfo->output)	// Jamoma057: PortMidi 2.x gives NULL for a removed device
 			returnedDeviceNames.append(TT(deviceInfo->name));
     }
 	return kTTErrNone;
@@ -112,7 +112,7 @@ TTErr TTMidiOutput::setDevice(TTValue& newDeviceName)
 			deviceCount = Pm_CountDevices();
 			for (i=0; i<deviceCount; i++) {
 				deviceInfo = Pm_GetDeviceInfo(i);
-				if (newDevice == TT(deviceInfo->name)) {
+				if (deviceInfo && newDevice == TT(deviceInfo->name)) {	// Jamoma057: NULL for a removed device (2.x)
 					mDeviceInfo = deviceInfo;
 					mID = i;
 					break;
@@ -129,6 +129,14 @@ TTErr TTMidiOutput::setDevice(TTValue& newDeviceName)
 			mStream = NULL;
 		}
 		
+		// Jamoma057: PortMidi 2.x indexes its device table with the id unchecked, so opening pmNoDevice (-1, the
+		// "default" when there is no MIDI output) or any other invalid id crashed (CI, no MIDI system); 217 checked it.
+		mDeviceInfo = Pm_GetDeviceInfo(mID);
+		if (mID < 0 || mID >= Pm_CountDevices() || !mDeviceInfo || !mDeviceInfo->output) {
+			logError("no MIDI output %s\n", mDevice.c_str());
+			mDeviceInfo = NULL;
+			return kTTErrNone;
+		}
 		err = Pm_OpenOutput(&mStream, mID, NULL, kMidiBufferSize, NULL, NULL, 0);
 		if (err) {
 			logError("cannot open MIDI output %s (PortMidi error %ld)\n", mDevice.c_str(), (long)err);	// Jamoma057: 0.5.7 "uh oh"

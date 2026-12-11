@@ -66,7 +66,7 @@ TTErr TTMidiInput::getAvailableDeviceNames(const TTValue&, TTValue& returnedDevi
 	
     for (int i=0; i<deviceCount; i++) {
         deviceInfo = Pm_GetDeviceInfo(i);
-		if (deviceInfo->input)
+		if (deviceInfo && deviceInfo->input)	// Jamoma057: PortMidi 2.x gives NULL for a removed device
 			returnedDeviceNames.append(TT(deviceInfo->name));
     }
 	return kTTErrNone;
@@ -141,7 +141,7 @@ TTErr TTMidiInput::setDevice(TTValue& newDeviceName)
 			deviceCount = Pm_CountDevices();
 			for (i=0; i<deviceCount; i++) {
 				deviceInfo = Pm_GetDeviceInfo(i);
-				if (newDevice == TT(deviceInfo->name)) {
+				if (deviceInfo && newDevice == TT(deviceInfo->name)) {	// Jamoma057: NULL for a removed device (2.x)
 					mDeviceInfo = deviceInfo;
 					mID = i;
 					break;
@@ -162,6 +162,15 @@ TTErr TTMidiInput::setDevice(TTValue& newDeviceName)
 			mStream = NULL;
 		}
 		
+		// Jamoma057: PortMidi 2.x indexes its device table with the id unchecked, so opening pmNoDevice (-1, the
+		// "default" when there is no MIDI input) or any other invalid id crashed (CI, no MIDI system); 217 checked it.
+		mDeviceInfo = Pm_GetDeviceInfo(mID);
+		if (mID < 0 || mID >= Pm_CountDevices() || !mDeviceInfo || !mDeviceInfo->input) {
+			logError("no MIDI input %s\n", mDevice.c_str());
+			mDeviceInfo = NULL;
+			mPollingThread = NULL;
+			return kTTErrNone;
+		}
 		err = Pm_OpenInput(&mStream, mID, NULL, kMidiBufferSize, NULL, NULL);
 		if (err) {
 			// Jamoma057: say which device (0.5.7: "uh oh") and start no polling thread for a stream that is not open
