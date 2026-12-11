@@ -1,0 +1,1057 @@
+{
+	"jcom.absdiff": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Calculate the absolute difference between two numbers.",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.op!",
+			"abs",
+			"expr"
+		]
+	},
+	"jcom.adsr≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "ADSR envelope generator",
+		"module": "Jamoma057"
+	},
+	"jcom.allpass~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "An audio allpass filter swiss army knife",
+		"module": "Jamoma057"
+	},
+	"jcom.ambimonitor2position": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Translate ambimonitor messages to Jamoma's position osc-messages",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.position2ambimonitor",
+			"jcom.spatdif2ambimonitor",
+			"jcom.instance2instance"
+		]
+	},
+	"jcom.append#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A multi-operator graph object",
+		"module": "Jamoma057"
+	},
+	"jcom.array~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "An audio swiss army knife",
+		"module": "Jamoma057"
+	},
+	"jcom.array≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "An audio swiss army knife",
+		"module": "Jamoma057"
+	},
+	"jcom.average~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "A Moving Average filter",
+		"module": "Jamoma057"
+	},
+	"jcom.average≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Moving Average filter for multicore signal",
+		"module": "Jamoma057"
+	},
+	"jcom.balance~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Balance intensity of a signal to match that of a referential signal",
+		"module": "Jamoma057"
+	},
+	"jcom.clip≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "limit the range of a signal",
+		"module": "Jamoma057"
+	},
+	"jcom.count≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Count the number of samples processed so far",
+		"module": "Jamoma057"
+	},
+	"jcom.cubicInterpolate": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Cubic interpolation on a stream of number",
+		"module": "Jamoma057"
+	},
+	"jcom.cuemanager": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Manage cues",
+		"module": "Jamoma057"
+	},
+	"jcom.dataspace": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Foundation"
+		],
+		"digest": "A swiss-army knife unit converter",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.parameter",
+			"jcom.message",
+			"jcom.dataspace#"
+		]
+	},
+	"jcom.dataspace#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A swiss-army knife unit converter for the Jamoma Graph",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.parameter",
+			"jcom.message",
+			"jcom.dataspace"
+		]
+	},
+	"jcom.dbap": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Distance amplitude panning",
+		"module": "Jamoma057",
+		"seealso": [
+			"ambidecode~",
+			"ambiencode~",
+			"jcom.matrix≈",
+			"matrix~",
+			"jmod.sur.vbap~"
+		]
+	},
+	"jcom.dbapBformat": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "DBAP using B-format signals as input",
+		"module": "Jamoma057"
+	},
+	"jcom.dcblocker≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Block DC offset",
+		"module": "Jamoma057"
+	},
+	"jcom.dcblock~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Block DC offset",
+		"module": "Jamoma057"
+	},
+	"jcom.degrade~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Degrade audio fidelity",
+		"module": "Jamoma057"
+	},
+	"jcom.degrade≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Degrade audio fidelity",
+		"module": "Jamoma057"
+	},
+	"jcom.delay~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Delay an Audio Signal",
+		"module": "Jamoma057"
+	},
+	"jcom.delay≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Delay for multicore signal",
+		"module": "Jamoma057"
+	},
+	"jcom.delta": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Calculate difference, second order difference and velocity of incoming data stream.",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.stats",
+			"expr"
+		]
+	},
+	"jcom.envexp": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Envelope with linear rise and exponential decay",
+		"module": "Jamoma057"
+	},
+	"jcom.fft≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Fast Fourier Transform",
+		"module": "Jamoma057"
+	},
+	"jcom.filter~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "An audio filter swiss army knife",
+		"module": "Jamoma057"
+	},
+	"jcom.filter≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "An audio filter swiss army knife",
+		"module": "Jamoma057"
+	},
+	"jcom.folder": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Create, copy folders in the filesystem",
+		"module": "Jamoma057"
+	},
+	"jcom.function~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "FunctionLib for MSP",
+		"module": "Jamoma057"
+	},
+	"jcom.gain%": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Foundation"
+		],
+		"digest": "scale values in a matrix",
+		"module": "Jamoma057"
+	},
+	"jcom.gain~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Control level as well as dry/wet mix",
+		"module": "Jamoma057"
+	},
+	"jcom.gain≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Control overall level",
+		"module": "Jamoma057"
+	},
+	"jcom.gang": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Link objects together",
+		"module": "Jamoma057"
+	},
+	"jcom.hilbert≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Perform a Hilbert Transform on a signal",
+		"module": "Jamoma057"
+	},
+	"jcom.hmlshelf~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "High mid low shelf-filter implementation using one biquad filter",
+		"module": "Jamoma057"
+	},
+	"jcom.hub": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "The central nervouos system of a Jammoma module",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.message",
+			"jcom.parameter",
+			"jcom.return",
+			"jcom.in",
+			"jcom.in~",
+			"jcom.out"
+		]
+	},
+	"jcom.in": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Module conduit for non-audio input",
+		"module": "Jamoma057"
+	},
+	"jcom.info≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "get information about multichannel signals",
+		"module": "Jamoma057"
+	},
+	"jcom.init": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Utility for initialization of module",
+		"module": "Jamoma057",
+		"seealso": [
+			"jmod.initialized",
+			"jcom.hub"
+		]
+	},
+	"jcom.initialized": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Send a bang when a module has been initialized",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.init",
+			"jcom.receive",
+			"loadbang"
+		]
+	},
+	"jcom.instance2instance": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Convert an OSC instance into another",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.ambimonitor2position",
+			"jcom.oscinstance"
+		]
+	},
+	"jcom.in~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Module conduit for audio input",
+		"module": "Jamoma057"
+	},
+	"jcom.iter#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "Iterate key/value pairs from a dictionary to a sequence of Max messages",
+		"module": "Jamoma057"
+	},
+	"jcom.join≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "merging multichannel signals",
+		"module": "Jamoma057"
+	},
+	"jcom.js_systeminfo": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Javascript providing informations on the system",
+		"module": "Jamoma057"
+	},
+	"jcom.jsui_multigain": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Adjust and monitor gains for multiple audio channels",
+		"module": "Jamoma057"
+	},
+	"jcom.limiter~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Look-ahead limiter with built-in DC blocking and overdrive",
+		"module": "Jamoma057"
+	},
+	"jcom.limiter≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Look-ahead limiter with built-in DC blocking and overdrive",
+		"module": "Jamoma057"
+	},
+	"jcom.map": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "scaling and mapping of control data",
+		"module": "Jamoma057",
+		"seealso": [
+			"jmod.mapperContinuous",
+			"jmod.mapper",
+			"jcom.function",
+			"jcom.dataspace",
+			"scale"
+		]
+	},
+	"jcom.message": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Handling message in the Jamoma modules",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.parameter",
+			"jcom.hub",
+			"jcom.ramp",
+			"jcom.dataspace"
+		]
+	},
+	"jcom.meter~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Logarithmic GUI level meter",
+		"module": "Jamoma057",
+		"seealso": [
+			"meter~",
+			"levelmeter~"
+		]
+	},
+	"jcom.midi.filter#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A multi-operator graph object",
+		"module": "Jamoma057"
+	},
+	"jcom.midi.format#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "Format common types of MIDI events into raw MIDI event dictionaries",
+		"module": "Jamoma057"
+	},
+	"jcom.midi.in#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "Receive MIDI input from an external device",
+		"module": "Jamoma057"
+	},
+	"jcom.midi.out#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A multi-operator graph object",
+		"module": "Jamoma057"
+	},
+	"jcom.mixer≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Apply matrix to channels within multicore signals",
+		"module": "Jamoma057"
+	},
+	"jcom.multimixer≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Mixing matrix for NxM multicore signals",
+		"module": "Jamoma057"
+	},
+	"jcom.net.receive": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Foundation"
+		],
+		"digest": "receive data via a network socket",
+		"module": "Jamoma057"
+	},
+	"jcom.net.send": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Foundation"
+		],
+		"digest": "send data over a network socket",
+		"module": "Jamoma057"
+	},
+	"jcom.noise≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "noise generator with multicore output",
+		"module": "Jamoma057"
+	},
+	"jcom.offset≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "dynamic audio channel offset in an Jamoma Audio Graph multicable",
+		"module": "Jamoma057"
+	},
+	"jcom.onepole~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "One Pole Filter",
+		"module": "Jamoma057"
+	},
+	"jcom.op#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A multi-operator graph object",
+		"module": "Jamoma057"
+	},
+	"jcom.op~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "A multi-operator DSP object",
+		"module": "Jamoma057"
+	},
+	"jcom.op≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "A multi-operator DSP object",
+		"module": "Jamoma057"
+	},
+	"jcom.oscinstance": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Retrieve instance number or ID from incomming OSC messages",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.oscroute",
+			"jcom.pass",
+			"jcom.instance2instance"
+		]
+	},
+	"jcom.oscroute": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Route and split OSC messages",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.pass",
+			"jcom.instance2instance",
+			"jcom.oscinstance",
+			"route",
+			"select"
+		]
+	},
+	"jcom.out": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Module conduit for non-audio output",
+		"module": "Jamoma057"
+	},
+	"jcom.out~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Module conduit for audio output",
+		"module": "Jamoma057"
+	},
+	"jcom.overdrive~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Saturate audio signal",
+		"module": "Jamoma057"
+	},
+	"jcom.overdrive≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Saturate audio signal",
+		"module": "Jamoma057"
+	},
+	"jcom.pack#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A multi-operator graph object",
+		"module": "Jamoma057"
+	},
+	"jcom.pack≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "MSP signals to multicore",
+		"module": "Jamoma057"
+	},
+	"jcom.panorama~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "A swiss-army panpot",
+		"module": "Jamoma057"
+	},
+	"jcom.parameter": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Handling parameters in the Jamoma modules",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.message",
+			"jcom.return",
+			"jcom.hub",
+			"jcom.ramp",
+			"jcom.dataspace"
+		]
+	},
+	"jcom.paramui": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "An object which do some nice things",
+		"module": "Jamoma057"
+	},
+	"jcom.pass": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Efficent way to route (OSC) messages and numbers to different outlets",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.oscroute",
+			"jcom.instance2instance",
+			"route",
+			"select"
+		]
+	},
+	"jcom.phasor≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Generate a cyclic ramp wave",
+		"module": "Jamoma057"
+	},
+	"jcom.pick≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "extracts N specific audio signals from a multichannel signal",
+		"module": "Jamoma057"
+	},
+	"jcom.place": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Put a subpatcher window on its parent window's display",
+		"module": "Jamoma057",
+		"seealso": [
+			"thispatcher",
+			"pcontrol"
+		]
+	},
+	"jcom.position2ambimonitor": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Translate position description from Jamoma OSC position to ambimonitor",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.ambimonitor2position",
+			"jcom.instance2instance"
+		]
+	},
+	"jcom.pulsesub≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Pulse-based envelope substitution: a repeating ADSR envelope applied to the gain of the input",
+		"module": "Jamoma057"
+	},
+	"jcom.push": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Push an object around by applying force to it",
+		"module": "Jamoma057"
+	},
+	"jcom.ramp": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Ramping from a value to a value",
+		"module": "Jamoma057"
+	},
+	"jcom.ramp~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Generate ramping signal",
+		"module": "Jamoma057"
+	},
+	"jcom.ramp≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "ramping generator",
+		"module": "Jamoma057"
+	},
+	"jcom.receive": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Receive messages from any Jamoma module",
+		"module": "Jamoma057"
+	},
+	"jcom.receive~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Receive audio to any Jamoma module",
+		"module": "Jamoma057"
+	},
+	"jcom.remote": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Internal component for module communication",
+		"module": "Jamoma057"
+	},
+	"jcom.resample≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Resample an input signal at a different sample rate or block size",
+		"module": "Jamoma057"
+	},
+	"jcom.return": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Return information from the module to the outside world.",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.message",
+			"jcom.parameter",
+			"jcom.hub",
+			"jcom.dataspace"
+		]
+	},
+	"jcom.route": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "A routing object with some advanced features",
+		"module": "Jamoma057"
+	},
+	"jcom.savebang": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Out a bang message on save",
+		"module": "Jamoma057"
+	},
+	"jcom.send": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Send messages to any Jamoma module",
+		"module": "Jamoma057"
+	},
+	"jcom.send~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Send audio to any Jamoma module",
+		"module": "Jamoma057"
+	},
+	"jcom.sig≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "signal generator",
+		"module": "Jamoma057"
+	},
+	"jcom.soundfile.player≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Play back sound files",
+		"module": "Jamoma057"
+	},
+	"jcom.soundfile.recorder≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Record sound files",
+		"module": "Jamoma057"
+	},
+	"jcom.spat≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Jamoma's Spatialization Lib",
+		"module": "Jamoma057"
+	},
+	"jcom.split≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Takes a multichannel signal, and splits it into N smaller multichannel signals",
+		"module": "Jamoma057"
+	},
+	"jcom.stats": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "calculate statistics on running data",
+		"module": "Jamoma057",
+		"seealso": [
+			"jcom.average~"
+		]
+	},
+	"jcom.stencil%": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Foundation"
+		],
+		"digest": "perform operations on a stencil of points in a matrix",
+		"module": "Jamoma057"
+	},
+	"jcom.textslider": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Slider with value and text display",
+		"module": "Jamoma057"
+	},
+	"jcom.trajectory≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "trajectory generator",
+		"module": "Jamoma057"
+	},
+	"jcom.ui": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "User interface object for Jamoma modules",
+		"module": "Jamoma057"
+	},
+	"jcom.unfocus": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Remove the focus from any specific object in a patcher",
+		"module": "Jamoma057"
+	},
+	"jcom.unpack#": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Graph"
+		],
+		"digest": "A multi-operator graph object",
+		"module": "Jamoma057"
+	},
+	"jcom.unpack≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Jamoma multicore to MSP signals",
+		"module": "Jamoma057"
+	},
+	"jcom.unsig≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "outputs the first sample in the block of a JAG graph as a list",
+		"module": "Jamoma057"
+	},
+	"jcom.vimic~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Virtual Microphone Control",
+		"module": "Jamoma057"
+	},
+	"jcom.waveshaper~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "simple waveshaper for distortion synthesis",
+		"module": "Jamoma057"
+	},
+	"jcom.waveshaper≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "simple waveshaper for distortion synthesis",
+		"module": "Jamoma057"
+	},
+	"jcom.wavetable≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "wavetablelator with multicore output",
+		"module": "Jamoma057"
+	},
+	"jcom.window≈": {
+		"category": [
+			"Jamoma057",
+			"Jamoma AudioGraph"
+		],
+		"digest": "Apply windowing functions",
+		"module": "Jamoma057"
+	},
+	"jcom.xfade~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "Crossfade object for n channels",
+		"module": "Jamoma057"
+	},
+	"jcom.zerox~": {
+		"category": [
+			"Jamoma057",
+			"Jamoma DSP"
+		],
+		"digest": "A zero crossing counter",
+		"module": "Jamoma057"
+	}
+}

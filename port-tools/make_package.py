@@ -19,6 +19,7 @@ port-notes/research.md §9):
                           library's classes (from documentation/jamoma-help)
   default-definitions/    jcom.ui.maxdefines, jcom.textslider.maxdefines (Object Defaults of the UI objects)
   default-settings/       the eight Jamoma*.maxdefaults colour schemes
+  interfaces/             jamoma057-obj-qlookup.json (port-tools/make_qlookup.py, committed)
   docs/refpages/jamoma057 reference pages of the jcom.* objects (port-tools/make_refpages.py, committed in
                           port-tools/package/docs)
   init/                   port-tools/package/init (jamoma057-keycommands.txt: Jamoma's patcher keys J M I X,
@@ -162,7 +163,7 @@ def main():
     if not is_own_package(pkg, 'Jamoma057'):
         sys.exit(f'{pkg} is not a Jamoma057 package (package-info.json with "name": "Jamoma057"): nothing changed')
     os.makedirs(pkg, exist_ok=True)
-    for sub in ('patchers', 'help', 'default-definitions', 'default-settings', 'init'):
+    for sub in ('patchers', 'help', 'default-definitions', 'default-settings', 'init', 'interfaces'):
         shutil.rmtree(os.path.join(pkg, sub), ignore_errors=True)
 
     for sub in ('library', 'modules', 'documentation'):
@@ -259,6 +260,10 @@ def main():
     # Reference pages of the jcom.* objects (port-tools/make_refpages.py; committed, so CI needs no PyYAML)
     n = copy_tree(os.path.join(ROOT, 'port-tools', 'package', 'docs'), os.path.join(pkg, 'docs'))
     print(f'docs: {n} reference pages')
+
+    # Max 9's object lookup (autocomplete, object browser): port-tools/make_qlookup.py, committed (user, 2026-12-11)
+    n = copy_tree(os.path.join(ROOT, 'port-tools', 'package', 'interfaces'), os.path.join(pkg, 'interfaces'))
+    print(f'interfaces: {n} file')
 
     shutil.copy2(os.path.join(ROOT, 'Modular', 'License.txt'), os.path.join(pkg, 'License.txt'))
     with open(os.path.join(pkg, 'ReadMe.txt'), 'w', encoding='utf-8', newline='\n') as f:
