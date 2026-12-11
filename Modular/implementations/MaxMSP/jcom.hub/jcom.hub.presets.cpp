@@ -317,7 +317,7 @@ void hub_preset_interpolate(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	  else
 	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv));
 
-	  object_error((t_object*)x, "can't find preset %s", pid);
+	  object_error((t_object*)x, "%s module: can't find preset %s", x->attr_name->s_name, pid);	// Jamoma057: name the module
 	  return;
 	}
 	
@@ -328,7 +328,7 @@ void hub_preset_interpolate(t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	  else
 	    pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv + 1));	// Jamoma057: the second preset, not the first
 
-	  object_error((t_object*)x, "can't find preset %s", pid);
+	  object_error((t_object*)x, "%s module: can't find preset %s", x->attr_name->s_name, pid);	// Jamoma057: name the module
 	  return;
 	}
 	
@@ -489,7 +489,7 @@ void hub_preset_mix (t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 	      else
 		pid = pnum, snprintf(pnum, MAX_INT_STRING, "%lld", (long long)atom_getlong(argv + i * 2));
 	      
-	      object_error((t_object*)x, "can't find preset %s", pid);
+	      object_error((t_object*)x, "%s module: can't find preset %s", x->attr_name->s_name, pid);	// Jamoma057: name the module
 	      return;
 	    }
 	}
