@@ -13,6 +13,12 @@
         only with other upper/lower case), ALIAS (Max 9 maps the name to another object: behaviour may
         differ), MISSING FILE, and fonts that Windows lacks.
 
+    python3 -I port-tools/check_patchers.py own PACKAGE [--known FILE]
+        Needs no survey (CI): every jcom.* class a patcher of PACKAGE uses must be one of PACKAGE's own
+        externals or abstractions (all jcom.* names are Jamoma's). Exceptions with their reason in FILE
+        (one name per line, then # reason). User test 7: the jcom.midi.in# help used jcom.log#, which never
+        existed, and a print behind it showed nothing.
+
 Names that PACKAGE defines itself count as known: its externals, its abstractions, and the classes the
 Jamoma library registers in every external (JAMOMA_LIBRARY_CLASSES below). Only reads files.
 """
@@ -159,10 +165,49 @@ def check(package, name_files, verbose):
     return 1 if found.get('UNKNOWN') or found.get('MISSING FILE') or found.get('UNREADABLE') else 0
 
 
+def own(package, known_file=None):
+    known = set()
+    if known_file:
+        with open(known_file, encoding='utf-8') as f:
+            known = {l.split('#')[0].strip() for l in f if l.split('#')[0].strip()}
+    own_objects, patchers = set(JAMOMA_LIBRARY_CLASSES), []
+    for root, dirs, names in os.walk(package):
+        for f in names:
+            low = f.lower()
+            if low.endswith(('.mxe64', '.mxe', '.mxo')):
+                own_objects.add(f.rsplit('.', 1)[0])
+            elif low.endswith('.maxpat'):
+                own_objects.add(f[:-len('.maxpat')])
+            if low.endswith(('.maxpat', '.maxhelp')):
+                patchers.append(os.path.join(root, f))
+    own_lower = {n.lower() for n in own_objects}      # Windows finds files in any case (jcom.envExp)
+    missing = defaultdict(set)
+    for p in sorted(patchers):
+        try:
+            top = json.load(open(p, encoding='utf-8'))['patcher']
+        except Exception:                               # noqa: BLE001 - "check" reports unreadable files
+            continue
+        for box, _ in boxes(top):
+            cls = object_class(box)
+            name = cls[:-len('.maxpat')] if cls.endswith('.maxpat') else cls
+            if name.startswith('jcom.') and name.lower() not in own_lower and name not in known:
+                missing[name].add(os.path.relpath(p, package))
+    for name, where in sorted(missing.items()):
+        print(f'{name}: not in the package, used in {", ".join(sorted(where)[:3])}')
+    unused = sorted(n for n in known if n.lower() in own_lower)
+    for n in unused:
+        print(f'{n}: in the known list but in the package now (remove it from the list)')
+    print(f'{len(patchers)} patchers, {len(missing)} jcom classes not in the package')
+    return 1 if missing or unused or not patchers else 0
+
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != '-v']
     if len(args) == 3 and args[0] == 'survey':
         survey(args[1], args[2])
+    elif len(args) in (2, 4) and args[0] == 'own' and not args[1].startswith('-') and \
+            (len(args) == 2 or args[2] == '--known'):
+        sys.exit(own(args[1], args[3] if len(args) == 4 else None))
     elif len(args) >= 3 and args[0] == 'check':
         sys.exit(check(args[1], args[2:], '-v' in sys.argv))
     else:

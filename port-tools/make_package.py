@@ -156,6 +156,34 @@ def is_own_package(folder, name):
     except (OSError, ValueError, AttributeError):
         return False
 
+def fix_midi_in_help(pkg):
+    """The jcom.midi.in# help sent its output to jcom.log#, which never existed (user test 7: a print at the
+    outlet showed nothing, as Graph objects pass dictionaries, not Max messages). In the copy, jcom.iter#
+    takes its place, as in the help's own "p Look_Whats_Inside": it turns each dictionary into Max messages
+    for the print. Returns 1 if changed (check: check_patchers.py own)."""
+    path = os.path.join(pkg, 'help', 'jcom.midi.in#.maxhelp')
+    if not os.path.isfile(path):
+        return 0
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    p = data['patcher']
+    for b in p['boxes']:
+        box = b['box']
+        if box.get('text') == 'jcom.log#':
+            box['text'] = 'jcom.iter#'
+            x, y = box['patching_rect'][:2]
+            p['boxes'].append({'box': {
+                'id': 'obj-jamoma057-iter', 'maxclass': 'comment', 'numinlets': 1, 'numoutlets': 0,
+                'patching_rect': [x + 130.0, y, 260.0, 47.0],
+                'text': 'jcom.iter# turns the graph\'s dictionaries into Max messages: play notes and watch '
+                        'the Max Console (a print at jcom.midi.in# itself gets nothing)'}})
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                json.dump(data, f, indent='\t', ensure_ascii=False)
+                f.write('\n')
+            return 1
+    return 0
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
         sys.exit(__doc__)
@@ -238,6 +266,9 @@ def main():
     _, c = light.run(pkg, do_fix=True)
     print(f"patchers and help: {c['patcher']} patchers given the style {os.path.basename(pkg)}, "
           f"{c['textbutton']} textbuttons given colours, in {c['files']} files")
+
+    print(f'help: jcom.midi.in# output through jcom.iter# instead of the never existing jcom.log#: '
+          f'{fix_midi_in_help(pkg)}')
 
     # Text in presentation views readable in every Max 9 theme (WCAG 4.5:1; user test 7): check_contrast.py,
     # after the style, which it takes into account

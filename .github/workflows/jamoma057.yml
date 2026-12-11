@@ -103,6 +103,7 @@ jobs:
           python -I port-tools/check_windows.py build/package/Jamoma057
           python -I port-tools/check_light_style.py build/package/Jamoma057
           python -I port-tools/check_contrast.py build/package/Jamoma057
+          python -I port-tools/check_patchers.py own build/package/Jamoma057 --known port-tools/known/own_classes.known
           python -I port-tools/check_window_place.py build/package/Jamoma057
           python -I port-tools/make_qlookup.py --check build/package/Jamoma057
           python -I port-tools/make_refpages.py --check build/package/Jamoma057
