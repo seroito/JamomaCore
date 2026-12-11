@@ -63,6 +63,58 @@ void rampTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&ramp);
 }
 
+// Test 7 (user, 2026-12-11): the jcom.array≈ help stayed silent and its number boxes changed nothing. The graph
+// grows the array while processing (adaptMaxNumChannels -> maxNumChannels -> size), and setSize replaced every
+// instance with a new one at its defaults (gain: linearGain 0), losing what "set" had given them.
+void arrayTests(int& errors, int& count)
+{
+	TTTestLog("TTAudioObjectArray (jcom.array≈)");
+	TTAudioObjectPtr array = NULL;
+	if (TTObjectInstantiate(TT("array"), (TTObjectPtr*)&array, TTValue(1)) || !array) {
+		TTTestAssertion("array class exists", false, count, errors);
+		return;
+	}
+	const TTUInt16 vs = 64;
+	TTValue none;
+	TTValue all(TT("linearGain"));
+	all.append(0.8);
+	array->sendMessage(TT("set"), all, none);				// all instances
+	TTValue one(0);
+	one.append(TT("linearGain"));
+	one.append(0.3);
+	array->sendMessage(TT("set"), one, none);				// instance 0 only
+	array->setAttributeValue(kTTSym_maxNumChannels, 3);		// as the graph does while processing
+
+	TTAudioSignalPtr in = newSignal(3, vs);
+	TTAudioSignalPtr out = newSignal(3, vs);
+	for (int c = 0; c < 3; c++)
+		for (int i = 0; i < vs; i++)
+			in->mSampleVectors[c][i] = 1.0;
+	array->process(*in, *out);
+	TTSampleValue a = out->mSampleVectors[0][vs - 1], b = out->mSampleVectors[1][vs - 1], c = out->mSampleVectors[2][vs - 1];
+	TTTestLog("after growing to 3: channel 0 %.3f, 1 %.3f, 2 %.3f", a, b, c);
+	TTTestAssertion("an instance keeps its own setting when the array grows", std::fabs(a - 0.3) < 1e-9, count, errors);
+	TTTestAssertion("new instances get the setting given to all", std::fabs(b - 0.8) < 1e-9 && std::fabs(c - 0.8) < 1e-9,
+					count, errors);
+
+	array->setAttributeValue(kTTSym_maxNumChannels, 1);
+	array->setAttributeValue(kTTSym_maxNumChannels, 2);
+	TTAudioSignalPtr in2 = newSignal(2, vs);
+	TTAudioSignalPtr out2 = newSignal(2, vs);
+	for (int c = 0; c < 2; c++)
+		for (int i = 0; i < vs; i++)
+			in2->mSampleVectors[c][i] = 1.0;
+	array->process(*in2, *out2);
+	TTTestAssertion("shrinking and growing again keeps instance 0, the regrown one gets the setting for all",
+					std::fabs(out2->mSampleVectors[0][0] - 0.3) < 1e-9 && std::fabs(out2->mSampleVectors[1][0] - 0.8) < 1e-9,
+					count, errors);
+	TTObjectRelease((TTObjectPtr*)&in2);
+	TTObjectRelease((TTObjectPtr*)&out2);
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&array);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -77,5 +129,6 @@ int finish(const char* name, void (*tests)(int&, int&))
 
 int portedDspTests()
 {
-	return finish("ramp", rampTests);
+	int r = finish("ramp", rampTests);
+	return finish("array", arrayTests) | r;
 }

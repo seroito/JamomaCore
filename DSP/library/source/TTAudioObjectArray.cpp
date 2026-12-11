@@ -62,20 +62,34 @@ TTErr TTAudioObjectArray::setSize(const TTValueRef newSize)
 {
 	// TODO: lock so that audio is not processed when we are resizing!
 
+	// Jamoma057: the existing instances stay; only those past the new size are freed, and new ones get the
+	// settings sent to all instances. The graph grows the array while processing (adaptMaxNumChannels), and
+	// replacing every instance lost what "set" had given them (user test 7: jcom.array≈ help silent).
+	TTUInt16	oldSize = (TTUInt16)mInstances.size();
+
 	mSize = newSize;
 
-	// 1. free the old instances
-	for (TTAudioObjectIter obj = mInstances.begin(); obj != mInstances.end(); ++obj)
-		TTObjectRelease(&(*obj));
+	// 1. free the instances past the new size
+	for (TTUInt16 i = mSize; i < oldSize; i++)
+		TTObjectRelease(&mInstances[i]);
 
-	// 2. resize the vector of pointers and set to NULL
-	mInstances.resize(mSize);
-	mInstances.assign(mSize, (TTAudioObjectPtr)NULL);
+	// 2. resize the vector of pointers; new places are NULL
+	mInstances.resize(mSize, (TTAudioObjectPtr)NULL);
 
-	// 3. create the new instances (if the class has been defined)
+	// 3. create the new instances (if the class has been defined) with the settings for all instances
 	if (mClass) {
-		for (TTAudioObjectIter obj = mInstances.begin(); obj != mInstances.end(); ++obj)
-			TTObjectInstantiate(mClass, &(*obj), kTTVal1);
+		for (TTUInt16 i = oldSize; i < mSize; i++) {
+			TTObjectInstantiate(mClass, &mInstances[i], kTTVal1);
+			if (mInstances[i]) {
+				for (const TTValue& setting : mAllSettings) {
+					TTSymbol	name;
+					TTValue		value;
+					setting.get(0, name);
+					value.copyFrom(setting, 1);
+					mInstances[i]->setAttributeValue(name, value);
+				}
+			}
+		}
 	}
 
 	return kTTErrNone;
@@ -92,8 +106,11 @@ TTErr TTAudioObjectArray::setClass(const TTValueRef newClass)
 	for (int i=0; i<mSize; i++)
 		err |= TTObjectInstantiate(newClass, &mInstances[i], 1);
 
-	if (!err)
+	if (!err) {
+		if (mClass != theClassName)
+			mAllSettings.clear();	// Jamoma057: settings of the old class do not apply to the new one
 		mClass = theClassName;
+	}
 	return (TTErr)err;
 }
 
@@ -143,6 +160,19 @@ TTErr TTAudioObjectArray::set(TTValue& arguments, TTValue&)
 
 		for (int i=0; i<mSize; i++)
 			err |= mInstances[i]->setAttributeValue(attrName, attrValue);
+
+		// Jamoma057: remember it (last value per attribute) for instances made when the array grows
+		TTValue setting(attrValue);
+		setting.prepend(TTValue(attrName));					// [name, value...]: append() would keep only the first value
+		for (std::vector<TTValue>::iterator it = mAllSettings.begin(); it != mAllSettings.end(); ++it) {
+			TTSymbol name;
+			it->get(0, name);
+			if (name == attrName) {
+				mAllSettings.erase(it);
+				break;
+			}
+		}
+		mAllSettings.push_back(setting);
 
 	}
 

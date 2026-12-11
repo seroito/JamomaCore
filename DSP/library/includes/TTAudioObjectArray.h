@@ -38,6 +38,7 @@ protected:
 	TTAudioObjectVector	mInstances;				///< The actual vector containing object instance pointers
 	TTAudioSignalPtr	mInputChannelSignal;	///< Signal used within the process method for passing to individual instances
 	TTAudioSignalPtr	mOutputChannelSignal;	///< Signal used within the process method for passing to individual instances
+	std::vector<TTValue>	mAllSettings;		///< Jamoma057: "set" messages for all instances (attribute name, value), last per attribute, for instances made later
 	
 	//// accessors /////
 	
