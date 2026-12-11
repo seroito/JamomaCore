@@ -75,6 +75,7 @@ jobs:
         run: |
           python3 -I port-tools/check_methods.py
           python3 -I port-tools/check_def_exports.py
+          python3 -I port-tools/check_workflow.py .github/workflows/*.yml
           python3 -I port-tools/class_closure.py
           python3 -I port-tools/check_alloc_pairs.py --known port-tools/known/alloc_pairs.known Foundation DSP Modular AudioGraph Shared
           python3 -I port-tools/check_patcher_structure.py --known port-tools/known/patcher_structure.known Modular/Max AudioGraph/implementations DSP/implementations Foundation Shared
