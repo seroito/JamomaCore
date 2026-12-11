@@ -62,7 +62,7 @@ TTErr Butterfly2D::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArray
 	for (int i=0; i<vs; i++) {	
 		
 		phi = inSampleX[i] * kTTPi; // 0 .. 2Pi
-		temp = sin(1/24*(2*phi-kTTPi));
+		temp = sin(1.0/24*(2*phi-kTTPi));	// Jamoma057: 1/24 is integer division (0): the sin^5 term of the butterfly curve was lost
 		r = exp(sin(phi)) - 2*cos(4*phi)+pow(temp,5);
 		
 		outSampleX[i] = sin(phi) * r;
