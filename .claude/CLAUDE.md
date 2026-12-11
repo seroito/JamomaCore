@@ -17,7 +17,11 @@ modules they load (filter~, degrade~, multidelay~, cueManager, sur.*), the old G
 evidence, Max 9 package lessons, the blocker, the proposed plan). Earlier: `notes/jamoma-0.5.7-research.md`
 and `notes/jcom-inventory.md` in the suite fork.
 
-## State (2026-12-10)
+## Overview (lasting facts)
+
+The **current state** (waiting for what, which CI run, what is next) is only in `port-notes/restart-prompt.md`,
+section "State now"; this overview holds what stays true. History: `port-notes/first-test-windows.md`.
+
 
 - Plan approved (research.md section 7); progress log in research.md section 8.
 - Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
@@ -34,10 +38,7 @@ and `notes/jcom-inventory.md` in the suite fork.
   it; artifact `Jamoma057-windows-x64` is the whole package). Package copies of patchers/help are cleaned
   (dependency cache `[ ]`, absolute umenu prefixes cleared; Max 9 survey in research.md §8); sources stay.
   Windows CI builds all 107 externals and 18 extensions.
-- Next (step 4): download the latest green artifact into the gitignored `build/ci-package/Jamoma057`
-  (`gh run download <id> -R seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`),
-  read the CI step "DLLs each binary needs", give the user `port-notes/first-test-windows.md`, then read
-  Max.log from the Windows drive after the test.
+- Package checks and user tests: `port-notes/restart-prompt.md` steps 3 and 4 (download, checks, Max.log).
 - Max 9 review and fixes (2026-12-09): max9-review.md checks 1-14 (TTPtrSizedInt, format strings, jcom.send~/
   receive~ now transmit audio, attribute storage, GUI objects, patchers, **all 107 externals + 18 extensions
   built** (user's request; soundfile with libsndfile DLLs in support/), registrations, 64-bit audio paths, warning audit). Not built: jcom.audiounit≈,
@@ -46,10 +47,10 @@ and `notes/jcom-inventory.md` in the suite fork.
   suite demo opens without crash; test 4: FTM works with the VC++ 2010 runtime, module labels made readable
   in the packages (check_label_colors.py); test 5 partly (old suite build installed; samples: suite
   make_package.py `--samples` into media/samples); test 6 (2026-12-11): windows on screen, light style,
-  refpages/help (first-test-windows.md History); test 7 next. Decided (user): the suite is installed as the package built by its
-  `scripts/make_package.py`; the recorder help writes to the OS shared folder plus a save dialog. Optional,
-  ask the user: interfaces/ obj-qlookup.json in the package (styles/ decided: light style, test 6).
-  `jcom.place` (2026-12-11) is Jamoma057's own external, not in 0.5.7 (108 externals now).
+  refpages/help (first-test-windows.md History). Decided (user): the suite is installed as the package built by its
+  `scripts/make_package.py`; the recorder help writes to the OS shared folder plus a save dialog. Decided 2026-12-11: interfaces/
+  jamoma057-obj-qlookup.json (port-tools/make_qlookup.py), styles/ = the light style (test 6).
+  `jcom.place` (2026-12-11) is Jamoma057's own external, not in 0.5.7.
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
@@ -59,10 +60,13 @@ and `notes/jcom-inventory.md` in the suite fork.
 
 ## Rules
 
-- **"prepare for restart"** (user, 2026-12-10): save everything useful for both repos (scripts and checks
-  committed, problems and solutions in the notes and both CLAUDE.md, `port-notes/restart-prompt.md` in
-  JamomaCore-0.5.7 updated, memory updated), check that both repos are clean and pushed and list running CI runs,
-  then print the restart prompt ready to paste.
+- **"prepare for restart"** (user, 2026-12-10, refined 2026-12-11): save everything useful for both repos
+  (scripts and checks committed, problems and solutions in the History, lasting facts in both CLAUDE.md, the
+  current state only in JamomaCore-0.5.7 `port-notes/restart-prompt.md` "State now", memory updated), run
+  `port-tools/check_restart_prompt.py`, check that both repos are clean and pushed, list running CI runs and
+  background tasks (start no long background work right before a restart), then print the restart prompt.
+- **"save state"** (user, 2026-12-11): the saving part only (no clean git, no prompt printed); Claude also does it
+  on its own when the conversation gets long. Mid-task, "State now" names the last step done and the next step.
 - Push only to `origin` (the fork), only with the user's OK; nothing goes upstream.
 - **Originals stay comparable**: the base commit contains the unchanged 0.5.7 code; every fix is a separate
   commit.
@@ -90,6 +94,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   package-info.json, licence and readme to the built package (see its header).
 - `port-tools/make_qlookup.py [--check PKG]` (CI): interfaces/jamoma057-obj-qlookup.json from the reference pages.
 - `port-tools/check_cli.py [DIR...]` (CI): every script refuses an unknown option (also for the suite's scripts/).
+- `port-tools/check_restart_prompt.py [--suite DIR] [FILE]` (CI, + `--self-test`): restart-prompt.md has one short
+  "State now" block, every named script/note exists and compiles, no local paths.
 - `port-tools/check_workflow.py WORKFLOW...` (CI): actions/cache paths with '..', env.X the workflow never sets.
 - `port-tools/mingw-w64.cmake` + `mingw_deps.sh`: local Windows test build with MinGW (build/local/bwin; recipe and
   open points in port-notes/restart-prompt.md step 5). `port-tools/tidy_audit.py`: clang-tidy bug checks (local).

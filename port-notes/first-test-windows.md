@@ -162,6 +162,26 @@ installation or the `Packages` folder.
   created; the id is checked now (tested with 2.0.8 built with its null backend). The two tutorials of Modular/Resources/Tutorials are in the package now
   (patchers/documentation/tutorials, user's request). Not ported: ChaosLib (an empty placeholder in 0.5.7),
   FutureDev prototypes and deprecated patchers.
+  Summary of tests 2-6 (moved from the restart prompt, 2026-12-11): User tests 2-5 are evaluated (crash in jcom.return, help, media, the suite's package layout:
+  the suite fork's `scripts/make_package.py` builds `ag.granular.suite`; FTM needs the VC++ 2010 runtime, now
+  installed; low-contrast module labels: both package scripts give labels on jcom.ui the background behind
+  them and black text, `port-tools/check_label_colors.py`; demo samples: Max did not index a samples folder
+  in the suite's patchers/, so `make_package.py --samples DIR` puts them into the package's media/samples).
+  Test 6 (2026-12-11): windows off the screen fixed in both packages (`check_windows.py`), the 2014 light
+  look through a package style (`check_light_style.py`), jcom.hub's "Open Reference Page" fixed, the suite
+  package has reference pages and help files of its modules (suite `scripts/module_docs.py`). The suite
+  package with samples is in the suite fork's `build/package/ag.granular.suite` (built with --samples from my
+  installed samples folder; to rebuild: the same option with the samples from the Readme's download). The
+  Jamoma057 package to install comes from the latest green CI run (see step 3).
+  New external `jcom.place` puts windows opened with thispatcher "front" on the parent window's display (both
+  package scripts, `check_window_place.py`).
+  Old-code audit (first-test-windows.md History): rule "nothing with a working function is removed; dead code
+  only after proof"; the 32-bit audio code is gone (proof there), `check_methods.py` keeps it out.
+  Windows-only link errors (removed names still in jamoma.def): `check_def_exports.py`.
+  DictionaryLib and MidiLib (PortMidi from vcpkg) are built now: jcom.append# and jcom.midi.*# work (three
+  MidiLib fixes, among them a crash without a MIDI device under PortMidi 2.x); the two 0.5.7 tutorials are in
+  patchers/documentation/tutorials;
+  `class_closure.py` fails CI on any class the built objects create but no built code defines.
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
   --samples); "+" windows in /control and /modulate (position, movable; with the demo window on a second
   monitor the panel must open on that monitor; also engine~ and mixpad panels, a Jamoma module's panel); the light look of number boxes,
@@ -192,6 +212,9 @@ installation or the `Packages` folder.
   New CI steps: unit tests with AddressSanitizer, check_cli.py, make_qlookup.py --check. Package: interfaces/
   jamoma057-obj-qlookup.json (user's decision; categories Jamoma057 + library). make_package.py rebuilds only a
   folder whose package-info.json says Jamoma057 (CMake writes it first). MinGW test build complete (107 externals).
+  A unit test landed in the wrong commit (`git commit -a`); the unpushed commits were rewritten on the user's OK
+  (trees identical). The local private-data hooks failed open in a git worktree (`--git-dir`); fixed outside the
+  repository (`--git-common-dir`, refuse when the pattern file is missing).
   Test 7 additions: presets in a module (store, Store Current Preset from the jcom.ui menu right after opening,
   preset/copy, preset/write, preset window, interpolation, /mixpad mixing; "can't find preset" now names the
   module), object box autocomplete shows jcom.* and jmod.ag.* with descriptions and categories.
