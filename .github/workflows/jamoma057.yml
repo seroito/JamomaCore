@@ -19,11 +19,11 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      # vcpkg's binary cache (Windows): finished libraries are stored in this folder and reused, so libxml2,
-      # PortMidi and libsndfile with its codecs (~7 min) are not compiled again on every run. vcpkg checks each
-      # cached library against a hash of version, compiler and options and rebuilds what does not match.
-      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/../vcpkg-cache,readwrite
+    # vcpkg's binary cache (Windows): finished libraries are stored in this folder and reused, so libxml2,
+    # PortMidi and libsndfile with its codecs (~7 min) are not compiled again on every run. vcpkg checks each
+    # cached library against a hash of version, compiler and options and rebuilds what does not match.
+    # The folder and VCPKG_BINARY_SOURCES are set in the step "vcpkg binary cache folder": actions/cache refuses
+    # paths with "..", and env.X in expressions sees only variables the workflow sets (not the runner's ImageVersion).
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,12 +33,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libxml2-dev libsndfile1-dev libportmidi-dev
       - name: vcpkg binary cache folder (Windows)
         if: runner.os == 'Windows'
-        run: New-Item -ItemType Directory -Force -Path "${{ github.workspace }}/../vcpkg-cache" | Out-Null
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 'vcpkg-cache'
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          "VCPKG_CACHE_DIR=$d" >> $env:GITHUB_ENV
+          "VCPKG_BINARY_SOURCES=clear;files,$d,readwrite" >> $env:GITHUB_ENV
+          "ImageVersion=$env:ImageVersion" >> $env:GITHUB_ENV
       - name: vcpkg binary cache (Windows; GitHub Actions cache, removed after 7 days without use)
         if: runner.os == 'Windows'
         uses: actions/cache@v6
         with:
-          path: ${{ github.workspace }}/../vcpkg-cache
+          path: ${{ env.VCPKG_CACHE_DIR }}
           # exact hit: nothing new to store; otherwise restore the newest one and save what vcpkg added
           key: vcpkg-${{ runner.os }}-${{ env.ImageVersion }}-${{ hashFiles('.github/workflows/jamoma057.yml') }}
           restore-keys: |
