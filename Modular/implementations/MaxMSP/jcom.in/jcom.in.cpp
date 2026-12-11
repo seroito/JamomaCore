@@ -61,7 +61,6 @@ static int jamoma057_main(void)
 	class_addmethod(c, (method)in_link,					"link_out",				A_CANT, 0L);	// maybe used to forward messages in jmod.in
 	class_addmethod(c, (method)in_unlink,				"unlink_out",			0L);
 #ifdef JCOM_IN_TILDE
-	class_addmethod(c, (method)in_dsp,					"dsp", 					A_GIMME, 0L);
 	class_addmethod(c, (method)in_dsp64,				"dsp64",				A_CANT, 0);		
 	class_addmethod(c, (method)in_remoteaudio,			"remoteaudio",			A_CANT, 0);
 #else
@@ -380,32 +379,6 @@ void in_anything(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 }
 
 
-// Perform Method - just pass the whole vector straight through
-// (the work is all done in the dsp method)
-t_int *in_perform(t_int *w)
-{
-   	t_in		*x = (t_in *)(w[1]);
-	short		i, j;
-	
-	// Store the input from the inlets
-	for (i=0; i < x->numChannels; i++) {
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, x->vectorSize, (TTFloat32*)w[j+1]);
-	}
-	
-	// TODO: need to mix in input here from jcom.send~ objects (as in the old code above)
-	TTAudioSignal::copy(*x->audioIn, *x->audioOut);
-	
-	// Send the input on to the outlets for the algorithm
-	for (i=0; i < x->numChannels; i++) {
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, x->vectorSize, (TTFloat32*)w[j+2]);
-	}
-
-	return w + ((x->numChannels*2)+2);
-}
-
-
 // Max 9 (64-bit) port: jcom.send~ calls this directly from its perform64 with double vectors and the vector size.
 // The audio is summed into audioRemote; in_perform64 mixes the sum into the module's input and clears it.
 // Both run in the same audio thread. Max orders the two objects in its DSP chain: when jcom.send~ runs before
@@ -449,45 +422,6 @@ void in_remoteaudio(t_in *x, double **audioVectors, long numAudioVectors, long s
 
 #ifdef JCOM_IN_TILDE
 
-
-// DSP Method
-void in_dsp(t_in *x, t_signal **sp, short *count)
-{
-	short		i, j, k=0;
-	void**		audioVectors = NULL;
-	TTUInt8		numChannels = 0;
-	TTUInt16	vs = 0;
-	
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->numInputs * 2) + 1));
-	audioVectors[k] = x;
-	k++;
-	
-	for (i=0; i < x->numInputs; i++) {
-		j = x->numInputs + i;
-		if (count[i] || count[j]) {
-			numChannels++;
-			if (sp[i]->s_n > vs)
-				vs = sp[i]->s_n;
-				
-			audioVectors[k] = sp[i]->s_vec;
-			k++;
-			audioVectors[k] = sp[j]->s_vec;
-			k++;
-		}
-	}
-	x->numChannels = numChannels;
-	x->vectorSize = vs;
-	
-	x->audioIn->setAttributeValue(TT("numChannels"), numChannels);
-	x->audioOut->setAttributeValue(TT("numChannels"), numChannels);
-	x->audioIn->setAttributeValue(TT("vectorSize"), vs);
-	x->audioOut->setAttributeValue(TT("vectorSize"), vs);
-	//audioIn will be set in the perform method
-	x->audioOut->sendMessage(TT("alloc"));
-	
-	dsp_addv(in_perform, k, audioVectors);
-	sysmem_freeptr(audioVectors);
-}
 
 void in_perform64(t_in *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
