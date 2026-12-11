@@ -157,8 +157,9 @@ installation or the `Packages` folder.
   static; licence in licenses/portmidi.txt). Two 0.5.7 MidiLib bugs fixed on the way: midi.in started its
   polling thread for a device that did not open and then logged an error every millisecond; midi.out
   opened the default INPUT as output (never worked). Tested on Linux with a MIDI keyboard attached and with
-  no MIDI device at all. Not ported: ChaosLib (an empty placeholder in 0.5.7), two small tutorial patches in
-  Modular/Resources/Tutorials (optional), FutureDev prototypes and deprecated patchers.
+  no MIDI device at all. The two tutorials of Modular/Resources/Tutorials are in the package now
+  (patchers/documentation/tutorials, user's request). Not ported: ChaosLib (an empty placeholder in 0.5.7),
+  FutureDev prototypes and deprecated patchers.
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
   --samples); "+" windows in /control and /modulate (position, movable; with the demo window on a second
   monitor the panel must open on that monitor; also engine~ and mixpad panels, a Jamoma module's panel); the light look of number boxes,
@@ -174,6 +175,8 @@ installation or the `Packages` folder.
   jcom.iter# and jcom.append#; with a MIDI keyboard: jcom.midi.in# lists it (getAvailableDeviceNames) and
   shows notes; jcom.midi.out# to "Microsoft GS Wavetable Synth" plays notes; without a device one Console
   line "cannot open MIDI input default" and nothing else.
+  Tutorials (new in the package): patchers/documentation/tutorials/qmetroTutorial (jmod.qmetroTutorial,
+  testingTheModule, the HTML page) and MetaModules (the "example - ..." patchers): open, no dashed boxes.
 
 ## Steps
 
