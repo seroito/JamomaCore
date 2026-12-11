@@ -366,7 +366,8 @@ void TTValue::prepend(const TTValue& valueToAppend)
 
 TTValue& TTValue::operator = (const TTValue &newValue)
 {
-	copy(newValue);
+	if (this != &newValue)	// Jamoma057: no memcpy of the arrays onto themselves (undefined behaviour)
+		copy(newValue);
 	return *this;
 }
 
