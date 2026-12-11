@@ -90,7 +90,14 @@ void hub_preset_copy(t_hub *x, t_symbol *msg, long argc, t_atom *argv)	// number
 		sysmem_copyptr(*pIter, presetCopy, sizeof(t_preset));
 		presetItemList	*item = (*pIter)->item;
 		presetCopy->number = preset->size() + 1;  // place copied preset at end of preset list
-		presetCopy->item = new presetItemList(*item);
+		// Jamoma057: copy the items too; copying only the list of pointers shared them with the original, so storing
+		// over either preset or clearing the presets freed them twice
+		presetCopy->item = new presetItemList;
+		for (presetItemListIterator it = item->begin(); it != item->end(); ++it) {
+			t_preset_item *itemCopy = (t_preset_item *)sysmem_newptr(sizeof(t_preset_item));
+			sysmem_copyptr(*it, itemCopy, sizeof(t_preset_item));
+			presetCopy->item->push_back(itemCopy);
+		}
 		presetCopy->name = presetsName;
 		preset->merge(presetCopy, presetIsLess);  // add to list of presets
 		critical_exit(0);
