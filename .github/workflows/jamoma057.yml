@@ -25,7 +25,7 @@ jobs:
           submodules: true   # max-sdk-base (Max SDK)
       - name: libxml2, libsndfile, PortMidi (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y libxml2-dev libsndfile1-dev libportmidi-dev
+        run: sudo apt-get update && sudo apt-get install -y libxml2-dev libsndfile1-dev libportmidi-dev
       - name: libxml2 (static into jcom.hub), PortMidi (static into MidiLib) (Windows)
         if: runner.os == 'Windows'
         run: vcpkg install libxml2:x64-windows-static-md portmidi:x64-windows-static-md
