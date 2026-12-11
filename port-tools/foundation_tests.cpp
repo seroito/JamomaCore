@@ -79,7 +79,7 @@ void listTests(int& errors, int& count)
 		n++;
 	TTTestAssertion("iteration over an empty list makes no step", n == 0, count, errors);
 
-	for (TTInt32 k = 1; k <= 3; k++)
+	for (int k = 1; k <= 3; k++)
 		l.append(TTValue(k));
 	TTInt32 sum = 0, order = 0, x = 0;
 	for (l.begin(); l.end(); l.next()) {
@@ -90,12 +90,12 @@ void listTests(int& errors, int& count)
 	TTTestAssertion("three appended items are iterated in order", l.getSize() == 3 && order == 123 && sum == 6,
 					count, errors);
 
-	l.appendUnique(TTValue(TTInt32(2)));
+	l.appendUnique(TTValue(2));
 	TTTestAssertion("appendUnique does not add an item that is there", l.getSize() == 3, count, errors);
-	l.appendUnique(TTValue(TTInt32(4)));
+	l.appendUnique(TTValue(4));
 	TTTestAssertion("appendUnique adds a new item", l.getSize() == 4, count, errors);
 
-	l.remove(TTValue(TTInt32(1)));
+	l.remove(TTValue(1));
 	l.getHead().get(0, x);
 	TTTestAssertion("remove takes the item out", l.getSize() == 3 && x == 2, count, errors);
 
