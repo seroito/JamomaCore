@@ -17,6 +17,11 @@ function(jamoma057_old_code_options target)
 	target_compile_definitions(${target} PRIVATE ${JAMOMA057_PLATFORM_DEFINES})
 	if(MSVC)
 		target_compile_options(${target} PRIVATE /EHsc /permissive /bigobj /W1 /utf-8)
+	elseif(MINGW)
+		# Local Windows test build (port-tools/mingw-w64.cmake): as lenient as MSVC's /permissive (e.g. TTRound
+		# used before its declaration in TTLimits.h), and Windows header names in any case (port-tools/mingw-stubs).
+		target_compile_options(${target} PRIVATE -w -fpermissive -Wno-narrowing)
+		target_include_directories(${target} PRIVATE "${PROJECT_SOURCE_DIR}/port-tools/mingw-stubs")
 	elseif(JAMOMA057_FORMAT_CHECK)
 		# Format-string check build (port-tools/fmtcheck.h): only format warnings, as errors, with Windows types.
 		target_compile_options(${target} PRIVATE -include "${PROJECT_SOURCE_DIR}/port-tools/fmtcheck.h"
