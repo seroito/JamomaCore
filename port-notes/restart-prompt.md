@@ -10,10 +10,10 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-11):
-- Waiting for: CI run 48773729647 (ee8aacd01: TTDictionary, TTString fixes, ported tests; was running at the
-  restart, check it first); then my test 7 after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
-- Packages for test 7: Jamoma057 from 48773729647 (or a newer run) when green (download and check it, step 3; not 48771622330, which lacks
-  the two fixes); the suite from the suite fork's build/package/ag.granular.suite (rebuild: `scripts/make_package.py --samples build/local/samples`).
+- Waiting for: my test 7 after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
+- Packages for test 7: Jamoma057 from CI run 48773729647 (green, ee8aacd01, all fixes), downloaded to
+  build/ci-package/Jamoma057 and checked 2026-12-11 (step 3: all as before; check_patchers' 10 unknown objects are
+  Jamoma help/demo only); the suite from the suite fork's build/package/ag.granular.suite (module_docs --check ok).
 - Done last: jcom.array≈ fix, ported Foundation tests (port-notes/test-plan.md item 1) with 2 bug fixes.
 - Next after test 7: test-plan.md item 2 (max-test on Windows); item 3 later.
 - Open: /mixpad "can't find preset 0" (the suite's presetmixpad sends preset 0; read the patch after test 7).
