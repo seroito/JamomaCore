@@ -1,9 +1,6 @@
 LIBRARY "JamomaModular.dll"
 
 EXPORTS
-	; Globals
-		max5
-
 	; Core
 		jamoma_init
 	
