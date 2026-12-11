@@ -44,6 +44,17 @@ def check(text, repo=REPO, suite=None):
         if len(lines) > MAX_STATE_LINES:
             problems.append(f'"State now" block: {len(lines)} lines (at most {MAX_STATE_LINES}; history goes to '
                             'first-test-windows.md)')
+    if suite is not None:
+        # tools kept as identical copies in both repos
+        for name in ('check_contrast.py',):
+            mine, theirs = os.path.join(repo, 'port-tools', name), os.path.join(suite, 'scripts', name)
+            try:
+                with open(mine, 'rb') as f1, open(theirs, 'rb') as f2:
+                    same = f1.read() == f2.read()
+            except OSError:
+                same = False
+            if not same:
+                problems.append(f'scripts/{name} in the suite differs from port-tools/{name} (copy it over)')
     seen = set()
     for m in re.finditer(r'(?<![\w/.-])((?:port-tools|scripts|port-notes)/)?([\w.-]+\.(?:py|sh|md|cmake))\b', text):
         prefix, name = m.group(1) or '', m.group(2)
