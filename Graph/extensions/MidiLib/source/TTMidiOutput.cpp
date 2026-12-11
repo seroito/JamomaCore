@@ -103,7 +103,7 @@ TTErr TTMidiOutput::setDevice(TTValue& newDeviceName)
 	
 	if (newDevice != mDevice) {
 		if (newDevice == TT("default")) {
-			mID = Pm_GetDefaultInputDeviceID();
+			mID = Pm_GetDefaultOutputDeviceID();	// Jamoma057: 0.5.7 took the default INPUT here, which never opens as an output
 			mDeviceInfo = Pm_GetDeviceInfo(mID);
 		}
 		else {
@@ -131,7 +131,7 @@ TTErr TTMidiOutput::setDevice(TTValue& newDeviceName)
 		
 		err = Pm_OpenOutput(&mStream, mID, NULL, kMidiBufferSize, NULL, NULL, 0);
 		if (err) {
-			logError("uh oh\n");
+			logError("cannot open MIDI output %s (PortMidi error %ld)\n", mDevice.c_str(), (long)err);	// Jamoma057: 0.5.7 "uh oh"
 		}
 	}
 	return kTTErrNone;
