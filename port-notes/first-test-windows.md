@@ -148,7 +148,7 @@ installation or the `Packages` folder.
   method or dsp_add/dsp_addv.
   The removal of the Max 5/6 flags broke only the Windows build: jamoma.def still exported `max5` (MSVC
   LNK2001; Linux builds ignore .def files). Fixed, and `check_def_exports.py` (in CI) checks every exported
-  name. Lesson: do not cancel a superseded CI run whose Windows job has not run on that change yet.
+  name. Lesson: wait for the newest run's Windows job before calling a change done; an older run can be cancelled once a newer run contains all its changes.
   Completeness check (user's question "have we ported everything?", 2026-12-11): every 0.5.7 Max object has a
   binary except the Mac-only jcom.audiounit≈ and jcom.plug.*; all modules, abstractions and help are in the
   package. Gap found: DictionaryLib and MidiLib were never built, so jcom.append# and jcom.midi.in#/out#/
