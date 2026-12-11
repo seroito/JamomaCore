@@ -14,6 +14,10 @@ so with a dark theme the labels are light grey on light grey (user test 4, 2026-
   - a text colour if it has none: black on a light background (Jamoma's original), white on a dark one.
 Labels that already have a background, or their own light text colour, stay as they are, as do comments
 outside jcom.ui and comments only in the patching view.
+A label that overlaps another box in presentation (a number box, another comment ...) gets no background,
+only the text colour: an opaque background would cover that box, as Max 5 drew labels transparent (user
+test 7: in /mixpad "column:" and "ROWS:" hid their number boxes). The check also reports such a label that
+has the background of this fix.
 
 Without --fix: lists the labels, exit status 1 when there are any (run it on a built package; the sources
 keep Jamoma's original files). With --fix: writes the colours into the files (used by make_package.py on
@@ -40,8 +44,24 @@ def light(color):
     return 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2] >= 0.5
 
 
+def overlaps(box, boxes):
+    """True if box's presentation rectangle overlaps another box shown in presentation, other than the
+    backgrounds it sits on (jcom.ui, panel)."""
+    r = box.get('presentation_rect')
+    if not r:
+        return False
+    for o in boxes:
+        q = o.get('presentation_rect')
+        if o is box or not o.get('presentation') or not q or o.get('maxclass') in ('jcom.ui', 'panel'):
+            continue
+        # more than 1 pixel each way: boxes that only touch keep their background
+        if min(r[0] + r[2], q[0] + q[2]) - max(r[0], q[0]) > 1 and min(r[1] + r[3], q[1] + q[3]) - max(r[1], q[1]) > 1:
+            return True
+    return False
+
+
 def labels(patcher, where, found):
-    """Append (where, box, background) for every label to fix; recurse into subpatchers."""
+    """Append (where, box, background, problem) for every label to fix; recurse into subpatchers."""
     boxes = [b['box'] for b in patcher.get('boxes', [])]
     uis = []
     for b in boxes:
@@ -52,15 +72,23 @@ def labels(patcher, where, found):
     for b in boxes:
         if 'patcher' in b:
             labels(b['patcher'], where + ' > ' + str(b.get('text', b.get('id'))), found)
-        if b.get('maxclass') != 'comment' or not b.get('presentation') or 'bgcolor' in b:
+        if b.get('maxclass') != 'comment' or not b.get('presentation'):
             continue
+        x, y = (b.get('presentation_rect') or [0, 0])[:2]
+        bg = next((g for r, g in uis if r[0] <= x < r[0] + r[2] and r[1] <= y < r[1] + r[3]), None)
+        if bg is None:
+            continue
+        cover = overlaps(b, boxes)
+        if 'bgcolor' in b:
+            if cover and opaque(b['bgcolor']) and [round(v, 3) for v in b['bgcolor']] == [round(v, 3) for v in bg]:
+                found.append((where, b, bg, 'covers another box'))
+            continue
+        if cover and 'textcolor' in b:
+            continue    # no background wanted, and its text colour is set
         if 'textcolor' in b and light(b['textcolor']):
             continue    # the module's author chose light text, for a dark place
-        x, y = (b.get('presentation_rect') or [0, 0])[:2]
-        for r, bg in uis:
-            if r[0] <= x < r[0] + r[2] and r[1] <= y < r[1] + r[3]:
-                found.append((where, b, bg))
-                break
+        found.append((where, b, bg, 'no textcolor' if cover else
+                      'no bgcolor' if 'textcolor' in b else 'no textcolor, bgcolor'))
 
 
 def check_file(path, fix):
@@ -69,8 +97,13 @@ def check_file(path, fix):
     found = []
     labels(data.get('patcher', {}), os.path.basename(path), found)
     if fix and found:
-        for _, b, bg in found:
-            b['bgcolor'] = list(bg)
+        for _, b, bg, problem in found:
+            if problem == 'covers another box':
+                del b['bgcolor']
+            elif 'textcolor' in problem and problem == 'no textcolor':
+                pass                            # overlaps: text colour only
+            else:
+                b['bgcolor'] = list(bg)
             if 'textcolor' not in b:
                 b['textcolor'] = list(BLACK if light(bg) else WHITE)
         with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -101,9 +134,8 @@ def run(args, fix=False, quiet=False):
             nfiles += 1
             total += len(found)
             if not quiet and not fix:
-                for where, b, bg in found:
-                    print('%s: label %s %r has no %s' % (where, b.get('id'), str(b.get('text', ''))[:30],
-                                                         'bgcolor' if 'textcolor' in b else 'textcolor, bgcolor'))
+                for where, b, bg, problem in found:
+                    print('%s: label %s %r: %s' % (where, b.get('id'), str(b.get('text', ''))[:30], problem))
     return total, nfiles
 
 
