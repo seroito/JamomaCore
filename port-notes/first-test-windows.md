@@ -231,6 +231,29 @@ installation or the `Packages` folder.
   module), object box autocomplete shows jcom.* and jmod.ag.* with descriptions and categories.
   Tutorials (new in the package): patchers/documentation/tutorials/qmetroTutorial (jmod.qmetroTutorial,
   testingTheModule, the HTML page) and MetaModules (the "example - ..." patchers): open, no dashed boxes.
+  Test 7 results (user, 2026-12-11; package CI 48773729647): passed: audio through a suite module, the meters,
+  jcom.xfade~/filter~/gain~ help (6), autocomplete (9); presets later (4). Found, analysed 2026-12-11:
+  - "+" windows open on the other monitor the first time, right the second: jcom.place runs before Max has made the
+    new window's view (jamoma057_window_place returns without a view). Fix: defer and retry until the view exists.
+  - Controls pitch black: the user's Max 9 follows the Ableton Live theme (followlivetheme 1), whose control
+    background (0.08) is darker than any Max theme (default 0.26, dark-over-medium 0.37); new object boxes and help
+    frames come from the theme too. Our style: number/flonum bgcolor right; toggle uses the Max 6 names color/
+    elementcolor (Max 9: bgcolor, checkedcolor, uncheckedcolor). Light grey text on light grey in the control
+    panel-algorithm presentation and engine~: a contrast check of all GUI elements is proposed.
+  - Reference pages: 282 "See the help file." placeholders in 42 Jamoma057 pages; inlets/outlets in 17/118 pages
+    (Max 9: 454/473), no examples (Max 9: 472/473).
+  - jcom.ramp~ does not ramp: TTRamp's "vector" mode (default) writes only the first sample of each vector, the
+    other samples stay 0 (shown with the Linux build); "sample" mode works. 0.5.7 code.
+  - jcom.array≈ help: gain's default linearGain is 0 (silence until set); the graph grows the array's channels
+    while processing (adaptMaxNumChannels) and setSize then replaces all instances with defaults, so earlier
+    "set" values are lost (0.5.7 design, TODO in the code). The class's set message works on Linux.
+  - jcom.midi.in#: its help sends to jcom.log#, which never existed in 0.5.7 (graph.connect <nogood_object>); a
+    print at a Graph (#) outlet gets nothing; the help's subpatcher (jcom.iter# -> print RAW) is the way to see notes.
+  - "can't find preset 0" at opening: the mixpad mixes from its preset matrix before it is filled (2014 behaviour).
+  - mixpad "+" (pad window) looks different and does not work: package changes since test 6 are the style and a
+    hidden jcom.place in "p pad"; cause not found yet (needs the user's description).
+  - Max crashed when quitting, in Max's own sfrecord~ (Jamoma's jalg.sur.output~), no Jamoma code on the stack.
+  - "p: doesn't understand enable": "enable" goes to a pcontrol, not to a p.
 
 ## Steps
 
