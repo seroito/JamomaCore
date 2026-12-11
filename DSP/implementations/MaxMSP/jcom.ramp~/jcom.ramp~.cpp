@@ -34,8 +34,6 @@ typedef struct _ramp {
 void*		ramp_new(t_symbol *msg, long argc, t_atom *argv);					// New Object Creation Method
 void		ramp_free(t_ramp *x);
 void		ramp_assist(t_ramp *x, void *b, long msg, long arg, char *dst);	// Assistance Method
-t_int*		ramp_perform(t_int *w);												// An MSP Perform (signal) Method
-void		ramp_dsp(t_ramp *x, t_signal **sp, short *count);					// DSP Method
 void		ramp_dsp64(t_ramp *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 void		ramp_stop(t_ramp *x);
 void		ramp_int(t_ramp *x, long newCurrentValue);
@@ -69,7 +67,6 @@ static int jamoma057_main(void)
     class_addmethod(c, (method)ramp_float,				"float",	A_FLOAT, 0L);
     class_addmethod(c, (method)ramp_list,				"list",		A_FLOAT, A_FLOAT, 0L);	// Jamoma057: the argument list needs its 0 end
  	class_addmethod(c, (method)ramp_stop,				"stop",		0L);		
- 	class_addmethod(c, (method)ramp_dsp,				"dsp",		A_CANT, 0L);
 	class_addmethod(c, (method)ramp_dsp64,				"dsp64",	A_CANT, 0);
 	class_addmethod(c, (method)ramp_assist,				"assist",	A_CANT, 0L); 
     class_addmethod(c, (method)object_obex_dumpout,		"dumpout", 	A_CANT, 0);
@@ -168,35 +165,6 @@ void ramp_list(t_ramp *x, double endValue, double time)
 {
 	x->ramp->setAttributeValue(TT("destinationValue"), endValue);
 	x->ramp->setAttributeValue(TT("rampTime"), time);
-}
-
-
-// Perform (signal) Method
-t_int *ramp_perform(t_int *w)
-{	
-	t_ramp *x = (t_ramp *)(w[1]);
-			
-	if(!(x->obj.z_disabled))
-		x->ramp->process(*x->audioOut);
-
-	//TTAUDIOSIGNAL_GETVECTOR32(x->audioOut, 0, x->vs, w[2]);
-	x->audioOut->getVector(0, x->vs, (t_float *)(w[2]));
-
-    return w+3;
-}
-
-
-// DSP Method
-void ramp_dsp(t_ramp *x, t_signal **sp, short *count)
-{
-	x->ramp->setAttributeValue(TT("sampleRate"), sp[0]->s_sr);
-	x->vs = sp[0]->s_n;
-	
-	x->audioOut->setAttributeValue(TT("numChannels"), x->maxNumChannels);
-	x->audioOut->setAttributeValue(TT("vectorSize"), TTUInt16(sp[0]->s_n));
-	x->audioOut->sendMessage(TT("alloc"));
-
-	dsp_add(ramp_perform, 2, x, sp[0]->s_vec);
 }
 
 
