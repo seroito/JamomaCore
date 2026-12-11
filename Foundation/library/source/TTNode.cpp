@@ -604,6 +604,7 @@ TTErr TTNode::getAddress(TTAddress& returnedAddress, TTAddress from)
 
 		anAddressString += S_SEPARATOR.c_str();
 	}
+	free(ancestor);		// Jamoma057: was never freed (leak on every getAddress call)
 
 	if (this->name != NO_NAME)
 		anAddressString += this->name.c_str();
