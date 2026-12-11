@@ -370,12 +370,10 @@ void hub_examine_context(t_hub *x)
 			object_attr_set_rect(patcher, _sym_defrect, &boxRect);
 			// and additional settings for the window
 			object_attr_setchar(patcher, _sym_toolbarvisible, 0);	
-			object_method_parse(patcher, _sym_window, "flags nogrow", NULL); //get rid of the grow thingies
-			object_method_parse(patcher, _sym_window, "flags nozoom", NULL); //disable maximize button 
-			object_method_parse(patcher, _sym_window, "exec", NULL); 
+			// Jamoma057 (user, 2026-12-11): the window stays resizable with scroll bars; 0.5.7 sent the Max 4/5
+			// window flags nogrow and nozoom and turned the scroll bars off (a fixed window can cut off content
+			// with Windows display scaling).
 			object_attr_setsym(patcher, _sym_title, x->attr_name); //set the window title to the module class, jcom.ui shows osc_alias already 
-			object_attr_setchar(patcher, _sym_enablehscroll, 0);   // turn off scroll bars
-			object_attr_setchar(patcher, _sym_enablevscroll, 0);				
 		}
 	}
 
