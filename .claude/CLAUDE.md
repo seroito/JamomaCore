@@ -85,6 +85,8 @@ and `notes/jcom-inventory.md` in the suite fork.
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/make_package.py PACKAGE_DIR`: adds patchers, help, default-definitions/-settings,
   package-info.json, licence and readme to the built package (see its header).
+- `port-tools/check_def_exports.py`: every name Jamoma057Modular.dll exports on Windows (jamoma.def minus the
+  CMake `gone` list) is defined in the sources (MSVC LNK2001 otherwise; Linux builds do not see it). In CI.
 - Max 9 checks (port-notes/max9-review.md, rerun commands at its end): `port-tools/check_methods.py` (method
   signatures, in CI), `port-tools/fmtcheck.h` + `-DJAMOMA057_FORMAT_CHECK=ON` (format strings, in CI),
   `-DJAMOMA057_WARNING_AUDIT=ON -DCMAKE_BUILD_TYPE=Release` (bug-indicating warnings; local),
