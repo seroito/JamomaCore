@@ -189,6 +189,11 @@ TTErr TTAudioObjectArray::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSign
 	TTUInt16		vs = in.getVectorSizeAsInt();
 
 	for (TTUInt16 channel=0; channel<channelCount; channel++) {
+		// Jamoma057: only channels with an instance; the others are silent (the vector was read past its end)
+		if (channel >= mInstances.size() || !mInstances[channel]) {
+			memset(out.mSampleVectors[channel], 0, sizeof(TTSampleValue) * vs);
+			continue;
+		}
 		mInputChannelSignal->setVector(0, vs, in.mSampleVectors[channel]);
 		mOutputChannelSignal->setVector(0, vs, out.mSampleVectors[channel]);
 		mInstances[channel]->process(mInputChannelSignal, mOutputChannelSignal);

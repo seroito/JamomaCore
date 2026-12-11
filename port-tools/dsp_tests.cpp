@@ -108,6 +108,13 @@ void arrayTests(int& errors, int& count)
 	TTTestAssertion("shrinking and growing again keeps instance 0, the regrown one gets the setting for all",
 					std::fabs(out2->mSampleVectors[0][0] - 0.3) < 1e-9 && std::fabs(out2->mSampleVectors[1][0] - 0.8) < 1e-9,
 					count, errors);
+	// processAudio walked every channel of the signal, also past the last instance (read past the vector, a
+	// crash found by this test): channels without an instance now pass nothing (0)
+	for (int i = 0; i < vs; i++)
+		out->mSampleVectors[2][i] = 0.5;
+	array->process(*in, *out);
+	TTTestAssertion("a signal with more channels than instances: the extra channel is silent, no crash",
+					std::fabs(out->mSampleVectors[0][0] - 0.3) < 1e-9 && out->mSampleVectors[2][0] == 0.0, count, errors);
 	TTObjectRelease((TTObjectPtr*)&in2);
 	TTObjectRelease((TTObjectPtr*)&out2);
 	TTObjectRelease((TTObjectPtr*)&in);
