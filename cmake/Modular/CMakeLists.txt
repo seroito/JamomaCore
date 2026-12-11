@@ -24,10 +24,17 @@ if(WIN32)
 		string(REGEX REPLACE "\n[ \t]*${gone}[ \t]*\r?\n" "\n" def "${def}")
 	endforeach()
 	file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/Jamoma057Modular.def" "${def}")
-	list(APPEND modular_sources "${CMAKE_CURRENT_BINARY_DIR}/generated/Jamoma057Modular.def")
+	# MinGW (local test build) matches .def names against C++-mangled names; it exports everything instead
+	# (port-tools/check_def_exports.py checks the list for MSVC)
+	if(NOT MINGW)
+		list(APPEND modular_sources "${CMAKE_CURRENT_BINARY_DIR}/generated/Jamoma057Modular.def")
+	endif()
 endif()
 
 add_library(Jamoma057Modular SHARED ${modular_sources})
+if(MINGW)
+	target_link_options(Jamoma057Modular PRIVATE -Wl,--export-all-symbols)
+endif()
 target_include_directories(Jamoma057Modular PUBLIC "${M}/includes" "${M}/FunctionLib" "${M}/RampLib"
 	"${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_definitions(Jamoma057Modular PRIVATE _DLL_JAMOMA_EXPORT)
