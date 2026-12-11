@@ -149,6 +149,16 @@ installation or the `Packages` folder.
   The removal of the Max 5/6 flags broke only the Windows build: jamoma.def still exported `max5` (MSVC
   LNK2001; Linux builds ignore .def files). Fixed, and `check_def_exports.py` (in CI) checks every exported
   name. Lesson: do not cancel a superseded CI run whose Windows job has not run on that change yet.
+  Completeness check (user's question "have we ported everything?", 2026-12-11): every 0.5.7 Max object has a
+  binary except the Mac-only jcom.audiounit≈ and jcom.plug.*; all modules, abstractions and help are in the
+  package. Gap found: DictionaryLib and MidiLib were never built, so jcom.append# and jcom.midi.in#/out#/
+  filter#/format# had no classes (class_closure.py missed it: the Graph objects pass the class name as a
+  value; it now sees that and fails CI). Built on the user's go: MidiLib with PortMidi (Windows: vcpkg,
+  static; licence in licenses/portmidi.txt). Two 0.5.7 MidiLib bugs fixed on the way: midi.in started its
+  polling thread for a device that did not open and then logged an error every millisecond; midi.out
+  opened the default INPUT as output (never worked). Tested on Linux with a MIDI keyboard attached and with
+  no MIDI device at all. Not ported: ChaosLib (an empty placeholder in 0.5.7), two small tutorial patches in
+  Modular/Resources/Tutorials (optional), FutureDev prototypes and deprecated patchers.
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
   --samples); "+" windows in /control and /modulate (position, movable; with the demo window on a second
   monitor the panel must open on that monitor; also engine~ and mixpad panels, a Jamoma module's panel); the light look of number boxes,
@@ -160,6 +170,10 @@ installation or the `Packages` folder.
   sample_accurate/vector_accurate, stop), and in a patch `jcom.ramp~` -> `mute~`-muted subpatcher or
   pcontrol "enable 0" and back: muted it must not glitch or crash, unmuted it ramps again; audio through a
   suite module (jcom.in~ -> jcom.out~, meters move), jcom.xfade~/jcom.filter~/jcom.gain~ help files.
+  MIDI and dictionary objects (new, untested in Max): help files of jcom.midi.in#, jcom.midi.format#,
+  jcom.iter# and jcom.append#; with a MIDI keyboard: jcom.midi.in# lists it (getAvailableDeviceNames) and
+  shows notes; jcom.midi.out# to "Microsoft GS Wavetable Synth" plays notes; without a device one Console
+  line "cannot open MIDI input default" and nothing else.
 
 ## Steps
 

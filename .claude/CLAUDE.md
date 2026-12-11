@@ -23,6 +23,9 @@ and `notes/jcom-inventory.md` in the suite fork.
 - Branch `jamoma057` pushed to origin (tag `jamoma057-base` = unchanged 0.5.7 base). CI
   `.github/workflows/jamoma057.yml` builds on Windows x64 + Linux and runs Foundation's unit tests.
 - **No macOS builds until the user says "build for macos, too"** (user, 2026-12-09).
+- 2026-12-11: DictionaryLib and MidiLib added (PortMidi: vcpkg static on Windows, libportmidi-dev on Linux),
+  so jcom.append# and jcom.midi.*# have their classes; `class_closure.py` now fails CI on a missing class.
+  Not ported: Mac-only jcom.audiounit≈/jcom.plug.* (AudioUnit, Plugtastic), ChaosLib (empty placeholder).
 - Built (Linux green; Windows: see `gh run list -R seroito/JamomaCore`): 5 libraries, 17 extensions
   (loaded from Foundation's own folder), 105 Max externals (the 26 the suite needs among them; list:
   `python3 -I port-tools/externals_list.py`). Unit test groups foundation, dsp, extensions (known failures: `port-tools/known/`). Progress log:
