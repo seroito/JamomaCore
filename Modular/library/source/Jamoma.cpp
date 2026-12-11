@@ -27,8 +27,6 @@ static long			initialized = false;			///< Global variabel indicating whether Jam
 static t_hashtab	*hash_modules = NULL;			///< A hashtab of all modules (jcom.hubs) currently instantiated
 //t_object			*obj_jamoma_clock = NULL;		// there is only one master clock for the whole system
 //t_object			*obj_jamoma_scheduler = NULL;	// a shared global instance of the scheduler class (there may be others too)
-bool				max5 = false;					///< Is Jamoma currently running in Max 5 or newer?
-bool				max6 = false;					///< Is Jamoma currently running in Max 6 or newer?
 
 /************************************************************************************/
 // Init the framework
@@ -40,11 +38,6 @@ void jamoma_init(void)
 		t_symbol*	meth = SymbolGen("objectfile");
 		t_atom		a[4];
 	
-		if (maxversion() >= 0x0519)
-			max5 = true;
-		if (maxversion() >= 0x0600)
-			max6 = true;
-		
 		TTDSPInit();
 		
 		// Register RampLib classes
@@ -135,7 +128,7 @@ void jamoma_init(void)
 		object_method_parse(max, SymbolGen("definecommand"), (char*)"x patcher nothing", NULL);		
 		
 		//definecommandinstructions, are unspooirted in max5 and gives anoying error messages 
-		if (max6){
+		{	// 0.5.7: only in Max 6 or newer (Jamoma057 runs in Max 9 only)
 			// J -- Jamoma: a new object box with "jcom." in it
 			atom_setsym(a+0, SymbolGen("patcher"));
 			atom_setsym(a+1, SymbolGen("J"));
@@ -284,13 +277,8 @@ void jamoma_patcher_getargs(t_object *patcher, long *argc, t_atom **argv)
 
 t_symbol* jamoma_patcher_getvarname(t_object *patcher)
 {
-	if (max5) {
-		return _sym_nothing;
-	}
-	else {
-		error("This version of Jamoma requires Max 5.1.9 or higher");
-		return _sym_nothing;
-	}
+	// Jamoma057: 0.5.7 checked here for Max 5.1.9 or newer; the name always came out empty.
+	return _sym_nothing;
 }
 
 
