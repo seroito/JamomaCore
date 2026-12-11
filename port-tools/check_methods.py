@@ -14,7 +14,9 @@ Reports, per external (sources from cmake/externals via the old .yml files, plus
           or a type list without its closing 0 (class_addmethod then reads past its arguments),
           or bang/int/float/list/anything registered A_CANT
   WARN    A_LONG with a long/int parameter (values above 2^31 truncated on Windows; works otherwise)
-  info    32-bit "dsp" methods (never called by 64-bit Max); ERROR if the external has no "dsp64" at all
+  ERROR   a 32-bit "dsp" method or a dsp_add()/dsp_addv() call: Max 9 calls only "dsp64"; the 32-bit audio code
+          was removed on 2026-12-11 (proved unused: no caller, no patcher sends "dsp", the compiled 64-bit code
+          unchanged), so it must not come back; an external with "dsp" but no "dsp64" would be silent
 Lessons: LitterPower (A_FLOAT registration of a list function crashed), JamomaMax3 (a message named like a
 method Max calls on saving crashed Max). Only reads files.
 """
@@ -91,7 +93,7 @@ def check(name, files, verbose):
             if msg in ('bang', 'int', 'float', 'list', 'anything') and types == ['A_CANT']:
                 found.append(('ERROR', where, f'"{msg}" registered A_CANT: typed calls (typedmess, object_method_typed) do not reach it'))
             if msg == 'dsp':
-                found.append(('info', where, f'32-bit "dsp" ({types}): never called by 64-bit Max'))
+                found.append(('ERROR', where, f'32-bit "dsp" ({types}): never called by 64-bit Max, use "dsp64"'))
                 continue
             if types == ['A_GIMME']:
                 if len(args) >= 2 and re.match(r'(short|int|unsigned short)\b', args[1]):
@@ -126,6 +128,11 @@ def check(name, files, verbose):
         if re.search(r'class_addmethod\s*\([^;]*"dsp"\s*,', t) and \
                 not re.search(r'class_addmethod\s*\([^;]*"dsp64"\s*,', t):
             found.append(('ERROR', f, 'registers the 32-bit "dsp" but no "dsp64": no audio in 64-bit Max'))
+    # 32-bit perform routines (t_float vectors): Max 9 audio is 64 bit, only dsp_add64 / object_method dsp_add64
+    for f, t in texts.items():
+        for m in re.finditer(r'(?m)^(?!\s*//).*\bdsp_addv?\s*\(', t):
+            line = t.count('\n', 0, m.start()) + 1
+            found.append(('ERROR', f'{f}:{line}', '32-bit dsp_add/dsp_addv: use dsp_add64 in a "dsp64" method'))
     return found
 
 
