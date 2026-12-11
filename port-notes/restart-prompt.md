@@ -1,7 +1,8 @@
 # Prompt to continue after a reboot
 
 Paste this into a new Claude Code session opened in the suite fork (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`).
-Updated 2026-12-11: test 6 evaluated (windows, light style, refpages and help, jcom.place); waiting for test 7.
+Updated 2026-12-11: test 6 evaluated (windows, light style, refpages and help, jcom.place); old-code audit done
+(Max 5 leftovers fixed, dead 32-bit audio code removed after proof); waiting for test 7.
 
 ---
 
@@ -20,6 +21,8 @@ installed samples folder; to rebuild: the same option with the samples from the 
 Jamoma057 package to install comes from the latest green CI run (see step 3).
 New external `jcom.place` puts windows opened with thispatcher "front" on the parent window's display (both
 package scripts, `check_window_place.py`).
+Old-code audit (first-test-windows.md History): rule "nothing with a working function is removed; dead code
+only after proof"; the 32-bit audio code is gone (proof there), `check_methods.py` keeps it out.
 **Waiting for my test 7** (first-test-windows.md History). Known small to-do: jcom.hub.presets.cpp
 hub_preset_interpolate prints the wrong preset number when the second is missing (message only). Open
 decision for me (ask, do not decide): interfaces/ obj-qlookup.json in the package.

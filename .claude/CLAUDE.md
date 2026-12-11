@@ -69,6 +69,10 @@ and `notes/jcom-inventory.md` in the suite fork.
 - **Private data:** never commit local paths, machine or user names (placeholders `<DATA>`, `<WINDOWS>`,
   `<user>`); git identity only from the global config; the hooks in `.git/hooks` (copied from the template)
   check every commit and push; never `--no-verify`.
+- **Nothing with a working function is removed** (user, 2026-12-11): old or undocumented is not dead; check
+  a Max call against the strings of the Max 9 binaries, not only the docs. Dead code goes only after proof
+  (no caller, no patcher message, and for C code the same compiled code for everything that stays), as done
+  for the 32-bit audio code (port-notes/first-test-windows.md History).
 - Answer in the user's language (English in this project so far).
 
 ## Tools

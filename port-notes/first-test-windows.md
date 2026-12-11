@@ -130,6 +130,22 @@ installation or the `Packages` folder.
   thispatcher; 45 in Jamoma057, 8 in the suite; `port-tools/check_window_place.py`). Not covered: windows
   Max opens itself (Help menu, Alt-click); a panel moved by hand to another display jumps back on the
   next "+".
+  Old-code audit (2026-12-11, user's request; every call checked against the strings of the Max 9 binaries,
+  not only the docs): Max 5 leftovers fixed (jcom.in "View internals" and jcom.hub's preset window now open
+  on the module window's display, module windows of subpatcher modules stay resizable, an unused
+  canvastoscreen call and the Max 5/6 version flags removed); kept because Max 9 still has them:
+  db.object_addinternal (jcom.send/receive in the object list), `; max launch_browser`. Rule (user): nothing
+  with a working function is removed; dead code only after proof. The 32-bit audio code ("dsp" methods,
+  dsp_add/dsp_addv perform routines) of 13 sources (balance~ filter~ gain~ op~ ramp~ vimic~ xfade~ zerox~
+  in~ meter~ out~ pack≈ and TTClassWrapperMax for ~26 wrapped externals) was removed on the user's go after
+  this proof: every function had exactly 3 references (prototype, definition, its registration/dsp_add), no
+  patcher sends "dsp", each dsp64 sets up all its state itself, and each source built before and after
+  compiles to the same code for every remaining function (perform64 and dsp64 included; only the class
+  registers one method less). The 32-bit perform routines skipped processing when muted (z_disabled); the
+  0.5.7 authors left that out of the 64-bit ones on purpose (jcom.gain~: "Max6 takes care of the muting
+  now"), so the 64-bit behaviour is unchanged; test 7 checks muting. jcom.in~ registered "dsp" A_GIMME for a
+  function taking signals (a "dsp" message would have crashed). `check_methods.py` now fails on any "dsp"
+  method or dsp_add/dsp_addv.
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
   --samples); "+" windows in /control and /modulate (position, movable; with the demo window on a second
   monitor the panel must open on that monitor; also engine~ and mixpad panels, a Jamoma module's panel); the light look of number boxes,
@@ -137,7 +153,10 @@ installation or the `Packages` folder.
   view); jcom.ui menu "Open Reference Page" and "Open Help Patch" on a suite module; the new help files
   (HTML button, video buttons, demo buttons); still open from test 6: sample loading, /mixpad mixing and
   the "preset 0" / "view/highlight" messages, max_file_index.py on media/samples, test 3 steps 2-7, m/b
-  buttons.
+  buttons. jcom.ramp~ (user: very important): its help file (ramp to a value over a time, both modes
+  sample_accurate/vector_accurate, stop), and in a patch `jcom.ramp~` -> `mute~`-muted subpatcher or
+  pcontrol "enable 0" and back: muted it must not glitch or crash, unmuted it ramps again; audio through a
+  suite module (jcom.in~ -> jcom.out~, meters move), jcom.xfade~/jcom.filter~/jcom.gain~ help files.
 
 ## Steps
 
