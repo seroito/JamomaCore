@@ -78,7 +78,7 @@ TTErr TTDictionary::append(const TTSymbol& key, const TTValue& value)
 //	TTValue v = new TTKeyVal(TTPtrSizedInt(&key), value);
 //	lock();
 	remove(key);
-	mMap.insert(TTDictionaryPair(key.getSymbolId(), value));
+	mMap.insert(TTDictionaryPair((TTPtrSizedInt)key.rawpointer(), value));	// the symbol pointer: getKeys turns the keys back into symbols (upstream ece4e95f6)
 //	unlock();
 	return kTTErrNone;
 
@@ -94,7 +94,7 @@ TTErr TTDictionary::lookup(const TTSymbol& key, TTValue& value) const
 //	return mHashTable->lookup(key, value);
 //	lock();
 //	TTHashMap* theMap = (TTHashMap*)mHashMap;
-	TTDictionaryMapIterK iter = mMap.find(key.getSymbolId());
+	TTDictionaryMapIterK iter = mMap.find((TTPtrSizedInt)key.rawpointer());
 	
 	//	TTPtrSizedInt a = iter->first;
 	//	TTSymbol*     b = (TTSymbol*)a;
@@ -123,7 +123,7 @@ TTErr TTDictionary::remove(const TTSymbol& key)
 //	if (!err)
 //		mList->remove(v);
 //	return mHashTable->remove(key);
-	mMap.erase(key.getSymbolId());
+	mMap.erase((TTPtrSizedInt)key.rawpointer());
 	return kTTErrNone;
 }
 
