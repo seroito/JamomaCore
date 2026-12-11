@@ -177,6 +177,10 @@ installation or the `Packages` folder.
   jcom.iter# and jcom.append#; with a MIDI keyboard: jcom.midi.in# lists it (getAvailableDeviceNames) and
   shows notes; jcom.midi.out# to "Microsoft GS Wavetable Synth" plays notes; without a device one Console
   line "cannot open MIDI input default" and nothing else.
+  CI vcpkg cache (2026-12-11): it never saved (actions/cache refuses paths with "..") and its key lacked the image
+  version (env.X sees only workflow variables); fixed, cache saved by run 48696566460; `check_workflow.py` in CI.
+  Local helpers added: MinGW-w64 Windows test build (`port-tools/mingw-w64.cmake`, `mingw_deps.sh`) and the
+  clang-tidy audit (`port-tools/tidy_audit.py`); state and open points in restart-prompt.md step 5.
   Tutorials (new in the package): patchers/documentation/tutorials/qmetroTutorial (jmod.qmetroTutorial,
   testingTheModule, the HTML page) and MetaModules (the "example - ..." patchers): open, no dashed boxes.
 

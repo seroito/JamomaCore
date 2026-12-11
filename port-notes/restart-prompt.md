@@ -71,11 +71,24 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
      case; Debian's own PortMidi is 217): `LD_LIBRARY_PATH=build/local/portmidi-2.0.8/install/lib <b208 runner>
      audiograph --create midi.in midi.out`. Source: `git clone --depth 1 --branch v2.0.8
      https://github.com/PortMidi/portmidi.git`, `-DLINUX_DEFINES=PMNULL -DBUILD_SHARED_LIBS=ON`.
+   - `mingw/` + `bwin`: local Windows test build with MinGW-w64 (Debian mingw-w64; finds Windows-only compile/link
+     errors before CI, not the CI compiler): `port-tools/mingw_deps.sh build/local/mingw` (libxml2 2.15.4, PortMidi
+     2.0.8, libsndfile 1.2.2 = CI's vcpkg versions), then `D=$PWD/build/local/mingw/install; cmake -S . -B
+     build/local/bwin -DCMAKE_TOOLCHAIN_FILE=port-tools/mingw-w64.cmake -DJAMOMA057_MINGW_DEPS=$D
+     -DCMAKE_PREFIX_PATH=$D -DJAMOMA057_PORTMIDI_ROOT=$D -DJAMOMA057_SNDFILE_ROOT=$D -DCMAKE_BUILD_TYPE=Release`,
+     `cmake --build build/local/bwin -j8 -- -k > build/local/bwin.log 2>&1` IN THE BACKGROUND. State 2026-12-11:
+     Foundation builds; open: include-case aliases for MinGW (maxAudioGraph.h: port-tools/stubs is added only on
+     Linux; FilterLib's `<Algorithm>`), and MinGW's ld matches .def names against C++-mangled names (e.g.
+     jcom_core_unsubscribe in jamoma.def "cannot export ... not defined", MSVC accepts it: not a bug, needs a MinGW
+     way, e.g. skip the .def on MinGW and use --export-all-symbols).
+   - `tidy/`: `python3 -I port-tools/tidy_audit.py build/local/b build/local/tidy -j 4` (needs
+     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON in build/local/b, set) IN THE BACKGROUND (~714 sources, long); report.txt and
+     summary.txt: hints only, read each code path, one fix per commit, nothing working removed.
    - minidump reader: `python3 -m venv build/local/venv && build/local/venv/bin/pip install minidump` (when needed).
 
 Rules as always: Windows only (no macOS builds until I say "build for macos, too"); push only to origin;
 every fix its own commit; no private data in commits; media by file name only (Max 9 media); I install and
-test in Max myself; answer my messages at once, even mid-task; run long builds in the background; store
+test in Max myself; answer my messages at once, even mid-task: every command longer than ~1 minute runs in the background (a foreground command blocks my messages); store
 tools in port-tools/ and commit them at once; every solved problem becomes a check; on "prepare for restart"
 save everything and print this prompt.
 
