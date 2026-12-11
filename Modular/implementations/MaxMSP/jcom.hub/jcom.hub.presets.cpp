@@ -617,6 +617,8 @@ void hub_preset_store(t_hub *x, t_symbol *msg, long argc, t_atom *argv)		// numb
 			
 			ac = NULL; av = NULL;												// init
 			object_attr_getvalueof(t->object, jps_value, &ac, &av);		// get
+			if (ac > LISTSIZE)	// Jamoma057: value_list holds LISTSIZE atoms; a longer value overran the item
+				ac = LISTSIZE;
 			sysmem_copyptr(av, &newItem->value_list[0], sizeof(t_atom) * ac);
 			newItem->list_size = ac;
 			
@@ -834,13 +836,15 @@ void hub_preset_parse(t_hub *x, char *path)
 					number = xmlTextReaderGetAttribute(reader, (xmlChar *)"number");
 					//post("PRESET: %s - %s", (char *)xmlTextReaderGetAttribute(reader, (xmlChar *)"number"), (char *)xmlTextReaderGetAttribute(reader, (xmlChar *)"name"));
 					//sscanf((char *)xmlTextReaderGetAttribute(reader, (xmlChar *)"number"), "%i", &preset_num);
-					sscanf((const char *)number, "%i", &preset_num);
+					preset_num = 0;	// Jamoma057: number and name are optional in jamoma.xsd: no sscanf/gensym of NULL
+					if (number)
+						sscanf((const char *)number, "%i", &preset_num);
 
-					preset = (t_preset *)sysmem_newptr(sizeof(t_preset));
+					preset = (t_preset *)sysmem_newptrclear(sizeof(t_preset));
 					preset->number = preset_num;
 					name = xmlTextReaderGetAttribute(reader, (xmlChar *)"name");
 					//preset->name = gensym((char *)xmlTextReaderGetAttribute(reader, (xmlChar *)"name"));
-					preset->name = gensym((char *)name);
+					preset->name = gensym(name ? (char *)name : "");
 					preset->item = new presetItemList;	
 					// Jamoma057: valid "last recalled" fields before any recall (were garbage; see hub_preset_store)
 					preset->last_preset_num = preset->number;
@@ -861,9 +865,10 @@ void hub_preset_parse(t_hub *x, char *path)
 				if (xmlTextReaderNodeType(reader) == 1) {				// element start
 					item_opened = true;
 					//post("   ITEM: %s", (char *)xmlTextReaderGetAttribute(reader, (xmlChar *)"name"));
-					item = (t_preset_item *)sysmem_newptr(sizeof(t_preset_item));
+					// Jamoma057: cleared, so an item without a value has list_size 0 (was garbage)
+					item = (t_preset_item *)sysmem_newptrclear(sizeof(t_preset_item));
 					name = xmlTextReaderGetAttribute(reader, (xmlChar *)"name");
-					item->param_name = gensym((char *)name);
+					item->param_name = gensym(name ? (char *)name : "");
 					type = xmlTextReaderGetAttribute(reader, (xmlChar *)"type");
 					if (type != NULL)
 						item->type = gensym((char *)type);
@@ -919,23 +924,25 @@ void hub_preset_parse(t_hub *x, char *path)
 						char *element;
 						int i = item->list_size = 0;
 
-						for (element = strtok((char*)val, sep); element; element = strtok(NULL, sep), i++) {
+						// Jamoma057: at most LISTSIZE values (value_list's size), and stored at list_size, so an element
+						// that cannot be read leaves no gap
+						for (element = strtok((char*)val, sep); element && item->list_size < LISTSIZE; element = strtok(NULL, sep), i++) {
 							switch(coerceType(element))
 							{
 								case A_LONG:
 									if (sscanf(element, "%ld", &temp_int)) {
-										atom_setlong(&item->value_list[i], temp_int);
+										atom_setlong(&item->value_list[item->list_size], temp_int);
 										item->list_size += 1;
 									}
 									break;
 								case A_FLOAT:
 									if (sscanf(element, "%f", &temp_float)) {
-										atom_setfloat(&item->value_list[i], temp_float);
+										atom_setfloat(&item->value_list[item->list_size], temp_float);
 										item->list_size += 1;
 									}
 									break;
 								case A_SYM:
-									atom_setsym(&item->value_list[i], gensym((char*)element));
+									atom_setsym(&item->value_list[item->list_size], gensym((char*)element));
 									item->list_size += 1;							
 									break;
 								default:
