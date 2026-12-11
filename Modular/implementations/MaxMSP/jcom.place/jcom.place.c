@@ -11,7 +11,8 @@
  *
  * Messages: front, place, bang: move the window if it is on another display than the parent's
  * window: same distance from the display's top left corner, smaller if it does not fit. Nothing
- * else (it does not open or raise the window). Main thread only; from other threads deferred.
+ * else (it does not open or raise the window). Always deferred to the main thread, and retried until
+ * the window exists (see place_tick).
  *
  * License: BSD, as Jamoma (License.txt).
  */
@@ -24,23 +25,47 @@
 typedef struct _place {
 	t_object	ob;
 	t_object	*patcher;	// the patcher this object sits in
-	void		*qelem;		// deferral from other threads; freed with the object
+	void		*qelem;		// runs the placement on the main thread; freed with the object
+	void		*clock;		// waits between tries; freed with the object
+	long		tries;		// tries left while the window has no view yet
+	long		settle;		// placements left after the view exists
 } t_place;
 
 static t_class *s_place_class = NULL;
 
-static void place_now(t_place *x)
+// Test 7 (user, 2026-12-11): the first "front" opened the window on the main display, the second on the
+// right one. Max makes a new window's view only after the "front" message has been handled, so the
+// placement found no view and did nothing. Now it always runs deferred, tries again every
+// PLACE_WAIT_MS until the view exists (at most PLACE_TRIES times), and places once more after that, in
+// case Max moves a new window to its saved position as it shows it.
+#define PLACE_WAIT_MS	25
+#define PLACE_TRIES		40
+#define PLACE_SETTLE	2
+
+static void place_tick(t_place *x)		// main thread (qelem)
 {
-	if (x->patcher)
-		jamoma057_window_place(x->patcher, jpatcher_get_parentpatcher(x->patcher));
+	if (!x->patcher)
+		return;
+	if (!jpatcher_get_firstview(x->patcher)) {
+		if (x->tries-- > 0)
+			clock_fdelay(x->clock, PLACE_WAIT_MS);
+		return;
+	}
+	jamoma057_window_place(x->patcher, jpatcher_get_parentpatcher(x->patcher));
+	if (--x->settle > 0)
+		clock_fdelay(x->clock, PLACE_WAIT_MS);
+}
+
+static void place_clock(t_place *x)		// scheduler or main thread: hand over to the main thread
+{
+	qelem_set(x->qelem);
 }
 
 static void place_front(t_place *x)
 {
-	if (systhread_ismainthread())
-		place_now(x);
-	else
-		qelem_set(x->qelem);
+	x->tries = PLACE_TRIES;
+	x->settle = PLACE_SETTLE;
+	qelem_set(x->qelem);	// always deferred: the window is not there yet while "front" is being sent
 }
 
 static void place_assist(t_place *x, void *b, long m, long a, char *s)
@@ -56,13 +81,17 @@ static void *place_new(t_symbol *s, long argc, t_atom *argv)
 	if (x) {
 		x->patcher = NULL;
 		object_obex_lookup(x, gensym("#P"), &x->patcher);
-		x->qelem = qelem_new(x, (method)place_now);
+		x->tries = x->settle = 0;
+		x->qelem = qelem_new(x, (method)place_tick);
+		x->clock = clock_new(x, (method)place_clock);
 	}
 	return x;
 }
 
 static void place_free(t_place *x)
 {
+	if (x->clock)
+		object_free(x->clock);
 	if (x->qelem)
 		qelem_free(x->qelem);
 }
