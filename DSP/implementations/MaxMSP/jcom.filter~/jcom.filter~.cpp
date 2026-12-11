@@ -52,19 +52,14 @@ void		filter_free(t_filter *x);
 void		filter_assist(t_filter *x, void *b, long msg, long arg, char *dst);
 
 /** This method is called on each audio vector: Frequency and resonance set at control rate. */
-t_int*		filter_perform(t_int *w);
 
 /** This method is called on each audio vector: Frequency set at signal rate. */
-t_int*		filter_perform_freq(t_int *w);
 
 /** This method is called on each audio vector: Resonance set at signal rate. */
-t_int*		filter_perform_q(t_int *w);
 
 /** This method is called on each audio vector: Frequency and resonance set at signal rate. */
-t_int*		filter_perform_freq_q(t_int *w);
 
 /** This method is called when audio is started in order to compile the audio chain. */
-void		filter_dsp(t_filter *x, t_signal **sp, short *count);
 void		filter_dsp64(t_filter *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 
 /** Clear the filter in case it has blown up (NaN). */
@@ -109,7 +104,6 @@ static int jamoma057_main(void)
 
 	class_addmethod(c, (method)filter_gettypes,			"getTypes",		0L);
  	class_addmethod(c, (method)filter_clear, 			"clear",		0L);		
- 	class_addmethod(c, (method)filter_dsp, 				"dsp",			A_CANT, 0L);	
 	class_addmethod(c, (method)filter_dsp64,				"dsp64",		A_CANT, 0);
 	class_addmethod(c, (method)filter_assist, 			"assist",		A_CANT, 0L); 
 	class_addmethod(c, (method)object_obex_dumpout,		"dumpout",		A_CANT, 0);  
@@ -309,120 +303,6 @@ t_max_err filter_setMode(t_filter *x, void *attr, long argc, t_atom *argv)
 /************************************************************************************/
 // Audio perform methods
 
-// Perform (signal) Method: Frequency and q at control rate
-t_int *filter_perform(t_int *w)
-{
-   	t_filter	*x = (t_filter *)(w[1]);
-	short		i, j;
-	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
-	
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, vs, (t_float *)w[j+1]);
-	}
-
-	if(!x->obj.z_disabled)									// if we are not muted...
-		x->filter->process(x->audioIn, x->audioOut);		// Actual Filter process
-
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)w[j+2]);
-	}
-
-	return w + ((x->numChannels*2)+2);				// +2 = +1 for the x pointer and +1 to point to the next object
-}
-
-
-// Perform (signal) Method: Frequency at signal rate
-t_int *filter_perform_freq(t_int *w)
-{
-   	t_filter*	x = (t_filter *)(w[1]);
-	short		i, j;
-	t_float*	freq;
-	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
-	
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, vs, (t_float *)w[j+1]);
-	}
-	j = (i*2) + 2;
-	freq = (t_float*)w[j];
-
-	if(!x->obj.z_disabled){
-		x->attrFrequency = *freq;
-		x->filter->setAttributeValue(TT("frequency"), x->attrFrequency);
-		x->filter->process(x->audioIn, x->audioOut);
-	}
-
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)w[j+2]);
-	}
-
-	return w + ((x->numChannels*2)+3);				// +2 = +1 for the x pointer and +1 to point to the next object
-}
-
-
-// Perform (signal) Method: q at signal rate
-t_int *filter_perform_q(t_int *w)
-{
-   	t_filter*	x = (t_filter *)(w[1]);
-	short		i, j;
-	t_float*	q;
-	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
-	
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, vs, (t_float *)w[j+1]);
-	}
-	q = (t_float*)w[(i*2) + 2];
-
-	if(!x->obj.z_disabled){
-		x->attrQ = *q;
-		x->filter->setAttributeValue(TT("q"), x->attrQ);
-		x->filter->process(x->audioIn, x->audioOut);
-	}
-
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)w[j+2]);
-	}
-
-	return w + ((x->numChannels*2)+3);				// +2 = +1 for the x pointer and +1 to point to the next object
-}
-
-
-// Perform (signal) Method: Frequency and q at signal rate
-t_int *filter_perform_freq_q(t_int *w)
-{
-   	t_filter*	x = (t_filter *)(w[1]);
-	short		i, j;
-	t_float*	freq;
-	t_float*	q;
-	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
-	
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioIn->setVector(i, vs, (t_float *)w[j+1]);
-	}
-	freq = (t_float*)w[(i*2) + 2];
-	q = (t_float*)w[(i*2) + 3];
-
-	if(!x->obj.z_disabled){
-		x->attrFrequency = *freq;
-		x->attrQ = *q;
-		x->filter->setAttributeValue(TT("frequency"), x->attrFrequency);
-		x->filter->setAttributeValue(TT("q"), x->attrQ);
-		x->filter->process(x->audioIn, x->audioOut);
-	}
-
-	for(i=0; i<x->numChannels; i++){
-		j = (i*2) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)w[j+2]);
-	}
-
-	return w + ((x->numChannels*2)+4);				// +2 = +1 for the x pointer and +1 to point to the next object
-}
 /************************************************************************************/
 // Audio perform64 methods
 
@@ -509,66 +389,6 @@ void filter_perform64_freq_q(t_filter *x, t_object *dsp64, double **ins, long nu
 
 /************************************************************************************/
 // DSP Setup
-
-// DSP Method
-void filter_dsp(t_filter *x, t_signal **sp, short *count)
-{
-	short		i, j, k=0;
-	void		**audioVectors = NULL;
-	bool		hasFreq = false;
-	bool		hasQ = false;
-	
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->maxNumChannels * 2) + 1));
-	audioVectors[k] = x;
-	k++;
-	
-	x->numChannels = 0;
-	x->vs = 0;
-	for(i=0; i < x->maxNumChannels; i++){
-		j = x->maxNumChannels + i + 2;
-		if(count[i] && count[j]){
-			x->numChannels++;
-			if(sp[i]->s_n > x->vs)
-				x->vs = sp[i]->s_n;
-				
-			audioVectors[k] = sp[i]->s_vec;
-			k++;
-			audioVectors[k] = sp[j]->s_vec;
-			k++;
-		}
-	}
-	if(count[x->maxNumChannels]){					// frequency inlet
-		audioVectors[k] = sp[x->maxNumChannels]->s_vec;
-		k++;
-		hasFreq = true;
-	}
-	if(count[x->maxNumChannels+1]){					// q inlet
-		audioVectors[k] = sp[x->maxNumChannels+1]->s_vec;
-		k++;
-		hasQ = true;
-	}
-	
-	x->audioIn->setAttributeValue(kTTSym_numChannels, x->numChannels);
-	x->audioOut->setAttributeValue(kTTSym_numChannels, x->numChannels);
-	x->audioIn->setAttributeValue(kTTSym_vectorSize, x->vs);
-	x->audioOut->setAttributeValue(kTTSym_vectorSize, x->vs);
-	//audioIn will be set in the perform method
-	x->audioOut->sendMessage(kTTSym_alloc);
-
-	x->sr = sp[0]->s_sr;	
-	x->filter->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	
-	if(hasFreq && hasQ)
-		dsp_addv(filter_perform_freq_q, k, audioVectors);
-	else if(hasFreq)
-		dsp_addv(filter_perform_freq, k, audioVectors);
-	else if(hasQ)
-		dsp_addv(filter_perform_q, k, audioVectors);
-	else
-		dsp_addv(filter_perform, k, audioVectors);
-
-	sysmem_freeptr(audioVectors);
-}
 
 void filter_dsp64(t_filter *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
 {
