@@ -74,9 +74,7 @@ void		meter_int(t_meter *x, long value);
 void		meter_float(t_meter *x, double value);
 void		meter_set(t_meter *x, double value);
 void		meter_clock(t_meter *x);
-t_int*		meter_perform(t_int *w);
 void		meter_perform64(t_meter *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam);
-void		meter_dsp(t_meter *x, t_signal **sp, short *count);
 void		meter_dsp64(t_meter *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags);
 void		meter_paint(t_meter *x, t_object *view);
 void		meter_dopaint_horizontal(t_meter *x, t_object *view);
@@ -112,7 +110,6 @@ static int jamoma057_main(void)
 	class_addmethod(c, (method)meter_int,		"int",			A_LONG, 0);
 	class_addmethod(c, (method)meter_float,		"float",		A_FLOAT, 0);
 	class_addmethod(c, (method)meter_set,    	"set",			A_FLOAT, 0);
-	class_addmethod(c, (method)meter_dsp,		"dsp",			A_CANT, 0);
 	class_addmethod(c, (method)meter_dsp64,		"dsp64",		A_CANT, 0);
 	class_addmethod(c, (method)meter_paint,		"paint",		A_CANT, 0);
 	class_addmethod(c, (method)meter_oksize,	"oksize",		A_CANT, 0);
@@ -316,28 +313,6 @@ void meter_clock(t_meter *x)
 #pragma mark Signal Processing
 #endif 0
 
-t_int *meter_perform(t_int *w)
-{
-	t_meter		*x = (t_meter *)(w[1]);
-	t_float		*input = (float *)(w[2]);
-	long 		n = (long)(w[3]);
-	float 		currentvalue;
-	
-	if (x->obj.z_disabled)
-		goto out;
-
-	while (n--) {
-		currentvalue = ((*input) < 0)?-(*input):*input; // get the current sample's absolute value
-		if (currentvalue > x->newEnvelope) 				// if it's a new peak amplitude...
-			x->newEnvelope = currentvalue;
-		input++; 										// increment pointer in the vector
-	}
-out:
-	return w+4;
-}
-
-
-
 void meter_perform64(t_meter *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
 	TTFloat64 *in = ins[0];		// we get audio for each inlet of the object from the **ins argument
@@ -349,16 +324,6 @@ void meter_perform64(t_meter *x, t_object *dsp64, double **ins, long numins, dou
 		if (currentvalue > x->newEnvelope) 				// if it's a new peak amplitude...
 			x->newEnvelope = currentvalue;
 		in++; 										// increment pointer in the vector
-	}
-}
-
-
-void meter_dsp(t_meter *x, t_signal **sp, short *count)
-{
-	if (count[0]) {
-		dsp_add(meter_perform, 3, x, sp[0]->s_vec, sp[0]->s_n);
-		clock_delay(x->clock, kPollIntervalDefault); 			// start the clock
-		x->peak = 0;
 	}
 }
 
