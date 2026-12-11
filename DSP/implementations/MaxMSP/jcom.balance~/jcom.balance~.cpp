@@ -38,8 +38,6 @@ typedef struct _balance	{
 void*		balance_new(t_symbol *msg, long argc, t_atom *argv);					// New Object Creation Method
 void		balance_free(t_balance *x);
 void		balance_assist(t_balance *x, void *b, long msg, long arg, char *dst);	// Assistance Method
-t_int*		balance_perform(t_int *w);												// An MSP Perform (signal) Method
-void		balance_dsp(t_balance *x, t_signal **sp, short *count);					// DSP Method
 void		balance_dsp64(t_balance *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags); // DSP64 Method
 void		balance_clear(t_balance *x);
 t_max_err	balance_setBypass(t_balance *x, void *attr, long argc, t_atom *argv);
@@ -68,7 +66,6 @@ static int jamoma057_main(void)
 		(method)0L, A_GIMME, 0);
 
  	class_addmethod(c, (method)balance_clear, 			"clear",	0L);		
- 	class_addmethod(c, (method)balance_dsp, 			"dsp",		A_CANT, 0L);
 	class_addmethod(c, (method)balance_dsp64,			"dsp64",	A_CANT, 0);
 	class_addmethod(c, (method)balance_assist, 			"assist",	A_CANT, 0L); 
 
@@ -162,77 +159,6 @@ void balance_assist(t_balance *x, void *b, long msg, long arg, char *dst)
 void balance_clear(t_balance *x)
 {
 	x->balance->sendMessage(TT("clear"));
-}
-
-
-// Perform (signal) Method
-t_int *balance_perform(t_int *w)
-{
-   	t_balance	*x = (t_balance *)(w[1]);
-	short		i, j, k;
-	TTUInt16	vs = x->audioIn->getVectorSizeAsInt();
-
-	// We sort audioIn so that all channels of signalA comes first, then all channels of signalB
-	for(i=0; i < x->numChannels; i++){
-		j = (i*3) + 1;
-		k = i + x->numChannels;
-		x->audioIn->setVector(i, vs, (t_float *)w[j+1]);
-		x->audioIn->setVector(k, vs, (t_float *)w[j+2]);
-	}
-
-	if(!x->obj.z_disabled)									// if we are not muted...
-		x->balance->process(*x->audioIn, *x->audioOut);		// Actual balance process
-
-	for(i=0; i < x->numChannels; i++){
-		j = (i*3) + 1;
-		x->audioOut->getVector(i, vs, (t_float *)w[j+3]);
-	}
-
-	return w + ((x->numChannels*3)+2);				// +2 = +1 for the x pointer and +1 to point to the next object
-}
-
-
-// DSP Method: Adds our perform method to the DSP call chain
-void balance_dsp(t_balance *x, t_signal **sp, short *count)
-{
-	short		i, j, k, l=0;
-	void		**audioVectors = NULL;
-	
-	audioVectors = (void**)sysmem_newptr(sizeof(void*) * ((x->maxNumChannels * 3) + 1));
-	audioVectors[l] = x;
-	l++;
-	
-	// audioVectors[] passed to balance_perform() as {x, audioInL[0], audioInR[0], audioOut[0], audioInL[1], audioInR[1], audioOut[1],...}
-	x->numChannels = 0;
-	x->vs = 0;
-	for(i=0; i < x->maxNumChannels; i++){
-		j = x->maxNumChannels + i;
-		k = x->maxNumChannels*2 + i;
-		if(count[i] && count[j] && count[k]){
-			x->numChannels++;
-			if(sp[i]->s_n > x->vs)
-				x->vs = sp[i]->s_n;
-
-			audioVectors[l] = sp[i]->s_vec;
-			l++;
-			audioVectors[l] = sp[j]->s_vec;
-			l++;
-			audioVectors[l] = sp[k]->s_vec;
-			l++;
-		}
-	}
-	
-	x->audioOut->setAttributeValue(kTTSym_numChannels, x->numChannels*2);
-	x->audioOut->setAttributeValue(kTTSym_numChannels, x->numChannels);
-	x->audioIn->setAttributeValue(kTTSym_vectorSize, x->vs);
-	x->audioOut->setAttributeValue(kTTSym_vectorSize, x->vs);
-	//audioIn will be set in the perform method
-	x->audioOut->sendMessage(TT("alloc"));
-	
-	x->balance->setAttributeValue(kTTSym_sampleRate, sp[0]->s_sr);
-	
-	dsp_addv(balance_perform, l, audioVectors);
-	sysmem_freeptr(audioVectors);
 }
 
 
