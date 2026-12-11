@@ -14,8 +14,8 @@ State now (2026-12-12):
   problems; suite package rebuilt locally (build/package). Steps given to me; waiting for my test 8 results.
 - Mixpad: COLUMNS 28 / ROWS ?9 grew step by step (matrix "1. 2. 1. 1 ..."; tutorial_04: new cells get ones).
   Hypothesis: Max 9 number boxes follow the scroll wheel; asked in test 8 (3a-3d).
-- Transcripts: 4 of 7 in suite build/local/video-transcripts; the restart stopped the rest: run
-  `scripts/transcribe_videos.sh <video folder>` (suite) IN THE BACKGROUND, then read 01-03 for mixpad/presets.
+- Transcripts: all 7 done in suite build/local/video-transcripts (tutorial_04 read; 01: presets loaded from the
+  control module before mixing). Next: read 01-03 fully for presets (item 4 of test 7) and the demo's use.
 - Open: 10 overlapping comments with contrast backgrounds; presets (item 4 of test 7 later).
 <!-- /STATE NOW -->
 
