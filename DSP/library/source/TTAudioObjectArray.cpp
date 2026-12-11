@@ -70,7 +70,7 @@ TTErr TTAudioObjectArray::setSize(const TTValueRef newSize)
 
 	// 2. resize the vector of pointers and set to NULL
 	mInstances.resize(mSize);
-	mInstances.assign(sizeof(TTPtr), 0);
+	mInstances.assign(mSize, (TTAudioObjectPtr)NULL);
 
 	// 3. create the new instances (if the class has been defined)
 	if (mClass) {
