@@ -1,7 +1,8 @@
 // Jamoma057: runs the unit tests built into the Jamoma libraries (the old builds ran them from Ruby).
 //   jamoma057_unit_tests foundation|audiograph [--create|--messages] CLASS...
 //   jamoma057_unit_tests --soundfile DIR   (SoundfileLib round trip, see soundfileRoundTrip)
-//   jamoma057_unit_tests foundation --ported   (port-tools/foundation_tests.cpp: tests ported from Jamoma 1.0)
+//   jamoma057_unit_tests foundation|audiograph --ported   (port-tools/foundation_tests.cpp: tests ported from
+//       Jamoma 1.0; with audiograph also port-tools/dsp_tests.cpp)
 // Each CLASS is instantiated and sent the message "test"; with --create only instantiated (for classes the
 // Max externals create by name: a missing one crashed Max at launch before the wrappers checked for it);
 // with --messages also lists the message and attribute names, which the Max wrappers register as A_GIMME
@@ -17,6 +18,9 @@
 #include <string>
 
 int portedFoundationTests();	// port-tools/foundation_tests.cpp
+#ifdef JAMOMA057_WITH_AUDIOGRAPH
+int portedDspTests();			// port-tools/dsp_tests.cpp
+#endif
 
 #ifdef JAMOMA057_WITH_AUDIOGRAPH
 // --soundfile DIR: SoundfileLib round trip. soundfile.recorder writes a 2-channel 24-bit WAV (a ramp on channel
@@ -115,6 +119,10 @@ int main(int argc, char** argv) {
 #endif
 	if (!strcmp(argv[2], "--ported")) {
 		int failed = portedFoundationTests();
+#ifdef JAMOMA057_WITH_AUDIOGRAPH
+		if (!strcmp(argv[1], "audiograph"))
+			failed += portedDspTests();
+#endif
 		printf("TEST CLASSES FAILED: %d\n=== RUNNER DONE\n", failed);
 		return failed ? 1 : 0;
 	}
