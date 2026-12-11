@@ -10,13 +10,14 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-11):
-- Waiting for: my test 7, after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
-- Packages for test 7: Jamoma057 from CI run 48767919376 (when green: download and check it, step 3); the suite
+- Waiting for: the push of 5 local JamomaCore commits and 1 suite commit (user's OK), then a green CI run; then my
+  test 7 after a reboot (steps: first-test-windows.md History, "Test 7" and "Test 7 additions").
+- CI run 48767919376 failed (Linux only, jcom.array≈ vector bug, fixed in c4573540a): NOT the test 7 package.
+- Packages for test 7: Jamoma057 from the first green run after the push (download and check it, step 3); the suite
   from the suite fork's build/package/ag.granular.suite (rebuild: `scripts/make_package.py --samples build/local/samples`).
-- Done last: clang-tidy review (13 bugs fixed), AddressSanitizer unit tests in CI, obj-qlookup.json in both
-  packages, MinGW test build complete, private-data hooks fixed (template and 6 repositories).
+- Done last: one place for the state (this block, check_restart_prompt.py in CI), TTAudioObjectArray fix,
+  -D_GLIBCXX_ASSERTIONS in the CI ASan step and in build/local/basan.
 - Open: /mixpad "can't find preset 0" (the suite's presetmixpad sends preset 0; read the patch after test 7).
-  No decision of mine is pending.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
