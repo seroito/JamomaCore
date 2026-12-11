@@ -86,6 +86,7 @@ jobs:
           python3 -I port-tools/check_def_exports.py
           python3 -I port-tools/check_workflow.py .github/workflows/*.yml
           python3 -I port-tools/check_cli.py
+          python3 -I port-tools/check_contrast.py --self-test
           python3 -I port-tools/check_restart_prompt.py --self-test
           python3 -I port-tools/check_restart_prompt.py
           python3 -I port-tools/class_closure.py
@@ -101,6 +102,7 @@ jobs:
           python -I port-tools/check_label_colors.py build/package/Jamoma057
           python -I port-tools/check_windows.py build/package/Jamoma057
           python -I port-tools/check_light_style.py build/package/Jamoma057
+          python -I port-tools/check_contrast.py build/package/Jamoma057
           python -I port-tools/check_window_place.py build/package/Jamoma057
           python -I port-tools/make_qlookup.py --check build/package/Jamoma057
           python -I port-tools/make_refpages.py --check build/package/Jamoma057

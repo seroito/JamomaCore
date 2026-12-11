@@ -36,7 +36,9 @@ them light on light, and black alone would not read on the dark editing backgrou
 Windows that would open above or left of the screen get top 100 / left 0, and thispatcher objects lose
 their saved Mac window state (`port-tools/check_windows.py`).
 Patchers get the package style styles/<package>.maxstyle: the 2014 light look for number boxes, toggles,
-menus, buttons and text fields without colours of their own (`port-tools/check_light_style.py`).
+menus, buttons and text fields without colours of their own, embedded in each patcher as Max 9 saves it
+(`port-tools/check_light_style.py`). Text in presentation views that would not read in every Max 9 theme
+(contrast below 4.5:1) gets colours of its own (`port-tools/check_contrast.py`).
 Every thispatcher that gets "front" gets a hidden jcom.place left of it, so the window opens on the display of
 its parent window (`port-tools/check_window_place.py`). The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
@@ -236,6 +238,13 @@ def main():
     _, c = light.run(pkg, do_fix=True)
     print(f"patchers and help: {c['patcher']} patchers given the style {os.path.basename(pkg)}, "
           f"{c['textbutton']} textbuttons given colours, in {c['files']} files")
+
+    # Text in presentation views readable in every Max 9 theme (WCAG 4.5:1; user test 7): check_contrast.py,
+    # after the style, which it takes into account
+    spec = importlib.util.spec_from_file_location('check_contrast', os.path.join(ROOT, 'port-tools', 'check_contrast.py'))
+    contrast = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(contrast)
+    contrast.main(['--fix', pkg])
 
     # Windows opened with thispatcher "front" go to their parent window's display (jcom.place):
     # check_window_place.py
