@@ -119,7 +119,8 @@ TTErr TTRamp::processVectorAccurateDown(TTAudioSignalArrayPtr inputs, TTAudioSig
 				attrCurrentValue = attrDestinationValue;	// clamp
 			}
 		}
-		*outSample = attrCurrentValue;
+		for (TTUInt16 i = out.getVectorSizeAsInt(); i > 0; i--)	// Jamoma057: was only the first sample;
+			*outSample++ = attrCurrentValue;					// the rest of the vector kept 0 (test 7)
 	}
 	return kTTErrNone;
 }
@@ -141,7 +142,8 @@ TTErr TTRamp::processVectorAccurateUp(TTAudioSignalArrayPtr inputs, TTAudioSigna
 				attrCurrentValue = attrDestinationValue;	// clamp
 			}
 		}
-		*outSample = attrCurrentValue;
+		for (TTUInt16 i = out.getVectorSizeAsInt(); i > 0; i--)	// Jamoma057: was only the first sample;
+			*outSample++ = attrCurrentValue;					// the rest of the vector kept 0 (test 7)
 	}
 	return kTTErrNone;
 }
