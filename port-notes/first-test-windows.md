@@ -181,6 +181,20 @@ installation or the `Packages` folder.
   version (env.X sees only workflow variables); fixed, cache saved by run 48696566460; `check_workflow.py` in CI.
   Local helpers added: MinGW-w64 Windows test build (`port-tools/mingw-w64.cmake`, `mingw_deps.sh`) and the
   clang-tidy audit (`port-tools/tidy_audit.py`); state and open points in restart-prompt.md step 5.
+  clang-tidy review (2026-12-11, build/local/tidy/report.txt, 131 findings): 13 real bugs fixed one commit each:
+  jcom.hub presets (garbage "last recalled" pointer read by Store Current Preset / preset/write / preset window,
+  preset/copy freed shared items twice, critical region left locked on a read error, value_list bounds and
+  optional XML attributes, mix sum, messages name the module and the right preset), TTAddressItem::remove (use
+  after free, proven with AddressSanitizer, unit test), TTNode::getAddress leak, TTAudioObject/TTValue undefined
+  behaviour, soundfile duration (whole seconds), oscpack leak, Butterfly2D 1/24 (user's decision). About 20 false
+  positives checked; left on purpose: ignored err values, jcom.hub.cpp:1567 duplicate condition, MicArray default
+  argument (clang only, macOS), object_attr_getvalueof memory never freed (64 calls, SDK says nothing).
+  New CI steps: unit tests with AddressSanitizer, check_cli.py, make_qlookup.py --check. Package: interfaces/
+  jamoma057-obj-qlookup.json (user's decision; categories Jamoma057 + library). make_package.py rebuilds only a
+  folder whose package-info.json says Jamoma057 (CMake writes it first). MinGW test build complete (107 externals).
+  Test 7 additions: presets in a module (store, Store Current Preset from the jcom.ui menu right after opening,
+  preset/copy, preset/write, preset window, interpolation, /mixpad mixing; "can't find preset" now names the
+  module), object box autocomplete shows jcom.* and jmod.ag.* with descriptions and categories.
   Tutorials (new in the package): patchers/documentation/tutorials/qmetroTutorial (jmod.qmetroTutorial,
   testingTheModule, the HTML page) and MetaModules (the "example - ..." patchers): open, no dashed boxes.
 

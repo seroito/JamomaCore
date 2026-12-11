@@ -77,13 +77,16 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
      build/local/bwin -DCMAKE_TOOLCHAIN_FILE=port-tools/mingw-w64.cmake -DJAMOMA057_MINGW_DEPS=$D
      -DCMAKE_PREFIX_PATH=$D -DJAMOMA057_PORTMIDI_ROOT=$D -DJAMOMA057_SNDFILE_ROOT=$D -DCMAKE_BUILD_TYPE=Release`,
      `cmake --build build/local/bwin -j8 -- -k > build/local/bwin.log 2>&1` IN THE BACKGROUND. State 2026-12-11:
-     Foundation builds; open: include-case aliases for MinGW (maxAudioGraph.h: port-tools/stubs is added only on
-     Linux; FilterLib's `<Algorithm>`), and MinGW's ld matches .def names against C++-mangled names (e.g.
-     jcom_core_unsubscribe in jamoma.def "cannot export ... not defined", MSVC accepts it: not a bug, needs a MinGW
-     way, e.g. skip the .def on MinGW and use --export-all-symbols).
+     complete since 2026-12-11 (107 externals, 0 errors; MinGW-only settings: port-tools/mingw-stubs case aliases,
+     LIBXML_STATIC + bcrypt, no .def but --export-all-symbols, % names like Linux).
+   - `basan`: AddressSanitizer build of the libraries and unit tests (as the CI step): `cmake -S . -B
+     build/local/basan -DCMAKE_BUILD_TYPE=Debug -DJAMOMA057_EXTERNALS=OFF -DCMAKE_C_FLAGS=-fsanitize=address
+     -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"` plus the three *_LINKER_FLAGS
+     =-fsanitize=address; `ctest --test-dir build/local/basan`.
    - `tidy/`: `python3 -I port-tools/tidy_audit.py build/local/b build/local/tidy -j 4` (needs
      -DCMAKE_EXPORT_COMPILE_COMMANDS=ON in build/local/b, set) IN THE BACKGROUND (~714 sources, long); report.txt and
-     summary.txt: hints only, read each code path, one fix per commit, nothing working removed.
+     summary.txt: hints only, read each code path, one fix per commit, nothing working removed. Reviewed
+     2026-12-11 (first-test-windows.md History); rerun after larger changes and compare.
    - minidump reader: `python3 -m venv build/local/venv && build/local/venv/bin/pip install minidump` (when needed).
 
 Rules as always: Windows only (no macOS builds until I say "build for macos, too"); push only to origin;

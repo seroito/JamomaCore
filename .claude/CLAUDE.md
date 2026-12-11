@@ -88,6 +88,8 @@ and `notes/jcom-inventory.md` in the suite fork.
 - `CMakeLists.txt`, `cmake/`: the build (see the header of `CMakeLists.txt`).
 - `port-tools/make_package.py PACKAGE_DIR`: adds patchers, help, default-definitions/-settings,
   package-info.json, licence and readme to the built package (see its header).
+- `port-tools/make_qlookup.py [--check PKG]` (CI): interfaces/jamoma057-obj-qlookup.json from the reference pages.
+- `port-tools/check_cli.py [DIR...]` (CI): every script refuses an unknown option (also for the suite's scripts/).
 - `port-tools/check_workflow.py WORKFLOW...` (CI): actions/cache paths with '..', env.X the workflow never sets.
 - `port-tools/mingw-w64.cmake` + `mingw_deps.sh`: local Windows test build with MinGW (build/local/bwin; recipe and
   open points in port-notes/restart-prompt.md step 5). `port-tools/tidy_audit.py`: clang-tidy bug checks (local).
