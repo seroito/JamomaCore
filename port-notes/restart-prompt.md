@@ -1,7 +1,7 @@
 # Prompt to continue after a reboot
 
 Paste this into a new Claude Code session opened in the suite fork (`<DATA>/DATA/DEV/git/ag.granular.suite-fork`).
-Updated 2026-12-11: test 6 evaluated (windows, light style, refpages and help); waiting for test 7.
+Updated 2026-12-11: test 6 evaluated (windows, light style, refpages and help, jcom.place); waiting for test 7.
 
 ---
 
@@ -18,8 +18,9 @@ package has reference pages and help files of its modules (suite `scripts/module
 package with samples is in the suite fork's `build/package/ag.granular.suite` (built with --samples from my
 installed samples folder; to rebuild: the same option with the samples from the Readme's download). The
 Jamoma057 package to install comes from the latest green CI run (see step 3).
-**Waiting for my test 7** (first-test-windows.md History). Open proposal, waiting for my go: windows on the
-caller's display like LitterPower's lp.mrsnorris (works there). Known small to-do: jcom.hub.presets.cpp
+New external `jcom.place` puts windows opened with thispatcher "front" on the parent window's display (both
+package scripts, `check_window_place.py`).
+**Waiting for my test 7** (first-test-windows.md History). Known small to-do: jcom.hub.presets.cpp
 hub_preset_interpolate prints the wrong preset number when the second is missing (message only). Open
 decision for me (ask, do not decide): interfaces/ obj-qlookup.json in the package.
 
@@ -39,7 +40,7 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
 3. When CI is green and I have not tested yet: download the package (`gh run download <id> -R
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
    `port-tools/check_patchers.py check`, `check_media_refs.py`, `check_label_colors.py`, `check_windows.py`,
-   `check_light_style.py` and `check_dll_deps.py`, and on the suite package `scripts/module_docs.py --check`,
+   `check_light_style.py`, `check_window_place.py` and `check_dll_deps.py`, and on the suite package `scripts/module_docs.py --check`,
    and give me the steps for the next test (only what changed, plus what I could not test).
 4. After my test: read Max.log (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/`, newest) and,
    if Max crashed, the dumps in `AppData/Local/CrashDumps` with `port-tools/read_minidump.py`.

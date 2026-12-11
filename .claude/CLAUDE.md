@@ -45,8 +45,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   make_package.py `--samples` into media/samples); test 6 (2026-12-11): windows on screen, light style,
   refpages/help (first-test-windows.md History); test 7 next. Decided (user): the suite is installed as the package built by its
   `scripts/make_package.py`; the recorder help writes to the OS shared folder plus a save dialog. Optional,
-  ask the user: interfaces/ obj-qlookup.json in the package (styles/ decided: light style, test 6). Open
-  proposal (wait for the user's go): windows on the caller's display like LitterPower's lp.mrsnorris.
+  ask the user: interfaces/ obj-qlookup.json in the package (styles/ decided: light style, test 6).
+  `jcom.place` (2026-12-11) is Jamoma057's own external, not in 0.5.7 (108 externals now).
 - Format decisions (patchers, package layout, help, refpages): survey what Max 9 itself and current packages
   write (read-only, Windows Max install and Packages folder) and take that form; record the evidence.
 - Local build: `git submodule update --init` once, then `cmake -S . -B <tmp>/b && cmake --build <tmp>/b -j8 &&
@@ -97,7 +97,8 @@ and `notes/jcom-inventory.md` in the suite fork.
   make_package.py applies it, CI checks the built package),
   `port-tools/check_windows.py [--fix] DIR` (windows above/left of the screen, saved thispatcher window states),
   `port-tools/check_light_style.py [--fix] [--style NAME] PKG` (package style for theme-coloured controls,
-  textbutton colours); both applied by make_package.py and checked in CI.
+  textbutton colours), `port-tools/check_window_place.py [--fix] DIR` (jcom.place left of every thispatcher
+  that gets front); all applied by make_package.py and checked in CI.
   `port-tools/check_patcher_structure.py` (JSON, ids, cords inside their patcher, umenu item number into
   "prepend target"; after editing patchers as text). In CI (Linux job): check_alloc_pairs, check_patcher_structure, check_media_refs --paths-only, each
   with its list of checked exceptions in `port-tools/known/*.known`. **Rule: every solved problem becomes a

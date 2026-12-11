@@ -123,11 +123,16 @@ installation or the `Packages` folder.
   from Jamoma's own HTML autodoc plus the patcher) and help patchers for the 7 modules without one; jcom.hub
   `/module/reference` (jcom.ui menu "Open Reference Page") sent Max 5's `max html_ref`, now
   classname_openrefpage. (4) Same-display opening of windows (user's question): LitterPower solved it with
-  lp.mrsnorris (its item 32; user confirmed 2026-12-11 that it works with several monitors); proposed port:
-  a small Jamoma057 external beside every thispatcher that gets "front" (the "+" path: jcom.ui ->
-  /view/panel -> jcom.oscroute -> t front -> thispatcher). Waiting for the user's go.
+  lp.mrsnorris (its item 32; user confirmed 2026-12-11 that it works with several monitors). Done on the
+  user's go: new external `jcom.place` (Jamoma057's own, Max SDK only, written anew) moves the window of
+  the patcher it sits in to its parent window's display; both package scripts put a hidden one left of
+  every thispatcher that gets "front" (the "+" path: jcom.ui -> /view/panel -> jcom.oscroute -> t front ->
+  thispatcher; 45 in Jamoma057, 8 in the suite; `port-tools/check_window_place.py`). Not covered: windows
+  Max opens itself (Help menu, Alt-click); a panel moved by hand to another display jumps back on the
+  next "+".
   Test 7 (next): install both new packages (Jamoma057 from the CI run, suite from build/package with
-  --samples); "+" windows in /control and /modulate (position, movable); the light look of number boxes,
+  --samples); "+" windows in /control and /modulate (position, movable; with the demo window on a second
+  monitor the panel must open on that monitor; also engine~ and mixpad panels, a Jamoma module's panel); the light look of number boxes,
   toggles, menus, buttons (in the suite modules and Jamoma's own modules; patching and presentation
   view); jcom.ui menu "Open Reference Page" and "Open Help Patch" on a suite module; the new help files
   (HTML button, video buttons, demo buttons); still open from test 6: sample loading, /mixpad mixing and
