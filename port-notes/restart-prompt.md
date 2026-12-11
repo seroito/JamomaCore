@@ -24,7 +24,9 @@ package scripts, `check_window_place.py`).
 Old-code audit (first-test-windows.md History): rule "nothing with a working function is removed; dead code
 only after proof"; the 32-bit audio code is gone (proof there), `check_methods.py` keeps it out.
 Windows-only link errors (removed names still in jamoma.def): `check_def_exports.py`.
-DictionaryLib and MidiLib (PortMidi from vcpkg) are built now: jcom.append# and jcom.midi.*# work;
+DictionaryLib and MidiLib (PortMidi from vcpkg) are built now: jcom.append# and jcom.midi.*# work (three
+MidiLib fixes, among them a crash without a MIDI device under PortMidi 2.x); the two 0.5.7 tutorials are in
+patchers/documentation/tutorials;
 `class_closure.py` fails CI on any class the built objects create but no built code defines.
 **Waiting for my test 7** (first-test-windows.md History). Known small to-do: jcom.hub.presets.cpp
 hub_preset_interpolate prints the wrong preset number when the second is missing (message only). Open
@@ -54,6 +56,11 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
    && <scratch>/venv/bin/pip install minidump`), the Max 9 object survey for
    check_patchers (`check_patchers.py survey "<WINDOWS>/Program Files/Cycling '74/Max 9" <scratch>/max9.json`
    and `survey "<WINDOWS>/Users/<user>/Documents/Max 9/Packages" <scratch>/packages.json`; read-only).
+   PortMidi 2.x test without MIDI devices (the CI/Windows case; Debian's own PortMidi is 217): `git clone --depth 1
+   --branch v2.0.8 https://github.com/PortMidi/portmidi.git <scratch>/pm208src/src` (own folder), `cmake -S .../src
+   -B <scratch>/pm208build -DLINUX_DEFINES=PMNULL -DBUILD_SHARED_LIBS=ON -DCMAKE_INSTALL_PREFIX=<scratch>/pm208`,
+   build + install, then a second build folder with `-DJAMOMA057_EXTERNALS=OFF -DJAMOMA057_PORTMIDI_ROOT=<scratch>/pm208`
+   and `LD_LIBRARY_PATH=<scratch>/pm208/lib <runner> audiograph --create midi.in midi.out`.
 
 Rules as always: Windows only (no macOS builds until I say "build for macos, too"); push only to origin;
 every fix its own commit; no private data in commits; media by file name only (Max 9 media); I install and
