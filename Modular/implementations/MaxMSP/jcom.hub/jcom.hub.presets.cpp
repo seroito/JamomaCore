@@ -17,6 +17,7 @@
 #include "jcom.hub.h"
 #include "ext_dictionary.h"
 #include "jpatcher_api.h"
+#include "Jamoma057WindowPlace.h"
 #include "libxml/xmlreader.h"
 #include "libxml/xmlschemas.h"
 #include <functional>
@@ -1376,6 +1377,7 @@ void hub_preset_interface(t_hub* x)
 	object_attach_byptr_register(x, p, _sym_nobox);
 	
 	object_method(p, _sym_vis);	// "vis" happens immediately, "front" is defer_lowed
+	jamoma057_window_place(p, x->container);	// Jamoma057: on the display of the module's window
 	object_attr_setobj(jpatcher_get_firstview(p), _sym_owner, (t_object*)x);	// become the owner
 
 	OBJ_ATTR_SYM(p, "jmod/modulename", 0, x->osc_alias);	// to use in jmod.receive etc.
