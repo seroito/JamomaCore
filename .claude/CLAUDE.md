@@ -73,6 +73,15 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
 - The user tests in Max 9 (Windows first, then macOS) and copies the package into `Documents/Max 9/Packages` by
   hand; Claude gives the steps and never writes into the Max installation. "Builds" or "unit tests pass" is not
   "works in Max".
+- **Test case workbook = the centre of the user tests** (user, 2026-12-12): `build/local/testcases/test-cases-jamoma057.ods`
+  (gitignored: tester names; format of the user's own test tables, English; sheets "Test cases" and "Overview").
+  One behaviour per case, numbered steps with matching expected results, "Verifies" names the finding or fix,
+  "Test run" = Test 8, Test 9, ... or Backlog. Claude writes the cases of each new test run into it before giving the
+  steps; the user fills Actual result, Status, Test date; afterwards Claude reads it (and Max.log), every failure
+  becomes a fix plus a regression case, untested cases move to the next run. The .ods is the master (Claude edits it
+  only after the user has saved and closed it); `make_test_cases.py` beside it made version 1 and refuses to
+  overwrite. To see it as the user does: `soffice --headless --convert-to pdf`, then `pdftoppm -png`.
+  The technical analysis stays in first-test-windows.md History.
 - **Private data:** never commit local paths, machine or user names (placeholders `<DATA>`, `<WINDOWS>`,
   `<user>`); git identity only from the global config; the hooks in `.git/hooks` (copied from the template)
   check every commit and push; never `--no-verify`.

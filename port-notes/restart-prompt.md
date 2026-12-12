@@ -11,7 +11,8 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-12):
 - Test 8 package READY: CI 48895442957 (f9f84f4ca, green), in build/ci-package/Jamoma057, all package checks 0
-  problems; suite package rebuilt locally (build/package). Steps given to me; waiting for my test 8 results.
+  problems; suite package rebuilt locally (build/package). Test 8 = cases T8-01..24 in the test case workbook
+  (backlog BL-01..37); waiting for my results there.
 - Mixpad: COLUMNS 28 / ROWS ?9 grew step by step (matrix "1. 2. 1. 1 ..."; tutorial_04: new cells get ones).
   Hypothesis: Max 9 number boxes follow the scroll wheel; asked in test 8 (3a-3d).
 - Transcripts: all 7 done in suite build/local/video-transcripts (tutorial_04 read; 01: presets loaded from the
@@ -44,7 +45,9 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
    "<WINDOWS>/Users/<user>/Documents/Max 9/Packages" build/ci-package/Jamoma057` (`<WINDOWS>` = the drive root;
    without all arguments both only print their usage), and on the suite package `scripts/module_docs.py --check`,
    and give me the steps for the next test (only what changed, plus what I could not test).
-4. After my test: read Max.log (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/`, newest) and,
+4. Tests are tracked in the test case workbook `build/local/testcases/test-cases-jamoma057.ods` (`.claude/CLAUDE.md`
+   Rules): write each new run's cases there before giving me the steps. After my test: read the workbook (Actual
+   result, Status), read Max.log (`<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Logs/`, newest) and,
    if Max crashed, the dumps in `AppData/Local/CrashDumps` with `port-tools/read_minidump.py`.
 5. Permanent local helpers in `build/local/` (gitignored, survive a reboot; never commit; rebuild a missing one):
    - `b` (normal build), `bfmt` (`-DJAMOMA057_FORMAT_CHECK=ON`), `b208` (`-DJAMOMA057_EXTERNALS=OFF
