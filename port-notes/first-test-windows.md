@@ -270,6 +270,10 @@ installation or the `Packages` folder.
   overlapping labels get text colour only (check_label_colors.py reports it). The contrast fix still gives 10
   overlapping comments a background (theme-dependent place: sur.speaker.delay~ "Bypass on" letters, ...): open.
   User: keep Max 9's toolbars in the pad window.
+  Test case workbook (2026-12-12, user's request): the user tests are tracked from test 8 on in
+  build/local/testcases/test-cases-jamoma057.ods (gitignored; rules in .claude/CLAUDE.md): 24 cases for test 8,
+  37 backlog cases (everything still untested or open from tests 3-7). Lesson: CSV exports lose colours and layout;
+  render with soffice to PDF and pdftoppm to see a document as the user does.
 
 ## Steps
 
