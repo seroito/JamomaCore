@@ -36,8 +36,9 @@ for collectives and standalones, not for loading, and Max refills it on save; cu
 Data Knot ship it empty) and absolute `umenu` prefixes are cleared. Module labels on jcom.ui get the background behind
 them and, if they have none, Jamoma's black text (`port-tools/check_label_colors.py`; Max 9 themes would draw
 them light on light, and black alone would not read on the dark editing background).
-Windows that would open above or left of the screen get top 100 / left 0, and thispatcher objects lose
+Windows that would open partly off the screen are moved onto it (top >= 100, left >= 60), and thispatcher objects lose
 their saved Mac window state (`port-tools/check_windows.py`).
+Jamoma's help abstractions get 0.5.7's ramp addresses, a clean grid and the full title (`port-tools/fix_help.py`).
 Patchers get the package style styles/<package>.maxstyle: the 2014 light look for number boxes, toggles,
 menus, buttons and text fields without colours of their own, embedded in each patcher as Max 9 saves it
 (`port-tools/check_light_style.py`). Text in presentation views that would not read in every Max 9 theme
@@ -289,6 +290,12 @@ def main():
     spec.loader.exec_module(labels)
     n, files = labels.run(searched, fix=True)
     print(f'patchers and help: {n} module labels on jcom.ui given background and text colour in {files} files')
+
+    # Jamoma's own help abstractions: ramp addresses, overlapping rows, the cut title: fix_help.py
+    spec = importlib.util.spec_from_file_location('fix_help', os.path.join(ROOT, 'port-tools', 'fix_help.py'))
+    helpfix = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helpfix)
+    print(f'help abstractions: {len(helpfix.run(pkg, fix=True))} problems fixed, {len(helpfix.run(pkg))} left')
 
     # Windows off the screen on Windows (Mac window positions, saved thispatcher window states): check_windows.py
     spec = importlib.util.spec_from_file_location('check_windows', os.path.join(ROOT, 'port-tools', 'check_windows.py'))

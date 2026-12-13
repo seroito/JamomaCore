@@ -2,6 +2,7 @@
 """Find (or fix) patcher windows that open off the screen on Windows.
 
 Usage:  check_windows.py [--fix] FILE_OR_DIR...
+        check_windows.py --self-test
 
 Two things from the Mac originals (user test 6, 2026-12-11: the windows opened with "+" in the suite's
 /control and /modulate had their title bar above the screen and could not be moved):
@@ -12,7 +13,11 @@ Two things from the Mac originals (user test 6, 2026-12-11: the windows opened w
     removes the saved state (the thispatcher keeps working; `#N thispatcher ; #Q end ;`), as LitterPower
     did (its CLAUDE.md item 17).
   - window rectangles ("rect", left top width height in every format) with the top edge above TOP px or the
-    left edge left of the screen: moved to TOP / LEFT. Size unchanged.
+    left edge left of LEFT px: moved to TOP / LEFT. Size unchanged. The rectangle is the patcher's page; Max 9
+    draws the left toolbar and the window frame outside it (about 37 px left, 86 px above, 35 px below, 45 px
+    right), so a help file saved at left 0 hung over onto the display to the left (user test 9, 2026-12-13).
+  - window rectangles that end right of RIGHT or below BOTTOM (a 1920 x 1080 display with task bar and frame):
+    moved left / up, never past LEFT / TOP. Size unchanged.
 Embedded bpatcher contents are not windows and are skipped.
 
 Without --fix: lists them, exit status 1 when there are any (run it on a built package). With --fix:
@@ -24,7 +29,13 @@ import os
 import sys
 
 TOP = 100.0
-LEFT = 0.0
+LEFT = 60.0
+RIGHT, BOTTOM = 1870.0, 1000.0
+
+
+def placed(r):
+    """The window rectangle r, moved onto the display."""
+    return [max(min(r[0], RIGHT - r[2]), LEFT), max(min(r[1], BOTTOM - r[3]), TOP), r[2], r[3]]
 
 
 def saved_window_state(box):
@@ -36,7 +47,7 @@ def saved_window_state(box):
 
 def walk(patcher, where, found, window=True):
     r = patcher.get('rect')
-    if window and isinstance(r, list) and len(r) == 4 and (r[1] < TOP or r[0] < LEFT):
+    if window and isinstance(r, list) and len(r) == 4 and placed(r) != r:
         found.append(('rect', where, patcher))
     for e in patcher.get('boxes', []):
         b = e['box']
@@ -50,8 +61,7 @@ def walk(patcher, where, found, window=True):
 def fix(found):
     for kind, _, o in found:
         if kind == 'rect':
-            r = o['rect']
-            o['rect'] = [max(r[0], LEFT), max(r[1], TOP), r[2], r[3]]
+            o['rect'] = placed(o['rect'])
         else:
             o['save'] = ['#N', 'thispatcher', ';', '#Q', 'end', ';']
 
@@ -101,9 +111,32 @@ def run(args, do_fix=False):
     return counts, nfiles
 
 
+def self_test():
+    errors = []
+    for r, want in (([0.0, 100.0, 834.0, 726.0], [60.0, 100.0]),        # jcom.parameter help, test 9
+                    ([9.0, 44.0, 400.0, 300.0], [60.0, 100.0]),         # Mac window, test 6
+                    ([2934.0, 279.0, 220.0, 308.0], [1650.0, 279.0]),   # saved on the author's second display
+                    ([64.0, 400.0, 1348.0, 818.0], [64.0, 182.0]), ([60.0, 100.0, 2000.0, 1300.0], [60.0, 100.0]),
+                    ([162.0, 100.0, 378.0, 670.0], [162.0, 100.0])):
+        found = []
+        p = {'rect': list(r), 'boxes': [{'box': {'maxclass': 'bpatcher', 'patcher': {'rect': [0.0, 0.0, 9.0, 9.0]}}}]}
+        walk(p, 't', found)
+        if bool(found) != (want != r[:2]):
+            errors.append(f'{r}: found {len(found)}')
+        fix(found)
+        if p['rect'] != want + r[2:] or placed(p['rect']) != p['rect']:
+            errors.append(f'{r}: {p["rect"]}')
+    for e in errors:
+        print('FAIL', e)
+    print(f'self-test: {len(errors)} failed')
+    return 1 if errors else 0
+
+
 def main():
     sys.stdout.reconfigure(errors='replace')   # Windows console: file names with ≈
     args = sys.argv[1:]
+    if args == ['--self-test']:
+        return self_test()
     do_fix = args[:1] == ['--fix']
     if do_fix:
         args = args[1:]
@@ -111,7 +144,7 @@ def main():
         print(__doc__)
         return 2
     counts, nfiles = run(args, do_fix)
-    print('%s %d windows above/left of the screen, %d saved window states, in %d files'
+    print('%s %d windows partly off the screen, %d saved window states, in %d files'
           % ('fixed:' if do_fix else 'to fix:', counts['rect'], counts['thispatcher'], nfiles))
     return 1 if (counts['rect'] or counts['thispatcher']) and not do_fix else 0
 
