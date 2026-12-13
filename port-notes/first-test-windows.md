@@ -399,6 +399,13 @@ installation or the `Packages` folder.
       and start values from the classes (`known/class_members.txt`). `make_refpages.py --check` fails on empty or general
       texts, on a digest copied from another object and on texts for names the object does not have (found 30 of mine).
       Facts found: jcom.spat≈ only has spat.thru, dbap and matrix were never finished (silent)
+    - jcom.spat≈, code for the other methods (proposed to the user 2026-12-13, NOT decided, nothing changed): "audiomatrix" is
+      the old name of the class "mixer" (113d41744, 2012-10-12), but the name alone stays silent: spat.matrix has no message
+      for gains, and spat.dbap does not take the positions TTSpat stores. Later versions in the clone JamomaMax
+      (JamomaCore/DSP/extensions/SpatLib, 2016): TTSpatDBAPRenderer (gains work; divides by zero when a source of width 0
+      is on a loudspeaker; empty test), TTSpatSnap (nearest loudspeaker, complete, large test), TTSpatAmbipanning
+      (unfinished: skips loudspeaker 1, uses only x of the source). Proposal: matrix, dbap (compare the gains with
+      jcom.dbap) and snap, with tests, after test 11
     - help headers of append#, pack#, unpack#, midi.filter#, midi.out# named jcom.op# (and opened its page), 7 others had a
       wrong name; jcom.stencil% help without its copied gain control (`fix_help.py`)
     - suite: 57 entries of its pages only repeated their name (`scripts/module_docs.py`, TEXTS); for three the author's text

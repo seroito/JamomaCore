@@ -15,11 +15,12 @@ State now (2026-12-13):
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
 - Test 10: all findings fixed, also the limiter (my go) and all reference pages (list in first-test-windows.md, "Fix plan
   for test 10"). Committed in both repos, NOT pushed. Passed after the last code change: ctest in build/local/b (7/7),
-  run_ci_checks (27, 0 failed), module_docs --check. NOT yet run: bfmt, basan, MinGW (bwin), check_cli and package build of
-  the suite. NEXT: run those, rebuild the suite package (--samples, --videos), ask me before pushing both repos, then CI,
+  run_ci_checks (27, 0 failed), module_docs --check, bfmt, suite package and its checks, check_cli. Running: basan
+  ctest, MinGW (bwin); result in build/local/tmp/builds.log. NEXT: read it, ask me before pushing both repos, then CI,
   package, workbook (T11 cases are in build/local/testcases/make_test_cases.py; set BUILD11RUN, run it with --merge on a
   copy) and the steps for test 11.
 - My rule (2026-12-13): before calling a parameter or control unused, trace it through all sources and the history.
+- Asked, not answered: add spat.matrix, spat.dbap, spat.snap to jcom.spat≈ (first-test-windows.md, "jcom.spat≈, code")?
 - The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md).
 <!-- /STATE NOW -->
 

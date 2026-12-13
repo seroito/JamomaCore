@@ -138,8 +138,8 @@ into research.md §8 as well.
    - **Atoms read from the union** (vimic~, 82 places): int-for-float gave garbage; atom_get* now.
    - **Jitter** (jcom.gain%, jcom.stencil%): Max 4 Jitter API -> Max 6+ (class_new, max_jit_class_*);
      gain% ignored dimstride (padded rows).
-   - **SpatLib**: spat.matrix/spat.dbap need a class "audiomatrix" that 0.5.7 never had: NULL dereference;
-     silent + error now.
+   - **SpatLib**: spat.matrix/spat.dbap ask for the class "audiomatrix", the mixer's name until 2012-10-12 (113d41744 renamed
+     it to "mixer"; SpatLib was forgotten): NULL dereference; silent + error now.
    - **Build**: sources in folders with % or # compiled through generated wrapper files (Make took % as a
      pattern); Linux compile-check outputs named after the target.
 13. **Run-time classes** (class_closure.py): all classes the built code creates by name are defined in a built
