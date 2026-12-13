@@ -266,8 +266,11 @@ def main():
             moved.append(f[:-len('.maxhelp')])
     if moved:
         print(f'help: moved from documentation/jamoma-help: {" ".join(moved)}')
-    missing = [n for n in names if n not in helps]
-    print(f'help: {len(helps)} of {len(names)} externals' + (f'; without help: {" ".join(missing)}' if missing else ''))
+    # jcom.loader is no object for patchers: an extension Max loads at startup, without messages or inlets
+    missing = [n for n in names if n not in helps and n != 'jcom.loader']
+    print(f'help: {len(helps)} of {len(names)} externals (jcom.loader needs none: loaded at startup, no object)')
+    if missing:
+        sys.exit(f'externals without a help file: {" ".join(missing)}')
     if not names:
         print('warning: no .mxe64 in externals/ or extensions/ (build first, or this is not a Windows build)')
 

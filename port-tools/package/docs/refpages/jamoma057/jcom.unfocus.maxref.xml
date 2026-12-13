@@ -4,8 +4,8 @@
 
 <c74object name='jcom.unfocus' module='Jamoma057' category='Jamoma057'>
 
-	<digest>jcom.unfocus</digest>
-	<description>jcom.unfocus</description>
+	<digest>Take the keyboard focus away from the box that has it</digest>
+	<description>After typing into a number box or text field, that box keeps the keyboard focus, and the next keys go there too. A bang to jcom.unfocus gives the focus back to the window of the patcher the object sits in.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>(bang) remove the focus from elsewhere and give it to the patcher view</digest>
+			<digest>bang: take the focus away</digest>
 		</inlet>
 	</inletlist>
 
@@ -23,8 +23,8 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Take the focus from the box that has it and give it to the patcher window</digest>
+			<description>Take the focus from the box that has it and give it to the patcher window</description>
 		</method>
 	</methodlist>
 
@@ -32,6 +32,8 @@
 	</attributelist>
 
 	<seealsolist>
+		<seealso name='thispatcher' />
+		<seealso name='key' />
 	</seealsolist>
 
 </c74object>

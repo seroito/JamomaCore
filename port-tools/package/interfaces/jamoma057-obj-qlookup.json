@@ -971,8 +971,12 @@
 			"Jamoma057",
 			"Jamoma Modular"
 		],
-		"digest": "Remove the focus from any specific object in a patcher",
-		"module": "Jamoma057"
+		"digest": "Take the keyboard focus away from the box that has it",
+		"module": "Jamoma057",
+		"seealso": [
+			"thispatcher",
+			"key"
+		]
 	},
 	"jcom.unpack#": {
 		"category": [

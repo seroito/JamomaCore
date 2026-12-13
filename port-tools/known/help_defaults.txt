@@ -384,3 +384,4 @@ jmod.wake% |  | obj-7 | 0.15 | module preset
 jmod.wake% |  | obj-8 | 1 | module preset
 jmod.wake% |  | obj-9 | 0.6 | module preset
 jmod.yfade% |  | obj-3 | - | 0 is the preset
+jcom.unfocus |  | obj-4 | - | type any number here

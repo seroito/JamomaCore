@@ -19,7 +19,7 @@ Sources (all in this repository, unchanged):
   - for objects without one: the messages and attributes its C source registers (class_addmethod, CLASS_ATTR_*,
     jamoma_class_attr_new), without the internal ones (A_CANT, assist, dsp ...).
 The pages are committed in port-tools/package/docs/refpages/jamoma057 and copied by make_package.py; rerun this
-script when a source changes. jcom.place has its own data below (Jamoma057's own external).
+script when a source changes. jcom.place (Jamoma057's own) and jcom.unfocus (never documented) have their data below.
 """
 import glob
 import json
@@ -59,6 +59,15 @@ OWN = {
                               "pcontrol's load) on the display of this patcher's window, not larger than it")],
         'inputs': [('left', 'front, place, bang or load with a file name')],
         'seealso': ['thispatcher', 'pcontrol'],
+    },
+    'jcom.unfocus': {       # Jamoma's own, 2009, without any documentation: text after its C source
+        'brief': 'Take the keyboard focus away from the box that has it',
+        'desc': ("After typing into a number box or text field, that box keeps the keyboard focus, and the next keys "
+                 "go there too. A bang to jcom.unfocus gives the focus back to the window of the patcher the object "
+                 "sits in."),
+        'messages': [('bang', 'Take the focus from the box that has it and give it to the patcher window')],
+        'inputs': [('left', 'bang: take the focus away')],
+        'seealso': ['thispatcher', 'key'],
     },
 }
 
