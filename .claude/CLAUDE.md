@@ -134,6 +134,13 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
   `port-tools/check_light_style.py [--fix] [--style NAME] PKG` (package style for theme-coloured controls,
   textbutton colours), `port-tools/check_window_place.py [--fix] DIR` (jcom.place left of every thispatcher
   that gets front); all applied by make_package.py and checked in CI.
+  `port-tools/check_fonts.py [--fix] DIR` (Mac-only fonts -> Arial/Verdana/Tahoma; applied and checked the same way).
+- `port-tools/patcher_design.py survey|render|calibrate|themes` (+ `--self-test` in CI): how Max 9 draws patchers
+  (fonts, contrast per real theme, overlaps with real font widths); one file, also for other Max projects.
+  Proven model facts: object box `color` = outline; later box in the file = drawn further back. Theme data
+  (gitignored): `patcher_design.py themes "<WINDOWS>/Program Files/Cycling '74/Max 9/resources/interfaces/themes"
+  "<WINDOWS>/Users/<user>/AppData/Roaming/Cycling '74/Max 9/Settings/followlivetheme.maxtheme"
+  build/local/design/themes.json`.
   `port-tools/check_patcher_structure.py` (JSON, ids, cords inside their patcher, umenu item number into
   "prepend target"; after editing patchers as text). In CI (Linux job): check_alloc_pairs, check_patcher_structure, check_media_refs --paths-only, each
   with its list of checked exceptions in `port-tools/known/*.known`. **Rule: every solved problem becomes a

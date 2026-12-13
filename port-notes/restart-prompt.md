@@ -13,11 +13,12 @@ State now (2026-12-13):
 - Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
   build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
-- Pushed (CI 49112826954): ramp fixes, hub mix message, check_methods/check_preset_items. Local, not pushed
-  (10 commits): refpage generator, jcom.ramp~ docs, .gitignore, check_contrast.py order fix (suite copy too), new
-  port-tools/patcher_design.py. Fix 3 started: survey, render and calibration patcher in build/local/design/.
-- Next: my screenshot of build/local/design/patcher_design-calibration.maxpat in Max 9 (cases C3, C9, C11) ->
-  correct the model -> design guideline PROPOSAL (no patcher changes before my OK) -> test 9.
+- Pushed 2026-12-13 (CI 49115794343): refpage generator, jcom.ramp~ docs, check_contrast.py drawing order fix
+  (suite copy too), port-tools/patcher_design.py (design survey), check_fonts.py (Mac fonts -> Arial/Verdana/Tahoma).
+- Fix 3: survey done (build/local/design/); waiting for my screenshot of
+  build/local/design/patcher_design-calibration.maxpat in Max 9 (C1-C12: syntax colours, legacy bgcolor, order, fonts).
+- Next: correct the model from the screenshot -> design guideline PROPOSAL (no patcher changes before my OK) ->
+  test 9 package and cases in the workbook (incl. T8-18..24, fonts, contrast fixes).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

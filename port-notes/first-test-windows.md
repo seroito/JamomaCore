@@ -295,6 +295,18 @@ installation or the `Packages` folder.
     outlet 1 only; no patcher uses outlet 2. User: keep, document. Its refpage was wrong ("%ld", inlet 2 among the
     outlets): make_refpages.py split assist texts at the first "else"; now evaluates the if chain per port, and
     --check fails on a "%" placeholder (39 in the test 8 package).
+  - Fix 3 (readability, user's notes from test 8): design survey with the new port-tools/patcher_design.py (user:
+    a tool for other workspaces too, checked deeply). First draft wrong twice, both plausible: object box "color"
+    is the outline (jbox refpage), not the text; a later box in the file is drawn further BACK (Max 9 help files:
+    582 of 582 panels after their text). check_contrast.py had that order backwards and missed 10 suite and 22
+    Jamoma057 presentation texts (fixed, counter-test). Overlaps measured with the real Windows font widths
+    (rectangles alone: 880 false alarms in Jamoma help). Found: suite 1265 hard-to-read texts in patching views
+    (subpatchers saved white/light, theme text on light panels), 46 overlaps, up to 10 font sizes per file;
+    Jamoma057 616 / 585. Results in build/local/design/.
+  - Fonts (user: port them): Max 9 maps only generic names (resources/init/max-fontmappings.txt); 200 boxes + 7
+    patcher defaults in Helvetica (Neue), Geneva, Lucida Grande (help examples, 5 presentation text fields; the
+    jcom.maxhelpui header's are hidden) -> Arial / Verdana / Tahoma where Verdana would not fit
+    (port-tools/check_fonts.py, make_package.py, CI). Pushed 2026-12-13, CI 49115794343.
 
 ## Steps
 
