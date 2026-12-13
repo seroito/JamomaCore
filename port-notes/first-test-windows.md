@@ -357,21 +357,27 @@ installation or the `Packages` folder.
        frequency work, for all and for one instance. Only the help needs a start value. T8-17: Failed without a remark.
     10. Found on the way (4.): jcom.zerox~ "clear" and its default size, jcom.xfade~ "mode" never reached the library;
        13 groups of help files share a send/receive name; 375 help number boxes show 0 although the object has a value.
-    Fix plan for test 10 (user's go, 2026-12-13; package copies, each with a check and its own commit):
-    - jmod.input~ transpose limited to +-64 semitones (bounds, clipmode both, number box min/max)
-    - "defrect" = "rect" (help_design, check_windows
-    - elsewhere defrect is the true size)
-    - one send/receive name per help file (13 shared groups)
-    - simpleRecorder~ right channel
-    - my_message box in the jcom.hub help
-    - "stop" box in the jcom.ramp~ help, cord off the 0.7 box (my own copy in the installed package shows
-      it)
-    - hint "starts muted, gain 0" in the help of the modules with audio/mute 1, presets unchanged
-    - meaningful default values in the help number boxes (true ones: module preset xml,
-      `jamoma057_unit_tests audiograph --messages CLASS`)
-    - jcom.array≈ help: gain 0.5 at load (the library is right, all was silent at gain 0)
+    Fix plan for test 10 (user's go, 2026-12-13; package copies, each with a check and its own commit).
+    DONE:
+    - jmod.input~ transpose limited to -64..64 semitones, clipmode both, number box and html page (`fix_modules.py`)
+    - "defrect" = "rect" (help_design, check_windows, suite make_package)
+    - jcom.ui draws whole units of 150 x 35 only: help_design gives it that size, so my_message stays inside the frame
+    - `fix_help.py`: own send/receive names (13 shared groups); simpleRecorder~ right channel; "stop" in the jcom.ramp~
+      help, cords clear of 0.7; a check that the modules in a help know every "/name $1" it sends. That found controls
+      without effect, each proven with all versions of module and help since 2005: chromakey% (names changed
+      2009-09-03), edge% (/thresh; no receive at all), motion2% (/edge/threshold, /edge/algorithm; wrong since 2008),
+      fluoride% (/bleed /gain /normalize were never its own, copied from the wake% help 2006; now /mode, two rows
+      hidden), panpot~ (no receive at all), sur.ambi.adjust~ (/orderWeights list since 2009-12-02, /preset/...)
+    - patcher_design.py render finds the real Arial itself (a picture drawn with a substitute showed texts cut off)
+    OPEN, in this order:
+    - default values in the help number boxes: `port-tools/help_defaults.py`, all values already decided in
+      build/local/test10/defaults-decisions.md (jcom.array≈ and jcom.unpack≈ help: gain 0.5 really sent)
+    - hint "starts muted, gain 0" in the help of the 20 modules with audio/mute 1 (list in the same file)
+    - new help files for jcom.unfocus and jcom.place (user's question, 2026-12-13; both have reference pages);
+      jcom.loader needs none (extension, loaded at startup, no messages): make_package.py says so
     - suite: larger livebuffer display
-    - test case T10-04 must say Display = "external"; "bad number" fixes stay as tested
+    - workbook: T10-04 must say Display = "external"; cases for the next test
+    - then all checks, local CI steps, pictures, ask before the push
 
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
     in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and
