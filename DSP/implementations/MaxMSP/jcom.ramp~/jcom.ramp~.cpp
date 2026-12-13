@@ -189,7 +189,10 @@ t_max_err ramp_setMode(t_ramp *x, void *attr, long argc, t_atom *argv)
 void ramp_perform64(t_ramp *x, t_object *dsp64, double **ins, long numins, double **outs, long numouts, long sampleframes, long flags, void *userparam)
 {
 	x->ramp->process(*x->audioOut);
-	x->audioOut->getVectorCopy(0, x->vs, outs[0]);	// Jamoma057: getVector(double*) only set its own copy of the pointer, so nothing came out
+	// Jamoma057: getVector(double*) only set its own copy of the pointer, so nothing came out; and only outlet 1 was
+	// filled, the other signal outlets stayed silent. Every outlet now carries the ramp (TTRamp fills all channels).
+	for (long i = 0; i < numouts && i < x->maxNumChannels; i++)
+		x->audioOut->getVectorCopy((TTUInt16)i, x->vs, outs[i]);
 }
 
 void ramp_dsp64(t_ramp *x, t_object *dsp64, short *count, double samplerate, long maxvectorsize, long flags)
