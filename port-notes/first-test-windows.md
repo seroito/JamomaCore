@@ -352,8 +352,26 @@ installation or the `Packages` folder.
     7. jcom.hub help: the message box of my_message is wider than the jcom.ui frame.
     8. Live demo: the two grey livebuffer displays get data only with Display = "external" (the test step said
        "internal"); their ftm.editor is 123 x 101 in the original, the bpatchers are 628 and 927 wide.
-    9. jcom.array≈ help: gain's default 0 means silence until set (known); the upper four spectroscopes and the filter
-       are still to be checked. T8-17 was set to Failed without a remark.
+    9. jcom.array≈ help: checked with the help's network rebuilt on the Linux library (noise, gain array, info, filter
+       array, two ends): at gain 0 (default) all eight are silent; with linearGain 0.5 all carry signal and type and
+       frequency work, for all and for one instance. Only the help needs a start value. T8-17: Failed without a remark.
+    10. Found on the way (4.): jcom.zerox~ "clear" and its default size, jcom.xfade~ "mode" never reached the library;
+       13 groups of help files share a send/receive name; 375 help number boxes show 0 although the object has a value.
+    Fix plan for test 10 (user's go, 2026-12-13; package copies, each with a check and its own commit):
+    - jmod.input~ transpose limited to +-64 semitones (bounds, clipmode both, number box min/max)
+    - "defrect" = "rect" (help_design, check_windows
+    - elsewhere defrect is the true size)
+    - one send/receive name per help file (13 shared groups)
+    - simpleRecorder~ right channel
+    - my_message box in the jcom.hub help
+    - "stop" box in the jcom.ramp~ help, cord off the 0.7 box (my own copy in the installed package shows
+      it)
+    - hint "starts muted, gain 0" in the help of the modules with audio/mute 1, presets unchanged
+    - meaningful default values in the help number boxes (true ones: module preset xml,
+      `jamoma057_unit_tests audiograph --messages CLASS`)
+    - jcom.array≈ help: gain 0.5 at load (the library is right, all was silent at gain 0)
+    - suite: larger livebuffer display
+    - test case T10-04 must say Display = "external"; "bad number" fixes stay as tested
 
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
     in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and

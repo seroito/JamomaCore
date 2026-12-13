@@ -13,8 +13,9 @@ State now (2026-12-13):
 - Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
   Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Test 10 done on CI 49139176649 and read (first-test-windows.md, "Test 10": 9 findings, causes found, nothing fixed yet).
-  Reported to me with a proposal; next step: my answer, then the fixes, each with a check and its own commit.
+- Test 10 read (first-test-windows.md, "Test 10"). My go for all fixes. DONE: stop/clear/mode names (check_tt_names.py).
+  NEXT: the rest of the list "Fix plan for test 10" there (package copies; each with a check and its own commit), first
+  the transpose limit. Survey: build/local/test10/. T8-17 is Failed without a remark: ask me.
 - The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md). Notes commits not pushed.
 <!-- /STATE NOW -->
 
