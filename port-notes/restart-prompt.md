@@ -16,10 +16,10 @@ State now (2026-12-13):
   code), windows clear of the display edge (left >= 60), help addresses of the ramps ("bad number"), jmod.attr_params
   grid, full help titles, light tabs; suite: hidden cords, wrapped texts, ag.map stand-in, decimalArray, local videos.
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Pushed; CI 49139176649 was running before the restart. When green: download its package (step 3, all checks), then
-  merge the cases T10-01..07 into the workbook (the generator beside it in build/local/testcases/ has them; copy the .ods,
-  delete it, --merge COPY; only when it is closed), give me both packages (install together) and the test steps.
-- The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md). Notes commit not pushed.
+- Pushed; CI 49139176649 is green, its package is in build/ci-package/Jamoma057 (step 3 checks done, clean). T10-01..07
+  are in the workbook (old one: backup-before-t10.ods beside it). I have both packages and the test steps:
+  next step is my test 10 (read the workbook and Max.log, step 4).
+- The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md). Notes commits not pushed.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
