@@ -18,6 +18,7 @@
 #include "TTSpat.h"
 #include "SpatDBAP.h"
 #include "SpatMatrix.h"
+#include "SpatSnap.h"
 #include "SpatThru.h"
 
 /** Register classes for all of the SpatLib rendering techniques (aka units).
@@ -29,7 +30,8 @@ extern "C" TT_EXTENSION_EXPORT TTErr TTLoadJamomaExtension_SpatLib(void)
 	TTSpat::registerClass();
 	SpatMatrix::registerClass();
 	SpatThru::registerClass();
-	SpatDBAP::registerClass();	
+	SpatDBAP::registerClass();
+	SpatSnap::registerClass();
 	return kTTErrNone;
 }
 

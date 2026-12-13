@@ -3,10 +3,16 @@
 // "ported", with the Foundation tests of foundation_tests.cpp.
 #include "TTDSP.h"
 #include "TTSampleMatrix.h"
+#include "TTAudioGraph.h"
+#include "TTAudioGraphObject.h"
+#include "TTAudioGraphInlet.h"
+#include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -397,6 +403,285 @@ void limiterTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&l);
 }
 
+// jcom.spat≈: spat.matrix and spat.dbap were silent (they asked for the class "audiomatrix", the mixer's name until
+// 2012), spat.snap is new (from Jamoma 2015). What each source sends to each loudspeaker, source by source:
+std::vector<double> spatGains(TTAudioObjectPtr spat, int sources, int loudspeakers)
+{
+	const TTUInt16 vs = 16;
+	std::vector<double> gains;
+	for (int s = 0; s < sources; s++) {
+		TTAudioSignalPtr in = newSignal(sources, vs), out = newSignal(1, vs);
+		in->clear();
+		for (int i = 0; i < vs; i++)
+			in->mSampleVectors[s][i] = 1.0;
+		spat->process(in, out);
+		spat->process(in, out);		// the first vector may still glide
+		for (int d = 0; d < loudspeakers; d++)
+			gains.push_back(d < out->getNumChannelsAsInt() ? out->mSampleVectors[d][vs-1] : -1.0);
+		TTObjectRelease((TTObjectPtr*)&in);
+		TTObjectRelease((TTObjectPtr*)&out);
+	}
+	return gains;
+}
+
+// The formula of jcom.dbap (dbap_calculate3D, dbap_calculate_variance), written down again.
+std::vector<double> dbapGains(const std::vector<double>& source, const std::vector<double>& speakers, double rolloff, double blur)
+{
+	size_t n = speakers.size() / 3;
+	double mean[3] = {0, 0, 0}, d2 = 0, k2inv = 0;
+	for (size_t i = 0; i < speakers.size(); i++)
+		mean[i % 3] += speakers[i] / n;
+	for (size_t i = 0; i < speakers.size(); i++)
+		d2 += pow(speakers[i] - mean[i % 3], 2);
+	double r2 = pow(blur * sqrt(d2 / (n - 1)), 2), a = log(pow(10., rolloff / 20.)) / log(2.);
+	std::vector<double> dia(n);
+	for (size_t i = 0; i < n; i++) {
+		double sum = r2;
+		for (int c = 0; c < 3; c++)
+			sum += pow(source[c] - speakers[i*3 + c], 2);
+		dia[i] = pow(sum, 0.5 * a);
+		k2inv += 1. / (dia[i] * dia[i]);
+	}
+	for (double& d : dia)
+		d = sqrt(1. / k2inv) / d;
+	return dia;
+}
+
+bool same(const std::vector<double>& a, const std::vector<double>& b, double tolerance = 1e-6)
+{
+	if (a.size() != b.size())
+		return false;
+	for (size_t i = 0; i < a.size(); i++)
+		if (!(std::fabs(a[i] - b[i]) < tolerance))		// also false for "not a number"
+			return false;
+	return true;
+}
+
+TTValue list(const std::vector<double>& numbers)
+{
+	TTValue v;
+	for (double n : numbers)
+		v.append(n);
+	return v;
+}
+
+TTErr setList(TTAudioObjectPtr object, const char* name, TTValue numbers)
+{
+	return object->setAttributeValue(TT(name), numbers);
+}
+
+TTErr spatParameter(TTAudioObjectPtr spat, const char* name, const std::vector<double>& numbers)
+{
+	TTValue v, unused;
+	v.append(TT(name));
+	for (double n : numbers)
+		v.append(n);
+	return spat->sendMessage(TT("setFunctionParameter"), v, unused);
+}
+
+// Slots of signal lists without a signal (found 2026-12-14 with jcom.spat≈, then in the whole code)
+void signalListTests(int& errors, int& count)
+{
+	TTTestLog("Signal lists and inlets (all objects whose name ends with ≈)");
+	const TTUInt16 vs = 16;
+	TTAudioSignalArrayPtr signals = NULL, others = NULL;
+	TTObjectInstantiate(kTTSym_audiosignalarray, (TTObjectPtr*)&signals, TTValue(4));
+	TTObjectInstantiate(kTTSym_audiosignalarray, (TTObjectPtr*)&others, TTValue(4));
+	TTAudioSignalPtr one = newSignal(2, vs), other = newSignal(3, vs);
+	one->mSampleVectors[0][0] = 1.0;
+	signals->setSignal(0, one);
+	signals->numAudioSignals = 1;		// three slots stay empty
+	others->setSignal(0, other);
+	others->numAudioSignals = 1;
+	signals->clearAll();
+	TTTestAssertion("a list that is not full is cleared", one->mSampleVectors[0][0] == 0.0, count, errors);
+	signals->matchNumChannels(others);
+	signals->setAllMaxNumChannels(5);
+	signals->setAllNumChannels(5);
+	signals->allocAllWithVectorSize(vs * 2);
+	TTTestAssertion("channels and vector size of a list that is not full", signals->getMaxNumChannels() == 5
+		&& one->getNumChannelsAsInt() == 5 && one->getVectorSizeAsInt() == vs * 2, count, errors);
+	TTObjectRelease((TTObjectPtr*)&signals);
+	TTObjectRelease((TTObjectPtr*)&others);
+	TTObjectRelease((TTObjectPtr*)&one);
+	TTObjectRelease((TTObjectPtr*)&other);
+
+	// two generators -> thru, as in a Max patcher; three inlets, so that a write past the list is certain to be seen
+	TTAudioGraphObjectPtr source[2] = {NULL, NULL}, thru = NULL;
+	TTValue args;
+	args.append(TT("audio.sig"));
+	args.append(TTUInt16(3));
+	args.append(TTUInt16(1));
+	for (int i = 0; i < 2; i++) {
+		TTObjectInstantiate(TT("audio.object"), (TTObjectPtr*)&source[i], args);
+		source[i]->addAudioFlag(kTTAudioGraphGenerator);
+		TTValue value(0.25 + 0.25 * i);
+		source[i]->getUnitGenerator()->setAttributeValue(TT("value"), value);
+	}
+	TTValue thruArgs;
+	thruArgs.append(TT("thru"));
+	TTObjectInstantiate(TT("audio.object"), (TTObjectPtr*)&thru, thruArgs);
+	TTAudioGraphPreprocessData data;
+	data.vectorSize = vs;
+	TTUInt64 stamp = 0;
+	auto play = [&]() -> double {
+		TTAudioSignalPtr out = NULL;
+		double last = 0.0;
+		for (int i = 0; i < 3; i++) {
+			thru->preprocess(data);
+			thru->process(out, ++stamp);
+			last = out->mSampleVectors[0][out->getVectorSizeAsInt() - 1];
+		}
+		return last;
+	};
+	TTTestAssertion("without a source: silence", play() == 0.0, count, errors);
+	thru->connectAudio(source[0]);
+	TTTestAssertion("one generator", std::fabs(play() - 0.25) < 1e-9, count, errors);
+	thru->connectAudio(source[1]);
+	TTTestAssertion("two generators are added", std::fabs(play() - 0.75) < 1e-9, count, errors);
+	thru->dropAudio(source[0], 0, 0);
+	TTTestAssertion("the second one alone", std::fabs(play() - 0.5) < 1e-9, count, errors);
+	thru->dropAudio(source[1], 0, 0);
+	TTObjectRelease((TTObjectPtr*)&source[1]);
+	TTTestAssertion("the last cord is removed and its object deleted: silence", play() == 0.0, count, errors);
+	thru->connectAudio(source[0]);
+	play();
+	thru->resetAudio();
+	TTTestAssertion("the graph is rebuilt without cords: silence", play() == 0.0, count, errors);
+	TTObjectRelease((TTObjectPtr*)&source[0]);
+	TTObjectRelease((TTObjectPtr*)&thru);
+}
+
+void spatTests(int& errors, int& count)
+{
+	TTTestLog("TTSpat (jcom.spat≈)");
+	TTAudioObjectPtr spat = NULL;
+	if (TTObjectInstantiate(TT("spat"), (TTObjectPtr*)&spat, TTValue(1)) || !spat) {
+		TTTestAssertion("spat class exists", false, count, errors);
+		return;
+	}
+	TTValue unused;
+	const std::vector<double> square = {-1,1,0, 1,1,0, 1,-1,0, -1,-1,0};
+	spat->setAttributeValue(TT("sourceCount"), 2);
+	spat->setAttributeValue(TT("destinationCount"), 4);
+	TTTestAssertion("spat.thru, the default, is unchanged", same(spatGains(spat, 2, 4), {1,0,0,0, 0,1,0,0}), count, errors);
+	TTTestAssertion("spat.thru accepts positions (kept for the other methods)",
+		setList(spat, "destinationPositions", list(square)) == kTTErrNone, count, errors);
+	setList(spat, "sourcePositions", list({0.9,0.8,0, -0.2,-0.3,0}));
+
+	// matrix
+	TTTestAssertion("gains can be set before spat.matrix is chosen",
+		spat->sendMessage(TT("setLinearGain"), list({0, 3, 0.25}), unused) == kTTErrNone, count, errors);
+	spat->setAttributeValue(TT("spatFunction"), TT("spat.matrix"));
+	TTTestAssertion("spat.matrix has the gain set before", same(spatGains(spat, 2, 4), {0,0,0,0.25, 0,0,0,0}), count, errors);
+	spat->sendMessage(TT("setGain"), list({1, 0, 0.}), unused);
+	spat->sendMessage(TT("setMidiGain"), list({1, 1, 100}), unused);
+	TTTestAssertion("gains in decibels and as MIDI value", same(spatGains(spat, 2, 4), {0,0,0,0.25, 1,1,0,0}), count, errors);
+	TTTestAssertion("a gain needs three numbers, none below 0 for the channels",
+		spat->sendMessage(TT("setGain"), list({1, 0}), unused) && spat->sendMessage(TT("setGain"), list({-1, 0, 0}), unused),
+		count, errors);
+	spat->sendMessage(TT("setLinearGain"), list({0, 5, 0.5}), unused);
+	TTTestAssertion("a gain beyond the last loudspeaker adds no channel", same(spatGains(spat, 2, 5), {0,0,0,0.25,-1, 1,1,0,0,-1}),
+		count, errors);
+
+	// snap
+	spat->setAttributeValue(TT("spatFunction"), TT("spat.snap"));
+	TTTestAssertion("spat.snap: the nearest loudspeaker, positions set before", same(spatGains(spat, 2, 4), {0,1,0,0, 0,0,0,1}),
+		count, errors);
+	setList(spat, "sourcePositions", list({0,0,0, 0.1,-5,0}));
+	TTTestAssertion("spat.snap: equally near = the first one; far outside", same(spatGains(spat, 2, 4), {1,0,0,0, 0,0,1,0}),
+		count, errors);
+
+	// dbap
+	spat->setAttributeValue(TT("spatFunction"), TT("spat.dbap"));
+	std::vector<double> g = spatGains(spat, 2, 4);
+	TTTestAssertion("spat.dbap: a source in the middle plays equally from all", same({g.begin(), g.begin()+4}, {0.5,0.5,0.5,0.5}),
+		count, errors);
+	const std::vector<double> speakers = {-1,1,0, 1,1.5,0.5, 2,-1,0, -1,-1,1};
+	setList(spat, "destinationPositions", list(speakers));
+	setList(spat, "sourcePositions", list({0.9,0.8,0.1, -0.2,-0.3,2}));
+	bool agree = true;
+	for (double rolloff : {6.0, 3.0, 12.0}) {
+		for (double width : {0.000001, 0.5}) {
+			spatParameter(spat, "rolloff", {rolloff});
+			spatParameter(spat, "sourceWidths", {width, width});
+			std::vector<double> right = dbapGains({0.9,0.8,0.1}, speakers, rolloff, width);
+			std::vector<double> second = dbapGains({-0.2,-0.3,2}, speakers, rolloff, width);
+			right.insert(right.end(), second.begin(), second.end());
+			agree = agree && same(spatGains(spat, 2, 4), right);
+		}
+	}
+	TTTestAssertion("spat.dbap: the gains of jcom.dbap, 3 rolloffs and 2 widths", agree, count, errors);
+	TTTestAssertion("spat.dbap: a rolloff of 0 is refused", spatParameter(spat, "rolloff", {0.0}) != kTTErrNone, count, errors);
+	spatParameter(spat, "sourceWidths", {0, 0});
+	setList(spat, "sourcePositions", list({2,-1,0, -1,1,0}));
+	bool onSpeaker = true;
+	for (double rolloff : {6.0, 200.0}) {
+		spatParameter(spat, "rolloff", {rolloff});
+		onSpeaker = onSpeaker && same(spatGains(spat, 2, 4), {0,0,1,0, 1,0,0,0}, 1e-5);	// jcom.dbap: 0.000002
+	}
+	TTTestAssertion("spat.dbap: a point exactly on a loudspeaker plays only there", onSpeaker, count, errors);
+	setList(spat, "destinationPositions", list({}));
+	g = spatGains(spat, 2, 4);
+	TTTestAssertion("spat.dbap: loudspeakers without positions are equally loud", same({g.begin(), g.begin()+4}, {0.5,0.5,0.5,0.5}),
+		count, errors);
+
+	// new gains glide over one vector instead of clicking
+	const TTUInt16 vs = 16;
+	TTAudioSignalPtr in = newSignal(1, vs), out = newSignal(4, vs);
+	for (int i = 0; i < vs; i++)
+		in->mSampleVectors[0][i] = 1.0;
+	spat->setAttributeValue(TT("spatFunction"), TT("spat.matrix"));
+	TTTestAssertion("spat.matrix keeps its gains while another method is used", same(spatGains(spat, 2, 4), {0,0,0,0.25, 1,1,0,0}),
+		count, errors);
+	spat->sendMessage(TT("setLinearGain"), list({0, 3, 1.25}), unused);
+	spat->process(in, out);
+	double step = 0, last = 0.25;
+	for (int i = 0; i < vs; i++) {
+		step = std::max(step, std::fabs(out->mSampleVectors[3][i] - last));
+		last = out->mSampleVectors[3][i];
+	}
+	TTTestAssertion("a new gain is reached in even steps within one vector", step < 1.0/vs + 1e-9 && std::fabs(last - 1.25) < 1e-9,
+		count, errors);
+	spat->setAttributeValue(TT("destinationCount"), 6);
+	TTTestAssertion("more loudspeakers: the gain for the sixth is used now",
+		same(spatGains(spat, 2, 6), {0,0,0,1.25,0,0.5, 1,1,0,0,0,0}), count, errors);
+	spat->sendMessage(TT("clear"));
+	TTTestAssertion("clear sets all gains to 0", same(spatGains(spat, 2, 6), std::vector<double>(12, 0.0)), count, errors);
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+
+	// Messages while another thread plays: no crash, no vector with a wrong number (AddressSanitizer build: no freed memory)
+	setList(spat, "destinationPositions", list(speakers));
+	std::atomic<bool> stop(false), bad(false);
+	std::thread audio([&] {
+		TTAudioSignalPtr i1 = newSignal(2, 16), o1 = newSignal(4, 16);
+		for (int i = 0; i < 16; i++)
+			i1->mSampleVectors[0][i] = i1->mSampleVectors[1][i] = 1.0;
+		while (!stop) {
+			spat->process(i1, o1);
+			for (int c = 0; c < o1->getNumChannelsAsInt(); c++)
+				for (int i = 0; i < 16; i++)
+					if (!(std::fabs(o1->mSampleVectors[c][i]) <= 2.000001))
+						bad = true;
+		}
+		TTObjectRelease((TTObjectPtr*)&i1);
+		TTObjectRelease((TTObjectPtr*)&o1);
+	});
+	const char* methods[] = {"spat.thru", "spat.matrix", "spat.dbap", "spat.snap"};
+	for (int i = 0; i < 2000; i++) {
+		setList(spat, "sourcePositions", list({i * 0.001, 0, 0, 0, i * -0.001, 0}));
+		if (i % 5 == 0)
+			spat->setAttributeValue(TT("spatFunction"), TT(methods[i/5 % 4]));
+		if (i % 50 == 0)
+			spat->setAttributeValue(TT("destinationCount"), 2 + i/50 % 7);
+	}
+	stop = true;
+	audio.join();
+	TTTestAssertion("methods, positions and counts change while another thread plays", !bad, count, errors);
+	TTObjectRelease((TTObjectPtr*)&spat);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -420,5 +705,7 @@ int portedDspTests()
 	r |= finish("stencil", stencilTests);
 	r |= finish("limiter", limiterTests);
 	r |= finish("fold", foldTests);
+	r |= finish("signal lists", signalListTests);
+	r |= finish("spat", spatTests);
 	return finish("array", arrayTests) | r;
 }

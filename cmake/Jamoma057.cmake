@@ -40,6 +40,7 @@ endfunction()
 
 # Read the 'sources:' list of an old Jamoma .yml file (relative to the yml's folder) into OUT_VAR.
 function(jamoma057_yml_sources yml out_var)
+	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${yml}")	# a new source file in the .yml is noticed
 	file(STRINGS "${yml}" lines)
 	get_filename_component(dir "${yml}" DIRECTORY)
 	set(in_sources FALSE)

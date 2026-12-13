@@ -2,13 +2,10 @@
  *
  * @ingroup dspSpatLib
  *
- * @brief SpatLib Unit for Distance-based amplitude panning (DBAP).
+ * @brief Distance-based amplitude panning.
  *
- * @details DBAP is described in an 2009 ICMC paper by Lossius et. al.
- * Further reference and link to a pdf version of the paper can be found 
- * at www.jamoma.org. @n
- * @n
- * This unit is currently incomplete.
+ * @details Jamoma057 (2026-12): new or finished here. The calculations follow Jamoma's own later code (JamomaCore 2015,
+ * TTSpatDBAPRenderer and TTSpatSnapRenderer) and jcom.dbap.
  *
  * @authors Trond Lossius, Nils Peters, Timothy Place
  *
@@ -21,21 +18,23 @@
 #ifndef __SPATDBAP_H__
 #define __SPATDBAP_H__
 
-#include "TTDSP.h"
+#include "SpatRenderer.h"
 
 
-/**	This implements a window function which basically does nothing: 
-	y = 1.0
- */
-class SpatDBAP : TTAudioObject {
+/**	Distance-based amplitude panning (DBAP): the nearer a loudspeaker is to the source, the louder it plays the source. The
+	power of all loudspeakers together stays the same. */
+class SpatDBAP : public SpatRenderer {
 	TTCLASS_SETUP(SpatDBAP)
-	
+
 protected:
-	
-	TTAudioObjectPtr	mMatrixObject;				///< TTAudioMatrix object
-	
-	/**	A standard audio processing method as used by TTBlue objects.*/
-	TTErr processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs);
+	TTFloat64	mRolloff;			///< dB that the level drops when the distance doubles
+	TTValue		mSourceWidths;		///< one for each source: 0 = a point, larger = spread over more loudspeakers
+
+	TTErr setRolloff(const TTValue& value);
+	TTErr getSourceWidths(TTValue& value);
+	TTErr setSourceWidths(const TTValue& value);
+
+	virtual void calculateGains(Gains& gains);
 
 	/**	Unit Tests	*/
 	virtual TTErr test(TTValue& returnedTestInfo);

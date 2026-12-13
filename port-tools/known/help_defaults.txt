@@ -219,7 +219,7 @@ jcom.send |  | obj-8 | 1 | preset of jmod.degrade~
 jcom.sig≈ |  | obj-2 | - | 0 is the true start
 jcom.sig≈ |  | obj-8 | - | 0 is the true start
 jcom.soundfile.recorder≈ | combn | obj-10 | 200 | the object's argument
-jcom.spat≈ |  | obj-14 | - | a name without a function (dummyTest)
+jcom.spat≈ |  | obj-14 | 6 | rolloff of spat.dbap (SpatDBAP.cpp)
 jcom.stats |  | obj-17 | 200 | the object's argument
 jcom.stencil% |  | obj-25 | 30 | the object's argument
 jcom.stencil% |  | obj-7 | 1 | normal speed

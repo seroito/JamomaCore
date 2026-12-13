@@ -18,6 +18,9 @@
 #define __TT_SPAT_H__
 
 #include "TTDSP.h"
+#include <atomic>
+#include <map>
+#include <utility>
 
 /** Generalized SpatLib rendering unit wrapper.
  */
@@ -32,6 +35,11 @@ protected:
 	TTUInt16			mDestinationCount;		///< The number of destinations
 	TTValue				mSourcePositions;		///< Position of the sources
 	TTValue				mDestinationPositions;	///< Position of the destinations
+	std::map<std::pair<TTUInt16, TTUInt16>, TTFloat64>	mGains;	///< Jamoma057: {source, destination}: amplitude, for spat.matrix
+	std::atomic<bool>	mBusy;					///< Jamoma057: the method is processing or being exchanged
+
+	/**	Jamoma057: keep one gain and hand it to spat.matrix if it is the current method. */
+	TTErr keepGain(const TTValue& aGain, TTFloat64 (*toLinear)(TTFloat64));
 		
 	/**	Set what spatialisation function to use.
 	 @param aSpatFunction			The SpatLib renderer to use.
@@ -114,6 +122,20 @@ protected:
 	TTErr setFunctionParameter(const TTValue& aParameterNameAndValue, TTValue&);
 	
 	
+	/**	Jamoma057: set one gain of spat.matrix in decibels, as an amplitude or as a MIDI value, with the names and the
+	 counting of jcom.matrixmixer≈. The gains are kept when another method is chosen.
+	 @param aGain					Source and destination (both from 0), gain.
+	 @return						#TTErr error code if the method fails to execute, else #kTTErrNone.
+	 */
+	TTErr setGain(const TTValue& aGain, TTValue&);
+	TTErr setLinearGain(const TTValue& aGain, TTValue&);
+	TTErr setMidiGain(const TTValue& aGain, TTValue&);
+
+
+	/**	Jamoma057: set all gains of spat.matrix to 0. */
+	TTErr clear();
+
+
 	/**	@brief A standard audio processing method as used by Jamoma DSP objects.
 	 @details This mthod performs the actual spatialisation rendering.
 	 @param inputs					A multichannel vector of audio signals for all sources that are to be spatially rendered.

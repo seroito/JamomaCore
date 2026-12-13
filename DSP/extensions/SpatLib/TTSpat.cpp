@@ -14,6 +14,7 @@
  */
 
 #include "TTSpat.h"
+#include <thread>
 
 #define thisTTClass			TTSpat
 #define thisTTClassName		"spat"
@@ -24,7 +25,8 @@
 TT_AUDIO_CONSTRUCTOR,
 mSpatFunctionObject(NULL),
 mSourceCount(0),
-mDestinationCount(0)
+mDestinationCount(0),
+mBusy(false)
 {
 	//TTValue v;
 	
@@ -39,6 +41,10 @@ mDestinationCount(0)
 	addMessageWithArguments(getFunctionParameters);
 	addMessageWithArguments(getFunctionParameter);
 	addMessageWithArguments(setFunctionParameter);
+	addMessageWithArguments(setGain);			// Jamoma057: for spat.matrix
+	addMessageWithArguments(setLinearGain);
+	addMessageWithArguments(setMidiGain);
+	addMessage(clear);
 	
 	//addUpdate(MaxNumChannels);
 	
@@ -75,8 +81,26 @@ TTErr TTSpat::setSpatFunction(const TTValue& aSpatFunction)
 		spatFunction->setAttributeValue(TT("sourcePositions"), mSourcePositions);
 		spatFunction->setAttributeValue(TT("destinationPositions"), mDestinationPositions);
 		
+		if (spatFunctionName == TT("spat.matrix") && !mGains.empty()) {		// Jamoma057
+			TTValue gains, unused;
+			
+			for (const auto& gain : mGains) {
+				gains.append(gain.first.first);
+				gains.append(gain.first.second);
+				gains.append(gain.second);
+			}
+			spatFunction->sendMessage(TT("setLinearGain"), gains, unused);
+		}
+		
+		// Jamoma057: the audio thread may be inside the old method: wait until it has left, then free the old one
+		// (it was never freed).
+		while (mBusy.exchange(true))
+			std::this_thread::yield();
+		std::swap(mSpatFunctionObject, spatFunction);
+		mBusy.store(false);
 		mSpatFunction = spatFunctionName;
-		mSpatFunctionObject = spatFunction;
+		if (spatFunction)
+			TTObjectRelease((TTObjectPtr*)&spatFunction);
 		
 		// FIXME: This is not thread safe if the audio is running
 		// We need to queue this switch to occur at a time when it is safe 
@@ -155,7 +179,8 @@ TTErr TTSpat::setSourcePositions(const TTValue& newSourcePositions)
 {
 	// newSourcePositions is an array of 3N values specified in x/y/z triplets
 	mSourcePositions = newSourcePositions;
-	return mSpatFunctionObject->setAttributeValue(TT("sourcePositions"), (TTValue&)newSourcePositions);
+	mSpatFunctionObject->setAttributeValue(TT("sourcePositions"), (TTValue&)newSourcePositions);
+	return kTTErrNone;	// Jamoma057: spat.thru has no positions; they are kept for the other methods
 }
 
 
@@ -171,13 +196,67 @@ TTErr TTSpat::getSourcePositions(TTValue& returnedSourcePositions)
 TTErr TTSpat::setDestinationPositions(const TTValue& newDestinationPositions)
 {
 	mDestinationPositions = newDestinationPositions;
-	return mSpatFunctionObject->setAttributeValue(TT("destinationPositions"), (TTValue&)newDestinationPositions);
+	mSpatFunctionObject->setAttributeValue(TT("destinationPositions"), (TTValue&)newDestinationPositions);
+	return kTTErrNone;	// Jamoma057: as above
 }
 
 
 TTErr TTSpat::getDestinationPositions(TTValue& returnedDestinationPositions)
 {
 	returnedDestinationPositions = mDestinationPositions;
+	return kTTErrNone;
+}
+
+
+TTErr TTSpat::keepGain(const TTValue& aGain, TTFloat64 (*toLinear)(TTFloat64))
+{
+	TTInt32		source, destination;
+	TTFloat64	gain;
+	
+	if (aGain.getSize() != 3)
+		return kTTErrWrongNumValues;
+	aGain.get(0, source);
+	aGain.get(1, destination);
+	aGain.get(2, gain);
+	if (source < 0 || source > 65534 || destination < 0 || destination > 65534)
+		return kTTErrInvalidValue;
+	gain = toLinear(gain);
+	mGains[std::make_pair(TTUInt16(source), TTUInt16(destination))] = gain;
+	if (mSpatFunction == TT("spat.matrix")) {
+		TTValue v, unused;
+		
+		v.append(TTUInt16(source));
+		v.append(TTUInt16(destination));
+		v.append(gain);
+		return mSpatFunctionObject->sendMessage(TT("setLinearGain"), v, unused);
+	}
+	return kTTErrNone;
+}
+
+
+TTErr TTSpat::setGain(const TTValue& aGain, TTValue&)
+{
+	return keepGain(aGain, [](TTFloat64 gain) -> TTFloat64 {return TTDecibelsToLinearGain(gain);});
+}
+
+
+TTErr TTSpat::setLinearGain(const TTValue& aGain, TTValue&)
+{
+	return keepGain(aGain, [](TTFloat64 gain) -> TTFloat64 {return gain;});
+}
+
+
+TTErr TTSpat::setMidiGain(const TTValue& aGain, TTValue&)
+{
+	return keepGain(aGain, [](TTFloat64 gain) -> TTFloat64 {return TTMidiToLinearGain(gain);});
+}
+
+
+TTErr TTSpat::clear()
+{
+	mGains.clear();
+	if (mSpatFunction == TT("spat.matrix"))
+		return mSpatFunctionObject->sendMessage(TT("clear"));
 	return kTTErrNone;
 }
 
@@ -190,6 +269,13 @@ TTErr TTSpat::getDestinationPositions(TTValue& returnedDestinationPositions)
 
 TTErr TTSpat::process(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
-	return mSpatFunctionObject->process(inputs, outputs);
+	// Jamoma057: never wait here. While the method is being exchanged, one vector is silent.
+	if (mBusy.exchange(true)) {
+		outputs->clearAll();
+		return kTTErrNone;
+	}
+	TTErr err = mSpatFunctionObject->process(inputs, outputs);
+	mBusy.store(false);
+	return err;
 }
 

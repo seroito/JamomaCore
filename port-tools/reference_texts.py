@@ -253,19 +253,31 @@ CLASSES = {
                        'length': 'Length of the recording in milliseconds; 0 = until record 0',
                        'numChannels': 'Number of channels that are recorded (read only)'}},
     'spat': {
-        'desc': 'Was meant to distribute sound sources over loudspeakers with a choice of methods. Only the simplest one, '
-                'spat.thru, was finished: it passes each source to the loudspeaker of the same number.',
+        'desc': 'Distributes the channels of a multichannel signal (the sources) over loudspeakers with one of four methods. '
+                'New gains and positions are reached smoothly over one signal vector, except with spat.thru.',
         'messages': {'getSpatFunctions': 'Output the names of the methods from the dumpout outlet',
                      'getFunctionParameters': 'Output the names of the parameters of the current method',
                      'getFunctionParameter': 'Output the value of the parameter with this name',
-                     'setFunctionParameter': 'Set a parameter of the current method: name, value'},
-        'attributes': {'spatFunction': 'Method: spat.thru (each source to the loudspeaker of the same number). '
-                                       'spat.dbap and spat.matrix were never finished and are silent',
-                       'sourceCount': 'Number of sources; the incoming signal overrides it',
+                     'setFunctionParameter': 'Set a parameter of the current method: name, value. spat.dbap has rolloff (dB '
+                                             'that the level drops when the distance doubles, 6 at the start) and '
+                                             'sourceWidths (one number for each source: 0 = a point, larger = spread over '
+                                             'more loudspeakers). They start again when the method changes',
+                     'setGain': 'spat.matrix: set one gain in decibels: source, loudspeaker (both from 0), gain. Gains are '
+                                'kept while another method is used',
+                     'setLinearGain': 'spat.matrix: set one gain as an amplitude: source, loudspeaker (both from 0), gain',
+                     'setMidiGain': 'spat.matrix: set one gain as a MIDI value (100 = 0 dB): source, loudspeaker (both from '
+                                    '0), gain',
+                     'clear': 'spat.matrix: set all gains to zero, as at the start (silence)'},
+        'attributes': {'spatFunction': 'Method: spat.thru (each source to the loudspeaker of the same number), '
+                                       'spat.matrix (gains set by hand), spat.dbap (the nearer a loudspeaker, the louder; '
+                                       'the power stays the same) or spat.snap (only the nearest loudspeaker)',
+                       'sourceCount': 'Number of sources. spat.thru follows the incoming signal instead; with the '
+                                      'other methods further channels are silent',
                        'destinationCount': 'Number of loudspeakers (output channels)',
-                       'sourcePositions': 'Positions of the sources: x, y, z for each; kept, but no finished method uses them',
-                       'destinationPositions': 'Positions of the loudspeakers: x, y, z for each; kept, but no finished method '
-                                               'uses them'}},
+                       'sourcePositions': 'Positions of the sources: x, y, z for each, for spat.dbap and spat.snap. A source '
+                                          'that is not in the list is at 0, 0, 0',
+                       'destinationPositions': 'Positions of the loudspeakers: x, y, z for each, for spat.dbap and spat.snap. One that '
+                                               'is not in the list is at 0, 0, 0'}},
     'trajectory': {
         'desc': 'Generates the coordinates of a path in the plane or in space as a signal with 2 or 3 channels (x, y, '
                 'z), e.g. to move a sound. It runs by itself (mode phasor) or on request (mode ramp).',

@@ -5,7 +5,7 @@
 <c74object name='jcom.spat≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Jamoma's Spatialization Lib</digest>
-	<description>Was meant to distribute sound sources over loudspeakers with a choice of methods. Only the simplest one, spat.thru, was finished: it passes each source to the loudspeaker of the same number.</description>
+	<description>Distributes the channels of a multichannel signal (the sources) over loudspeakers with one of four methods. New gains and positions are reached smoothly over one signal vector, except with spat.thru.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -35,6 +35,10 @@
 			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
 			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
 		</method>
+		<method name='clear'>
+			<digest>spat.matrix: set all gains to zero, as at the start (silence)</digest>
+			<description>spat.matrix: set all gains to zero, as at the start (silence)</description>
+		</method>
 		<method name='getFunctionParameter'>
 			<digest>Output the value of the parameter with this name</digest>
 			<description>Output the value of the parameter with this name</description>
@@ -57,7 +61,19 @@
 		</method>
 		<method name='setFunctionParameter'>
 			<digest>Set a parameter of the current method: name, value</digest>
-			<description>Set a parameter of the current method: name, value</description>
+			<description>Set a parameter of the current method: name, value. spat.dbap has rolloff (dB that the level drops when the distance doubles, 6 at the start) and sourceWidths (one number for each source: 0 = a point, larger = spread over more loudspeakers). They start again when the method changes</description>
+		</method>
+		<method name='setGain'>
+			<digest>spat.matrix: set one gain in decibels: source, loudspeaker (both from 0), gain</digest>
+			<description>spat.matrix: set one gain in decibels: source, loudspeaker (both from 0), gain. Gains are kept while another method is used</description>
+		</method>
+		<method name='setLinearGain'>
+			<digest>spat.matrix: set one gain as an amplitude: source, loudspeaker (both from 0), gain</digest>
+			<description>spat.matrix: set one gain as an amplitude: source, loudspeaker (both from 0), gain</description>
+		</method>
+		<method name='setMidiGain'>
+			<digest>spat.matrix: set one gain as a MIDI value (100 = 0 dB): source, loudspeaker (both from 0), gain</digest>
+			<description>spat.matrix: set one gain as a MIDI value (100 = 0 dB): source, loudspeaker (both from 0), gain</description>
 		</method>
 		<method name='test'>
 			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
@@ -75,8 +91,8 @@
 			<description>Number of loudspeakers (output channels). Default: 8.</description>
 		</attribute>
 		<attribute name='destinationPositions' get='1' set='1' type='float' size='1'>
-			<digest>Positions of the loudspeakers: x, y, z for each; kept, but no finished method uses them</digest>
-			<description>Positions of the loudspeakers: x, y, z for each; kept, but no finished method uses them</description>
+			<digest>Positions of the loudspeakers: x, y, z for each, for spat.dbap and spat.snap</digest>
+			<description>Positions of the loudspeakers: x, y, z for each, for spat.dbap and spat.snap. One that is not in the list is at 0, 0, 0</description>
 		</attribute>
 		<attribute name='mute' get='1' set='1' type='int' size='1'>
 			<digest>When on (1), the output is silent</digest>
@@ -87,16 +103,16 @@
 			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
 		</attribute>
 		<attribute name='sourceCount' get='1' set='1' type='int' size='1'>
-			<digest>Number of sources; the incoming signal overrides it</digest>
-			<description>Number of sources; the incoming signal overrides it. Default: 2.</description>
+			<digest>Number of sources</digest>
+			<description>Number of sources. spat.thru follows the incoming signal instead; with the other methods further channels are silent. Default: 2.</description>
 		</attribute>
 		<attribute name='sourcePositions' get='1' set='1' type='float' size='1'>
-			<digest>Positions of the sources: x, y, z for each; kept, but no finished method uses them</digest>
-			<description>Positions of the sources: x, y, z for each; kept, but no finished method uses them</description>
+			<digest>Positions of the sources: x, y, z for each, for spat.dbap and spat.snap</digest>
+			<description>Positions of the sources: x, y, z for each, for spat.dbap and spat.snap. A source that is not in the list is at 0, 0, 0</description>
 		</attribute>
 		<attribute name='spatFunction' get='1' set='1' type='symbol' size='1'>
-			<digest>Method: spat.thru (each source to the loudspeaker of the same number)</digest>
-			<description>Method: spat.thru (each source to the loudspeaker of the same number). spat.dbap and spat.matrix were never finished and are silent. Default: spat.thru.</description>
+			<digest>Method: spat.thru (each source to the loudspeaker of the same number), spat.matrix (gains set by hand), spat.dbap (the nearer a loudspeaker, the louder; the power stays the same) or spat.snap (only the nearest loudspeaker)</digest>
+			<description>Method: spat.thru (each source to the loudspeaker of the same number), spat.matrix (gains set by hand), spat.dbap (the nearer a loudspeaker, the louder; the power stays the same) or spat.snap (only the nearest loudspeaker). Default: spat.thru.</description>
 		</attribute>
 	</attributelist>
 

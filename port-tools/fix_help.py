@@ -25,6 +25,8 @@ User test 10 (2026-12-13):
    reference link opened the wrong page; jcom.pulsesub≈ had no description. Texts: reference_texts.py.
 9. jcom.stencil% help, copied from jcom.gain%'s in 2011 with "gain" replaced by "stencil": its number box sends
    "stencil", which no version of the object had (hidden), @stencil in five boxes, and the text "astencilst".
+10. jcom.spat≈ help: spat.snap in the menu, messages for positions and gains, the parameter rolloff instead of
+   "dummyTest" (a placeholder without a function).
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import copy
@@ -72,7 +74,14 @@ DEAD = {'jmod.fluoride%.maxhelp': ('obj-5', 'obj-20', 'obj-4', 'obj-21'),       
 TEXTS = {'jcom.stencil%.maxhelp': [
     (re.compile(r' @stencil 0\.5$'), ''),
     (re.compile(r'^The jit\.simple object multiplies a constant astencilst.*', re.S),
-     'Each cell becomes the average of four neighbours at the distance stepSize. jit.avg4 beside it does the same.')]}
+     'Each cell becomes the average of four neighbours at the distance stepSize. jit.avg4 beside it does the same.')],
+    'jcom.spat≈.maxhelp': [
+    (re.compile(r'^((?:set|get)FunctionParameter) dummyTest'), r'\1 rolloff'),
+    (re.compile(r'^Note: the number of inputs will be over-ridden.*', re.S),
+     'spat.thru follows the number of channels at the input. The other methods use sourceCount: further channels are silent.'),
+    (re.compile(r'^This is not true of the number of outputs\..*', re.S),
+     'The number of outputs is always the attribute destinationCount. It can change while the sound plays.')]}
+MENU = {'jcom.spat≈.maxhelp': ('obj-1', ['spat.thru', ',', 'spat.matrix', ',', 'spat.dbap', ',', 'spat.snap'])}
 PLACEHOLDER = ('jmod._template~.maxhelp', 'jmod._template.maxhelp')     # names to be replaced by the module's author
 ADD = {                     # file: (boxes, cords), in the sources' coordinates (help_design.py runs afterwards)
     'jmod.panpot~.maxhelp': ([('fix-r', 'newobj', 'r jmod.panpot~.cmd', [60.0, 240.0, 134.0, 19.0], 0)],
@@ -82,6 +91,18 @@ ADD = {                     # file: (boxes, cords), in the sources' coordinates 
     'simpleRecorder~.maxpat': ([], [('obj-3', 2, 'obj-2', 2, 0)]),
     'jcom.ramp~.maxhelp': ([('fix-stop', 'message', 'stop', [12.0, 160.0, 32.0, 17.0], 0)],
                            [('fix-stop', 0, 'obj-8', 0, 0)]),
+    'jcom.spat≈.maxhelp': ([
+        ('fix-c1', 'comment', 'spat.dbap and spat.snap: positions, x y z for each', [575.0, 95.0, 300.0, 19.0], 0),
+        ('fix-dest', 'message', 'destinationPositions 0. 1. 0. 0.7 0.7 0. 1. 0. 0. 0.7 -0.7 0. 0. -1. 0. -0.7 -0.7 0. -1. 0. 0. -0.7 '
+         '0.7 0.', [560.0, 120.0, 300.0, 43.0], 0),
+        ('fix-src', 'message', 'sourcePositions 0. 0.9 0. 0.6 -0.2 0.', [560.0, 175.0, 230.0, 17.0], 0),
+        ('fix-c2', 'comment', 'spat.matrix: source, loudspeaker (both from 0), gain', [575.0, 215.0, 300.0, 19.0], 0),
+        ('fix-lin', 'message', 'setLinearGain 0 3 0.5', [560.0, 240.0, 130.0, 17.0], 0),
+        ('fix-db', 'message', 'setGain 1 5 -6.', [560.0, 265.0, 100.0, 17.0], 0),
+        ('fix-clear', 'message', 'clear', [560.0, 290.0, 40.0, 17.0], 0),
+        ('fix-s', 'newobj', 's jcom.spat≈.cmd', [560.0, 325.0, 110.0, 19.0], 0),
+        ('fix-r', 'newobj', 'r jcom.spat≈.cmd', [55.0, 425.0, 110.0, 19.0], 0)],
+        [('fix-r', 0, 'obj-2', 0, 0)] + [(i, 0, 'fix-s', 0, 0) for i in ('fix-dest', 'fix-src', 'fix-lin', 'fix-db', 'fix-clear')]),
 }
 MOVE = {'jcom.ramp~.maxhelp': {'obj-4': 64.0, 'obj-3': 100.0, 'obj-2': 180.0}}       # x, the user's own arrangement
 
@@ -248,9 +269,17 @@ def additions(p, name, fix):
                 b = {'id': i, 'maxclass': cls, 'text': text, 'patching_rect': list(rect), 'fontname': 'Verdana',
                      'fontsize': 10.0, 'numinlets': 2 if cls == 'message' else 1 if text[0] == 's' else 0,
                      'numoutlets': 1, 'outlettype': ['']}
+                if cls == 'comment' or text.startswith('s '):
+                    b.update(numinlets=1, numoutlets=0, outlettype=[])
                 if hidden:
                     b['hidden'] = 1
                 p['boxes'].insert(0, {'box': b})        # first in the file: drawn in front
+    menu, items = MENU.get(name, (None, None))
+    for b in (b['box'] for b in p['boxes']):
+        if b['id'] == menu and b.get('items') != items:
+            bad.append('the menu does not list every method')
+            if fix:
+                b['items'] = list(items)
     have = {(*l['patchline']['source'], *l['patchline']['destination']) for l in p.get('lines', [])}
     for a, o, b, i, hidden in cords:
         if (a, o, b, i) not in have:
@@ -451,7 +480,7 @@ def self_test_10(root):
         with open(found[name], encoding='utf-8') as f:
             return json.load(f)['patcher']
     for name, n in (('jmod.panpot~.maxhelp', 2), ('jmod.edge%.maxhelp', 3), ('simpleRecorder~.maxpat', 1),
-                    ('jcom.ramp~.maxhelp', 2)):
+                    ('jcom.ramp~.maxhelp', 2), ('jcom.spat≈.maxhelp', 16)):
         p = load(name)
         if len(additions(p, name, True)) != n or additions(p, name, False):
             errors.append(f'additions: {name}')
@@ -475,6 +504,9 @@ def self_test_10(root):
     if len(texts(p, 'jcom.stencil%.maxhelp', True)) != 6 or texts(p, 'jcom.stencil%.maxhelp', False) or \
             len(controls(p, 'jcom.stencil%.maxhelp', True)) != 2:
         errors.append('the stencil help')
+    p = load('jcom.spat≈.maxhelp')
+    if len(texts(p, 'jcom.spat≈.maxhelp', True)) != 4 or texts(p, 'jcom.spat≈.maxhelp', False):
+        errors.append('the texts of the spat help')
     two = {n: load(n) for n in ('jcom.hub.maxhelp', 'jcom.parameter.maxhelp')}
     if 'incoming' not in shared(two):
         errors.append('the shared name "incoming" is not found')

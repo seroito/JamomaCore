@@ -4,9 +4,12 @@ sources:
   - TTSpat.cpp
   - source/SpatDBAP.cpp
   - source/SpatMatrix.cpp
+  - source/SpatRenderer.cpp
+  - source/SpatSnap.cpp
   - source/SpatThru.cpp
   - tests/SpatDBAP.test.cpp
   - tests/SpatMatrix.test.cpp
+  - tests/SpatSnap.test.cpp
   - tests/SpatThru.test.cpp
   
 includes:

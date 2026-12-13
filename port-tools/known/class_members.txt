@@ -531,12 +531,16 @@ attribute sourceCount (int) = 2
 attribute sourcePositions (float) = 
 attribute spatFunction (symbol) = spat.thru
 message calculate
+message clear
 message getFunctionParameter
 message getFunctionParameters
 message getProcessingBenchmark
 message getSpatFunctions
 message resetBenchmarking
 message setFunctionParameter
+message setGain
+message setLinearGain
+message setMidiGain
 message test
 object jcom.split≈ audio.split
 attribute bypass (boolean) = 0

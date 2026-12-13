@@ -2,10 +2,10 @@
  *
  * @ingroup dspSpatLib
  *
- * @brief Super simple matrix-based spatialization object for Jamoma DSP.
+ * @brief Every source goes to every loudspeaker with a gain set by hand.
  *
- * @details This unit simply provide a matrix where you directly manipulate
- * the coefficients.
+ * @details Jamoma057 (2026-12): new or finished here. The calculations follow Jamoma's own later code (JamomaCore 2015,
+ * TTSpatDBAPRenderer and TTSpatSnapRenderer) and jcom.dbap.
  *
  * @authors Trond Lossius, Nils Peters, Timothy Place
  *
@@ -14,23 +14,31 @@
  * http://creativecommons.org/licenses/BSD/
  */
 
+
 #ifndef __SPATMATRIX_H__
 #define __SPATMATRIX_H__
 
-#include "TTDSP.h"
+#include "SpatRenderer.h"
+#include <map>
+#include <utility>
 
 
-class SpatMatrix : TTAudioObject {
+/**	Every source goes to every loudspeaker with a gain set by hand. All gains start at 0. Positions are not used. */
+class SpatMatrix : public SpatRenderer {
 	TTCLASS_SETUP(SpatMatrix)
-	
+
 protected:
-	
-	TTAudioObjectPtr	mMatrixObject;				///< TTAudioMatrix object
+	std::map<std::pair<TTUInt16, TTUInt16>, TTFloat64>	mGains;		///< {source, loudspeaker}: amplitude
 	TTFloat64			mDummyTest;
 	TTFloat64			mDummyTest2;
 
-	/**	A standard audio processing method as used by TTBlue objects.*/
-	TTErr processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs);
+	/**	Set gains as amplitudes: source, loudspeaker (both from 0), gain; any number of such groups. */
+	TTErr setLinearGain(const TTValue& value, TTValue&);
+
+	/**	Set all gains to 0. */
+	TTErr clear();
+
+	virtual void calculateGains(Gains& gains);
 
 	/**	Unit Tests	*/
 	virtual TTErr test(TTValue& returnedTestInfo);
