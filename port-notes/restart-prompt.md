@@ -16,9 +16,10 @@ State now (2026-12-13):
   code), windows clear of the display edge (left >= 60), help addresses of the ramps ("bad number"), jmod.attr_params
   grid, full help titles, light tabs; suite: hidden cords, wrapped texts, ag.map stand-in, decimalArray, local videos.
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Both repos pushed (my OK). Next: CI green, build the Jamoma057 package from it (step 3), then give me both packages
-  and the test steps (cases T10 in the workbook, only when it is closed). Install both packages together.
-- The suite is built with --samples build/local/samples and --videos (folder: suite CLAUDE.md).
+- Pushed; CI 49139176649 was running before the restart. When green: download its package (step 3, all checks), then
+  merge the cases T10-01..07 into the workbook (build/local/testcases: make_test_cases.py has them; copy the .ods,
+  delete it, --merge COPY; only when it is closed), give me both packages (install together) and the test steps.
+- The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md). Notes commit not pushed.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
