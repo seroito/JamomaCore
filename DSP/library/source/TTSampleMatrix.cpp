@@ -280,16 +280,18 @@ TTErr TTSampleMatrix::fill(const TTValue& value, TTValue& unusedOutput)
 				set2d(i, channel, float(i) / mLengthInSamples);
 		}
 	}
+	// Jamoma057: index mLengthInSamples-1-i; without the -1 (from when samples were counted from 1) the two sawtooths
+	// and triangleMod wrote one sample past the table, and the first sample kept the last waveform (a click).
 	else if (fillAlgorithm == kTTSym_sawtooth) {
 		for (TTUInt16 channel=0; channel<mNumChannels; channel++) {
 			for (TTUInt64 i=0; i<mLengthInSamples; i++)
-				set2d(mLengthInSamples-i, channel, -1.0 + (2.0 * (float(i) / mLengthInSamples)));
+				set2d(mLengthInSamples-1-i, channel, -1.0 + (2.0 * (float(i) / mLengthInSamples)));
 		}
 	}
 	else if (fillAlgorithm == kTTSym_sawtoothMod) {
 		for (TTUInt16 channel=0; channel<mNumChannels; channel++) {
 			for (TTUInt64 i=0; i<mLengthInSamples; i++)
-				set2d(mLengthInSamples-i, channel, float(i) / mLengthInSamples);
+				set2d(mLengthInSamples-1-i, channel, float(i) / mLengthInSamples);
 		}
 	}
 	else if (fillAlgorithm == kTTSym_triangle) {
@@ -300,6 +302,7 @@ TTErr TTSampleMatrix::fill(const TTValue& value, TTValue& unusedOutput)
 				set2d(i+tempIndex, channel, tempSample);
 				set2d(tempIndex-i, channel, tempSample);
 			}
+			set2d(mLengthInSamples/4, channel, 1.0);	// Jamoma057: the peak; neither loop sets it
 			tempIndex = mLengthInSamples/2;
 			for (TTUInt32 i=0; i < mLengthInSamples/4; i++) {
 				tempSample = 4.0 * (float(i) / mLengthInSamples);
@@ -312,7 +315,7 @@ TTErr TTSampleMatrix::fill(const TTValue& value, TTValue& unusedOutput)
 		for (TTUInt16 channel=0; channel<mNumChannels; channel++) {
 			for (TTUInt32 i=0; i < mLengthInSamples/2; i++) {
 				set2d(i, channel, -1.0 + (4.0 * (float(i) / mLengthInSamples)));
-				set2d(mLengthInSamples-i, channel, -1.0 + (4.0 * (float(i) / mLengthInSamples)));
+				set2d(mLengthInSamples-1-i, channel, -1.0 + (4.0 * (float(i) / mLengthInSamples)));
 			}
 		}
 	}

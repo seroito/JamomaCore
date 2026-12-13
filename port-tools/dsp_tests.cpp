@@ -2,6 +2,7 @@
 // checks). Kept in port-tools, not in the libraries. Run by unit_tests.cpp ("audiograph --ported"), ctest group
 // "ported", with the Foundation tests of foundation_tests.cpp.
 #include "TTDSP.h"
+#include "TTSampleMatrix.h"
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -246,7 +247,33 @@ void pickTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&pick);
 }
 
-// Found 2026-12-13 (reference page of jcom.stencil%): bounds from the time when matrix cells were counted from 1.
+// Found 2026-12-13 (reference page of jcom.stencil%): code from the time when matrix cells were counted from 1.
+void waveformTests(int& errors, int& count)
+{
+	TTObjectPtr table = NULL;
+	TTObjectInstantiate("samplematrix", &table, kTTVal1);
+	const int length = 16;
+	TTValue lengthValue(length);		// a plain int picks another overload
+	table->setAttributeValue(TT("lengthInSamples"), lengthValue);
+	struct { const char* name; double first, quarter, last; } waves[] = {
+		{"ramp", -1.0, -0.5, 0.875}, {"sawtooth", 0.875, 0.375, -1.0}, {"triangle", 0.0, 1.0, -0.25}};
+	for (auto& w : waves) {
+		TTValue none, out;
+		// as TTWavetable does; the message "fill" reaches TTMatrix::fill, whose name was registered first
+		((TTSampleMatrix*)table)->fill(TT("cosine"), none);		// the waveform before
+		((TTSampleMatrix*)table)->fill(TT(w.name), none);
+		double got[length];
+		for (int i = 0; i < length; i++) {
+			((TTMatrixPtr)table)->get2d(i, 0, got[i]);
+		}
+		TTTestLog("%s: first %.3f, quarter %.3f, last %.3f", w.name, got[0], got[length / 4], got[length - 1]);
+		TTTestAssertion("the waveform fills the table from the first to the last sample",
+						std::fabs(got[0] - w.first) < 1e-6 && std::fabs(got[length / 4] - w.quarter) < 1e-6 &&
+							std::fabs(got[length - 1] - w.last) < 1e-6, count, errors);
+	}
+	TTObjectRelease(&table);
+}
+
 void stencilTests(int& errors, int& count)
 {
 	TTMatrixPtr in = NULL, out = NULL;
@@ -302,6 +329,7 @@ int portedDspTests()
 	r |= finish("ramp stop", rampStopTests);
 	r |= finish("zerocross", zerocrossTests);
 	r |= finish("pick", pickTests);
+	r |= finish("waveforms", waveformTests);
 	r |= finish("stencil", stencilTests);
 	return finish("array", arrayTests) | r;
 }
