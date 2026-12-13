@@ -8,8 +8,8 @@ RUNNER is the built jamoma057_unit_tests (Linux).
 
 Most jcom.*~ and all jcom.*≈ objects are a wrapper around a class of the DSP or AudioGraph library: their C source names
 no message and no attribute, so their reference pages listed none (found 2026-12-13). make_refpages.py reads the file.
-Each class is also created twice with other bytes in fresh memory (MALLOC_PERTURB_): a value that differs was never
-initialized. That found 13 classes (jcom.pick≈ read a random number of channels, jcom.hmlshelf~ could start with a
+Each class is also created three times with other bytes in fresh memory (MALLOC_PERTURB_; 0 = as it comes): a value or
+member that differs was never initialized. That found 13 classes (jcom.pick≈ read a random number of channels, jcom.hmlshelf~ could start with a
 random middle band).
 """
 import os
@@ -41,7 +41,7 @@ def sources(parts, sub=''):
 def wrapped():
     """{Max object: class} (the last wrap of an object wins, as in Max)."""
     out = {}
-    for code in sources(PARTS, 'implementations/MaxMSP'):
+    for code in sources(PARTS + ('Foundation',), 'implementations/MaxMSP'):	# Foundation: jcom.net.*
         for cls, obj in WRAP.findall(re.sub(r'/\*.*?\*/', '', code, flags=re.S)):
             out[obj] = cls
     return out
@@ -70,6 +70,11 @@ def compare(cls, a, b):
            ([f'{cls}: another number of members'] if len(a) != len(b) else [])
 
 
+def member(line):
+    """A line of the runner without its class; an unsigned number without its u (only that u, not those of the words)."""
+    return re.sub(r'(= \d+)u$', r'\1', re.sub(r'^(\w+) \S+ ', r'\1 ', line))
+
+
 def text(found):
     w = wrapped()
     out = ['# Written by port-tools/class_members.py --write: messages and attributes (type, value at the start) of the',
@@ -77,8 +82,7 @@ def text(found):
     for obj in sorted(w):
         if found.get(w[obj]):
             out.append(f'object {obj} {w[obj]}')
-            out += sorted(re.sub(r'^(\w+) \S+ ', r'\1 ', m).replace('u', '') if re.search(r'= \d+u$', m)
-                          else re.sub(r'^(\w+) \S+ ', r'\1 ', m) for m in found[w[obj]])
+            out += sorted(member(m) for m in found[w[obj]])
     return '\n'.join(out) + '\n'
 
 
@@ -104,8 +108,12 @@ def self_test():
         bad.append('equal runs reported')
     if not compare('x', ['attribute x a (float) = 0'], ['attribute x a (float) = 7']):
         bad.append('a random value not reported')
+    if not compare('x', ['attribute x a (float) = 0', 'attribute x b (float) = 0'], ['attribute x a (float) = 0']):
+        bad.append('a lost member not reported')
     if not compare('x', None, []):
         bad.append('a crash not reported')
+    if member('attribute gain outputNumChannels (uint) = 2u') != 'attribute outputNumChannels (uint) = 2':
+        bad.append('a line is garbled')		# 2026-12-13: every u was cut, "attribte sampleRate"
     if wrapped().get('jcom.degrade~') != 'degrade':
         bad.append('jcom.degrade~ not found')
     for b in bad:
@@ -123,8 +131,9 @@ def main(argv):
         return 2
     found, bad = {}, []
     for c in classes():
-        a, b = members(argv[1], c, 85), members(argv[1], c, 170)
-        bad += compare(c, a, b)
+        a = members(argv[1], c, 0)
+        for fill in (85, 170):	# 0 as well: jcom.trajectory\u2248 lost its frequency with both other bytes
+            bad += [b for b in compare(c, a, members(argv[1], c, fill)) if b not in bad]
         found[c] = a
     new = text(found)
     if argv[0] == '--write':

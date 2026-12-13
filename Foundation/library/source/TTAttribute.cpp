@@ -69,8 +69,9 @@ TTAttribute::TTAttribute(const TTSymbol& newName, const TTObjectPtr newGetterObj
 }
 
 TTAttribute::TTAttribute(TTAttributePtr extendedAttribute, const TTObjectPtr extendedObject)
-: TTObject(kTTValNONE), name(extendedAttribute->name), type(extendedAttribute->type), getterObject(extendedObject), setterObject(extendedObject), getterFlags(kTTAttrPassObject), setterFlags(kTTAttrPassObject),
-readOnly(extendedAttribute->readOnly), rangeLowBound(extendedAttribute->rangeLowBound), rangeHighBound(extendedAttribute->rangeHighBound), rangeChecking(extendedAttribute->rangeChecking), description(kTTSymEmpty)
+: TTObject(kTTValNONE), name(extendedAttribute->name), type(extendedAttribute->type), address(NULL), getterObject(extendedObject), setterObject(extendedObject), getterFlags(kTTAttrPassObject), setterFlags(kTTAttrPassObject),
+readOnly(extendedAttribute->readOnly), rangeLowBound(extendedAttribute->rangeLowBound), rangeHighBound(extendedAttribute->rangeHighBound), rangeChecking(extendedAttribute->rangeChecking),
+hidden(extendedAttribute->hidden), description(kTTSymEmpty)	// Jamoma057: hidden was not set; jcom.trajectory≈ lost its frequency at random
 {
 	getter = (TTGetterMethod)&TTAttribute::extendedGetter;
 	setter = (TTSetterMethod)&TTAttribute::extendedSetter;
