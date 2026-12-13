@@ -13,12 +13,11 @@ State now (2026-12-13):
 - Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
   Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Test 10: all findings fixed, also the limiter (my go) and all reference pages (list in first-test-windows.md, "Fix plan
-  for test 10"). Committed in both repos, NOT pushed. Passed after the last code change: ctest in build/local/b (7/7),
-  run_ci_checks (27, 0 failed), module_docs --check, bfmt, suite package and its checks, check_cli. Running: basan
-  ctest, MinGW (bwin); result in build/local/tmp/builds.log. NEXT: read it, ask me before pushing both repos, then CI,
-  package, workbook (T11 cases are in build/local/testcases/make_test_cases.py; set BUILD11RUN, run it with --merge on a
-  copy) and the steps for test 11.
+- Test 10: all findings fixed, also the limiter and all reference pages (first-test-windows.md, "Fix plan for test 10").
+  Committed in both repos, NOT pushed. All local checks passed (ctest, basan, bfmt, run_ci_checks, suite package and its
+  checks); last one: MinGW build (bwin), result in build/local/tmp/builds.log. NEXT: ask me before pushing both repos, then
+  CI, package, workbook (T11 cases in build/local/testcases/make_test_cases.py; set BUILD11RUN, run --merge on a copy)
+  and the steps for test 11.
 - My rule (2026-12-13): before calling a parameter or control unused, trace it through all sources and the history.
 - Asked, not answered: add spat.matrix, spat.dbap, spat.snap to jcom.spat≈ (first-test-windows.md, "jcom.spat≈, code")?
 - The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md).
