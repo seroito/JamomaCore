@@ -398,19 +398,27 @@ installation or the `Packages` folder.
       message, attribute, inlet and outlet has its own text, written after the source (`reference_texts.py`), names, types
       and start values from the classes (`known/class_members.txt`). `make_refpages.py --check` fails on empty or general
       texts, on a digest copied from another object and on texts for names the object does not have (found 30 of mine).
-      Facts found: jcom.spat≈ only has spat.thru, dbap and matrix were never finished (silent)
-    - jcom.spat≈, code for the other methods (proposed to the user 2026-12-13, NOT decided, nothing changed): "audiomatrix" is
-      the old name of the class "mixer" (113d41744, 2012-10-12), but the name alone stays silent: spat.matrix has no message
-      for gains, and spat.dbap does not take the positions TTSpat stores. Later versions in the clone JamomaMax
-      (JamomaCore/DSP/extensions/SpatLib, 2016): TTSpatDBAPRenderer (gains work; divides by zero when a source of width 0
-      is on a loudspeaker; empty test), TTSpatSnap (nearest loudspeaker, complete, large test), TTSpatAmbipanning
-      (unfinished: skips loudspeaker 1, uses only x of the source). Proposal: matrix, dbap (compare the gains with
-      jcom.dbap) and snap, with tests, after test 11
+      Facts found: jcom.spat≈ only had spat.thru, dbap and matrix were never finished (silent)
+    - jcom.spat≈ (user's go, 2026-12-13/14): spat.matrix and spat.dbap work, spat.snap is new. "audiomatrix", which they
+      asked for, is the old name of the class "mixer" (113d41744, 2012-10-12). Formulas: jcom.dbap and Jamoma 2015 (clone
+      JamomaMax, TTSpatDBAPRenderer/TTSpatSnapRenderer); its division by zero (source exactly on a loudspeaker) is not
+      taken over, and not its ambipanning (unfinished: skips loudspeaker 1, uses only x). Base class SpatRenderer: gains
+      are calculated in the control thread, handed over without waiting, glide over one vector. Own mixing instead of
+      TTMixer, which resizes its matrix while the audio reads it. spat.matrix's dummyTest stays (placeholder, no function)
+    - slots without a signal (user's question, 2026-12-14): TTAudioSignalArray looped over all slots, not the filled ones
+      (clearAll and 5 others). The whole code searched for the pattern; fixed: generators (phasor≈, noise≈ ...) wrote into a
+      list with 0 slots on every vector; an inlet kept the pointer to its source after the cord was removed (last vector
+      repeated, freed memory); two sources of which one is not ready; 32 (16) outlets or an argument of 0 in the graph
+      wrappers; jcom.oscroute with over 100 arguments; channel counts 0/negative in pack≈, unpack≈, filter~, ramp~ and the
+      ~ wrapper; jcom.hub meters above 32. Not reachable: trajectory rose.3D (never registered by its authors)
+    - Windows only: TTFold (range/clipmode fold of jcom.parameter, jcom.return, jcom.push) did not add the lower limit. Found
+      because the MinGW build did not compile the new test: run bwin before every commit of C++ code
+    - the build notices new files in a .yml (CMAKE_CONFIGURE_DEPENDS)
     - help headers of append#, pack#, unpack#, midi.filter#, midi.out# named jcom.op# (and opened its page), 7 others had a
       wrong name; jcom.stencil% help without its copied gain control (`fix_help.py`)
     - suite: 57 entries of its pages only repeated their name (`scripts/module_docs.py`, TEXTS); for three the author's text
       stood in the box without the word @description
-    OPEN: all checks, push (ask), CI, package, test 11 (cases T11-01 ... T11-18 in the workbook generator; set BUILD11RUN,
+    OPEN: all checks, push (ask), CI, package, test 11 (cases T11-01 ... T11-22 in the workbook generator; set BUILD11RUN,
     then --merge)
 
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages

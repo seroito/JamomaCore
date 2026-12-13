@@ -139,7 +139,8 @@ into research.md §8 as well.
    - **Jitter** (jcom.gain%, jcom.stencil%): Max 4 Jitter API -> Max 6+ (class_new, max_jit_class_*);
      gain% ignored dimstride (padded rows).
    - **SpatLib**: spat.matrix/spat.dbap ask for the class "audiomatrix", the mixer's name until 2012-10-12 (113d41744 renamed
-     it to "mixer"; SpatLib was forgotten): NULL dereference; silent + error now.
+     it to "mixer"; SpatLib was forgotten): NULL dereference. Finished 2026-12-14
+     (first-test-windows.md).
    - **Build**: sources in folders with % or # compiled through generated wrapper files (Make took % as a
      pattern); Linux compile-check outputs named after the target.
 13. **Run-time classes** (class_closure.py): all classes the built code creates by name are defined in a built
