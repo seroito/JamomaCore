@@ -15,11 +15,10 @@ State now (2026-12-13):
 - Fixed after test 9, committed in both repos, not tested in Max: start pages open files with jcom.place "load" (new C
   code), windows clear of the display edge (left >= 60), help addresses of the ramps ("bad number"), jmod.attr_params
   grid, full help titles, light tabs; suite: hidden cords, wrapped texts, ag.map stand-in, decimalArray, local videos.
-- Next: push both (only with my OK), CI, then a new Jamoma057 package from it. The start pages need its new
-  jcom.place: build/b-package/Jamoma057 still has the old one, so install both packages together, not before.
+- All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
+- Both repos pushed (my OK). Next: CI green, build the Jamoma057 package from it (step 3), then give me both packages
+  and the test steps (cases T10 in the workbook, only when it is closed). Install both packages together.
 - The suite is built with --samples build/local/samples and --videos (folder: suite CLAUDE.md).
-- Two questions to me are open: push both repos? Design guideline right, start with three help files? (text: port-notes/design-guideline.md)
-- After that: test cases for these fixes in the workbook (only when it is closed).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
