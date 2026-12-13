@@ -13,7 +13,7 @@ State now (2026-12-13):
 - I chose look B (fixed light look, the same in every theme) for both packages, plus Max 9's package layout; compare
   only with Cycling '74's own packages (Max 9 resources/packages). Work carefully: beautiful human readability.
 - Built, all local checks 0, pushed (JamomaCore up to 8199de532, suite up to 65680c8); CI 49127569490 was running:
-  check its result (Linux and Windows). Never change anything in the FTM package (my rule).
+  check its result (Linux and Windows); its package equals my local one, so I need not install again. Never change anything in the FTM package (my rule).
 - Waiting for me, in this order: replace both installed packages by build/b-package/Jamoma057 and the suite's
   build/package/ag.granular.suite; then open build/local/design/look-test.maxpat (not before: its style has the same
   name as the old installed one), screenshots locked, unlocked, the two windows of L9, and the jcom.ramp~ help.
@@ -42,7 +42,7 @@ Windows drive (`<WINDOWS>`) is not mounted, ask me to mount it.
    seroito/JamomaCore -n Jamoma057-windows-x64 -D build/ci-package/Jamoma057`, delete the folder first), run
    `port-tools/check_patchers.py check build/ci-package/Jamoma057 build/local/max9.json build/local/packages.json`,
    `check_media_refs.py --known port-tools/known/media_refs.known build/ci-package/Jamoma057 "<WINDOWS>/Program
-   Files/Cycling '74/Max 9/resources"`, `check_label_colors.py`, `check_windows.py`, `check_light_style.py`,
+   Files/Cycling '74/Max 9/resources"`, `check_label_colors.py`, `check_windows.py`, `check_light_style.py`, `package_layout.py`,
    `check_window_place.py` and `check_dll_deps.py <WINDOWS> "<WINDOWS>/Program Files/Cycling '74/Max 9"
    "<WINDOWS>/Users/<user>/Documents/Max 9/Packages" build/ci-package/Jamoma057` (`<WINDOWS>` = the drive root;
    without all arguments both only print their usage), and on the suite package `scripts/module_docs.py --check`,
