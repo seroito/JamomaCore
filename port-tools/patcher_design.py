@@ -34,7 +34,8 @@ The colour model (Max 9 refpages jbox.maxref.xml and the theme files; open point
   - object box (newobj): "color" is the OUTLINE (jbox: "Sets the color for the object box outline"), never the
     text. Text with syntax colouring on (Max's default; "textcolor" does not win over it, calibration C3/C5):
     the patcher's own (patcher attributes of the same names), else the style's, else the theme's
-    syntax_objectcolor for the class name, syntax_objargcolor for arguments, syntax_attributecolor for @names and syntax_attrargcolor for their values; with it off textcolor_inverse.
+    syntax_objectcolor for the class name, syntax_objargcolor for arguments, syntax_attributecolor for @names
+    and syntax_attrargcolor for their values; with it off textcolor_inverse.
     Fill: box "bgcolor" or "bgfillcolor", else the style, else the theme's bgcolor.
   - message: text textcolor, else textcolor_inverse; fill bgfillcolor/bgcolor, else theme bgfillcolor.
   - comment: text textcolor, else the style, else the theme's textcolor; behind it its own bgcolor if opaque,
@@ -681,7 +682,7 @@ def render_main(args):
             d.rectangle(R(rect_of(b, rview)), fill=col(over(painter(b, style, th), patcher_bg(patcher, bgv, th, style)[0])))
         order = [x for x in order if not painter(x, style, th)]
         ids = {b.get('id'): b for b in order}
-        cord = style_value({'maxclass': ''}, 'patchlinecolor', style) or [0.5, 0.5, 0.5]
+        cord = color(patcher.get('patchlinecolor')) or style_value({'maxclass': ''}, 'patchlinecolor', style) or [0.5, 0.5, 0.5]
         for pl in patcher.get('lines', []):
             (si, so), (di, dn) = pl['patchline']['source'][:2], pl['patchline']['destination'][:2]
             if pl['patchline'].get('hidden') or si not in ids or di not in ids:
@@ -696,6 +697,15 @@ def render_main(args):
         if paint:
             d.rectangle(R(r), fill=col(over(paint, patcher_bg(patcher, bgv, th, style)[0])))
             continue
+        if c == 'fpic':
+            pkg = os.path.dirname(os.path.dirname(os.path.abspath(rest[0])))
+            pic = next((os.path.join(dp, b['pic']) for dp, _, fn in os.walk(pkg) if b.get('pic') in fn), None)
+            if pic:
+                q = [int(v) for v in R(r)]
+                with Image.open(pic) as im:
+                    im = im.convert('RGBA').resize((max(1, q[2] - q[0]), max(1, q[3] - q[1])))
+                    img.paste(im, (q[0], q[1]), im)
+                continue
         if c in ('inlet', 'outlet', 'toggle', 'button', 'bpatcher') or c.endswith(('scope~', 'meter~', 'pwindow', 'slider')):
             # controls without text: their shape, so the picture can be compared with Max at a glance
             q = R(r)
