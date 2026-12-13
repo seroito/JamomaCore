@@ -9,18 +9,16 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
-State now (2026-12-13):
-- Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
-  Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
-- All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Test 10: all findings fixed (first-test-windows.md, "Fix plan for test 10"); also, on my wish: jcom.spat≈ with
-  spat.matrix, spat.dbap, spat.snap, and all uses of empty signal slots. Both repos pushed 2026-12-14 with my OK (only
-  later notes commits are local).
-- Test 11 is READY: CI 49178003611 (a321a7ab1, green, Windows tests 6/6), package in build/ci-package/Jamoma057, all checks
-  0; suite in build/package (rebuilt with scripts/module_fixes.py: /modulate and /control faults); T11-01 ... T11-28 are in
-  the workbook. I have the steps.
-  NEXT: wait for my test 11, then step 4 below. Later, ask: remove spat.matrix's dummyTest, dummyTest2?
-- My rules: trace a parameter through sources and history before calling it unused; stop builds whose result is outdated.
+State now (2026-12-14):
+- WAITING for my test 11. Ready: Jamoma057 = CI 49178003611 (a321a7ab1, green, Windows tests 6/6) in
+  build/ci-package/Jamoma057; suite in build/package (all checks 0, with samples and videos). I have the install steps.
+- Cases T11-01 ... T11-28 are in the workbook. Order: Max Console right after the demo opens, T11-23 ... T11-28
+  (/modulate, cues 14 to 19), then T11-01 ... T11-22 (test 10 fixes, jcom.spat≈, signal slots).
+- New in the suite: scripts/module_fixes.py (first-test-windows.md, last section). Its FTM formulas are checked only by
+  reading and arithmetic: an ftm.mess or ftm.object error in the Console would point there.
+- NEXT: after my test, step 4 below. Open questions for me: should stereo-out add/multiply in /modulate keep the recorded
+  gain? Remove spat.matrix's dummyTest, dummyTest2?
+- Both repos pushed and clean. Never change the FTM package; compare designs only with Cycling '74's own packages.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
