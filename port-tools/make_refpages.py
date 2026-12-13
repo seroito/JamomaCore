@@ -512,9 +512,12 @@ def _t(s):
 
 
 def _sentence(s):
+    """The first sentence, without its full stop; an abbreviation (e.g. i.e. etc.) does not end it."""
     s = _t(s).strip('"')
-    m = re.match(r'(.+?[.!?])(\s|$)', s)
-    return (m.group(1) if m else s).rstrip('.')
+    for m in re.finditer(r'[.!?](?=\s|$)', s):
+        if not re.search(r'(?:\b(?:e\.g|i\.e|etc|vs|ca|cf|approx|incl|resp)\.)$', s[:m.end()], re.I):
+            return s[:m.end()].rstrip('.')
+    return s.rstrip('.')
 
 
 ARG = {'A_LONG': 'int', 'A_FLOAT': 'float', 'A_SYM': 'symbol', 'A_GIMME': 'list', 'A_DEFLONG': 'int',

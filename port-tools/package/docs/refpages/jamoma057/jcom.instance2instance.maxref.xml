@@ -38,11 +38,11 @@
 
 	<attributelist>
 		<attribute name='fromPrefix' get='1' set='1' type='atom' size='1'>
-			<digest>The osc class name from which to convert (e.g</digest>
+			<digest>The osc class name from which to convert (e.g. 'source' when the input osc message is '/source.1/position 1 2 3')</digest>
 			<description>The osc class name from which to convert (e.g. 'source' when the input osc message is '/source.1/position 1 2 3'). Default: none1.</description>
 		</attribute>
 		<attribute name='toPrefix' get='1' set='1' type='atom' size='1'>
-			<digest>The osc class name to which to convert (e.g</digest>
+			<digest>The osc class name to which to convert (e.g. 'sink' when the desired osc message is '/sink.1/position 1 2 3')</digest>
 			<description>The osc class name to which to convert (e.g. 'sink' when the desired osc message is '/sink.1/position 1 2 3'). Default: none2.</description>
 		</attribute>
 		<attribute name='offset' get='1' set='1' type='int' size='1'>

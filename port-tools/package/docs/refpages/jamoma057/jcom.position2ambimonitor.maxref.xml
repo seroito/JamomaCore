@@ -36,7 +36,7 @@
 
 	<attributelist>
 		<attribute name='prefix' get='1' set='1' type='atom' size='1'>
-			<digest>The osc class name (e.g</digest>
+			<digest>The osc class name (e.g. 'source' when the osc message is '/source.1/position 1 2 3')</digest>
 			<description>The osc class name (e.g. 'source' when the osc message is '/source.1/position 1 2 3'). Default: none.</description>
 		</attribute>
 		<attribute name='radius' get='1' set='1' type='float' size='1'>
