@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Check GitHub Actions workflows for two mistakes that fail silently (found 2026-12-11: the vcpkg binary
-cache was never saved and its key lacked the image version, and every run still went green).
+"""Check GitHub Actions workflows for mistakes that fail silently (found 2026-12-11: the vcpkg binary
+cache was never saved and its key lacked the image version, and every run still went green; 2026-12-13: a
+package check in the middle of a Windows step failed and the run still went green).
 
 Usage:  check_workflow.py WORKFLOW.yml...
+        check_workflow.py --self-test
 
 Reported (exit status 1):
   CACHE-PATH  an actions/cache path with "." or ".." segments: the save step only warns ("Relative pathing
@@ -10,6 +12,10 @@ Reported (exit status 1):
   ENV         ${{ env.X }} for an X the workflow never sets (env: of workflow, job or step, or a line
               "X=..." written to GITHUB_ENV): the runner's own variables (e.g. ImageVersion) are not in the
               env context, so the expression is empty
+  PWSH-EXIT   a step that can run on Windows in PowerShell (shell pwsh/powershell, or no shell: Windows' default)
+              with more than one command, without $PSNativeCommandUseErrorActionPreference = $true: PowerShell
+              goes on after a failing program and only the LAST command's exit code decides the step (the
+              Jamoma057 package checks, 2026-12-13); use shell: bash (-e: stops at the first failure) or set it
 """
 import re
 import sys
@@ -43,10 +49,51 @@ def steps(doc):
             yield step
 
 
+NATIVE_ERRORS = '$PSNativeCommandUseErrorActionPreference = $true'
+
+
+def commands(run):
+    """The commands of a run block: non-empty lines that are not comments and do not continue the line before."""
+    n, cont = 0, False
+    for line in run.splitlines():
+        t = line.strip()
+        if t and not t.startswith('#') and not cont:
+            n += 1
+        cont = t.endswith(('`', '\\', '|', '{', '(')) if t else cont
+    return n
+
+
+def pwsh_problems(doc):
+    out = []
+    shell_default = ((doc.get('defaults') or {}).get('run') or {}).get('shell')
+    for name, job in (doc.get('jobs') or {}).items():
+        runs_on = str(job.get('runs-on', ''))
+        matrix = str((job.get('strategy') or {}).get('matrix', ''))
+        if 'windows' not in (runs_on + (matrix if '${{' in runs_on else '')).lower():
+            continue
+        job_shell = ((job.get('defaults') or {}).get('run') or {}).get('shell') or shell_default
+        for step in job.get('steps') or []:
+            run = step.get('run')
+            cond = str(step.get('if', ''))
+            if not isinstance(run, str) or re.search(r"runner\.os\s*==\s*'(Linux|macOS)'", cond):
+                continue
+            shell = str(step.get('shell') or job_shell or 'pwsh')
+            if shell.split()[0] not in ('pwsh', 'powershell'):
+                continue
+            if commands(run) > 1 and NATIVE_ERRORS not in run:
+                out.append(f'PWSH-EXIT   step "{step.get("name", run.splitlines()[0])}": {commands(run)} commands in '
+                           f'PowerShell, only the last one\'s exit code counts (shell: bash, or {NATIVE_ERRORS})')
+    return out
+
+
 def check(path):
     text = open(path, encoding='utf-8').read()
+    return check_text(text, path)
+
+
+def check_text(text, path):
     doc = yaml.safe_load(text)
-    problems = []
+    problems = pwsh_problems(doc)
     for step in steps(doc):
         if str(step.get('uses', '')).startswith('actions/cache'):
             for p in str((step.get('with') or {}).get('path', '')).splitlines():
@@ -62,8 +109,55 @@ def check(path):
     return len(problems)
 
 
+SELF_TEST = """
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Package checks (Windows), PowerShell by default
+        if: runner.os == 'Windows'
+        run: |
+          python -I a.py
+          python -I b.py
+      - name: Linux only
+        if: runner.os == 'Linux'
+        run: |
+          a
+          b
+      - name: bash
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          a
+          b
+      - name: pwsh with native errors
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          a
+          b
+      - name: one command over two lines
+        shell: pwsh
+        run: |
+          cmake -S . `
+            -B build
+"""
+
+
+def self_test():
+    found = pwsh_problems(yaml.safe_load(SELF_TEST))
+    ok = len(found) == 1 and 'Package checks' in found[0]
+    print(f'self-test: {len(found)} PWSH-EXIT found (expected 1): {"ok" if ok else "FAILED"}')
+    return 0 if ok else 1
+
+
 def main():
-    if len(sys.argv) < 2:
+    if sys.argv[1:] == ['--self-test']:
+        return self_test()
+    if len(sys.argv) < 2 or any(a.startswith('-') for a in sys.argv[1:]):
         print(__doc__)
         return 2
     n = sum(check(p) for p in sys.argv[1:])

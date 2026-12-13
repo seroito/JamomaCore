@@ -35,6 +35,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           $d = Join-Path $env:RUNNER_TEMP 'vcpkg-cache'
           New-Item -ItemType Directory -Force -Path $d | Out-Null
           "VCPKG_CACHE_DIR=$d" >> $env:GITHUB_ENV
@@ -87,6 +88,7 @@ jobs:
           python3 -I port-tools/check_preset_items.py --self-test
           python3 -I port-tools/check_def_exports.py
           python3 -I port-tools/check_workflow.py .github/workflows/*.yml
+          python3 -I port-tools/check_workflow.py --self-test
           python3 -I port-tools/check_cli.py
           python3 -I port-tools/check_contrast.py --self-test
           python3 -I port-tools/patcher_design.py --self-test
@@ -101,6 +103,7 @@ jobs:
           cmake --build build-fmt --parallel 4
       - name: Assemble package (Windows)
         if: runner.os == 'Windows'
+        shell: bash   # -e: the first failing check fails the step (PowerShell judged only the last command)
         run: |
           python -I port-tools/make_package.py build/package/Jamoma057
           python -I port-tools/check_label_colors.py build/package/Jamoma057
@@ -116,6 +119,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath
           $dumpbin = Get-ChildItem "$vs/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe" | Select-Object -First 1
           Get-ChildItem build/package/Jamoma057 -Recurse -Include *.mxe64,*.dll,*.ttdll | ForEach-Object {
