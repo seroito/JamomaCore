@@ -149,3 +149,12 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
   include-case fixes).
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),
   `scripts/jcom_inventory.py`.
+
+## Reference pages (2026-12-13)
+
+- `port-tools/make_refpages.py` (plain python3, PyYAML) writes the pages; then run `make_qlookup.py`. Texts that no source of
+  Jamoma has are in `port-tools/reference_texts.py`: OBJECTS win, then .maxref.yml, then CLASSES/COMMON_*. Write a text only
+  after reading what the code does; drafts from memory were wrong in about 10 places. `--check PACKAGE` fails on general
+  or copied texts and on texts for names the object does not have.
+- Members, types and start values of wrapped objects: `class_members.py --write RUNNER` (after changing a class), ctest "members".
+- Building only the unit test target does not rebuild the extension libraries (`*.ttso`, e.g. EffectsLib): build all first.
