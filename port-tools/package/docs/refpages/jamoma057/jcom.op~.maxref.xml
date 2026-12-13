@@ -14,25 +14,25 @@
 
 	<inletlist>
 		<inlet id='0' type='signal'>
-			<digest>(signal) input %ld, control messages</digest>
+			<digest>(signal) input 1, control messages</digest>
 		</inlet>
 		<inlet id='1' type='signal'>
-			<digest>(signal) input %ld, control messages</digest>
+			<digest>(signal) input 2</digest>
 		</inlet>
 		<inlet id='2' type='signal'>
-			<digest>(signal) input %ld, control messages</digest>
+			<digest>(signal) input 3</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='signal'>
-			<digest>(signal) input %ld</digest>
+			<digest>(signal) processed audio (ch. 1)</digest>
 		</outlet>
 		<outlet id='1' type='signal'>
-			<digest>(signal) input %ld</digest>
+			<digest>(signal) processed audio (ch. 2)</digest>
 		</outlet>
 		<outlet id='2' type='signal'>
-			<digest>(signal) processed audio (ch. %ld)</digest>
+			<digest>(signal) processed audio (ch. 3)</digest>
 		</outlet>
 		<outlet id='3' type='anything'>
 			<digest>dumpout</digest>

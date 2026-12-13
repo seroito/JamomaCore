@@ -14,19 +14,19 @@
 
 	<inletlist>
 		<inlet id='0' type='signal'>
-			<digest>(signal) to balance (ch. %ld), control messages</digest>
+			<digest>(signal) to balance (ch. 1), control messages</digest>
 		</inlet>
 		<inlet id='1' type='signal'>
-			<digest>(signal) to balance (ch. %ld), control messages</digest>
+			<digest>(signal) Comperator (ch. 1)</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='signal'>
-			<digest>(signal) to balance (ch. %ld)</digest>
+			<digest>(signal) Balanced output 1</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
-			<digest>(signal) Comperator (ch. %ld)</digest>
+			<digest>dumpout</digest>
 		</outlet>
 	</outletlist>
 

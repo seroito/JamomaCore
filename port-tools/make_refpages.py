@@ -154,7 +154,101 @@ def _source_code(name):
 
 
 def _strings(part):
-    return [m.group(1) for m in re.finditer(r'(?:strcpy|snprintf|sprintf|strncpy_zero)\s*\(\s*dst\s*,(?:[^,"]*,)?\s*"((?:[^"\\]|\\.)*)"', part)]
+    """[(text, number expression)] of the assist texts written into dst, in source order; the expression is what
+    snprintf puts into a %ld of the text (e.g. "arg+1"), else ''."""
+    return [(m.group(1), (m.group(2) or '').strip()) for m in re.finditer(
+        r'(?:strcpy|snprintf|sprintf|strncpy_zero)\s*\(\s*dst\s*,(?:[^,"]*,)?\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*([^;]*?))?\)\s*;',
+        part)]
+
+
+def _block_end(code, i):
+    """End of the statement or {block} that starts at code[i] (after an if condition)."""
+    while i < len(code) and code[i].isspace():
+        i += 1
+    if i < len(code) and code[i] == '{':
+        depth = 0
+        for j in range(i, len(code)):
+            depth += {'{': 1, '}': -1}.get(code[j], 0)
+            if depth == 0:
+                return j + 1
+    k = code.find(';', i)
+    return len(code) if k < 0 else k + 1
+
+
+_COND = re.compile(r'(?:else\s+)?if\s*\(\s*arg\s*(==|!=|<=|>=|<|>)\s*([^)]*?)\s*\)|else')
+
+
+def _value(expr, arg, channels):
+    """Value of a C expression of arg, numbers and x->fields (= channels), else None (not a safe expression)."""
+    e = re.sub(r'\(\s*(?:long|int|short)\s*\)', '', expr or '')
+    e = re.sub(r'\b\w+\s*->\s*\w+', 'C', e)
+    if not e.strip() or not re.fullmatch(r'[\sargC0-9+\-*()]*', e) or re.search(r'[a-zA-Z]', e.replace('arg', '').replace('C', '')):
+        return None
+    try:
+        return int(eval(e, {'__builtins__': {}}, {'arg': arg, 'C': channels}))
+    except Exception:
+        return None
+
+
+class _Side(list):
+    """The assist texts of one side ([(text, number expression)], as before) and its code, for the if chain."""
+    def __init__(self, code):
+        super().__init__(_strings(code))
+        self.code = code
+
+    def chain(self):
+        """[(op, operand expression or None for else, text, number expression)] when the side is one chain of
+        if (arg OP ...) / else if / else, each with one text; else None."""
+        out, pos = [], 0
+        code = self.code.strip()
+        # the outlet side starts with its own branch: else / else if (msg == 2) / if (msg == ASSIST_OUTLET)
+        code = re.sub(r'^(?:else\s*)?(?:if\s*\([^()]*\bmsg\b[^()]*\)\s*)?', '', code).strip()
+        if code.startswith('{'):
+            code = code[1:code.rfind('}')] if '}' in code else code[1:]
+        for m in _COND.finditer(code):
+            if m.start() < pos:
+                continue
+            end = _block_end(code, m.end())
+            texts = _strings(code[m.end():end])
+            if len(texts) != 1:
+                return None
+            op, operand = (m.group(1), m.group(2)) if m.group(1) else (None, None)
+            out.append((op, operand, texts[0][0], texts[0][1]))
+            pos = end
+        return out if out and any(o[0] for o in out) else None
+
+    def text(self, index, channels):
+        """The text Max shows for port <index>, from the chain; None if it cannot be worked out."""
+        ch = self.chain()
+        if ch is None:
+            return None
+        for op, operand, text, expr in ch:
+            if op is not None:
+                v = _value(operand, index, channels)
+                if v is None:
+                    return None
+                if not {'==': index == v, '!=': index != v, '<': index < v, '<=': index <= v, '>': index > v,
+                        '>=': index >= v}[op]:
+                    continue
+            if re.search(r'%l{0,2}[dui]', text):
+                n = _value(expr, index, channels)
+                if n is None:
+                    return None
+                text = re.sub(r'%l{0,2}[dui]', str(n), text, count=1)
+            return text
+        return ''
+
+
+def port_text(text, expr, index):
+    """The assist text of port <index> (0-based): a %ld/%d/%i gets the number the C code computes from arg
+    ("arg+1" -> index+1); an expression it cannot work out gives index+1, the usual count from 1."""
+    if not re.search(r'%l{0,2}[dui]', text):
+        return text
+    m = re.fullmatch(r'\(?\s*(?:\(\s*long\s*\)\s*|\(\s*int\s*\)\s*)?arg\s*(?:([+-])\s*(\d+))?\s*\)?', expr)
+    n = index + 1
+    if m:
+        n = index + (int(m.group(2)) * (1 if m.group(1) == '+' else -1) if m.group(2) else 0)
+    return re.sub(r'%l{0,2}[dui]', str(n), text, count=1)
 
 
 def assist(name):
@@ -168,10 +262,17 @@ def assist(name):
         depth += {'{': 1, '}': -1}.get(code[i], 0)
         i += 1
     body = code[m.end():i]
+    # Jamoma057: split after the whole inlet branch (if (msg == 1) {...} or one statement). The first "else" was
+    # used before, which in jcom.ramp~ lies inside the inlet branch (if (arg == 0) ... else ...), so the second
+    # inlet's text became an outlet text (test 8 question).
+    inl = re.search(r'if\s*\(\s*(?:msg\s*==\s*(?:1|ASSIST_INLET)|ASSIST_INLET\s*==\s*msg)\s*\)', body)
+    if inl:
+        end = _block_end(body, inl.end())
+        return _Side(body[inl.end():end]), _Side(body[end:])
     k = re.search(r'msg\s*==\s*(?:2|ASSIST_OUTLET)|ASSIST_OUTLET\s*==\s*msg|else', body)
     if not k:
-        return _strings(body), []
-    return _strings(body[:k.start()]), _strings(body[k.start():])
+        return _Side(body), _Side('')
+    return _Side(body[:k.start()]), _Side(body[k.start():])
 
 
 def abstraction_ports(name):
@@ -297,32 +398,46 @@ def derived_ports(name):
     if ab:
         return ab
     ai, ao = assist(name)
+    ai_side, ao_side = ai, ao
+    # dumpout is the last outlet: the C code often names it first (if (arg == numOutlets) "dumpout" else ...)
+    ao = [t for t in ao if t[0] != 'dumpout'] + [t for t in ao if t[0] == 'dumpout']
     hb = help_box(name)
     if not hb:
-        return [('anything', t) for t in ai if t], [('anything', t) for t in ao if t]
+        return ([('anything', port_text(t, e, i)) for i, (t, e) in enumerate(ai) if t],
+                [('anything', port_text(t, e, i)) for i, (t, e) in enumerate(ao) if t])
     nin, nout, types = hb
     if not ai and not ao:
         if name.endswith('~'):			# TTClassWrapperMax (wrappedClass_assist)
-            ai = ['signal input, control messages'] + ['signal input'] * max(0, nin - 1)
-            ao = ['signal output'] * max(0, nout - 1) + ['dumpout']
+            ai = [('signal input, control messages', '')] + [('signal input', '')] * max(0, nin - 1)
+            ao = [('signal output', '')] * max(0, nout - 1) + [('dumpout', '')]
         else:
-            ai, ao = ['messages'], ['output'] * max(0, nout - 1) + ['dumpout']
+            ai, ao = [('messages', '')], [('output', '')] * max(0, nout - 1) + [('dumpout', '')]
 
     def fill(texts, n):
-        texts = [t for t in texts if t]
+        texts = [t for t in texts if t[0]]
         out = []
         for i in range(n):
-            if i < len(texts) and not (texts[i] == 'dumpout' and i < n - 1 and len(texts) < n):
-                out.append(texts[i])
-            elif i == n - 1 and 'dumpout' in texts:
-                out.append('dumpout')
+            if i < len(texts) and not (texts[i][0] == 'dumpout' and i < n - 1 and len(texts) < n):
+                t = texts[i]
+            elif i == n - 1 and any(t[0] == 'dumpout' for t in texts):
+                t = ('dumpout', '')
             else:
-                out.append(next((t for t in reversed(texts[:i + 1]) if t != 'dumpout'), texts[0] if texts else ''))
+                t = next((t for t in reversed(texts[:i + 1]) if t[0] != 'dumpout'), texts[0] if texts else ('', ''))
+            out.append(port_text(t[0], t[1], i))
         return out
+    # Jamoma057: where a side is one if chain over arg (jcom.gain~: raw audio 1..n, then wet audio 1..n), each
+    # port's text comes from evaluating the chain; x->fields are the channel count (signal outlets without dumpout)
+    channels = max(0, nout - 1)
+    def chained(side, n, fallback):
+        if not isinstance(side, _Side) or side.chain() is None:
+            return fallback
+        texts = [side.text(i, channels) for i in range(n)]
+        return fallback if any(t is None for t in texts) else [t or f for t, f in zip(texts, fallback)]
     tin = ['signal' if name.endswith('~') else 'anything' for i in range(nin)]
     tout = [{'signal': 'signal', 'multichannelsignal': 'multichannelsignal', 'bang': 'bang', 'int': 'int',
              'float': 'float', 'list': 'list'}.get(t, 'anything') for t in (types + [''] * nout)[:nout]]
-    return list(zip(tin, fill(ai, nin))), list(zip(tout, fill(ao, nout)))
+    return (list(zip(tin, chained(ai_side, nin, fill(ai, nin)))),
+            list(zip(tout, chained(ao_side, nout, fill(ao, nout)))))
 
 
 # Max's and Jamoma's common messages and attributes, for entries that no source of the object describes

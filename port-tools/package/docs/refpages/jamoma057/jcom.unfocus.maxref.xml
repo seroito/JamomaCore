@@ -12,6 +12,12 @@
 		<metadata name='tag'>Jamoma057</metadata>
 	</metadatalist>
 
+	<inletlist>
+		<inlet id='0' type='anything'>
+			<digest>(bang) remove the focus from elsewhere and give it to the patcher view</digest>
+		</inlet>
+	</inletlist>
+
 	<objarglist>
 	</objarglist>
 

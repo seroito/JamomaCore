@@ -26,13 +26,13 @@
 			<digest>(signal) connect to the algorithm</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
-			<digest>connect to algorithm</digest>
+			<digest>(signal) connect to the algorithm</digest>
 		</outlet>
 		<outlet id='2' type='anything'>
-			<digest>connect to algorithm</digest>
+			<digest>(signal) connect to the algorithm</digest>
 		</outlet>
 		<outlet id='3' type='anything'>
-			<digest>dumpout</digest>
+			<digest>connect to algorithm</digest>
 		</outlet>
 	</outletlist>
 

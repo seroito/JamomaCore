@@ -17,19 +17,19 @@
 			<digest>(signal) input 1, control messages</digest>
 		</inlet>
 		<inlet id='1' type='signal'>
-			<digest>(signal) input 1, control messages</digest>
+			<digest>(signal) input 2</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='signal'>
-			<digest>(signal) input %ld</digest>
+			<digest>(signal) Filtered output 1</digest>
 		</outlet>
 		<outlet id='1' type='signal'>
-			<digest>dumpout</digest>
+			<digest>(signal) Filtered output 2</digest>
 		</outlet>
 		<outlet id='2' type='anything'>
-			<digest>(signal) Filtered output %ld</digest>
+			<digest>dumpout</digest>
 		</outlet>
 	</outletlist>
 
@@ -53,8 +53,7 @@
 		</method>
 		<method name='list'>
 			<arglist>
-				<arg name='value1' optional='0' type='float' />
-				<arg name='value2' optional='0' type='float' />
+				<arg name='list' optional='0' type='list' />
 			</arglist>
 			<digest>list</digest>
 			<description>Sets the value with a list (or does what the object does with several values).</description>

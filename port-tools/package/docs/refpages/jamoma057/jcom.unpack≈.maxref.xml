@@ -20,16 +20,16 @@
 
 	<outletlist>
 		<outlet id='0' type='signal'>
-			<digest>dumpout</digest>
+			<digest>(signal) single-channel output Nr. 1</digest>
 		</outlet>
 		<outlet id='1' type='signal'>
-			<digest>(signal) single-channel output Nr. %ld</digest>
+			<digest>(signal) single-channel output Nr. 2</digest>
 		</outlet>
 		<outlet id='2' type='signal'>
-			<digest>(signal) single-channel output Nr. %ld</digest>
+			<digest>(signal) single-channel output Nr. 3</digest>
 		</outlet>
 		<outlet id='3' type='signal'>
-			<digest>(signal) single-channel output Nr. %ld</digest>
+			<digest>(signal) single-channel output Nr. 4</digest>
 		</outlet>
 		<outlet id='4' type='anything'>
 			<digest>dumpout</digest>

@@ -20,10 +20,10 @@
 
 	<outletlist>
 		<outlet id='0' type='list'>
-			<digest>dumpout</digest>
+			<digest>unsig list</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
-			<digest>unsig list</digest>
+			<digest>dumpout</digest>
 		</outlet>
 	</outletlist>
 
