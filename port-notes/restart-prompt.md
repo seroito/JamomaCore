@@ -12,13 +12,14 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-13):
 - I chose look B (fixed light look, the same in every theme) for both packages, plus Max 9's package layout; compare
   only with Cycling '74's own packages (Max 9 resources/packages). Work carefully: beautiful human readability.
-- Done and committed, NOT pushed (ask first): check_light_style.py, check_contrast.py, package_layout.py (copies in
-  the suite), patcher_design.py, make_look_test.py. Both packages built locally, all checks 0:
-  build/b-package/Jamoma057 (binaries of CI 49118715447) and the suite's build/package/ag.granular.suite.
-- Waiting for me: open build/local/design/look-test.maxpat in Max, screenshots locked and unlocked (rows L1-L9;
-  unknown: text colour of the ftm.* boxes, L7), then install both packages.
-- Next: correct what the screenshots show, push, CI, test cases for B in the workbook (only when it is closed).
-- Rest of test 9 then runs on the new packages (T9-01 may be set to Passed). Design proposal (sizes, overlaps) to come.
+- Built, all local checks 0, pushed (JamomaCore up to 8199de532, suite up to 65680c8); CI 49127569490 was running:
+  check its result (Linux and Windows). Never change anything in the FTM package (my rule).
+- Waiting for me, in this order: replace both installed packages by build/b-package/Jamoma057 and the suite's
+  build/package/ag.granular.suite; then open build/local/design/look-test.maxpat (not before: its style has the same
+  name as the old installed one), screenshots locked, unlocked, the two windows of L9, and the jcom.ramp~ help.
+- Next: read the screenshots (L7: text colour of the ftm.* boxes is unknown; correct only in the suite's copies),
+  test cases for B in the workbook (only when it is closed), rest of test 9 on the new packages (T9-01 may be set to
+  Passed), then the design proposal (font sizes, overlaps) before any such change.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
