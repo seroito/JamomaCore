@@ -13,12 +13,11 @@ State now (2026-12-13):
 - Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
   Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Test 10 read, my go for all fixes; list "Fix plan for test 10" in first-test-windows.md (DONE / OPEN). NEXT: the first
-  OPEN item (waveform tables, uncommitted and not proven: TTSampleMatrix.cpp, full test in build/local/tmp/), then the
-  reference pages (my request: all pages, texts from the source; port-tools/reference_texts.py, uncommitted, not connected).
+- Test 10: all findings fixed, also the limiter (my go) and all reference pages (list in first-test-windows.md, "Fix plan
+  for test 10"). Committed in both repos, NOT pushed. NEXT: finish the local checks (run_ci_checks, bfmt, basan, MinGW),
+  ask me before pushing both repos, then CI, package, workbook (T11 cases are in build/local/testcases/make_test_cases.py;
+  set BUILD11RUN, run it with --merge on a copy) and the steps for test 11.
 - My rule (2026-12-13): before calling a parameter or control unused, trace it through all sources and the history.
-- Nothing of the test 10 fixes is pushed (both repos); not yet run after them: run_ci_checks, check_cli, bfmt, basan,
-  MinGW. ctest in build/local/b passed up to the members test. Test package: build/local/test10/mk.sh.
 - The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md).
 <!-- /STATE NOW -->
 

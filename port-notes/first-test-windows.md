@@ -383,25 +383,28 @@ installation or the `Packages` folder.
       jit.avg4 (class header, 2011-04-19); bounds were from the time when matrix cells were counted from 1 (first row and
       column never used, one row past the end read). x/y in its help drive the jit.avg4 beside it; "stencil $1" and
       "@stencil 0.5" never existed (gain help copied with gain -> stencil, hence also "astencilst")
-    OPEN, in this order:
-    - uncommitted, NOT proven: TTSampleMatrix.cpp (sawtooth, sawtoothMod, triangleMod write one sample past the table and
-      never the first; triangle leaves out its peak). By reading the code; the test waveformTests (full version:
-      build/local/tmp/dsp_tests.wip.cpp) still sees a table of length 1: find out why lengthInSamples does not arrive
-      (e.g. the attribute's setter, or peek), then show it failing on the old and passing on the new code
-    - reference pages (user's request 2026-12-13): survey build/local/test10/refaudit.py: 90 of 118 pages with empty or
-      general texts (28 descriptions, ~160 messages, ~75 attributes, ~94 ports), ~45 wrapped objects list no message and
-      no attribute at all, attr_offset_new attributes left out (jcom.envexp, jcom.cubicInterpolate, jcom.balance~).
-      Written after the C source, not yet connected: port-tools/reference_texts.py (CLASSES, OBJECTS; uncommitted). To do:
-      make_refpages.py reads it and known/class_members.txt (names, types, start values) and attr_offset_new; leave out
-      graph.*/audio.* methods (internal); stencil text with the facts above; check the facts marked below; a check with
-      self-test that fails on general texts; then make_refpages, make_qlookup, the suite's 8 pages too. Still to verify
-      in the source: adsr mode hybrid and audio trigger level, dbapBformat vicinity and polarity range, vimic directivity
-      scale and renderType 5/6, average/limiter limits, spat positions format, midiGain scale, jcom.info≈ outlets
-    - fix_help.py: header texts copied from jcom.op# ("A multi-operator graph object" on append#, pack#, unpack#,
-      midi.filter#), jcom.stencil% help (@stencil, "stencil $1", "astencilst")
-    - check_cli.py: reference_texts.py has no command line (NO_PATHS)
-    - workbook: T10-04 must say Display = "external"; cases for the next test
-    - then all checks, local CI steps, pictures, ask before the push
+    - waveform tables: sawtooth wrote one sample past its table and never the first (a click per period), triangle left out
+      its peak. The test first saw only -1: the message "fill" reaches TTMatrix::fill; it now calls the C++ method
+    - the limiter (user's go, 2026-12-13): never looked ahead since 2008 (an impulse came out undelayed with any lookahead):
+      the playback position wrapped at the look-ahead, so it read the sample just written; and the gain recovered to the
+      threshold instead of 1, so threshold -6 made everything 6 dB quieter, +6 louder. Now like tap.limi~ and the newer
+      j.limiter~: output `lookahead` samples later, sound below the threshold unchanged. Tests fail on the old code
+      (3 of 5). echo~, multidelay~, spectralShift~ have it in the feedback path: @lookahead 1 in the package copies
+      (`fix_modules.py`). Levels change: jmod.output~ (threshold -1) quiet sound +1 dB, jmod.limiter~ (-6) +6 dB, the suite's
+      misc/fx_routing_cuelist.txt (threshold 6) -6 dB
+    - jcom.trajectory≈ lost its frequency attribute by chance: TTAttribute's constructor for extended attributes never set
+      "hidden". Found because class_members.py dropped it; that check now also compares with untouched memory
+    - reference pages: 90 of 118 had empty or general texts, ~45 wrapped objects listed no message or attribute. Now every
+      message, attribute, inlet and outlet has its own text, written after the source (`reference_texts.py`), names, types
+      and start values from the classes (`known/class_members.txt`). `make_refpages.py --check` fails on empty or general
+      texts, on a digest copied from another object and on texts for names the object does not have (found 30 of mine).
+      Facts found: jcom.spat≈ only has spat.thru, dbap and matrix were never finished (silent)
+    - help headers of append#, pack#, unpack#, midi.filter#, midi.out# named jcom.op# (and opened its page), 7 others had a
+      wrong name; jcom.stencil% help without its copied gain control (`fix_help.py`)
+    - suite: 57 entries of its pages only repeated their name (`scripts/module_docs.py`, TEXTS); for three the author's text
+      stood in the box without the word @description
+    OPEN: all checks, push (ask), CI, package, test 11 (cases T11-01 ... T11-18 in the workbook generator; set BUILD11RUN,
+    then --merge)
 
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
     in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and
