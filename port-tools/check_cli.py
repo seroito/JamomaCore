@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-NO_PATHS = {'check_def_exports.py', 'check_methods.py', 'class_closure.py', 'externals_list.py', 'check_cli.py'}
+NO_PATHS = {'check_def_exports.py', 'class_closure.py', 'externals_list.py', 'check_cli.py'}
 
 
 def main():

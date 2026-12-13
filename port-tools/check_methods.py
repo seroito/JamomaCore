@@ -2,6 +2,7 @@
 """Compare every class_addmethod() of the built Max externals with the function it registers.
 
     python3 -I port-tools/check_methods.py [-v]
+    python3 -I port-tools/check_methods.py --self-test
 
 Max 9 (64 bit) calls a method with the types its registration names (Max SDK, x64 appendix):
 A_LONG/A_DEFLONG -> t_atom_long (64 bit; `long` is 32 bit on Windows), A_FLOAT/A_DEFFLOAT -> double,
@@ -12,7 +13,10 @@ Reports, per external (sources from cmake/externals via the old .yml files, plus
           (save, jsave, appendtodictionary, notify, assist, inletinfo, dblclick, dsp64, ...) not registered A_CANT,
           or a registration whose function takes a list (A_GIMME signature) for typed arguments,
           or a type list without its closing 0 (class_addmethod then reads past its arguments),
-          or bang/int/float/list/anything registered A_CANT
+          or bang/int/float/list/anything registered A_CANT,
+          or more than one typed float argument (A_FLOAT/A_DEFFLOAT): jcom.ramp~'s "list" A_FLOAT, A_FLOAT did
+          nothing in Max 9 on Windows (user test 8, 2026-12-13: no ramp, while its one-float "float" worked);
+          read such lists with A_GIMME and atom_getfloat
   WARN    A_LONG with a long/int parameter (values above 2^31 truncated on Windows; works otherwise)
   ERROR   a 32-bit "dsp" method or a dsp_add()/dsp_addv() call: Max 9 calls only "dsp64"; the 32-bit audio code
           was removed on 2026-12-11 (proved unused: no caller, no patcher sends "dsp", the compiled 64-bit code
@@ -99,6 +103,9 @@ def check(name, files, verbose):
                 if len(args) >= 2 and re.match(r'(short|int|unsigned short)\b', args[1]):
                     found.append(('ERROR', where, f'{msg}: A_GIMME but argc is "{args[1]}" (Max passes long)'))
                 continue
+            if sum(t_ in ('A_FLOAT', 'A_DEFFLOAT') for t_ in types) > 1:
+                found.append(('ERROR', where, f'{msg}: {types}: more than one typed float argument; use A_GIMME'))
+                continue
             if any(t_ in TYPED for t_ in types):
                 if len(args) >= 2 and re.search(r'\bt_atom\s*\*|\bAtomPtr\b|\bt_symbol\s*\*\s*\w*\s*$', args[0]) and \
                         re.search(r'long|short|int|AtomCount', args[1]):
@@ -136,8 +143,36 @@ def check(name, files, verbose):
     return found
 
 
+def self_test():
+    """The rules on a small source: the old jcom.ramp~ registration must fail, the A_GIMME one pass."""
+    import tempfile
+    head = '#include "ext.h"\n'
+    old = head + ('void ramp_list(t_ramp *x, double endValue, double time) {}\n'
+                  'void f(t_class *c) { class_addmethod(c, (method)ramp_list, "list", A_FLOAT, A_FLOAT, 0L); }\n')
+    new = head + ('void ramp_list(t_ramp *x, t_symbol *s, long argc, t_atom *argv) {}\n'
+                  'void f(t_class *c) { class_addmethod(c, (method)ramp_list, "list", A_GIMME, 0L); }\n')
+    one = head + ('void ramp_float(t_ramp *x, double v) {}\n'
+                  'void f(t_class *c) { class_addmethod(c, (method)ramp_float, "float", A_FLOAT, 0L); }\n')
+    ok = True
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, text, want in (('old', old, 1), ('new', new, 0), ('one float', one, 0)):
+            f = os.path.join(tmp, name.replace(' ', '_') + '.cpp')
+            open(f, 'w').write(text)
+            errors = [r for r in check(name, [f], False) if r[0] == 'ERROR']
+            good = len(errors) == want
+            ok = ok and good
+            print(f"{'ok  ' if good else 'FAIL'} {name}: {len(errors)} errors (expected {want})")
+    return 0 if ok else 1
+
+
 def main():
-    verbose = '-v' in sys.argv
+    args = sys.argv[1:]
+    if args == ['--self-test']:
+        return self_test()
+    if any(a != '-v' for a in args):
+        print(__doc__)
+        return 2
+    verbose = '-v' in args
     total = {'ERROR': 0, 'WARN': 0, 'info': 0}
     for name, files in external_sources().items():
         res = check(name, files, verbose)
