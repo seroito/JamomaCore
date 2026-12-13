@@ -314,6 +314,12 @@ def main():
     n, left = hdesign.run(pkg, fix=True)
     print(f'help design: {n} help files laid out, {len(left)} problems left' + ''.join('\n  ' + x for x in left[:20]))
 
+    # Number boxes of the help files show the value the object starts with: help_defaults.py, after the layout
+    spec = importlib.util.spec_from_file_location('help_defaults', os.path.join(ROOT, 'port-tools', 'help_defaults.py'))
+    defaults = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(defaults)
+    print(f'help number boxes: {len(defaults.run(pkg, fix=True))} start values set, {len(defaults.run(pkg))} problems left')
+
     # Windows off the screen on Windows (Mac window positions, saved thispatcher window states): check_windows.py
     spec = importlib.util.spec_from_file_location('check_windows', os.path.join(ROOT, 'port-tools', 'check_windows.py'))
     windows = importlib.util.module_from_spec(spec)

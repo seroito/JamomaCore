@@ -101,6 +101,7 @@ jobs:
           python3 -I port-tools/fix_help.py --self-test
           python3 -I port-tools/fix_modules.py --self-test
           python3 -I port-tools/help_design.py --self-test
+          python3 -I port-tools/help_defaults.py --self-test
           python3 -I port-tools/check_restart_prompt.py --self-test
           python3 -I port-tools/check_restart_prompt.py
           python3 -I port-tools/class_closure.py
@@ -119,6 +120,7 @@ jobs:
           python -I port-tools/fix_help.py build/package/Jamoma057
           python -I port-tools/fix_modules.py build/package/Jamoma057
           python -I port-tools/help_design.py build/package/Jamoma057
+          python -I port-tools/help_defaults.py build/package/Jamoma057
           python -I port-tools/check_light_style.py build/package/Jamoma057
           python -I port-tools/check_fonts.py build/package/Jamoma057
           python -I port-tools/package_layout.py build/package/Jamoma057

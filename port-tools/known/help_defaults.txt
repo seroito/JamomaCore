@@ -1,0 +1,386 @@
+# Start values of the number boxes in the help files (user's wish, test 10), read by port-tools/help_defaults.py.
+# HELP | SUBPATCHER | BOX | VALUE | WHY      VALUE: 5 = shown, nothing is sent (the object has this value already);
+# !5 = really sent when the help opens; - = no value needed, for the reason given. Every number box that controls
+# something must be listed, unless something in the help sets it.
+jcom.absdiff |  | obj-1 | - | example input, free choice
+jcom.absdiff |  | obj-3 | - | example input, free choice
+jcom.allpass~ |  | obj-30 | - | 0 is the true start
+jcom.allpass~ |  | obj-65 | - | 0 is the true start
+jcom.allpass~ |  | obj-93 | - | 0 is the true start
+jcom.allpass~ |  | obj-97 | - | 0 is the true start
+jcom.ambimonitor2position |  | obj-2 | 2 | the object's argument
+jcom.append# |  | obj-4 | 11 | one of the messages beside it
+jcom.append# |  | obj-6 | 5 | example value
+jcom.array≈ |  | obj-17 | !0.5 | all was silent at the default gain 0 (test 10)
+jcom.array≈ |  | obj-19 | 0.5 | the gain sent at load, the messages beside it
+jcom.array≈ |  | obj-34 | 500 | the gain sent at load, the messages beside it
+jcom.array≈ |  | obj-41 | 5000 | the gain sent at load, the messages beside it
+jcom.autoscale |  | obj-17 | 200 | the comment beside it
+jcom.autoscale |  | obj-32 | 1 | the comment beside it
+jcom.autoscale |  | obj-33 | - | 0 is the true start
+jcom.average~ |  | obj-33 | 100 | the object's argument
+jcom.average≈ |  | obj-33 | 100 | the object's argument
+jcom.avoidStackOverflow |  | obj-4 | - | example input, free choice
+jcom.balance~ |  | obj-4 | 10 | library default
+jcom.balance~ | TwoChannelsExample | obj-7 | 10 | library default
+jcom.binary% |  | obj-3 | 10 | the argument, the default in the comment beside it
+jcom.binary% |  | obj-7 | 50 | the argument, the default in the comment beside it
+jcom.char2float% |  | obj-14 | !12 | jit.noise's own size (pak held 1)
+jcom.char2float% |  | obj-15 | !12 | jit.noise's own size (pak held 1)
+jcom.char2float% |  | obj-20 | 1 | the object's argument
+jcom.checkplanes% |  | obj-7 | 1 | the object's argument
+jcom.clip≈ |  | obj-12 | -1 | the object's argument
+jcom.clip≈ |  | obj-18 | 1 | the object's argument
+jcom.cubicInterpolate |  | obj-13 | 0.02 | the object's argument
+jcom.dataspace |  | obj-2 | - | 0 is the true start
+jcom.dataspace |  | obj-3 | - | 0 is the true start
+jcom.dataspace |  | obj-30 | - | 0 is the true start
+jcom.dataspace |  | obj-4 | - | 0 is the true start
+jcom.dataspace | aed2xyz-example | obj-26 | !1 | example value, sent at load so the help shows a result
+jcom.dataspace | aed2xyz-example | obj-27 | !45 | example value, sent at load so the help shows a result
+jcom.dataspace | aed2xyz-example | obj-28 | - | 0 is the true start
+jcom.dataspace | colorspace-example | obj-20 | !50 | the messages beside it
+jcom.dataspace | colorspace-example | obj-21 | !100 | the messages beside it
+jcom.dataspace | colorspace-example | obj-22 | !240 | the messages beside it
+jcom.dataspace | midi2linear-example | obj-27 | !100 | the message beside it
+jcom.dataspace | xyz2aed-example | obj-12 | !1 | example value, sent at load so the help shows a result
+jcom.dataspace | xyz2aed-example | obj-15 | - | 0 is the true start
+jcom.dataspace | xyz2aed-example | obj-16 | !1 | example value, sent at load so the help shows a result
+jcom.dataspace | xyz2aed-example | obj-17 | !1 | example value, sent at load so the help shows a result
+jcom.dataspace | xyz2aed-example | obj-18 | !1 | example value, sent at load so the help shows a result
+jcom.dataspace# |  | obj-6 | 69 | example value, midi note
+jcom.datetime |  | obj-8 | - | mode 0 is the true start
+jcom.dbap |  | obj-11 | - | 0 (the library starts at 0.000001)
+jcom.dbap |  | obj-12 | - | 0 (the library starts at 0.000001)
+jcom.dbap |  | obj-51 | 1 | jcom.dbap.cpp
+jcom.dbap |  | obj-53 | 6 | jcom.dbap.cpp
+jcom.dbap | speakers_weights | obj-11 | 1 | jcom.dbap.cpp
+jcom.dbap | speakers_weights | obj-13 | 1 | jcom.dbap.cpp
+jcom.dbap | speakers_weights | obj-9 | 1 | jcom.dbap.cpp
+jcom.dbap | view_options | obj-3 | 1 | the first source
+jcom.dbapBformat |  | obj-11 | - | 0 (the library starts at 0.000001)
+jcom.dbapBformat |  | obj-12 | - | 0 (the library starts at 0.000001)
+jcom.dbapBformat |  | obj-51 | 1 | jcom.dbapBformat.cpp
+jcom.dbapBformat |  | obj-53 | 6 | jcom.dbapBformat.cpp
+jcom.dbapBformat |  | obj-65 | 1 | jcom.dbapBformat.cpp
+jcom.dbapBformat | speakers_weights | obj-13 | 1 | jcom.dbapBformat.cpp
+jcom.dbapBformat | speakers_weights | obj-9 | 1 | jcom.dbapBformat.cpp
+jcom.dcblock~ |  | obj-23 | - | 0 is the true start
+jcom.dcblock~ |  | obj-6 | - | 0 is the true start
+jcom.delay~ |  | obj-13 | 2.27 | library default
+jcom.delay~ |  | obj-21 | 100 | library default
+jcom.delay≈ |  | obj-14 | 91 | the scope~'s own setting
+jcom.delay≈ |  | obj-15 | 49 | the scope~'s own setting
+jcom.delay≈ |  | obj-19 | 2.27 | library default
+jcom.delay≈ |  | obj-32 | 5 | library default
+jcom.delay≈ |  | obj-6 | 100 | library default
+jcom.delta |  | obj-13 | - | example input, free choice
+jcom.delta |  | obj-16 | - | example input, free choice
+jcom.envexp |  | obj-11 | 1 | jcom.envexp.cpp
+jcom.envexp |  | obj-13 | 10 | jcom.envexp.cpp
+jcom.envexp |  | obj-16 | - | example input, free choice
+jcom.envexp |  | obj-7 | -90 | jcom.envexp.cpp
+jcom.envexp |  | obj-9 | 90 | jcom.envexp.cpp
+jcom.fft≈ |  | obj-13 | 882 | the object's argument
+jcom.filter~ |  | obj-22 | 1 | library default
+jcom.filter≈ |  | obj-13 | 1000 | library default
+jcom.float2char% |  | obj-14 | !12 | jit.noise's own size (pak held 1)
+jcom.float2char% |  | obj-15 | !12 | jit.noise's own size (pak held 1)
+jcom.float2char% |  | obj-20 | 1 | the object's argument
+jcom.function~ |  | obj-12 | !0.5 | example value, sent at load so the help shows a result
+jcom.gain% |  | obj-25 | 30 | the object's argument
+jcom.gain% |  | obj-7 | 1 | normal speed
+jcom.hilbert≈ |  | obj-39 | 14 | the scope~'s own setting
+jcom.hilbert≈ |  | obj-41 | 11 | the scope~'s own setting
+jcom.hilbert≈ |  | obj-5 | 5000 | the object's argument
+jcom.hilbert≈ | jcom.hilbert≈ vs hilbert~ | obj-8 | 5000 | the object's argument
+jcom.hmlshelf~ |  | obj-16 | 300 | library default
+jcom.hmlshelf~ |  | obj-17 | 3000 | library default
+jcom.hmlshelf~ |  | obj-5 | - | 0 dB is the true start
+jcom.hmlshelf~ |  | obj-6 | - | 0 dB is the true start
+jcom.hmlshelf~ |  | obj-9 | - | 0 dB is the true start
+jcom.idle |  | obj-2 | 3 | the object's argument
+jcom.instance2instance |  | obj-10 | - | 0 is the true start
+jcom.instance2instance |  | obj-12 | - | 0 is the true start
+jcom.jsui_multigain |  | obj-26 | 16 | jcom.jsui_multigain.js
+jcom.jsui_multigain |  | obj-34 | 16 | jcom.jsui_multigain.js
+jcom.limiter~ |  | obj-19 | 1 | library default (1 s, 0 dB, full level)
+jcom.limiter~ |  | obj-33 | 1.5 | sig~ in p sound_player
+jcom.limiter~ |  | obj-39 | 1 | library default (1 s, 0 dB, full level)
+jcom.limiter~ |  | obj-40 | 100 | library default
+jcom.limiter~ |  | obj-41 | 1 | library default (1 s, 0 dB, full level)
+jcom.limiter~ |  | obj-58 | - | 0 is the argument
+jcom.limiter~ |  | obj-60 | - | 0 is the argument
+jcom.limiter≈ |  | obj-11 | 1 | library default (1 s, 0 dB, full level)
+jcom.limiter≈ |  | obj-26 | 1.5 | sig~ in p sound_player
+jcom.limiter≈ |  | obj-32 | 1 | library default (1 s, 0 dB, full level)
+jcom.limiter≈ |  | obj-33 | 100 | library default
+jcom.limiter≈ |  | obj-34 | 1 | library default (1 s, 0 dB, full level)
+jcom.limiter≈ |  | obj-52 | - | 0 is the true start
+jcom.limiter≈ |  | obj-54 | - | 0 is the true start
+jcom.map |  | obj-40 | 1 | library default
+jcom.map |  | obj-41 | - | 0 is the true start
+jcom.map |  | obj-44 | 1 | library default
+jcom.map |  | obj-45 | - | 0 is the true start
+jcom.map |  | obj-6 | !0.5 | example value, sent at load so the help shows a result
+jcom.map | exponential | obj-23 | !-20 | example value, sent at load so the help shows a result
+jcom.map | exponential | obj-8 | 2.718282 | library default
+jcom.map | exponential | obj-9 | !69 | example value, sent at load so the help shows a result
+jcom.map | list_support | obj-55 | - | 0 is the true start
+jcom.map | list_support | obj-57 | !0.25 | example value, sent at load so the help shows a result
+jcom.map | list_support | obj-59 | !0.5 | example value, sent at load so the help shows a result
+jcom.map | list_support | obj-61 | !1 | example value, sent at load so the help shows a result
+jcom.map | logarithm | obj-23 | !1 | example value, sent at load so the help shows a result
+jcom.map | logarithm | obj-8 | 2.718282 | library default
+jcom.map | logarithm | obj-9 | !440 | example value, sent at load so the help shows a result
+jcom.map | lowpass | obj-5 | 0.75 | library default
+jcom.map | power | obj-8 | 1 | library default
+jcom.map | tanh | obj-7 | - | 0 is the true start
+jcom.map | tanh | obj-8 | 0.5 | library default
+jcom.message |  | obj-10 | - | example input, free choice
+jcom.message.array |  | obj-11 | - | example input, free choice
+jcom.message.array |  | obj-15 | - | example input, free choice
+jcom.message.array |  | obj-35 | - | example input, free choice
+jcom.message.array |  | obj-8 | - | example input, free choice
+jcom.meter~ |  | obj-15 | 0.5 | the level sent at load
+jcom.meter~ |  | obj-23 | !0.5 | example value, sent at load so the help shows a result
+jcom.metro |  | obj-47 | 500 | the object's argument
+jcom.metro |  | obj-48 | - | precision, default in the object
+jcom.metro | compare_with_metro | obj-14 | 500 | the object's argument
+jcom.metro | compare_with_metro | obj-30 | 500 | the object's argument
+jcom.midi.filter# |  | obj-4 | 11 | one of the messages beside it
+jcom.midi.filter# |  | obj-6 | 5 | example value
+jcom.midi.out# |  | obj-4 | 11 | one of the messages beside it
+jcom.midi.out# |  | obj-6 | 5 | example value
+jcom.motion% |  | obj-2 | 0.1 | the object's argument
+jcom.multi.in% |  | obj-5 | - | which inlet triggers, free choice
+jcom.multi.out% |  | obj-4 | - | which inlet triggers, free choice
+jcom.multi.out~ |  | obj-1 | - | example input, free choice
+jcom.noise≈ |  | obj-20 | 1 | library default
+jcom.numberslider |  | obj-2 | 14 | the object's argument
+jcom.numberslider |  | obj-25 | 200 | the object's argument
+jcom.numberslider |  | obj-28 | - | 0 is the true start
+jcom.numberslider |  | obj-3 | 1 | the object's argument
+jcom.numberslider |  | obj-30 | - | 0 is the true start
+jcom.numberslider |  | obj-4 | - | 0 is the true start
+jcom.offset≈ |  | obj-44 | - | 0 is the argument
+jcom.onepole~ |  | obj-33 | 20000 | the object's argument
+jcom.op |  | obj-3 | 2 | the object's argument
+jcom.op |  | obj-5 | !3 | example value, sent at load so the help shows a result
+jcom.op# |  | obj-4 | 11 | one of the messages beside it
+jcom.op# |  | obj-6 | 5 | example value
+jcom.op~ |  | obj-14 | 5 | the object's argument
+jcom.oscinstance |  | obj-10 | - | example input, free choice
+jcom.oscinstance |  | obj-8 | - | example input, free choice
+jcom.overdrive~ |  | obj-1 | - | 0 is the true start
+jcom.overdrive~ |  | obj-33 | 2 | the object's argument
+jcom.overdrive~ | "overdrive~ vs. jcom.saturation~" | obj-5 | 5 | the object's argument
+jcom.overdrive~ | "overdrive~ vs. jcom.saturation~" | obj-6 | 1 | the object's argument
+jcom.overdrive≈ |  | obj-7 | 3 | library default
+jcom.pack# |  | obj-4 | 11 | one of the messages beside it
+jcom.pack# |  | obj-6 | 5 | example value
+jcom.panorama~ |  | obj-17 | - | 0 is the true start
+jcom.parameter | /addressing_attributes | obj-4 | - | example input, free choice
+jcom.parameter.array |  | obj-11 | - | example input, free choice
+jcom.parameter.array |  | obj-15 | - | example input, free choice
+jcom.parameter.array |  | obj-33 | 6 | the object's argument
+jcom.parameter.array |  | obj-35 | - | example input, free choice
+jcom.parameter.array |  | obj-8 | - | example input, free choice
+jcom.passmatrixinfo% |  | obj-12 | 1 | the object's argument
+jcom.passmatrixinfo% |  | obj-4 | !12 | jit.noise's own size (pak held 0)
+jcom.passmatrixinfo% |  | obj-5 | !12 | jit.noise's own size (pak held 0)
+jcom.position2ambimonitor |  | obj-16 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-17 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-18 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-2 | 2 | the object's argument
+jcom.position2ambimonitor |  | obj-22 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-24 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-3 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-5 | - | 0 is the true start
+jcom.position2ambimonitor |  | obj-7 | - | 0 is the true start
+jcom.pulsesub≈ |  | obj-7 | 0.25 | library default
+jcom.qom | signal-maker | obj-69 | 10 | the object's argument
+jcom.ramp |  | obj-2 | - | the test clock, set by hand
+jcom.ramp | lowpass | obj-5 | 0.75 | library default
+jcom.ramp | power | obj-8 | 1 | library default
+jcom.ramp | tanh | obj-7 | - | 0 is the true start
+jcom.ramp | tanh | obj-8 | 0.5 | library default
+jcom.random |  | obj-2 | 12 | the object's argument
+jcom.random |  | obj-3 | 5 | the object's argument
+jcom.random |  | obj-8 | 80 | the object's argument
+jcom.random |  | obj-9 | 30 | the object's argument
+jcom.randomizer |  | obj-1 | 3 | the object's argument
+jcom.randomizer |  | obj-2 | !10 | example value, sent at load so the help shows a result
+jcom.randomizer |  | obj-7 | 3 | the object's argument
+jcom.randomizer |  | obj-8 | !10 | example value, sent at load so the help shows a result
+jcom.receive |  | obj-8 | 1 | preset of jmod.degrade~
+jcom.resample≈ |  | obj-34 | 20000 | the object's argument
+jcom.send |  | obj-8 | 1 | preset of jmod.degrade~
+jcom.sig≈ |  | obj-2 | - | 0 is the true start
+jcom.sig≈ |  | obj-8 | - | 0 is the true start
+jcom.soundfile.recorder≈ | combn | obj-10 | 200 | the object's argument
+jcom.spat≈ |  | obj-14 | - | a name without a function (dummyTest)
+jcom.stats |  | obj-17 | 200 | the object's argument
+jcom.stencil% |  | obj-25 | 30 | the object's argument
+jcom.stencil% |  | obj-7 | 1 | normal speed
+jcom.stencil% |  | obj-88 | 1 | jit.avg4 default
+jcom.stencil% |  | obj-89 | 1 | jit.avg4 default
+jcom.sum% |  | obj-38 | 0.1 | the object's argument
+jcom.textslider |  | obj-24 | - | 0 is the true start
+jcom.textslider |  | obj-26 | - | 0 is the true start
+jcom.textslider |  | obj-33 | 10 | the object's argument
+jcom.textslider |  | obj-60 | 4 | the object's argument
+jcom.textslider |  | obj-67 | - | 0 is the true start
+jcom.textslider |  | obj-71 | - | 0 is the true start
+jcom.textslider |  | obj-9 | - | 0 is the true start
+jcom.thru |  | obj-4 | - | example input, free choice
+jcom.thru |  | obj-6 | - | example input, free choice
+jcom.ui | knobs | obj-17 | !100 | the messages beside it
+jcom.ui | knobs | obj-22 | !50 | the messages beside it
+jcom.unpack# |  | obj-4 | 11 | one of the messages beside it
+jcom.unpack# |  | obj-6 | 5 | example value
+jcom.unpack≈ | splitting+summing | obj-29 | !0.5 | all was silent at the default gain 0
+jcom.unpack≈ | splitting+summing | obj-30 | !0.5 | all was silent at the default gain 0
+jcom.waveshaper~ |  | obj-15 | - | 0 is the true start
+jcom.waveshaper≈ |  | obj-15 | - | 0 is the true start
+jcom.wavetable≈ |  | obj-19 | 220 | the object's argument
+jcom.wavetable≈ |  | obj-27 | 1 | library default
+jcom.window≈ |  | obj-8 | 10 | the object's argument
+jcom.xfade~ |  | obj-17 | 0.5 | library default
+jcom.zerox~ |  | obj-19 | 2000 | the object's argument
+jmod._template |  | obj-3 | - | placeholder for the module author
+jmod._template | controlling_jmod._template~ | obj-30 | - | placeholder for the module author
+jmod._template | controlling_jmod._template~ | obj-32 | - | placeholder for the module author
+jmod._template~ |  | obj-3 | - | placeholder for the module author
+jmod._template~ | controlling_jmod._template~ | obj-30 | - | placeholder for the module author
+jmod._template~ | controlling_jmod._template~ | obj-32 | - | placeholder for the module author
+jmod.attr_params.maxpat |  | obj-1 | - | the range depends on the module
+jmod.attr_params.maxpat |  | obj-3 | 1 | library default
+jmod.attr_params.maxpat |  | obj-43 | 20 | library default
+jmod.attr_params.maxpat |  | obj-45 | 1 | library default
+jmod.avg4% |  | obj-5 | 6 | module preset
+jmod.avg4% |  | obj-6 | 10 | module preset
+jmod.blur% |  | obj-1 | 0.5 | module preset
+jmod.blur% |  | obj-13 | 0.5 | module preset
+jmod.blur% |  | obj-16 | 1 | module preset
+jmod.brcosa% |  | obj-11 | 1 | module preset
+jmod.brcosa% |  | obj-5 | 1 | module preset
+jmod.brcosa% |  | obj-7 | 1 | module preset
+jmod.chromakey% |  | obj-11 | - | 0 is the preset
+jmod.chromakey% |  | obj-14 | 0.1 | module preset
+jmod.chromakey% |  | obj-17 | 0.2 | module preset
+jmod.chromakey% |  | obj-8 | 1 | module preset
+jmod.crossfade~ | controlling_the_module | obj-19 | 1 | module preset
+jmod.cueScript |  | obj-37 | 1 | the first cue
+jmod.degrade~ |  | obj-3 | 24 | preset
+jmod.degrade~ | controlling_jmod.degrade~ | obj-30 | 24 | module preset
+jmod.degrade~ | controlling_jmod.degrade~ | obj-32 | 1 | module preset
+jmod.delay~ | controlling_the_module | obj-17 | - | 0 is the preset
+jmod.delay~ | controlling_the_module | obj-18 | - | 0 is the preset
+jmod.delay~ | controlling_the_module | obj-2 | - | 0 is the preset
+jmod.delay~ | controlling_the_module | obj-9 | - | 0 is the preset
+jmod.echo~ | controlling_the_module | obj-11 | 0.2 | module preset
+jmod.echo~ | controlling_the_module | obj-21 | 0.8016 | module preset
+jmod.echo~ | controlling_the_module | obj-23 | -0.5472 | module preset
+jmod.echo~ | controlling_the_module | obj-38 | 8571.96 | module preset
+jmod.echo~ | controlling_the_module | obj-7 | 750 | module preset
+jmod.echo~ | controlling_the_module | obj-8 | 250 | module preset
+jmod.edge% |  | obj-2 | 0.24 | module preset
+jmod.emboss% |  | obj-11 | 0.4 | module preset
+jmod.emboss% |  | obj-12 | 0.4 | module preset
+jmod.emboss% |  | obj-13 | 0.4 | module preset
+jmod.emboss% |  | obj-2 | - | 0 is the preset
+jmod.emboss% |  | obj-3 | - | 0 is the preset
+jmod.emboss% |  | obj-4 | 11 | module preset
+jmod.equalizer~ | communicate_to_module | obj-13 | 5 | module preset
+jmod.equalizer~ | communicate_to_module | obj-25 | 2 | module preset
+jmod.equalizer~ | communicate_to_module | obj-30 | 250 | module preset
+jmod.equalizer~ | communicate_to_module | obj-31 | - | 0 is the preset
+jmod.equalizer~ | communicate_to_module | obj-32 | 2 | the band the messages name
+jmod.filter~ | Controlling_the_module | obj-11 | 1 | module preset
+jmod.filter~ | Controlling_the_module | obj-13 | - | 0 is the preset
+jmod.filter~ | Controlling_the_module | obj-28 | 1548 | module preset
+jmod.fluoride% |  | obj-6 | 1 | module preset
+jmod.fluoride% |  | obj-7 | 1 | module preset
+jmod.gain_params.maxpat |  | obj-22 | 100 | full level (midi 100 = 0 dB)
+jmod.gain_params.maxpat |  | obj-28 | 100 | full level (midi 100 = 0 dB)
+jmod.gain_params.maxpat |  | obj-36 | 100 | full level (midi 100 = 0 dB)
+jmod.gain_params.maxpat |  | obj-39 | 100 | full level (midi 100 = 0 dB)
+jmod.gain_params.maxpat |  | obj-5 | 100 | full level (midi 100 = 0 dB)
+jmod.input% |  | obj-24 | 2 | the object's argument
+jmod.input~ | controlling_the_module | obj-15 | 2 | module preset
+jmod.input~ | controlling_the_module | obj-16 | 1 | module preset
+jmod.keyscreen% |  | obj-11 | 2 | module preset
+jmod.keyscreen% |  | obj-14 | 1 | module preset
+jmod.keyscreen% |  | obj-20 | - | 0 is the preset
+jmod.keyscreen% |  | obj-8 | 3 | module preset
+jmod.layout |  | obj-13 | 1 | the first preset
+jmod.limiter~ | controlling_the _module | obj-22 | 300 | module preset
+jmod.limiter~ | controlling_the _module | obj-23 | 10 | module preset
+jmod.limiter~ | controlling_the _module | obj-24 | -6 | module preset
+jmod.limiter~ | controlling_the _module | obj-25 | 6 | module preset
+jmod.limiter~ | controlling_the _module | obj-26 | 6 | module preset
+jmod.mblur% |  | obj-11 | 1 | module preset
+jmod.mblur% |  | obj-14 | 1 | module preset
+jmod.motion% |  | obj-38 | 0.1 | module preset
+jmod.motion% |  | obj-44 | 6 | module preset
+jmod.motion% |  | obj-46 | 0.1 | module preset
+jmod.motion2% |  | obj-53 | 0.1 | module preset
+jmod.motion2% |  | obj-59 | 6 | module preset
+jmod.motion2% |  | obj-61 | 0.1 | module preset
+jmod.multicast |  | obj-19 | 1 | the first destination
+jmod.multidelay~ | controlling_the_module | obj-1 | - | 0 is the preset
+jmod.multidelay~ | controlling_the_module | obj-6 | 10000 | module preset
+jmod.noisegate~ | controlling_the_module | obj-10 | 300 | module preset
+jmod.noisegate~ | controlling_the_module | obj-25 | -40 | module preset
+jmod.noisegate~ | controlling_the_module | obj-7 | 10 | module preset
+jmod.noisegate~ | controlling_the_module | obj-8 | 10 | module preset
+jmod.output~ | controlling_the_module | obj-28 | 300 | module preset
+jmod.output~ | controlling_the_module | obj-29 | 6 | module preset
+jmod.output~ | controlling_the_module | obj-34 | 10 | module preset
+jmod.output~ | controlling_the_module | obj-38 | 2 | module preset
+jmod.output~ | controlling_the_module | obj-39 | 1 | module preset
+jmod.panpot~ | controlling_the_module | obj-19 | - | 0 is the preset
+jmod.polhemus | 3D-balls | obj-27 | 20 | the object's argument
+jmod.polhemus | 3D-balls | obj-36 | - | 0 is the true start
+jmod.polhemus | 3D-balls | obj-37 | 0.5 | the object's argument
+jmod.polhemus | 3D-balls | obj-38 | - | 0 is the true start
+jmod.qmetro |  | obj-28 | 0.04 | the preset: 40 ms
+jmod.qmetro |  | obj-33 | 40 | module preset
+jmod.saturation~ | controlling_the_module | obj-19 | 10 | module preset
+jmod.saturation~ | controlling_the_module | obj-3 | - | 0 is the preset
+jmod.scope~ | controling_the_module | obj-2 | 128 | module preset
+jmod.scope~ | controling_the_module | obj-22 | 128 | module preset
+jmod.scope~ | controling_the_module | obj-24 | 1 | module preset
+jmod.slitscan% | external_map | obj-7 | - | example input, free choice
+jmod.sur.ambi.adjust~ |  | obj-19 | - | 0 is the true start
+jmod.sur.ambi.adjust~ |  | obj-20 | - | 0 is the true start
+jmod.sur.ambi.adjust~ |  | obj-21 | - | 0 is the true start
+jmod.sur.ambi.adjust~ |  | obj-22 | 1 | the first loudspeaker
+jmod.sur.ambi.adjust~ |  | obj-25 | - | 0 is the true start
+jmod.sur.ambi.adjust~ |  | obj-27 | 0.1 | preset of jmod.sur.ambi.decode~
+jmod.sur.ambi.adjust~ |  | obj-29 | 0.5 | preset of jmod.sur.ambi.decode~
+jmod.sur.ambi.adjust~ |  | obj-31 | 1 | preset of jmod.sur.ambi.decode~
+jmod.sur.ambi.adjust~ |  | obj-32 | 8 | preset of jmod.sur.ambi.decode~
+jmod.sur.ambi.adjust~ |  | obj-61 | 3 | module preset
+jmod.sur.ambi.decode~ |  | obj-58 | 3 | module preset
+jmod.sur.dbapBformat~ |  | obj-7 | - | 0 is the true start
+jmod.sur.dbapBformat~ | source_weights_speakers | obj-11 | 1 | the weight of every loudspeaker at the start
+jmod.sur.dbap~ |  | obj-7 | - | 0 is the true start
+jmod.sur.dbap~ | source_weights_speakers | obj-11 | 1 | the weight of every loudspeaker at the start
+jmod.sur.input~ |  | obj-13 | 100 | module preset
+jmod.sur.multi.in~ |  | obj-8 | - | 0 is the preset
+jmod.sur.multi.out~ |  | obj-11 | - | 0 is the preset
+jmod.sur.position |  | obj-11 | - | 0 is the true start
+jmod.sur.position |  | obj-16 | - | 0 is the preset
+jmod.sur.speaker.delay~ |  | obj-14 | 8 | a common number of loudspeakers
+jmod.sur.speaker.delay~ | unbalanced-distro | obj-22 | 8 | the object's argument
+jmod.sur.speaker.delay~ | unbalanced-distro | obj-26 | - | 0 is the true start
+jmod.sur.speaker.distamp~ |  | obj-13 | 8 | a common number of loudspeakers
+jmod.sur.vbap~ |  | obj-26 | - | 0 is the true start
+jmod.sur.zoomH2ambi~ |  | obj-48 | 8 | a common number of loudspeakers
+jmod.wake% |  | obj-10 | 0.1 | module preset
+jmod.wake% |  | obj-7 | 0.15 | module preset
+jmod.wake% |  | obj-8 | 1 | module preset
+jmod.wake% |  | obj-9 | 0.6 | module preset
+jmod.yfade% |  | obj-3 | - | 0 is the preset
