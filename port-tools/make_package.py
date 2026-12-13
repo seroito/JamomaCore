@@ -39,6 +39,7 @@ them light on light, and black alone would not read on the dark editing backgrou
 Windows that would open partly off the screen are moved onto it (top >= 100, left >= 60), and thispatcher objects lose
 their saved Mac window state (`port-tools/check_windows.py`).
 Jamoma's help abstractions get 0.5.7's ramp addresses, a clean grid and the full title (`port-tools/fix_help.py`).
+The help files are laid out after port-notes/design-guideline.md (`port-tools/help_design.py`).
 Patchers get the package style styles/<package>.maxstyle: the 2014 light look for number boxes, toggles,
 menus, buttons and text fields without colours of their own, embedded in each patcher as Max 9 saves it
 (`port-tools/check_light_style.py`). Text in presentation views that would not read in every Max 9 theme
@@ -297,6 +298,16 @@ def main():
     spec.loader.exec_module(helpfix)
     print(f'help abstractions: {len(helpfix.run(pkg, fix=True))} problems fixed, {len(helpfix.run(pkg))} left')
 
+    print(f'help: jcom.midi.in# output through jcom.iter# instead of the never existing jcom.log#: '
+          f'{fix_midi_in_help(pkg)}')
+
+    # Help files after the design guideline (Arial 13, no overlaps): help_design.py; before the window check
+    spec = importlib.util.spec_from_file_location('help_design', os.path.join(ROOT, 'port-tools', 'help_design.py'))
+    hdesign = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hdesign)
+    n, left = hdesign.run(pkg, fix=True)
+    print(f'help design: {n} help files laid out, {len(left)} problems left' + ''.join('\n  ' + x for x in left[:20]))
+
     # Windows off the screen on Windows (Mac window positions, saved thispatcher window states): check_windows.py
     spec = importlib.util.spec_from_file_location('check_windows', os.path.join(ROOT, 'port-tools', 'check_windows.py'))
     windows = importlib.util.module_from_spec(spec)
@@ -313,9 +324,6 @@ def main():
     spec.loader.exec_module(light)
     _, c = light.run(pkg, do_fix=True)
     print(f'patchers and help, fixed light look: {light.summary(c)}')
-
-    print(f'help: jcom.midi.in# output through jcom.iter# instead of the never existing jcom.log#: '
-          f'{fix_midi_in_help(pkg)}')
 
     # Text in presentation views readable in every Max 9 theme (WCAG 4.5:1; user test 7): check_contrast.py,
     # after the style, which it takes into account

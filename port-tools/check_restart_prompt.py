@@ -46,7 +46,8 @@ def check(text, repo=REPO, suite=None):
                             'first-test-windows.md)')
     if suite is not None:
         # tools kept as identical copies in both repos
-        for name in ('check_contrast.py', 'check_light_style.py', 'package_layout.py'):
+        for name in ('check_contrast.py', 'check_light_style.py', 'package_layout.py', 'help_design.py',
+                     'patcher_design.py'):
             mine, theirs = os.path.join(repo, 'port-tools', name), os.path.join(suite, 'scripts', name)
             try:
                 with open(mine, 'rb') as f1, open(theirs, 'rb') as f2:

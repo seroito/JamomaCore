@@ -118,7 +118,8 @@ def run(pkg, fix=False):
         p = data.get('patcher', {})
         bad = addresses(p, fix)
         if name == 'jmod.attr_params.maxpat':
-            bad += grid(p, fix)
+            if fix:         # the finished package has the larger layout of help_design.py: only overlaps count there
+                bad += grid(p, fix)
             bad += [f'{a} and {b} overlap' for a, b in overlaps(p)]
         if name == 'jcom.maxhelpui.maxpat':
             bad += title(p, fix)

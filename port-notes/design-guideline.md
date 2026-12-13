@@ -1,6 +1,7 @@
-# Design guideline for the help files (proposal, 2026-12-13)
+# Design guideline for the help files (2026-12-13)
 
-Waiting for the user's OK; nothing of it is built. Package copies only, the sources stay unchanged.
+The user's OK for all files: 2026-12-13. Built by `port-tools/help_design.py` (method there) in the package copies; the
+sources stay unchanged. Not yet seen in Max. The suite has the same file in scripts/.
 
 Measured (visible comment, message, object, number and menu boxes; overlaps of more than 3 px in the top patcher):
 
@@ -17,7 +18,8 @@ Measured (visible comment, message, object, number and menu boxes; overlaps of m
    (T8-02, T8-03).
 6. Module panels (jmod.* in presentation) stay as they are: too tightly laid out for larger text.
 
-Larger text needs more room, so every file has to be rearranged. Start with jcom.ramp~, jcom.parameter and
-jmod.degrade~, show the user pictures (`port-tools/patcher_design.py render`), the rest only after their OK.
+Result: 307 + 8 help files, 0 overlaps; order of all boxes, cords, inlets and outlets unchanged (checked per file).
+Object boxes 0.80 on the 0.95 page (before 0.87), panels under them 0.91 (`check_light_style.py`). Not laid out: the
+module panels, examples, tutorials and the overview patcher.
 
 Also open: the third ftm box in row L7 of the look test shows only a short bar (empty box or unreadable text?).
