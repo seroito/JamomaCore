@@ -18,6 +18,9 @@ Two things from the Mac originals (user test 6, 2026-12-11: the windows opened w
     right), so a help file saved at left 0 hung over onto the display to the left (user test 9, 2026-12-13).
   - window rectangles that end right of RIGHT or below BOTTOM (a 1920 x 1080 display with task bar and frame):
     moved left / up, never past LEFT / TOP. Size unchanged.
+  - "defrect", Max 5's default window rectangle, wins over "rect" in Max 9 (user test 10, 2026-12-13: help pages
+    were drawn 1162 and 378 pixels wide, their defrect, not the 1220 and 560 of their rect). Where both differ the
+    defrect counts as the real one, and both get the same value.
 Embedded bpatcher contents are not windows and are skipped.
 
 Without --fix: lists them, exit status 1 when there are any (run it on a built package). With --fix:
@@ -38,6 +41,12 @@ def placed(r):
     return [max(min(r[0], RIGHT - r[2]), LEFT), max(min(r[1], BOTTOM - r[3]), TOP), r[2], r[3]]
 
 
+def real(patcher):
+    """The rectangle Max opens the window with: defrect if there is one, else rect."""
+    d = patcher.get('defrect')
+    return d if isinstance(d, list) and len(d) == 4 and d[2] > 0 and d[3] > 0 else patcher.get('rect')
+
+
 def saved_window_state(box):
     """True if a thispatcher box carries a saved window state."""
     save = box.get('save')
@@ -46,8 +55,8 @@ def saved_window_state(box):
 
 
 def walk(patcher, where, found, window=True):
-    r = patcher.get('rect')
-    if window and isinstance(r, list) and len(r) == 4 and placed(r) != r:
+    r = real(patcher)
+    if window and isinstance(r, list) and len(r) == 4 and (placed(r) != r or patcher.get('rect') != r):
         found.append(('rect', where, patcher))
     for e in patcher.get('boxes', []):
         b = e['box']
@@ -61,7 +70,10 @@ def walk(patcher, where, found, window=True):
 def fix(found):
     for kind, _, o in found:
         if kind == 'rect':
-            o['rect'] = placed(o['rect'])
+            new = placed(real(o))
+            if 'defrect' in o:
+                o['defrect'] = list(new)
+            o['rect'] = new
         else:
             o['save'] = ['#N', 'thispatcher', ';', '#Q', 'end', ';']
 
@@ -105,7 +117,7 @@ def run(args, do_fix=False):
             counts[kind] += 1
             if not do_fix:
                 if kind == 'rect':
-                    print('%s: window at %s' % (where, o['rect'][:2]))
+                    print('%s: window at %s, rect %s' % (where, real(o), o.get('rect')))
                 else:
                     print('%s: thispatcher with a saved window state' % where)
     return counts, nfiles
@@ -126,6 +138,14 @@ def self_test():
         fix(found)
         if p['rect'] != want + r[2:] or placed(p['rect']) != p['rect']:
             errors.append(f'{r}: {p["rect"]}')
+    p = {'rect': [119.0, 111.0, 1220.0, 836.0], 'defrect': [119.0, 111.0, 1162.0, 681.0], 'boxes': []}    # test 10
+    found = []
+    walk(p, 't', found)
+    fix(found)
+    again = []
+    walk(p, 't', again)
+    if len(found) != 1 or again or p['rect'] != [119.0, 111.0, 1162.0, 681.0] or p['defrect'] != p['rect']:
+        errors.append(f'defrect: {len(found)} {len(again)} {p}')
     for e in errors:
         print('FAIL', e)
     print(f'self-test: {len(errors)} failed')
