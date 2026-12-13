@@ -794,7 +794,7 @@
 			"Jamoma057",
 			"Jamoma DSP"
 		],
-		"digest": "Generate ramping signal",
+		"digest": "Generate a ramping signal",
 		"module": "Jamoma057"
 	},
 	"jcom.ramp≈": {
