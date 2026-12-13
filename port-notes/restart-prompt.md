@@ -10,15 +10,16 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-13):
-- Pushed up to c20e63a70, CI 49118715447 green. Test 9 (its package) partly done, workbook read: T9-02/03 passed
-  (jcom.ramp~ ramps), T9-01 screenshots are in build/local/design/, all other T9 and T8-18..24 not run yet.
-- Calibration read (first-test-windows.md History, "Test 9"): my Max uses the theme dark-lazurite, not follow-live.
-- My new report: the jcom.ramp~ help is unreadable (screenshot-jcom-ramp-help-patch.png). Found: near-black comments
-  (the authors' textcolor) on the theme's dark background; object boxes filled 0.87 = our package style's grey.
-  Likely cause ("multi" 0 = colours for ALL objects, Max user guide "Styles"), to be proven in Max. Nothing changed.
-- Told me the two looks (build/local/design/look-now-A-B.png): A follow the theme, B fixed light look (Claude's
-  recommendation). Waiting for my choice; then a small test patcher for the style, then the fix in package copies.
-- Also: correct patcher_design.py (C3-C5, C8, C12), design guideline proposal, rest of test 9.
+- I chose look B (fixed light look, the same in every theme) for both packages, plus Max 9's package layout; compare
+  only with Cycling '74's own packages (Max 9 resources/packages). Work carefully: beautiful human readability.
+- Done, committed, NOT pushed: check_light_style.py (style with "default" section, page + syntax colours on every
+  patcher, panels; copy in the suite), check_contrast.py (all views), patcher_design.py (model = my calibration).
+  Local result: 0 unreadable texts in both packages in all 30 themes. Nothing seen in Max yet.
+- Next: light patch cords on the authors' dark pages (demo: cords vanish; patcher attribute patchlinecolor); engine
+  help text cut off (module_docs.py line 418); small style test patcher for me (incl. ftm.mess/ftm.object, whose
+  text colour is unknown); then layout: launch patcher in extras/ = homepatcher, demos in examples/, icon.png,
+  package_extra forcerestart (Jamoma057); build both, checks, test cases, ask before the push.
+- Rest of test 9 waits for B (T9-01 may be set to Passed). Design proposal (sizes, overlaps) still to come.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
