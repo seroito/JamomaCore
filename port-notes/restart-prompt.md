@@ -13,7 +13,7 @@ State now (2026-12-13):
 - Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
   build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
-- Pushed 2026-12-13 (CI: the newest jamoma057 run, `gh run list -R seroito/JamomaCore -L 1`; check its Windows job): refpage generator, jcom.ramp~ docs, check_contrast.py drawing order fix
+- Pushed 2026-12-13, CI 49115794343 green (Linux + Windows), package not yet downloaded (step 3): refpage generator, jcom.ramp~ docs, check_contrast.py drawing order fix
   (suite copy too), port-tools/patcher_design.py (design survey), check_fonts.py (Mac fonts -> Arial/Verdana/Tahoma).
 - Fix 3: survey done (build/local/design/); waiting for my screenshot of
   build/local/design/patcher_design-calibration.maxpat in Max 9 (C1-C12: syntax colours, legacy bgcolor, order, fonts).
