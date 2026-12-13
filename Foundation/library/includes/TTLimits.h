@@ -232,16 +232,9 @@ static T TTFold(T value, T low_bound, T high_bound)
 		return value; //nothing to fold
 	else {
 		foldRange = 2 * fabs((double)low_bound - high_bound);
-#ifdef TT_PLATFORM_WIN
-		// The standard remainder() function is not present on Windows, so we do it ourselves.
-		double	v = value - low_bound;
-		double	d = v / foldRange;
-		long	n = TTRound(d);
-		double	r = v - n * foldRange;
-		return fabs(r);
-#else
+		// Jamoma057: Windows had its own version, from when its compiler had no remainder(). It did not add low_bound
+		// (range -1 to 1: 1.5 became 1.5 instead of 0.5) and used TTRound before its declaration.
 		return fabs(remainder(value - low_bound, foldRange)) + low_bound;
-#endif
 	}
 }
 

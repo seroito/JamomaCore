@@ -121,7 +121,7 @@ void zerocrossTests(int& errors, int& count)
 	}
 	TTValue size;
 	zerox->getAttributeValue(TT("size"), size);
-	TTTestAssertion("the default size is 2000", int(size) == 2000, count, errors);
+	TTTestAssertion("the default size is 2000", TTInt32(size) == 2000, count, errors);
 	TTTestAssertion("clear is understood", zerox->sendMessage(TT("clear")) == kTTErrNone, count, errors);
 	TTObjectRelease((TTObjectPtr*)&zerox);
 }
@@ -224,7 +224,7 @@ void pickTests(int& errors, int& count)
 	TTObjectInstantiate(TT("audio.pick"), (TTObjectPtr*)&pick, TTValue(1));
 	TTValue picks;
 	pick->getAttributeValue(TT("picks"), picks);
-	TTTestAssertion("a new audio.pick picks one channel", picks.getSize() == 1 && int(picks) == 1, count, errors);
+	TTTestAssertion("a new audio.pick picks one channel", picks.getSize() == 1 && TTInt32(picks) == 1, count, errors);
 
 	TTAudioSignalPtr in = newSignal(2, vs);
 	TTAudioSignalPtr out = newSignal(3, vs);
@@ -331,6 +331,16 @@ std::vector<double> limited(TTAudioObjectPtr limiter, const std::vector<double>&
 	return result;
 }
 
+void foldTests(int& errors, int& count)
+{
+	TTTestLog("TTFold (fold range of jcom.parameter, jcom.return and jcom.push)");
+	TTTestAssertion("range -1 to 1: 1.5 folds to 0.5", std::fabs(TTFold(1.5, -1.0, 1.0) - 0.5) < 1e-12, count, errors);
+	TTTestAssertion("range -1 to 1: -1.25 folds to -0.75", std::fabs(TTFold(-1.25, -1.0, 1.0) + 0.75) < 1e-12, count, errors);
+	TTTestAssertion("range 0 to 1: 1.25 folds to 0.75", std::fabs(TTFold(1.25, 0.0, 1.0) - 0.75) < 1e-12, count, errors);
+	TTTestAssertion("range 10 to 20, whole numbers: 23 folds to 17", TTFold(23L, 10L, 20L) == 17, count, errors);
+	TTTestAssertion("a value in the range stays", TTFold(0.3, -1.0, 1.0) == 0.3, count, errors);
+}
+
 void limiterTests(int& errors, int& count)
 {
 	TTTestLog("TTLimiter (jcom.limiter~, jcom.limiter≈)");
@@ -409,5 +419,6 @@ int portedDspTests()
 	r |= finish("waveforms", waveformTests);
 	r |= finish("stencil", stencilTests);
 	r |= finish("limiter", limiterTests);
+	r |= finish("fold", foldTests);
 	return finish("array", arrayTests) | r;
 }
