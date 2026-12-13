@@ -675,6 +675,9 @@ def check(pkg):
             for d in re.findall(r'<digest>([^<]*)</digest>', text):
                 if re.search(r'%[-+ #0]*\d*(?:\.\d+)?(?:l{0,2}|h|z)[diuxXfgeEsc]', d):
                     bad.append(f'{f}: C format placeholder in "{d}"')
+                # a first sentence cut off at an abbreviation ("The osc class name (e.g")
+                if re.search(r'\b(?:e\.g|i\.e)$', d.strip()):
+                    bad.append(f'{f}: text cut off after an abbreviation: "{d}"')
             for e in root.getElementsByTagName('example'):
                 img = e.getAttribute('img')
                 if img and not os.path.isfile(os.path.join(ref, 'images', img)):
