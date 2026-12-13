@@ -12,7 +12,10 @@ port-notes/research.md §9):
                           plus javascript/jcom.js_systeminfo.js made from its template with the version, as
                           0.5.7's Shared/build.rb did (jmod.output~ and six other patchers load it)
   patchers/modules        Modular/Max/modules (jmod.*/jalg.* modules with their help, html and media)
-  patchers/documentation  Modular/Max/documentation (overview, tutorials, help abstractions, media), plus
+  extras/Jamoma057.maxpat the start page: Max's Extras menu and the Package Manager's Launch button ("homepatcher")
+  examples/, media/       Modular/Max/documentation's examples and media, in Max 9's places for them, and icon.png,
+                          as in Cycling '74's own packages (port-tools/package_layout.py; user, 2026-12-13)
+  patchers/documentation  the rest of Modular/Max/documentation (overview, tutorials, help abstractions), plus
                           documentation/tutorials: Modular/Resources/Tutorials/Patches (the qmetro module
                           tutorial with its HTML page, the MetaModules examples; user's request 2026-12-11)
   help/                   the .maxhelp of every external in externals/ and extensions/, and of the
@@ -26,7 +29,7 @@ port-notes/research.md §9):
                           the Max 9 way; 0.5.7 set them in C and also took x, B, D, O)
   package-info.json, License.txt, ReadMe.txt
 
-Folders keep their old layout, so relative references inside the patchers stay valid. The copied
+Folders below patchers/ keep their old layout, so relative references inside the patchers stay valid. The copied
 patchers are cleaned of the developers' machine paths (`clean_patcher`): Max's dependency cache is
 emptied (`[ ]`, the form Max itself writes for "no dependencies"; it is a record of the last save, used
 for collectives and standalones, not for loading, and Max refills it on save; current packages such as
@@ -186,6 +189,34 @@ def fix_midi_in_help(pkg):
     return 0
 
 
+SEARCHED = ('patchers', 'help', 'examples', 'extras')       # folders with patchers (and, rebuilt, emptied first)
+LAUNCHER = 'Jamoma057.maxpat'
+
+
+def make_launcher(pkg):
+    """Launch patcher (Extras menu, Package Manager) and icon: port-tools/package_layout.py."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('package_layout',
+                                                  os.path.join(ROOT, 'port-tools', 'package_layout.py'))
+    layout = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(layout)
+    layout.write(pkg, LAUNCHER, layout.launch(
+        'Jamoma 0.5.7', 'Modular framework for Max, ported to 64-bit Max 9',
+        'Runs patchers written for Jamoma 0.5 (jcom.* objects, jmod.* modules) unchanged. Needs the Microsoft Visual '
+        'C++ Redistributable (x64), 2015-2022.', 'jmodular.icon.png', [
+            ('Start', [('Overview', 'jamoma-overview.maxpat'), ('Tutorials', 'jamoma-tutorials.maxpat')]),
+            ('Examples', [('Big Jamoma patch', 'BigJamomaPatch.maxpat'), ('Video', 'Video_Example.maxpat'),
+                          ('Teatrix', 'teatrix.maxpat'),
+                          ('Simple recorder', 'simpleRecorder~.maxpat'),
+                          ('Scripting', 'Scripting_Example.maxpat')]),
+            ('Help for the main objects', [(f, f + '.maxhelp') for f in (
+                'jcom.hub', 'jcom.parameter', 'jcom.message', 'jcom.return', 'jcom.ui')]),
+            ('Help for modules', [(f, f + '.maxhelp') for f in (
+                'jmod.filter~', 'jmod.degrade~', 'jmod.multidelay~', 'jmod.cueManager')])]))
+    shutil.copy2(os.path.join(ROOT, 'Modular', 'Resources', 'Icons', 'jamoma-icons-modular-128x128.png'),
+                 os.path.join(pkg, 'icon.png'))
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
         sys.exit(__doc__)
@@ -195,7 +226,7 @@ def main():
     if not is_own_package(pkg, 'Jamoma057'):
         sys.exit(f'{pkg} is not a Jamoma057 package (package-info.json with "name": "Jamoma057"): nothing changed')
     os.makedirs(pkg, exist_ok=True)
-    for sub in ('patchers', 'help', 'default-definitions', 'default-settings', 'init', 'interfaces'):
+    for sub in SEARCHED + ('media', 'default-definitions', 'default-settings', 'init', 'interfaces'):
         shutil.rmtree(os.path.join(pkg, sub), ignore_errors=True)
 
     for sub in ('library', 'modules', 'documentation'):
@@ -205,6 +236,11 @@ def main():
                   os.path.join(pkg, 'patchers', 'documentation', 'tutorials'))
     print(f'patchers/documentation/tutorials: {n} files')
     print('patchers/library/javascript: ' + make_systeminfo_js(pkg))
+    # Max 9's places for demos and media, as in Cycling '74's own packages (port-tools/package_layout.py). Everything
+    # refers to these files by name only (2026-12-13); templates, html and graphics use paths and stay
+    for sub, dst in (('examples', 'examples'), ('media', 'media')):
+        shutil.move(os.path.join(pkg, 'patchers', 'documentation', sub), os.path.join(pkg, dst))
+        print(f'{dst}: {len(os.listdir(os.path.join(pkg, dst)))} files')
 
     # The unit-test runner is built into support/ (it needs the DLLs beside it) but is not part of the package.
     for f in os.listdir(os.path.join(pkg, 'support')) if os.path.isdir(os.path.join(pkg, 'support')) else []:
@@ -233,8 +269,9 @@ def main():
     if not names:
         print('warning: no .mxe64 in externals/ or extensions/ (build first, or this is not a Windows build)')
 
+    make_launcher(pkg)
     cleaned = files = 0
-    for sub in ('patchers', 'help'):
+    for sub in SEARCHED:
         for d, _, fs in os.walk(os.path.join(pkg, sub)):
             for f in fs:
                 if f.endswith(('.maxpat', '.maxhelp')):
@@ -243,20 +280,21 @@ def main():
                     files += 1 if n else 0
     print(f'patchers and help: dependency caches emptied, {cleaned} machine paths removed in {files} files')
 
+    searched = [os.path.join(pkg, sub) for sub in SEARCHED]
     # Module labels on jcom.ui: background behind them + Jamoma's black text (Max 9 themes): check_label_colors.py
     import importlib.util
     spec = importlib.util.spec_from_file_location('check_label_colors',
                                                   os.path.join(ROOT, 'port-tools', 'check_label_colors.py'))
     labels = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(labels)
-    n, files = labels.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], fix=True)
+    n, files = labels.run(searched, fix=True)
     print(f'patchers and help: {n} module labels on jcom.ui given background and text colour in {files} files')
 
     # Windows off the screen on Windows (Mac window positions, saved thispatcher window states): check_windows.py
     spec = importlib.util.spec_from_file_location('check_windows', os.path.join(ROOT, 'port-tools', 'check_windows.py'))
     windows = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(windows)
-    counts, files = windows.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], do_fix=True)
+    counts, files = windows.run(searched, do_fix=True)
     print(f"patchers and help: {counts['rect']} windows moved on screen, {counts['thispatcher']} saved window "
           f"states removed, in {files} files")
 
@@ -283,7 +321,7 @@ def main():
     spec = importlib.util.spec_from_file_location('check_fonts', os.path.join(ROOT, 'port-tools', 'check_fonts.py'))
     fonts = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fonts)
-    out, files = fonts.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], do_fix=True)
+    out, files = fonts.run(searched, do_fix=True)
     print(f'patchers and help: {sum(1 for x in out if x[4])} Mac-only fonts replaced in {files} files'
           + (f', {sum(1 for x in out if not x[4])} unknown left' if any(not x[4] for x in out) else ''))
 
@@ -293,7 +331,7 @@ def main():
                                                   os.path.join(ROOT, 'port-tools', 'check_window_place.py'))
     place = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(place)
-    n, files = place.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], do_fix=True)
+    n, files = place.run(searched, do_fix=True)
     print(f'patchers and help: jcom.place beside {n} thispatcher front cords in {files} files')
 
     support = os.path.join(MAX, 'support')
@@ -327,7 +365,10 @@ def main():
         'description': 'Jamoma 0.5.7 (2012) built for 64-bit Max 9, to run patchers that use its jcom.* '
                        'objects and jmod.* modules unchanged.',
         'tags': ['jamoma', 'modular', 'legacy'],
-        'homepatcher': '',
+        'homepatcher': LAUNCHER,
+        'extends': '',
+        'extensible': 0,
+        'package_extra': {'copyright': 'Copyright (c) the contributors to Jamoma', 'forcerestart': 1},
         'max_version_min': '9.0',
         'max_version_max': 'none',
         'os': {'windows': {'platform': ['x64'], 'min_version': '10'}},
@@ -352,6 +393,9 @@ externals/   jcom.* objects (.mxe64)
 extensions/  jcom.loader, loaded when Max starts
 support/     Jamoma057 libraries (.dll), run-time extensions (.ttdll), libsndfile and codec DLLs
 licenses/    licences of the third-party DLLs
+extras/      Jamoma057.maxpat, the start page (Max's Extras menu)
+examples/    Jamoma's example patchers
+media/       pictures and sounds of the help files
 patchers/    Jamoma's library components and jmod.* modules
 help/        help patchers
 
