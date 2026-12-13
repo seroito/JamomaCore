@@ -380,3 +380,8 @@ installation or the `Packages` folder.
 | `Error 126 loading external jcom.xxx` | a DLL it needs was not found (unexpected: Max finds DLLs in a package's `support\`, as FTM's `ftmlib64.dll` shows) | fallback: DLL copies next to the externals, or `AddDllDirectory` in `jcom.loader` (research.md §9) |
 | `Error 193 ...` | wrong architecture | should not happen (x64 build) |
 | Max crashes at launch | `jcom.loader` | move `extensions\jcom.loader.mxe64` out, restart, report |
+  - Test 9, second part (user, 2026-12-13): look B readable. Found and fixed (package copies, jcom.place): "bad number" = the
+    help patcher jmod.attr_params sent `:/ramp/function/parameter powerValue`, 0.5.7 wants `:/ramp/function:/powerValue`
+    (`fix_help.py`); a window saved at left 0 hangs over onto the display to the left, as "rect" is the page and Max draws
+    its left tool bar outside (`check_windows.py`, LEFT 60); tabs without a tabcolor are dark (0.39) in spite of the
+    style; a cord between hidden boxes needs "hidden" itself; a comment is drawn with as many lines as linecount says.

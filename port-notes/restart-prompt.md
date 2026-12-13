@@ -10,16 +10,16 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-13):
-- I chose look B (fixed light look, the same in every theme) for both packages, plus Max 9's package layout; compare
-  only with Cycling '74's own packages (Max 9 resources/packages). Work carefully: beautiful human readability.
-- Built, all local checks 0, both repos pushed; CI 49127569490 green (Linux and Windows; same sources as my
-  local package, so no new download is needed). Never change anything in the FTM package (my rule).
-- Waiting for me, in this order: replace both installed packages by build/b-package/Jamoma057 and the suite's
-  build/package/ag.granular.suite; then open build/local/design/look-test.maxpat (not before: its style has the same
-  name as the old installed one), screenshots locked, unlocked, the two windows of L9, and the jcom.ramp~ help.
-- Next: read the screenshots (L7: text colour of the ftm.* boxes is unknown; correct only in the suite's copies),
-  test cases for B in the workbook (only when it is closed), rest of test 9 on the new packages (T9-01 may be set to
-  Passed), then the design proposal (font sizes, overlaps) before any such change.
+- Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
+  Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
+- Fixed after test 9, committed in both repos, not tested in Max: start pages open files with jcom.place "load" (new C
+  code), windows clear of the display edge (left >= 60), help addresses of the ramps ("bad number"), jmod.attr_params
+  grid, full help titles, light tabs; suite: hidden cords, wrapped texts, ag.map stand-in, decimalArray, local videos.
+- Next: push both (only with my OK), CI, then a new Jamoma057 package from it. The start pages need its new
+  jcom.place: build/b-package/Jamoma057 still has the old one, so install both packages together, not before.
+- The suite is built with --samples build/local/samples and --videos (folder: suite CLAUDE.md).
+- Then: design guideline (proposal given to me in the chat: Arial 13 as Cycling '74's help, minimum 12, at most three
+  sizes, no overlaps; wait for my OK), test cases for these fixes in the workbook (only when it is closed).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
