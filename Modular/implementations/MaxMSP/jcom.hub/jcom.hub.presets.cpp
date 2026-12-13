@@ -383,6 +383,15 @@ void mix_presets(t_hub *x, int nmix, t_preset **p, float *factor)
     if (nmix == 0)
 	return;
 
+    // Jamoma057: report a parameter missing in a mixed preset once per set of mixed presets, not at every mix step
+    // (the suite's mixpad mixes at every mouse movement: 314 x 3 lines in user test 8), naming the real presets.
+    char mixkey[256] = "";
+    for (i = 0; i < nmix && strlen(mixkey) < sizeof(mixkey) - 24; i++)
+	snprintf(mixkey + strlen(mixkey), sizeof(mixkey) - strlen(mixkey), "%s%ld", i ? " " : "", p[i]->number);
+    t_symbol *mixset = gensym(mixkey);
+    bool report = (mixset != x->preset_mix_reported);
+    x->preset_mix_reported = mixset;
+
     // initialise iterators (iter[0] is the master for which parameters will be mixed)
     for (i = 0; i < nmix; i++)
     {
@@ -432,8 +441,9 @@ void mix_presets(t_hub *x, int nmix, t_preset **p, float *factor)
 	    // couldn't find parameter, skip it
 	    if (!found) 
 	    {
-		object_error((t_object*) x, "can't find match for parameter %s of preset 0 in preset %d", 
-			     item1->param_name->s_name, i);
+		if (report)	// Jamoma057: was "of preset 0 in preset <i>" (positions in the mix list, not preset numbers), at every step
+		    object_error((t_object*) x, "%s module: parameter %s of preset %ld is missing in preset %ld; left out of the mix",
+				 x->attr_name->s_name, item1->param_name->s_name, p[0]->number, p[i]->number);
 
 		iter[i] = itemlist[i]->begin();
 		continue;	// go to next mix component for this parameter
@@ -500,6 +510,7 @@ void hub_preset_mix (t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 
 void hub_preset_store(t_hub *x, t_symbol *msg, long argc, t_atom *argv)		// number & optional name
 {
+	x->preset_mix_reported = NULL;	// Jamoma057: the presets change; report mix gaps again
 	long			preset_num = 0;
 	t_symbol		*preset_name = NULL;
 	presetList		*preset = x->preset;
@@ -803,6 +814,7 @@ void hub_preset_parse(t_hub *x, char *path)
 						*val = 0;
 	presetList			*presetLL = x->preset;
 	t_preset			*preset = NULL;			// the current preset we are parsing
+	x->preset_mix_reported = NULL;				// Jamoma057: the presets change; report mix gaps again
 	t_preset_item		*item = NULL;			// the current preset item we are parsing
 	const xmlChar		*type = 0;				// data type of the current preset item
 	const xmlChar		*priority = 0;
@@ -1041,6 +1053,7 @@ out:
 // Erase all presets from memory
 void hub_presets_clear(t_hub *x, t_symbol*, long, t_atom*)
 {
+	x->preset_mix_reported = NULL;	// Jamoma057: the presets change; report mix gaps again
 	presetList		*presetList = x->preset;
 	presetItemList	*itemList;
 	presetItemListIterator  nextItem;

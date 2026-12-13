@@ -97,6 +97,7 @@ typedef struct _hub{							///< Data Structure for this object
 	TTUInt32		textSize;					///< how many chars are alloc'd to text
 	t_object*		textEditor;					///< the text editor window
 	TTBoolean		editing;					///< are we editing this module?
+	t_symbol		*preset_mix_reported;		///< Jamoma057: presets ("1 2 3 4") whose mix gaps were last reported
 } t_hub;
 
 

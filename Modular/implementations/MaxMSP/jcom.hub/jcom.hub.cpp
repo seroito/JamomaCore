@@ -229,6 +229,7 @@ void *hub_new(t_symbol *s, long argc, t_atom *argv)
 			x->meter_object[i] = NULL;
 		
 		x->preset = new presetList;					// begin with no presets
+		x->preset_mix_reported = NULL;				// Jamoma057: no mix gaps reported yet
 		x->subscriber = new subscriberList;			// ... and no subscribers
 		
 		attr_args_process(x, argc, argv);			// handle attribute args
