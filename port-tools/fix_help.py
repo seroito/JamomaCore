@@ -19,6 +19,8 @@ User test 10 (2026-12-13):
    had (NAMES), panpot~ and edge% without a receive, fluoride%'s rows copied from the wake% help (DEAD: hidden).
    Every "/name $1" a module help sends must be a parameter or message of a module in that help.
 6. simpleRecorder~ example: the second audio channel. jcom.ramp~ help: "stop", cords clear of the 0.7 box.
+7. Hint in the help of the 20 modules whose default preset starts muted with gain 0 (the authors' quiet start, 2012;
+   the presets stay as they are): the user took the silence for a fault.
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import copy
@@ -242,6 +244,43 @@ def weights(p, fix):
     return [f'{mine[i]["text"]}: now part of /orderWeights' for i in old]
 
 
+HINT = 'This module starts muted, with gain 0: click "m", then turn up the green knob.'
+
+
+def muted(preset):
+    """Does the first preset of a module (its .xml file) start it muted?"""
+    with open(preset, encoding='utf-8', errors='replace') as f:
+        m = re.search(r'<preset .*?</preset>', f.read(), re.S)
+    v = re.search(r"""<item name=['"]audio/mute['"][^>]*>([^<]*)<""", m[0]) if m else None
+    return bool(v) and float(v[1]) == 1
+
+
+def hint(p, name, library, fix):
+    module = name[:-len('.maxhelp')] + '.maxpat'
+    preset = library.get(module, '')[:-len('.maxpat')] + '.xml'
+    if module not in library or not os.path.isfile(preset) or not muted(preset):
+        return []
+    if any(b.get('text') == HINT for b in boxes(p)):
+        return []
+    if fix:
+        m = next((b for b in (b['box'] for b in p['boxes']) if str(b.get('name', '')).startswith(module[:-len('.maxpat')])), None)   # _template shows _template~
+        if m is None:
+            return [f'starts muted, but {module} is not in its help']
+        x, y, w, h = m['patching_rect']
+        used = [b['box']['patching_rect'] for b in p['boxes'] if not b['box'].get('hidden') and b['box']['id'] != m['id']]
+        size = (160.0, 43.0)
+        places = [(x + w + 12, y), (x + w + 12, y + h - size[1]), (x - size[0] - 12, y), (x + w + 12, y - 30),
+                  (x + w + 12, y + h + 4)]
+        free = [q for q in places if q[0] >= 5 and not any(
+            q[0] < r[0] + r[2] + 4 and r[0] < q[0] + size[0] + 4 and q[1] < r[1] + r[3] + 4 and r[1] < q[1] + size[1] + 4
+            for r in used)]
+        q = (free or places)[0]
+        p['boxes'].insert(0, {'box': {
+            'id': 'fix-hint', 'maxclass': 'comment', 'text': HINT, 'fontname': 'Verdana', 'fontsize': 10.0, 'linecount': 3,
+            'numinlets': 1, 'numoutlets': 0, 'patching_rect': [q[0], q[1], *size]}})
+    return ['starts muted with gain 0 and does not say so']
+
+
 def parameters(name, library, seen):
     """Names of all jcom.parameter/message/return of a patcher and the Jamoma patchers inside it."""
     out = set()
@@ -310,6 +349,7 @@ def run(pkg, fix=False):
                 bad += weights(p, fix)
             if name.endswith('.maxhelp'):
                 bad += sends(p, name, names, fix)
+                bad += hint(p, name, library, fix)
                 if not fix:
                     bad += unknown(p, name, library)
         problems += [f'{name}: {x}' for x in bad]
@@ -378,6 +418,10 @@ def self_test_10(root):
             errors.append('weights')
         if not controls(p, name, True) or controls(p, name, False) or unknown(p, name, found):
             errors.append(f'controls after the fix: {name} {controls(p, name, False)} {unknown(p, name, found)}')
+    for name, n in (('jmod.degrade~.maxhelp', 1), ('jmod.input~.maxhelp', 0)):      # muted at the start; not muted
+        p = load(name)
+        if len(hint(p, name, found, True)) != n or hint(p, name, found, False):
+            errors.append(f'hint: {name}')
     two = {n: load(n) for n in ('jcom.hub.maxhelp', 'jcom.parameter.maxhelp')}
     if 'incoming' not in shared(two):
         errors.append('the shared name "incoming" is not found')
