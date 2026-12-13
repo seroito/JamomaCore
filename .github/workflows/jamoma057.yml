@@ -91,6 +91,7 @@ jobs:
           python3 -I port-tools/check_workflow.py --self-test
           python3 -I port-tools/check_cli.py
           python3 -I port-tools/check_contrast.py --self-test
+          python3 -I port-tools/check_light_style.py --self-test
           python3 -I port-tools/patcher_design.py --self-test
           python3 -I port-tools/check_fonts.py --self-test
           python3 -I port-tools/check_restart_prompt.py --self-test

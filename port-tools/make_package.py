@@ -260,14 +260,14 @@ def main():
     print(f"patchers and help: {counts['rect']} windows moved on screen, {counts['thispatcher']} saved window "
           f"states removed, in {files} files")
 
-    # The 2014 light look for theme-coloured controls (style styles/Jamoma057.maxstyle): check_light_style.py
+    # The fixed light look: page, object boxes and text the same in every Max theme, as the authors drew them
+    # (style styles/Jamoma057.maxstyle, patcher colours): check_light_style.py
     spec = importlib.util.spec_from_file_location('check_light_style',
                                                   os.path.join(ROOT, 'port-tools', 'check_light_style.py'))
     light = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(light)
     _, c = light.run(pkg, do_fix=True)
-    print(f"patchers and help: {c['patcher']} patchers given the style {os.path.basename(pkg)}, "
-          f"{c['textbutton']} textbuttons given colours, in {c['files']} files")
+    print(f'patchers and help, fixed light look: {light.summary(c)}')
 
     print(f'help: jcom.midi.in# output through jcom.iter# instead of the never existing jcom.log#: '
           f'{fix_midi_in_help(pkg)}')
