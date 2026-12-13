@@ -78,6 +78,8 @@ TTErr TTMatrixStencil::setStepSize(const TTValue& newStepSize)
 
 
 
+// Jamoma057: the cells are counted from 0 (TTMatrix.h). The bounds here were still from the time when they were
+// counted from 1: the first row and column were never read, one row past the end was.
 template<typename T>
 TTErr TTMatrixStencil::doCalculateAverage2D_zeroedEdges(TTMatrixPtr inMatrix, TTMatrixPtr outMatrix)
 {
@@ -94,16 +96,16 @@ TTErr TTMatrixStencil::doCalculateAverage2D_zeroedEdges(TTMatrixPtr inMatrix, TT
 	for (TTUInt8 k=0; k < inMatrix->getElementCount(); k++) {	
 		for (TTUInt32 i=0; i<m; i++) {
 			for (TTUInt32 j=0; j<n; j++) {
-				TTUInt32	ii;
-				TTUInt32	jj;
+				TTInt32		ii;
+				TTInt32		jj;
 				TTFloat64	accum = 0.0;
 				T			value;
 				
 				// working clockwise from 12:00...
 				// first point
-				ii = i-mStepSize[1];
+				ii = i-TTInt32(mStepSize[1]);
 				jj = j;
-				if (ii>0 && ii<=m  && jj>0 && jj<=n)
+				if (ii>=0 && ii<TTInt32(m)  && jj>=0 && jj<TTInt32(n))
 					inMatrix->get2d(ii, jj, k, value);
 				else
 					value = 0;
@@ -111,17 +113,17 @@ TTErr TTMatrixStencil::doCalculateAverage2D_zeroedEdges(TTMatrixPtr inMatrix, TT
 				
 				// second point
 				ii = i;
-				jj = j+mStepSize[0];
-				if (ii>0 && ii<=m  && jj>0 && jj<=n)
+				jj = j+TTInt32(mStepSize[0]);
+				if (ii>=0 && ii<TTInt32(m)  && jj>=0 && jj<TTInt32(n))
 					inMatrix->get2d(ii, jj, k, value);
 				else
 					value = 0;
 				accum += value;
 				
 				// third point
-				ii = i+mStepSize[1];
+				ii = i+TTInt32(mStepSize[1]);
 				jj = j;
-				if (ii>0 && ii<=m  && jj>0 && jj<=n)
+				if (ii>=0 && ii<TTInt32(m)  && jj>=0 && jj<TTInt32(n))
 					inMatrix->get2d(ii, jj, k, value);
 				else
 					value = 0;
@@ -129,8 +131,8 @@ TTErr TTMatrixStencil::doCalculateAverage2D_zeroedEdges(TTMatrixPtr inMatrix, TT
 				
 				// fourth point
 				ii = i;
-				jj = j-mStepSize[0];
-				if (ii>0 && ii<=m  && jj>0 && jj<=n)
+				jj = j-TTInt32(mStepSize[0]);
+				if (ii>=0 && ii<TTInt32(m)  && jj>=0 && jj<TTInt32(n))
 					inMatrix->get2d(ii, jj, k, value);
 				else
 					value = 0;
@@ -162,41 +164,41 @@ TTErr TTMatrixStencil::doCalculateAverage2D_clippedEdges(TTMatrixPtr inMatrix, T
 	for (TTUInt8 k=0; k < inMatrix->getElementCount(); k++) {	
 		for (TTUInt32 i=0; i<m; i++) {
 			for (TTUInt32 j=0; j<n; j++) {
-				TTUInt32	ii;
-				TTUInt32	jj;
+				TTInt32		ii;
+				TTInt32		jj;
 				TTFloat64	accum = 0.0;
 				T			value;
 				
 				// working clockwise from 12:00...
 				// first point
-				ii = i-mStepSize[1];
+				ii = i-TTInt32(mStepSize[1]);
 				jj = j;
-				TTLimit<TTUInt32>(ii, 1, m);
-				TTLimit<TTUInt32>(jj, 1, n);				
+				TTLimit<TTInt32>(ii, 0, TTInt32(m)-1);
+				TTLimit<TTInt32>(jj, 0, TTInt32(n)-1);				
 				inMatrix->get2d(ii, jj, k, value);
 				accum += value;
 				
 				// second point
 				ii = i;
-				jj = j+mStepSize[0];
-				TTLimit<TTUInt32>(ii, 1, m);
-				TTLimit<TTUInt32>(jj, 1, n);				
+				jj = j+TTInt32(mStepSize[0]);
+				TTLimit<TTInt32>(ii, 0, TTInt32(m)-1);
+				TTLimit<TTInt32>(jj, 0, TTInt32(n)-1);				
 				inMatrix->get2d(ii, jj, k, value);
 				accum += value;
 				
 				// third point
-				ii = i+mStepSize[1];
+				ii = i+TTInt32(mStepSize[1]);
 				jj = j;
-				TTLimit<TTUInt32>(ii, 1, m);
-				TTLimit<TTUInt32>(jj, 1, n);				
+				TTLimit<TTInt32>(ii, 0, TTInt32(m)-1);
+				TTLimit<TTInt32>(jj, 0, TTInt32(n)-1);				
 				inMatrix->get2d(ii, jj, k, value);
 				accum += value;
 				
 				// fourth point
 				ii = i;
-				jj = j-mStepSize[0];
-				TTLimit<TTUInt32>(ii, 1, m);
-				TTLimit<TTUInt32>(jj, 1, n);				
+				jj = j-TTInt32(mStepSize[0]);
+				TTLimit<TTInt32>(ii, 0, TTInt32(m)-1);
+				TTLimit<TTInt32>(jj, 0, TTInt32(n)-1);				
 				inMatrix->get2d(ii, jj, k, value);
 				accum += value;
 				

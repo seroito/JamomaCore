@@ -246,6 +246,43 @@ void pickTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&pick);
 }
 
+// Found 2026-12-13 (reference page of jcom.stencil%): bounds from the time when matrix cells were counted from 1.
+void stencilTests(int& errors, int& count)
+{
+	TTMatrixPtr in = NULL, out = NULL;
+	TTObjectPtr stencil = NULL;
+	TTObjectInstantiate(TT("matrix"), (TTObjectPtr*)&in, kTTValNONE);
+	TTObjectInstantiate(TT("matrix"), (TTObjectPtr*)&out, kTTValNONE);
+	if (TTObjectInstantiate(TT("matrix.stencil"), &stencil, kTTValNONE) || !stencil) {
+		TTTestAssertion("matrix.stencil can be created", false, count, errors);
+		return;
+	}
+	TTValue dimensions;
+	dimensions.setSize(2);
+	dimensions.set(0, 3);
+	dimensions.set(1, 3);
+	in->setAttributeValue(TT("type"), TT("float64"));
+	in->setAttributeValue(TT("dimensions"), dimensions);
+	for (int i = 0; i < 3; i++)
+		for (int j = 0; j < 3; j++)
+			in->set2d(i, j, double(i * 3 + j + 1));		// 1 2 3 / 4 5 6 / 7 8 9
+	struct { const char* edges; double corner, center, last; } cases[] = {{"clip", 2.0, 5.0, 8.0}, {"zero", 1.5, 5.0, 3.5}};
+	for (auto& c : cases) {
+		stencil->setAttributeValue(TT("edges"), TT(c.edges));
+		((TTDataObjectPtr)stencil)->calculate(in, out);
+		double corner, center, last;
+		out->get2d(0, 0, corner);
+		out->get2d(1, 1, center);
+		out->get2d(2, 2, last);
+		TTTestLog("edges %s: corner %.3f, center %.3f, last %.3f", c.edges, corner, center, last);
+		TTTestAssertion("each cell is the average of its four neighbours, also at the edges",
+						corner == c.corner && center == c.center && last == c.last, count, errors);
+	}
+	TTObjectRelease(&stencil);
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -265,5 +302,6 @@ int portedDspTests()
 	r |= finish("ramp stop", rampStopTests);
 	r |= finish("zerocross", zerocrossTests);
 	r |= finish("pick", pickTests);
+	r |= finish("stencil", stencilTests);
 	return finish("array", arrayTests) | r;
 }
