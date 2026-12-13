@@ -12,6 +12,13 @@ Usage:  fix_help.py [--fix] PACKAGE_DIR     exit status 1 if something is (still
    "Addressing attributes" part, as ten help files show only those.
 3. The help title: jcom.maxhelpui cuts the "j" off ("com.ramp~"), as the old Jamoma logo was a "j"; the 0.5.7 ring
    is none, so the name is written in full, right of the ring.
+User test 10 (2026-12-13):
+4. Send/receive names: 13 groups of help files shared a name ("r incoming", "r cmd", "r jmod.op%.cmd" ...), so a
+   control in one open help also reached the module of another. Every shared name gets its help file's own name.
+5. Controls without effect, proven with every version of module and help since 2005: names the module renamed or never
+   had (NAMES), panpot~ and edge% without a receive, fluoride%'s rows copied from the wake% help (DEAD: hidden).
+   Every "/name $1" a module help sends must be a parameter or message of a module in that help.
+6. simpleRecorder~ example: the second audio channel. jcom.ramp~ help: "stop", cords clear of the 0.7 box.
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import copy
@@ -35,6 +42,33 @@ GRID = {
     'obj-42': (294, 357, 18, 17, None), 'obj-41': (313, 357, 25, 17, None), 'obj-40': (339, 357, 32, 17, None),
     'obj-25': (105, 163, 260, 19, None), 'obj-45': (8, 227, 38, 19, None), 'obj-46': (48, 227, 322, 17, None),
 }
+
+SEND = re.compile(r'^(s|r|send|receive) (\S+)$')
+BUS = {'jcom.post'}         # the real channel of the jcom.post abstraction, not a help file's own name
+NAMES = {                   # help file: {name in the help: name in the module}
+    'jmod.chromakey%.maxhelp': {'/alpha': '/chromakey/alphaignore', '/maxkey': '/chromakey/maxkey',      # renamed
+                                '/minkey': '/chromakey/minkey', '/fade': '/chromakey/fade',             # 2009-09-03
+                                '/tolerance': '/chromakey/tolerance'},
+    'jmod.edge%.maxhelp': {'/threshold': '/thresh'},                    # right until 2009-06-29
+    'jmod.motion2%.maxhelp': {'/edge_thresh': '/edge/threshold', '/algorithm': '/edge/algorithm'},    # wrong since the first version, 2008
+    'jmod.fluoride%.maxhelp': {'/normalize': '/mode'},                  # /normalize was jmod.wake%'s
+    'jmod.sur.ambi.adjust~.maxhelp': {'/mute': '/audio/mute', '/save_settings': '/preset/write',
+                                      '/load_settings': '/preset/read', '/restore_defaults': '/preset/default'},
+}
+WEIGHTS = {'obj-30': ('obj-31', 'omni'), 'obj-28': ('obj-29', 'first order'),    # jmod.sur.ambi.adjust~ help:
+           'obj-26': ('obj-27', 'second order'), 'obj-24': ('obj-25', 'third order')}   # (number box, label)
+DEAD = {'jmod.fluoride%.maxhelp': ('obj-5', 'obj-20', 'obj-4', 'obj-21')}       # /gain and /bleed: jmod.wake%'s too
+PLACEHOLDER = ('jmod._template~.maxhelp', 'jmod._template.maxhelp')     # names to be replaced by the module's author
+ADD = {                     # file: (boxes, cords), in the sources' coordinates (help_design.py runs afterwards)
+    'jmod.panpot~.maxhelp': ([('fix-r', 'newobj', 'r jmod.panpot~.cmd', [60.0, 240.0, 134.0, 19.0], 0)],
+                             [('fix-r', 0, 'obj-3', 0, 0)]),
+    'jmod.edge%.maxhelp': ([('fix-r', 'newobj', 'r jmod.edge%.cmd', [290.0, 150.0, 110.0, 19.0], 1)],
+                           [('fix-r', 0, 'obj-17', 0, 1), ('obj-19', 0, 'obj-8', 0, 1)]),
+    'simpleRecorder~.maxpat': ([], [('obj-3', 2, 'obj-2', 2, 0)]),
+    'jcom.ramp~.maxhelp': ([('fix-stop', 'message', 'stop', [12.0, 160.0, 32.0, 17.0], 0)],
+                           [('fix-stop', 0, 'obj-8', 0, 0)]),
+}
+MOVE = {'jcom.ramp~.maxhelp': {'obj-4': 64.0, 'obj-3': 100.0, 'obj-2': 180.0}}       # x, the user's own arrangement
 
 
 def patchers(pkg):
@@ -109,8 +143,155 @@ def title(p, fix):
     return bad
 
 
+def own_name(name, help_file):
+    """The name a shared send/receive name gets in one help file."""
+    base = help_file[:-len('.maxhelp')]
+    return f'{base}.cmd' if name == 'cmd' or name.endswith('.cmd') else f'{base}.{name}'
+
+
+def shared(files):
+    """{name: help files} of the send/receive names more than one help file uses. files = {help file: patcher}."""
+    uses = {}
+    for f, p in files.items():
+        for b in boxes(p):
+            m = SEND.match(b.get('text', '')) if b.get('maxclass') == 'newobj' else None
+            if m and m[2] not in BUS and '#' not in m[2]:
+                uses.setdefault(m[2], set()).add(f)
+    return {n: sorted(f) for n, f in uses.items() if len(f) > 1}
+
+
+def sends(p, name, names, fix):
+    bad = []
+    for b in boxes(p):
+        m = SEND.match(b.get('text', '')) if b.get('maxclass') == 'newobj' else None
+        if m and name in names.get(m[2], ()):
+            bad.append(f'"{b["text"]}" also reaches {", ".join(x for x in names[m[2]] if x != name)}')
+            if fix:
+                b['text'] = f'{m[1]} {own_name(m[2], name)}'
+    return bad
+
+
+def controls(p, name, fix):
+    bad = []
+    for b in boxes(p):
+        t = b.get('text')
+        if b.get('maxclass') == 'message' and isinstance(t, str) and t.split(' ')[0] in NAMES.get(name, {}):
+            bad.append(f'the module does not know {t}')
+            if fix:
+                a = t.split(' ')[0]
+                b['text'] = NAMES[name][a] + t[len(a):]
+    mine = {b['box']['id']: b['box'] for b in p['boxes']}
+    for i in DEAD.get(name, ()):
+        if not mine[i].get('hidden'):
+            bad.append(f'{i} {mine[i].get("text", "")}: no such parameter in any version of the module')
+            if fix:
+                mine[i]['hidden'] = 1
+                for l in (l['patchline'] for l in p['lines']):
+                    if i in (l['source'][0], l['destination'][0]):
+                        l['hidden'] = 1
+    return bad
+
+
+def additions(p, name, fix):
+    bad = []
+    new, cords = ADD.get(name, ((), ()))
+    ids = {b['box']['id'] for b in p['boxes']}
+    for i, cls, text, rect, hidden in new:
+        if i not in ids:
+            bad.append(f'"{text}" is missing')
+            if fix:
+                b = {'id': i, 'maxclass': cls, 'text': text, 'patching_rect': list(rect), 'fontname': 'Verdana',
+                     'fontsize': 10.0, 'numinlets': 2 if cls == 'message' else 1 if text[0] == 's' else 0,
+                     'numoutlets': 1, 'outlettype': ['']}
+                if hidden:
+                    b['hidden'] = 1
+                p['boxes'].insert(0, {'box': b})        # first in the file: drawn in front
+    have = {(*l['patchline']['source'], *l['patchline']['destination']) for l in p.get('lines', [])}
+    for a, o, b, i, hidden in cords:
+        if (a, o, b, i) not in have:
+            bad.append(f'no cord from {a} outlet {o} to {b} inlet {i}')
+            if fix:
+                l = {'source': [a, o], 'destination': [b, i]}
+                if hidden:
+                    l['hidden'] = 1
+                p['lines'].append({'patchline': l})
+    if bad and fix:
+        for b in (b['box'] for b in p['boxes']):
+            if b['id'] in MOVE.get(name, {}):
+                b['patching_rect'][0] = MOVE[name][b['id']]
+    return bad
+
+
+def weights(p, fix):
+    """jmod.sur.ambi.decode~ has one list /orderWeights instead of /weights/omni, first, second, third since
+    2009-12-02: the four messages become labels, their number boxes feed one pak."""
+    mine = {b['box']['id']: b['box'] for b in p['boxes']}
+    old = [i for i in WEIGHTS if mine[i]['maxclass'] == 'message']
+    if old and fix:
+        for i in WEIGHTS:
+            b = mine[i]
+            b.update(maxclass='comment', text=WEIGHTS[i][1], numinlets=1, numoutlets=0, outlettype=[])
+            b['patching_rect'][2] = 66.0
+        p['lines'] = [l for l in p['lines'] if not {l['patchline']['source'][0], l['patchline']['destination'][0]} & set(WEIGHTS)]
+        p['boxes'].insert(0, {'box': {
+            'id': 'fix-pak', 'maxclass': 'newobj', 'text': 'pak /orderWeights 1. 0.5 0.1 0.', 'fontname': 'Verdana',
+            'fontsize': 10.0, 'numinlets': 5, 'numoutlets': 1, 'outlettype': [''], 'patching_rect': [255.0, 505.0, 132.0, 31.0]}})
+        for k, i in enumerate(WEIGHTS):
+            p['lines'].append({'patchline': {'source': [WEIGHTS[i][0], 0], 'destination': ['fix-pak', k + 1], 'hidden': 1}})
+        p['lines'].append({'patchline': {'source': ['fix-pak', 0], 'destination': ['obj-41', 0], 'hidden': 1}})
+    return [f'{mine[i]["text"]}: now part of /orderWeights' for i in old]
+
+
+def parameters(name, library, seen):
+    """Names of all jcom.parameter/message/return of a patcher and the Jamoma patchers inside it."""
+    out = set()
+    if name in seen or name not in library:
+        return out
+    seen.add(name)
+    with open(library[name], encoding='utf-8') as f:
+        p = json.load(f)['patcher']
+    for b in boxes(p):
+        t = str(b.get('text', ''))
+        m = re.match(r'jcom\.(?:parameter|message|return)(?:\.array \S+)? (\S+)', t)
+        if m:
+            out.add('/' + m[1].lstrip('/'))
+        if b['maxclass'] == 'bpatcher' or re.match(r'(jcom|jalg|jmod)\.', t):
+            out |= parameters((b.get('name') or t.split(' ')[0] + '.maxpat'), library, seen)
+    return out
+
+
+def unknown(p, name, library):
+    """Messages "/name $1" for a module (sent with s, or straight into a bpatcher) that no module in the help has."""
+    known = set()
+    for b in boxes(p):
+        if b['maxclass'] == 'bpatcher' and str(b.get('name', '')).startswith('jmod.') and '_params' not in b['name']:
+            known |= parameters(b['name'], library, set())
+    if not known or name in PLACEHOLDER:
+        return []
+    # /parameter/...: a plug-in's own names, known at run time
+    heads = {re.sub(r'\.\d+', '', k).split('/')[1] for k in known}      # /source.1/gain: arrays are built at run time
+    out = []
+    for b in boxes(p):
+        m = re.match(r'(/\S+) \$1', str(b.get('text', ''))) if b['maxclass'] == 'message' and not b.get('hidden') else None
+        if not m:
+            continue
+        a = m[1].split(':')[0]
+        a = '/' + a.split('/', 2)[2] if a.split('/')[1].endswith('~') and a.count('/') > 1 else a   # /degrade~/bitdepth
+        if a not in known and '.' not in a and a.split('/')[1] not in ('audio', 'video', 'view', 'preset', 'parameter') \
+                and not any('$' in k or '#' in k for k in known if k.split('/')[1][:1] in '$#'):
+            out.append(f'no module here has {a}' + (' (but others below it)' if a.split('/')[1] in heads else ''))
+    return out
+
+
 def run(pkg, fix=False):
     problems = []
+    library, helps = {}, {}
+    for path in patchers(pkg):
+        library.setdefault(os.path.basename(path), path)
+        if path.endswith('.maxhelp'):
+            with open(path, encoding='utf-8') as f:
+                helps[os.path.basename(path)] = json.load(f)['patcher']
+    names = shared(helps)
     for path in patchers(pkg):
         name = os.path.basename(path)
         with open(path, encoding='utf-8') as f:
@@ -123,6 +304,14 @@ def run(pkg, fix=False):
             bad += [f'{a} and {b} overlap' for a, b in overlaps(p)]
         if name == 'jcom.maxhelpui.maxpat':
             bad += title(p, fix)
+        if name in library and path == library[name]:
+            bad += controls(p, name, fix) + additions(p, name, fix)
+            if name == 'jmod.sur.ambi.adjust~.maxhelp':
+                bad += weights(p, fix)
+            if name.endswith('.maxhelp'):
+                bad += sends(p, name, names, fix)
+                if not fix:
+                    bad += unknown(p, name, library)
         problems += [f'{name}: {x}' for x in bad]
         if fix and bad:
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -156,10 +345,48 @@ def self_test():
     before = copy.deepcopy(ui)
     if len(title(ui, True)) != 3 or title(ui, False) or ui == before:
         errors.append('title')
+    errors += self_test_10(root)
     for e in errors:
         print('FAIL', e)
     print(f'self-test: {len(errors)} failed')
     return 1 if errors else 0
+
+
+def self_test_10(root):
+    errors = []
+    top = os.path.dirname(os.path.dirname(root))
+    found = {}
+    for part in ('DSP', 'Modular', 'AudioGraph', 'Graph', 'Foundation'):
+        for dp, _, fn in os.walk(os.path.join(top, part)):
+            for f in fn:
+                if f.endswith(('.maxhelp', '.maxpat')):
+                    found.setdefault(f, os.path.join(dp, f))
+
+    def load(name):
+        with open(found[name], encoding='utf-8') as f:
+            return json.load(f)['patcher']
+    for name, n in (('jmod.panpot~.maxhelp', 2), ('jmod.edge%.maxhelp', 3), ('simpleRecorder~.maxpat', 1),
+                    ('jcom.ramp~.maxhelp', 2)):
+        p = load(name)
+        if len(additions(p, name, True)) != n or additions(p, name, False):
+            errors.append(f'additions: {name}')
+    for name in NAMES:
+        p = load(name)
+        if not unknown(p, name, found):
+            errors.append(f'unknown names: nothing found in the source of {name}')
+        if 'ambi.adjust' in name and len(weights(p, True)) != 4:
+            errors.append('weights')
+        if not controls(p, name, True) or controls(p, name, False) or unknown(p, name, found):
+            errors.append(f'controls after the fix: {name} {controls(p, name, False)} {unknown(p, name, found)}')
+    two = {n: load(n) for n in ('jcom.hub.maxhelp', 'jcom.parameter.maxhelp')}
+    if 'incoming' not in shared(two):
+        errors.append('the shared name "incoming" is not found')
+    names = shared(two)
+    for n, p in two.items():
+        sends(p, n, names, True)
+    if shared(two) or 'r jcom.hub.incoming' not in [b.get('text') for b in boxes(two['jcom.hub.maxhelp'])]:
+        errors.append(f'shared names after the fix: {shared(two)}')
+    return errors
 
 
 def main(argv):
