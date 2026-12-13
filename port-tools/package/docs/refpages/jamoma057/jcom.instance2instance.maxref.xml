@@ -47,7 +47,7 @@
 		</attribute>
 		<attribute name='offset' get='1' set='1' type='int' size='1'>
 			<digest>Offset added to incomming instance number N</digest>
-			<description>Offset added to incomming instance number N. (default 0) Default: 0.</description>
+			<description>Offset added to incomming instance number N. (default 0). Default: 0.</description>
 		</attribute>
 	</attributelist>
 

@@ -5,7 +5,7 @@
 <c74object name='jcom.dcblocker≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Block DC offset</digest>
-	<description>Block DC offset</description>
+	<description>Removes a constant offset (DC) from a multichannel signal.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -32,22 +32,15 @@
 
 	<methodlist>
 		<method name='clear'>
-			<digest>clear</digest>
-			<description>Clears the stored contents.</description>
-		</method>
-		<method name='audio.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>audio.connect</digest>
-			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
+			<digest>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</digest>
+			<description>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='bypass' get='1' set='1' type='atom' size='1'>
-			<digest>bypass</digest>
-			<description>When on (1), the input passes through unprocessed.</description>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed</description>
 		</attribute>
 	</attributelist>
 

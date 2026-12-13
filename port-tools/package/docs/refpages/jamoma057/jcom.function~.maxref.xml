@@ -5,7 +5,7 @@
 <c74object name='jcom.function~' module='Jamoma057' category='Jamoma057'>
 
 	<digest>FunctionLib for MSP</digest>
-	<description>FunctionLib for MSP</description>
+	<description>Sends each sample through a function of the Jamoma FunctionLib (input and output 0 to 1), e.g. to shape a control signal.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -31,9 +31,57 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getFunctions'>
+			<digest>Output the names of all functions from the dumpout outlet</digest>
+			<description>Output the names of all functions from the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='function' get='1' set='1' type='symbol' size='1'>
+			<digest>Name of the function, e.g. linear, power, cosine</digest>
+			<description>Name of the function, e.g. linear, power, cosine. Default: linear.</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>generate (calculate each sample), lookup (read it from a table: faster) or apply (multiply the signal vector with the function, as a window)</digest>
+			<description>generate (calculate each sample), lookup (read it from a table: faster) or apply (multiply the signal vector with the function, as a window). Default: generate.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='numPoints' get='1' set='1' type='int' size='1'>
+			<digest>Size of the table for the modes lookup and apply</digest>
+			<description>Size of the table for the modes lookup and apply. Default: 8192.</description>
+		</attribute>
+		<attribute name='padding' get='1' set='1' type='int' size='1'>
+			<digest>Number of zeros at each end of the vector in the mode apply</digest>
+			<description>Number of zeros at each end of the vector in the mode apply. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

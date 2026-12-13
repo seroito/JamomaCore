@@ -4,8 +4,8 @@
 
 <c74object name='jcom.cuemanager' module='Jamoma057' category='Jamoma057'>
 
-	<digest>Manage cues</digest>
-	<description>Manage cues</description>
+	<digest>Keep, edit and recall cues</digest>
+	<description>Keeps a list of cues as text. Each cue holds messages with values, waiting times, ramps and comments. trigger sends a cue out, edit opens it in a text window. A key cue holds all values, a normal cue only the changes since the cue before it. In the messages a cue is given by its number (from 1) or name; temp is a cue for temporary use, filled by the lines sent to the object.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,16 +14,16 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Messages (cues are given by number or name)</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>Lines of the cue that is triggered</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
-			<digest>dumpout</digest>
+			<digest>Information about the cue list and what was done with it</digest>
 		</outlet>
 	</outletlist>
 
@@ -32,19 +32,19 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Send out the current cue, or open it in the text window if the last message was edit</digest>
+			<description>Send out the current cue, or open it in the text window if the last message was edit</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Go to the cue with this number and do the same as bang</digest>
+			<description>Go to the cue with this number and do the same as bang</description>
 		</method>
 		<method name='temp'>
-			<digest>temp cue</digest>
-			<description>temp cue</description>
+			<digest>Send out or edit the temporary cue</digest>
+			<description>Send out or edit the temporary cue</description>
 		</method>
 		<method name='edit'>
 			<arglist>
@@ -64,12 +64,12 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>triggerK</digest>
-			<description>The triggerK message, with arguments.</description>
+			<digest>Like trigger, but also sends the cues since the last key cue, so that all values are right</digest>
+			<description>Like trigger, but also sends the cues since the last key cue, so that all values are right</description>
 		</method>
 		<method name='new'>
-			<digest>new</digest>
-			<description>Starts a new, empty document.</description>
+			<digest>Delete all cues and start a new cue list</digest>
+			<description>Delete all cues and start a new cue list</description>
 		</method>
 		<method name='load'>
 			<arglist>
@@ -79,15 +79,15 @@
 			<description>load a cuelist file</description>
 		</method>
 		<method name='writeagain'>
-			<digest>writeagain</digest>
-			<description>Writes again to the last file written.</description>
+			<digest>Save the cue list to the same file again</digest>
+			<description>Save the cue list to the same file again</description>
 		</method>
 		<method name='write'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>write</digest>
-			<description>Writes to a file (a dialog asks for the name if none is given).</description>
+			<digest>Save the cue list as a text file; without a name a dialog asks for it</digest>
+			<description>Save the cue list as a text file; without a name a dialog asks for it</description>
 		</method>
 		<method name='open'>
 			<digest>open the cuelist file in a text editor</digest>
@@ -97,8 +97,8 @@
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>doramp</digest>
-			<description>The doramp message, with an integer.</description>
+			<digest>Use the ramps of the cues (1) or jump to the values at once (0)</digest>
+			<description>Use the ramps of the cues (1) or jump to the values at once (0)</description>
 		</method>
 		<method name='set_ramp'>
 			<arglist>
@@ -111,8 +111,8 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>set_name</digest>
-			<description>The set_name message, with arguments.</description>
+			<digest>Give a cue a new name: cue, name</digest>
+			<description>Give a cue a new name: cue, name</description>
 		</method>
 		<method name='set_mode'>
 			<arglist>
@@ -132,8 +132,8 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>insert</digest>
-			<description>The insert message, with arguments.</description>
+			<digest>Put the temporary cue into the list before this cue</digest>
+			<description>Put the temporary cue into the list before this cue</description>
 		</method>
 		<method name='append'>
 			<arglist>
@@ -146,15 +146,15 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>replace</digest>
-			<description>The replace message, with arguments.</description>
+			<digest>Put the temporary cue in the place of this cue</digest>
+			<description>Put the temporary cue in the place of this cue</description>
 		</method>
 		<method name='clear'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>clear</digest>
-			<description>Clears the stored contents.</description>
+			<digest>Empty this cue (it stays in the list), or the temporary cue with temp</digest>
+			<description>Empty this cue (it stays in the list), or the temporary cue with temp</description>
 		</method>
 		<method name='delete'>
 			<arglist>
@@ -174,15 +174,15 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>recall</digest>
-			<description>The recall message, with arguments.</description>
+			<digest>Collect in the temporary cue all that is needed to come from the current cue to this one</digest>
+			<description>Collect in the temporary cue all that is needed to come from the current cue to this one</description>
 		</method>
 		<method name='optimize'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>optimize</digest>
-			<description>The optimize message, with arguments.</description>
+			<digest>Remove from a cue all lines that change nothing against the cues before it</digest>
+			<description>Remove from a cue all lines that change nothing against the cues before it</description>
 		</method>
 		<method name='union'>
 			<arglist>
@@ -202,8 +202,8 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>difference</digest>
-			<description>The difference message, with arguments.</description>
+			<digest>Keep in the temporary cue only what differs from this cue</digest>
+			<description>Keep in the temporary cue only what differs from this cue</description>
 		</method>
 		<method name='modify'>
 			<arglist>
@@ -216,8 +216,8 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>anything</digest>
-			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
+			<digest>Add this line to the temporary cue; a line that starts with CUE or KEYCUE starts a new temporary cue</digest>
+			<description>Add this line to the temporary cue; a line that starts with CUE or KEYCUE starts a new temporary cue</description>
 		</method>
 	</methodlist>
 

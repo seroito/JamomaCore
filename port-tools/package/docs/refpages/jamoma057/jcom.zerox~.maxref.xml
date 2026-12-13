@@ -5,7 +5,7 @@
 <c74object name='jcom.zerox~' module='Jamoma057' category='Jamoma057'>
 
 	<digest>A zero crossing counter</digest>
-	<description>A zero crossing counter</description>
+	<description>Counts how often a signal crosses zero in each group of samples: high for noise and bright sounds, low for low notes.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -37,6 +37,10 @@
 	</methodlist>
 
 	<attributelist>
+		<attribute name='size' get='1' set='1' type='atom' size='1'>
+			<digest>Number of samples in a group; the first outlet gives the crossings divided by it</digest>
+			<description>Number of samples in a group; the first outlet gives the crossings divided by it</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

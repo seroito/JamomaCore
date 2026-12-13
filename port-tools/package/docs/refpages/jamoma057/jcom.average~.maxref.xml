@@ -5,7 +5,7 @@
 <c74object name='jcom.average~' module='Jamoma057' category='Jamoma057'>
 
 	<digest>A Moving Average filter</digest>
-	<description>A Moving Average filter</description>
+	<description>Puts out the average of the last samples: of the samples themselves, of their absolute values or as RMS (a measure of loudness).</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -37,9 +37,53 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='clear'>
+			<digest>Forget all samples received so far and start the average at 0</digest>
+			<description>Forget all samples received so far and start the average at 0</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='interval' get='1' set='1' type='int' size='1'>
+			<digest>Number of samples the average is taken over (1 to maxInterval)</digest>
+			<description>Number of samples the average is taken over (1 to maxInterval). Default: 100.</description>
+		</attribute>
+		<attribute name='maxInterval' get='1' set='1' type='int' size='1'>
+			<digest>Largest possible interval in samples; changing it reserves new memory</digest>
+			<description>Largest possible interval in samples; changing it reserves new memory. Default: 2000.</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>bipolar (average of the samples), absolute (of their absolute values) or rms (root mean square)</digest>
+			<description>bipolar (average of the samples), absolute (of their absolute values) or rms (root mean square). Default: bipolar.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

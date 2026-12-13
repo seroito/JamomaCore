@@ -32,8 +32,8 @@
 			<arglist>
 				<arg name='value' optional='0' type='symbol' />
 			</arglist>
-			<digest>make</digest>
-			<description>The make message, with a symbol.</description>
+			<digest>Create a folder: full path of the new folder</digest>
+			<description>Create a folder: full path of the new folder. The dumpout outlet sends a bang when it is done</description>
 		</method>
 		<method name='copy'>
 			<arglist>

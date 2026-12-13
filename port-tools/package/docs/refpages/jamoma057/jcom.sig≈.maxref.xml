@@ -5,7 +5,7 @@
 <c74object name='jcom.sig≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>signal generator</digest>
-	<description>signal generator</description>
+	<description>Turns a number into a constant multichannel signal, like sig~ for Jamoma AudioGraph.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>messages and attributes</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,45 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='dictionary'>
+			<digest>Take the value from a Jamoma Graph (#) object; not for the user</digest>
+			<description>Take the value from a Jamoma Graph (#) object; not for the user</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='value' get='1' set='1' type='float' size='1'>
+			<digest>Value of every sample of the signal</digest>
+			<description>Value of every sample of the signal. Default: 0.</description>
+		</attribute>
+		<attribute name='numChannels' get='1' set='1' type='int' size='1'>
+			<digest>Number of audio channels the object puts out</digest>
+			<description>Number of audio channels the object puts out. Default: 1.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

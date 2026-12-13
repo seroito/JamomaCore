@@ -4,8 +4,8 @@
 
 <c74object name='jcom.pack#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>A multi-operator graph object</digest>
-	<description>A multi-operator graph object</description>
+	<digest>Turn Max messages into Jamoma Graph dictionaries</digest>
+	<description>Turns each Max message into a dictionary for Jamoma Graph (#) objects. jcom.unpack# does the opposite.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>multichannel input and control messages</digest>
+			<digest>Numbers, lists and symbols to pack</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>multichannel output</digest>
+			<digest>Dictionaries for # objects</digest>
 		</outlet>
 	</outletlist>
 
@@ -32,43 +32,43 @@
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Send a dictionary with this number</digest>
+			<description>Send a dictionary with this number</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Send a dictionary with this number</digest>
+			<description>Send a dictionary with this number</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>list</digest>
-			<description>Sets the value with a list (or does what the object does with several values).</description>
+			<digest>Send a dictionary with this list</digest>
+			<description>Send a dictionary with this list</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>anything</digest>
-			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
+			<digest>Send a dictionary with this symbol, or with a list if more values follow</digest>
+			<description>Send a dictionary with this symbol, or with a list if more values follow</description>
 		</method>
 		<method name='message'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>message</digest>
-			<description>Sends a message to the object inside.</description>
+			<digest>Send a message to the # objects behind: name, then its arguments</digest>
+			<description>Send a message to the # objects behind: name, then its arguments</description>
 		</method>
 		<method name='attribute'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>attribute</digest>
-			<description>Sets an attribute of the object inside.</description>
+			<digest>Set an attribute of the # objects behind: name, then its value</digest>
+			<description>Set an attribute of the # objects behind: name, then its value</description>
 		</method>
 	</methodlist>
 

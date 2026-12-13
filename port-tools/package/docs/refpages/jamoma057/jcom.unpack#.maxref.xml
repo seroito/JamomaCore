@@ -4,7 +4,7 @@
 
 <c74object name='jcom.unpack#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>A multi-operator graph object</digest>
+	<digest>Turn Jamoma Graph dictionaries into Max messages</digest>
 	<description>A multi-operator graph object</description>
 
 	<metadatalist>
@@ -28,13 +28,6 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='graph.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>graph.connect</digest>
-			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>

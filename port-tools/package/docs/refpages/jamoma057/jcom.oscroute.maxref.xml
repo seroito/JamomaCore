@@ -44,6 +44,38 @@
 			<digest>Any OSC message</digest>
 			<description>Any OSC message</description>
 		</method>
+		<method name='bang'>
+			<digest>Not an OSC message: goes unchanged to the last outlet</digest>
+			<description>Not an OSC message: goes unchanged to the last outlet</description>
+		</method>
+		<method name='int'>
+			<arglist>
+				<arg name='value' optional='1' type='int' />
+			</arglist>
+			<digest>Not an OSC message: goes unchanged to the last outlet</digest>
+			<description>Not an OSC message: goes unchanged to the last outlet</description>
+		</method>
+		<method name='float'>
+			<arglist>
+				<arg name='value' optional='1' type='float' />
+			</arglist>
+			<digest>Not an OSC message: goes unchanged to the last outlet</digest>
+			<description>Not an OSC message: goes unchanged to the last outlet</description>
+		</method>
+		<method name='list'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Not an OSC message: goes unchanged to the last outlet</digest>
+			<description>Not an OSC message: goes unchanged to the last outlet</description>
+		</method>
+		<method name='anything'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>A message that starts with one of the names goes to the outlet of that name, without the name; all others go to the last outlet</digest>
+			<description>A message that starts with one of the names goes to the outlet of that name, without the name; all others go to the last outlet. At the second inlet: sets the first name</description>
+		</method>
 	</methodlist>
 
 	<attributelist>

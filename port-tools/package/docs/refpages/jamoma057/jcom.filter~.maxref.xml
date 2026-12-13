@@ -44,35 +44,35 @@
 
 	<methodlist>
 		<method name='getTypes'>
-			<digest>getTypes</digest>
-			<description>The getTypes message, without arguments.</description>
+			<digest>Output the names of all filter types from the dumpout outlet</digest>
+			<description>Output the names of all filter types from the dumpout outlet</description>
 		</method>
 		<method name='clear'>
-			<digest>clear</digest>
-			<description>Clears the stored contents.</description>
+			<digest>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</digest>
+			<description>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='bypass' get='1' set='1' type='atom' size='1'>
-			<digest>bypass</digest>
-			<description>When on (1), the input passes through unprocessed.</description>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed</description>
 		</attribute>
 		<attribute name='frequency' get='1' set='1' type='atom' size='1'>
-			<digest>frequency</digest>
-			<description>Frequency in Hz.</description>
+			<digest>Cutoff or center frequency in Hz</digest>
+			<description>Cutoff or center frequency in Hz</description>
 		</attribute>
 		<attribute name='q' get='1' set='1' type='atom' size='1'>
-			<digest>q</digest>
-			<description>Quality factor (resonance) of the filter.</description>
+			<digest>Resonance: how narrow or how strong the filter is around its frequency; not every type uses it</digest>
+			<description>Resonance: how narrow or how strong the filter is around its frequency; not every type uses it</description>
 		</attribute>
 		<attribute name='type' get='1' set='1' type='atom' size='1'>
-			<digest>type</digest>
-			<description>Type of the processing or of the value (the help file lists the types).</description>
+			<digest>Filter type, e.g. lowpass.butterworth.2; getTypes lists them</digest>
+			<description>Filter type, e.g. lowpass.butterworth.2; getTypes lists them</description>
 		</attribute>
 		<attribute name='mode' get='1' set='1' type='atom' size='1'>
-			<digest>mode</digest>
-			<description>Mode of operation (the help file lists the modes).</description>
+			<digest>Mode of a filter type that has several (e.g. lowpass, highpass or bandpass of svf)</digest>
+			<description>Mode of a filter type that has several (e.g. lowpass, highpass or bandpass of svf)</description>
 		</attribute>
 	</attributelist>
 

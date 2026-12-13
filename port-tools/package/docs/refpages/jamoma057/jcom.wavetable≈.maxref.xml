@@ -31,35 +31,28 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='audio.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>audio.connect</digest>
-			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='waveform' get='1' set='1' type='atom' size='1'>
-			<digest>waveform</digest>
-			<description>The waveform attribute.</description>
+			<digest>Waveform: sine, cosine, sawtooth, square, triangle or ramp</digest>
+			<description>Waveform: sine, cosine, sawtooth, square, triangle or ramp</description>
 		</attribute>
 		<attribute name='interpolation' get='1' set='1' type='atom' size='1'>
-			<digest>interpolation</digest>
-			<description>The interpolation attribute.</description>
+			<digest>How values between two table entries are found: none, linear, or lfo (one value per signal vector: cheapest, for slow control signals)</digest>
+			<description>How values between two table entries are found: none, linear, or lfo (one value per signal vector: cheapest, for slow control signals)</description>
 		</attribute>
 		<attribute name='frequency' get='1' set='1' type='atom' size='1'>
-			<digest>frequency</digest>
-			<description>Frequency in Hz.</description>
+			<digest>Frequency in Hz</digest>
+			<description>Frequency in Hz</description>
 		</attribute>
 		<attribute name='gain' get='1' set='1' type='atom' size='1'>
-			<digest>gain</digest>
-			<description>Gain applied to the signal.</description>
+			<digest>Gain in decibels</digest>
+			<description>Gain in decibels</description>
 		</attribute>
 		<attribute name='numChannels' get='1' set='1' type='atom' size='1'>
-			<digest>numChannels</digest>
-			<description>The numChannels attribute.</description>
+			<digest>Number of audio channels the object puts out</digest>
+			<description>Number of audio channels the object puts out</description>
 		</attribute>
 	</attributelist>
 

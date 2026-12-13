@@ -4,8 +4,8 @@
 
 <c74object name='jcom.midi.filter#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>A multi-operator graph object</digest>
-	<description>A multi-operator graph object</description>
+	<digest>Let only one kind of MIDI event through</digest>
+	<description>Lets only the MIDI events of one type through and turns them into note dictionaries (note number, velocity, channel) for other Jamoma Graph (#) objects.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>dictionary input and control messages</digest>
+			<digest>MIDI events from jcom.midi.in#</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>dictionary output</digest>
+			<digest>Note dictionaries</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,19 +31,12 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='graph.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>graph.connect</digest>
-			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='type' get='1' set='1' type='atom' size='1'>
-			<digest>type</digest>
-			<description>Type of the processing or of the value (the help file lists the types).</description>
+			<digest>Type of event that passes: note</digest>
+			<description>Type of event that passes: note</description>
 		</attribute>
 	</attributelist>
 

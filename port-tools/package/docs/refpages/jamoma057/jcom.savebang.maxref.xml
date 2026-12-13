@@ -5,7 +5,7 @@
 <c74object name='jcom.savebang' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Out a bang message on save</digest>
-	<description>Out a bang message on save</description>
+	<description>Sends a bang when the patcher it sits in is saved, e.g. to update something in the patcher just before.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest></digest>
+			<digest>Bang when the patcher is saved</digest>
 		</outlet>
 	</outletlist>
 

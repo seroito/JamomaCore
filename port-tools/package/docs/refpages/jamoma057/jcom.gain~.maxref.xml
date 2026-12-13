@@ -65,16 +65,16 @@
 
 	<attributelist>
 		<attribute name='bypass' get='1' set='1' type='atom' size='1'>
-			<digest>bypass</digest>
-			<description>When on (1), the input passes through unprocessed.</description>
+			<digest>When on (1), the dry signal passes through unchanged</digest>
+			<description>When on (1), the dry signal passes through unchanged</description>
 		</attribute>
 		<attribute name='mix' get='1' set='1' type='atom' size='1'>
-			<digest>mix</digest>
-			<description>Mix of the processed (wet) and the unprocessed (dry) signal, in percent.</description>
+			<digest>Mix in percent: 0 = only the dry, 100 = only the wet signal</digest>
+			<description>Mix in percent: 0 = only the dry, 100 = only the wet signal</description>
 		</attribute>
 		<attribute name='gain' get='1' set='1' type='atom' size='1'>
-			<digest>gain</digest>
-			<description>Gain applied to the signal.</description>
+			<digest>Gain in decibels, after the mix</digest>
+			<description>Gain in decibels, after the mix</description>
 		</attribute>
 	</attributelist>
 

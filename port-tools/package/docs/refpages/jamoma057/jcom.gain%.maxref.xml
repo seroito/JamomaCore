@@ -4,8 +4,8 @@
 
 <c74object name='jcom.gain%' module='Jamoma057' category='Jamoma057'>
 
-	<digest>scale values in a matrix</digest>
-	<description>scale values in a matrix</description>
+	<digest>Multiply every value of a matrix</digest>
+	<description>Multiplies each cell of a Jitter matrix by gain. Works with every matrix type and any number of planes.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Jitter matrix, messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>Jitter matrix with the gain applied</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -34,6 +34,10 @@
 	</methodlist>
 
 	<attributelist>
+		<attribute name='gain' get='1' set='1' type='atom' size='1'>
+			<digest>Number each cell is multiplied by (1 = unchanged)</digest>
+			<description>Number each cell is multiplied by (1 = unchanged)</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

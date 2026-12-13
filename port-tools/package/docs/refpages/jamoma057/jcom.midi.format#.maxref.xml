@@ -4,8 +4,8 @@
 
 <c74object name='jcom.midi.format#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>jcom.midi.format#</digest>
-	<description>jcom.midi.format#</description>
+	<digest>Turn note dictionaries into MIDI events</digest>
+	<description>Turns the note dictionaries (note number, velocity, channel) of other Jamoma Graph (#) objects into MIDI events for jcom.midi.out#. The opposite of jcom.midi.filter#.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>dictionary input and control messages</digest>
+			<digest>Note dictionaries</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>dictionary output</digest>
+			<digest>MIDI events for jcom.midi.out#</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,13 +31,6 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='graph.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>graph.connect</digest>
-			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>

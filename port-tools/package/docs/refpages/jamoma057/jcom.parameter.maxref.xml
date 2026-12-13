@@ -45,99 +45,99 @@
 			<arglist>
 				<arg name='value' optional='1' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Set the value (converted to the type of the parameter) and send it out</digest>
+			<description>Set the value (converted to the type of the parameter) and send it out</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='1' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Set the value (converted to the type of the parameter) and send it out</digest>
+			<description>Set the value (converted to the type of the parameter) and send it out</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>list</digest>
-			<description>Sets the value with a list (or does what the object does with several values).</description>
+			<digest>Set the value with a list</digest>
+			<description>Set the value with a list. "value ramp milliseconds" moves to the value in that time</description>
 		</method>
 		<method name='symbol'>
 			<arglist>
 				<arg name='value' optional='1' type='symbol' />
 			</arglist>
-			<digest>symbol</digest>
-			<description>Sets the value with a symbol.</description>
+			<digest>Set the value to a symbol (type string or generic)</digest>
+			<description>Set the value to a symbol (type string or generic)</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>anything</digest>
-			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
+			<digest>Set the value to a symbol, with more values after it if the type allows a list</digest>
+			<description>Set the value to a symbol, with more values after it if the type allows a list</description>
 		</method>
 		<method name='view/refresh'>
-			<digest>view/refresh</digest>
-			<description>Redraws the user interface.</description>
+			<digest>Show the current value in the user interface again, also while view/freeze is on</digest>
+			<description>Show the current value in the user interface again, also while view/freeze is on</description>
 		</method>
 		<method name='value/inc'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>value/inc</digest>
-			<description>Increments the value by one step.</description>
+			<digest>Raise the value by one step (value/stepsize), or by this many steps</digest>
+			<description>Raise the value by one step (value/stepsize), or by this many steps</description>
 		</method>
 		<method name='value/dec'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>value/dec</digest>
-			<description>Decrements the value by one step.</description>
+			<digest>Lower the value by one step (value/stepsize), or by this many steps</digest>
+			<description>Lower the value by one step (value/stepsize), or by this many steps</description>
 		</method>
 		<method name='+'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>+</digest>
-			<description>Adds the argument to the current value.</description>
+			<digest>Add this number to the value</digest>
+			<description>Add this number to the value</description>
 		</method>
 		<method name='-'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>-</digest>
-			<description>Subtracts the argument from the current value.</description>
+			<digest>Subtract this number from the value</digest>
+			<description>Subtract this number from the value</description>
 		</method>
 		<method name='dump'>
-			<digest>dump</digest>
-			<description>Outputs the current state from the dumpout outlet.</description>
+			<digest>Report the value and all attributes to the hub of the module</digest>
+			<description>Report the value and all attributes to the hub of the module</description>
 		</method>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Send out the current value again</digest>
+			<description>Send out the current value again</description>
 		</method>
 		<method name='reset'>
-			<digest>reset</digest>
-			<description>Goes back to the initial state.</description>
+			<digest>Go back to the default value (value/default)</digest>
+			<description>Go back to the default value (value/default)</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='type' get='1' set='1' type='symbol' size='1'>
 			<digest>Datatype of the parameter</digest>
-			<description>Datatype of the parameter. Optinons are: decimal, integer, boolean, string, decimalArray, integerArray, generic Default: generic.</description>
+			<description>Datatype of the parameter. Optinons are: decimal, integer, boolean, string, decimalArray, integerArray, generic. Default: generic.</description>
 		</attribute>
 		<attribute name='range/bounds' get='1' set='1' type='atom' size='1'>
 			<digest>Lower and upper boundaries defining the range of possible parameter values</digest>
-			<description>Lower and upper boundaries defining the range of possible parameter values. Default: 0. 1..</description>
+			<description>Lower and upper boundaries defining the range of possible parameter values. Default: 0. 1.</description>
 		</attribute>
 		<attribute name='range/clipmode' get='1' set='1' type='symbol' size='1'>
 			<digest>Define clipping behaviour at the boundaries of the parameter range</digest>
-			<description>Define clipping behaviour at the boundaries of the parameter range. Options are: none, low, high, wrap, fold Default: none.</description>
+			<description>Define clipping behaviour at the boundaries of the parameter range. Options are: none, low, high, wrap, fold. Default: none.</description>
 		</attribute>
 		<attribute name='ramp/drive' get='1' set='1' type='symbol' size='1'>
 			<digest>Determines the mechanism used to drive ramping to new parameter values</digest>
-			<description>Determines the mechanism used to drive ramping to new parameter values. Options are: none, scheduler, async, queue Default: none.</description>
+			<description>Determines the mechanism used to drive ramping to new parameter values. Options are: none, scheduler, async, queue. Default: none.</description>
 		</attribute>
 		<attribute name='ramp/function' get='1' set='1' type='symbol' size='1'>
 			<digest>The mapping function determining the curve of the ramping to new parameter value</digest>
@@ -145,7 +145,7 @@
 		</attribute>
 		<attribute name='repetitions/allow' get='1' set='1' type='int' size='1'>
 			<digest>Determines whether repeated parameter values will be filtered: when this attribute is disabled (default), repetitions are filtered out (like [change] object in Max)</digest>
-			<description>Determines whether repeated parameter values will be filtered: when this attribute is disabled (default), repetitions are filtered out (like [change] object in Max) Default: 0.</description>
+			<description>Determines whether repeated parameter values will be filtered: when this attribute is disabled (default), repetitions are filtered out (like [change] object in Max). Default: 0.</description>
 		</attribute>
 		<attribute name='dataspace' get='1' set='1' type='symbol' size='1'>
 			<digest>Set what dataspace used internally by the parameter for unit conversions</digest>
@@ -181,11 +181,15 @@
 		</attribute>
 		<attribute name='value/stepsize' get='1' set='1' type='atom' size='1'>
 			<digest>Step by which the current value is being increased/decreased when a /value/inc or /value/dec message is received</digest>
-			<description>Step by which the current value is being increased/decreased when a /value/inc or /value/dec message is received Default: 1.0.</description>
+			<description>Step by which the current value is being increased/decreased when a /value/inc or /value/dec message is received. Default: 1.</description>
 		</attribute>
 		<attribute name='mix/weight' get='1' set='1' type='float' size='1'>
 			<digest>If set to 0.0, the parameter is excluded from taking part in preset mixing</digest>
-			<description>If set to 0.0, the parameter is excluded from taking part in preset mixing. Default: 1.0.</description>
+			<description>If set to 0.0, the parameter is excluded from taking part in preset mixing. Default: 1.</description>
+		</attribute>
+		<attribute name='name' get='1' set='1' type='atom' size='1'>
+			<digest>OSC name of the parameter in its module</digest>
+			<description>OSC name of the parameter in its module</description>
 		</attribute>
 	</attributelist>
 

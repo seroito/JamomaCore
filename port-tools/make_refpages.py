@@ -2,10 +2,13 @@
 """Write Max 9 reference pages (<object>.maxref.xml) for the jcom.* objects of Jamoma057.
 
     python3 -I port-tools/make_refpages.py           write port-tools/package/docs/refpages/jamoma057/
+    python3 port-tools/make_refpages.py --self-test  counter-test of the text check
     python3 -I port-tools/make_refpages.py --check PACKAGE_DIR
                                                      every external of PACKAGE_DIR/externals has a page in
                                                      PACKAGE_DIR/docs/refpages/jamoma057, every page parses, has no
-                                                     placeholder description, and its example images exist
+                                                     placeholder description, and its example images exist; no
+                                                     text is empty or general, and reference_texts.py describes
+                                                     nothing the objects do not have
 
 Why (audit 2026-12-11, A1): Jamoma's help-file header (jcom.maxhelpui) opens `; max htmlref <name>`, which finds
 <name>.html; the jmod.* modules have those, the jcom.* objects have neither an HTML page nor a Max reference page,
@@ -13,6 +16,9 @@ so their reference link, the reference sidebar and right-click "Open Reference" 
 package's reference pages in docs/ (subfolders allowed, as Gen and Data Knot do).
 
 Sources (all in this repository, unchanged):
+  - reference_texts.py: texts written after reading the C source, for what no source of Jamoma describes (audit
+    2026-12-13); its OBJECTS win over every other source, its CLASSES over the help comments;
+  - known/class_members.txt: messages, attributes, types and start values of the classes behind wrapped objects;
   - the description each help file gives its header (jcom.maxhelpui @description), for every object;
   - the object's .maxref.yml (21 objects; Jamoma's own reference sources): inlets, outlets, arguments, messages,
     attributes, see also (PyYAML, so the pages are generated here and committed, not in CI);
@@ -29,6 +35,10 @@ import shutil
 import sys
 import xml.dom.minidom
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import class_members as CM  # noqa: E402
+import reference_texts as TX  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'port-tools', 'package', 'docs', 'refpages', 'jamoma057')
@@ -135,34 +145,91 @@ def source_dir(name):
 
 def from_source(name):
     """(messages, attributes) the object's C source registers."""
-    d = source_dir(name)
     msgs, attrs = [], []
-    if not d:
-        return msgs, attrs
-    code = ''
-    for f in sorted(glob.glob(os.path.join(d, '*.c')) + glob.glob(os.path.join(d, '*.cpp'))):
-        with open(f, encoding='utf-8', errors='replace') as fh:
-            code += fh.read()
-    code = re.sub(r'//[^\n]*|/\*.*?\*/', '', code, flags=re.S)
+    code = _source_code(name)
     for m in re.finditer(r'class_addmethod\s*\([^,]+,[^,]+,\s*"([^"]+)"\s*,\s*([^)]*)\)', code):
         n, a = m.group(1), m.group(2)
         if 'A_CANT' in a or n in SKIP_METHODS or n in [x for x, _ in msgs]:
             continue
         msgs.append((n, a.replace('0L', '').replace(', 0', '').strip(' ,')))
-    for m in re.finditer(r'(?:CLASS_ATTR_[A-Z_]+|jamoma_class_attr_new)\s*\(\s*\w+\s*,\s*"([^"]+)"', code):
-        if m.group(1) not in attrs:
-            attrs.append(m.group(1))
+    names = [(m.start(), m.group(1)) for rx in (
+        r'(?:CLASS_ATTR_[A-Z_]+|jamoma_class_attr_new)\s*\(\s*\w+\s*,\s*"([^"]+)"',
+        r'(?:attr_offset_new|attribute_new|attr_offset_array_new)\s*\(\s*(?:\(char\s*\*\)\s*)?"([^"]+)"')
+        for m in re.finditer(rx, code)]
+    for _, n in sorted(names):
+        if n not in attrs:
+            attrs.append(n)
     return msgs, attrs
 
 
+def class_of(name):
+    """The library class the object wraps, or None."""
+    return CM.wrapped().get(name)
+
+
+def from_class(name):
+    """(messages, [(attribute, type, start value)]) the wrapper (TTClassWrapperMax, MaxAudioGraph) gives the object:
+    those of its class, without maxNumChannels, without bypass for a generator, with numChannels where the object
+    allows it."""
+    msgs, attrs = CM.read().get(name, ([], []))
+    code = _source_code(name)
+    generator = re.search(r'append\s*\(\s*TT\("generator"\)', code)
+    attrs = [a for a in attrs if a[0] != 'maxNumChannels' and not (a[0] == 'bypass' and generator)]
+    if re.search(r'TT\("userCanSetNumChannels"\)\s*,\s*kTTBoolYes', code) and 'numChannels' not in [a[0] for a in attrs]:
+        attrs.append(('numChannels', 'int', '1'))
+    return msgs, attrs
+
+
+def written(name, kind):
+    """({entry: text or None} for the object, {entry: text} for its class) from reference_texts.py."""
+    cls = class_of(name)
+    common = {}
+    if cls:
+        common = dict(TX.COMMON_ATTRIBUTES if kind == 'attributes' else TX.COMMON_MESSAGES)
+        common.update(TX.CLASSES.get(cls, {}).get(kind, {}))
+    return TX.OBJECTS.get(name, {}).get(kind, {}), common
+
+
+def entries(name, kind, y, hc, lb):
+    """[(name, text, argument types, value type, start value)] of the messages or attributes: those of the .maxref.yml,
+    then those of the C source, of the wrapped class and of reference_texts.py that it lacks."""
+    own, common = written(name, kind)
+    rows = {}
+    for e in y.get(kind) or []:
+        if isinstance(e, dict) and e.get('name'):
+            rows[_t(e['name'])] = [_t(e.get('desc')).strip('"'), '', _t(e.get('type')), _t(e.get('default'))]
+    src, cls = from_source(name), from_class(name)
+    if kind == 'messages':
+        more = [(n, a, '', '') for n, a in src[0]] + [(n, '', '', '') for n in cls[0]]
+    else:
+        more = [(n, '', '', '') for n in src[1]] + [(n, '', t, v) for n, t, v in cls[1]]
+    for n, a, t, v in more + [(n, '', '', '') for n in own]:
+        r = rows.setdefault(n, ['', a, t, v])
+        r[1:] = [old or new for old, new in zip(r[1:], (a, t, v))]
+    out = []
+    for n, (d, a, t, v) in rows.items():
+        if n.startswith(('graph.', 'audio.')) or (n in own and own[n] is None):
+            continue    # between # or \u2248 objects; not for the user
+        d = own.get(n) or d or common.get(n) or hc.get(n) or (lb.get(n, '') if kind == 'attributes' else '') or \
+            (STANDARD_MESSAGES if kind == 'messages' else STANDARD_ATTRIBUTES).get(n, '')
+        out.append((n, d, a, t, v))
+    return out
+
+
 def _source_code(name):
-    d = source_dir(name)
+    """The object's C source without comments. jcom.message is jcom.parameter built with JMOD_MESSAGE; jcom.send,
+    jcom.receive and their ~ versions are part of the Modular library."""
+    d = source_dir('jcom.parameter' if name == 'jcom.message' else name)
+    files = sorted(glob.glob(os.path.join(d, '*.c')) + glob.glob(os.path.join(d, '*.cpp'))) if d else []
+    files += [f for f in [os.path.join(ROOT, 'Modular', 'library', 'Internals', name + '.cpp')] if os.path.isfile(f)]
     code = ''
-    if d:
-        for f in sorted(glob.glob(os.path.join(d, '*.c')) + glob.glob(os.path.join(d, '*.cpp'))):
-            with open(f, encoding='utf-8', errors='replace') as fh:
-                code += fh.read()
-    return re.sub(r'//[^\n]*|/\*.*?\*/', '', code, flags=re.S)
+    for f in files:
+        with open(f, encoding='utf-8', errors='replace') as fh:
+            code += fh.read()
+    code = re.sub(r'//[^\n]*|/\*.*?\*/', '', code, flags=re.S)
+    if name == 'jcom.message':
+        code = re.sub(r'#ifndef JMOD_MESSAGE.*?#(?:endif|else)', '', code, flags=re.S)
+    return code
 
 
 def _strings(part):
@@ -402,7 +469,17 @@ def ports(name, y):
     yin = [conv(e) for e in (y.get('inputs') or y.get('input') or y.get('inlets') or []) if e]
     yout = [conv(e) for e in (y.get('outputs') or y.get('output') or y.get('outlets') or []) if e]
     din, dout = derived_ports(name)
-    return yin + din[len(yin):], yout + dout[len(yout):]
+
+    def merge(a, b, texts):
+        side = a + b[len(a):]
+        for i, text in enumerate(texts or []):
+            if i < len(side):
+                side[i] = (side[i][0], text)
+            else:
+                side.append(('anything', text))
+        return side
+    own = TX.OBJECTS.get(name, {})
+    return merge(yin, din, own.get('in')), merge(yout, dout, own.get('out'))
 
 
 def derived_ports(name):
@@ -419,7 +496,13 @@ def derived_ports(name):
                 [('anything', port_text(t, e, i)) for i, (t, e) in enumerate(ao) if t])
     nin, nout, types = hb
     if not ai and not ao:
-        if name.endswith('~'):			# TTClassWrapperMax (wrappedClass_assist)
+        if name.endswith('\u2248'):		# MaxAudioGraph.cpp (MaxAudioGraphWrappedClass_assist)
+            gen = re.search(r'append\s*\(\s*TT\("generator"\)', _source_code(name))
+            ai = [('messages and attributes' if gen else 'multichannel input and control messages', '')] + \
+                [('multichannel input %ld', 'arg+1')] * max(0, nin - 1)
+            ao = [('multichannel output %ld' if nout > 2 else 'multichannel output', 'arg+1')] * max(0, nout - 1) + \
+                [('dumpout', '')]
+        elif name.endswith('~'):			# TTClassWrapperMax (wrappedClass_assist)
             ai = [('signal input, control messages', '')] + [('signal input', '')] * max(0, nin - 1)
             ao = [('signal output', '')] * max(0, nout - 1) + [('dumpout', '')]
         else:
@@ -532,14 +615,25 @@ def _sentence(s):
     return s.rstrip('.')
 
 
+def _default(text, value):
+    """' Default: 0.5.' with the end of the sentence before it; long numbers without their zeros."""
+    if not value:
+        return ''
+    if re.fullmatch(r'-?\d+\.\d+', value):
+        value = f'{float(value):g}'
+    return ('' if not text or text.endswith(('.', '!', '?')) else '.') + f' Default: {value}' + \
+        ('' if value.endswith('.') else '.')
+
+
 ARG = {'A_LONG': 'int', 'A_FLOAT': 'float', 'A_SYM': 'symbol', 'A_GIMME': 'list', 'A_DEFLONG': 'int',
        'A_DEFFLOAT': 'float', 'A_DEFSYM': 'symbol'}
 
 
 def page(name, desc, y, src):
     q = {"'": '&apos;'}
-    brief = _t(y.get('brief')) or _sentence(desc) or name
-    long = _t(y.get('desc')).strip('"') or desc or brief
+    own, cls = TX.OBJECTS.get(name, {}), TX.CLASSES.get(class_of(name), {})
+    brief = own.get('brief') or _t(y.get('brief')) or cls.get('brief') or _sentence(desc) or name
+    long = own.get('desc') or _t(y.get('desc')).strip('"') or cls.get('desc') or desc or brief
     x = ["<?xml version='1.0' encoding='utf-8' standalone='yes'?>", '',
          '<!-- Generated by port-tools/make_refpages.py from the help file, the .maxref.yml and the C source. -->',
          '', f"<c74object name='{escape(name, q)}' module='Jamoma057' category='Jamoma057'>", '',
@@ -570,12 +664,7 @@ def page(name, desc, y, src):
               f"\t\t\t<digest>{escape(_sentence(e.get('desc')) or _t(e.get('name')))}</digest>",
               f"\t\t\t<description>{escape(_t(e.get('desc')).strip(chr(34)))}</description>", '\t\t</objarg>']
     x += ['\t</objarglist>', '', '\t<methodlist>']
-    msgs = [(_t(e.get('name')), _t(e.get('desc')).strip('"'), '') for e in (y.get('messages') or [])
-            if isinstance(e, dict) and e.get('name')]
-    if not msgs:
-        msgs = [(n, '', a) for n, a in src[0]]
-    for n, d, a in msgs:
-        d = d or hc.get(n, '')
+    for n, d, a, _, _ in entries(name, 'messages', y, hc, lb):
         x.append(f"\t\t<method name='{escape(n, q)}'>")
         types = [ARG[t] for t in re.findall(r'A_[A-Z]+', a) if t in ARG]
         if types:
@@ -587,17 +676,12 @@ def page(name, desc, y, src):
         x += [f'\t\t\t<digest>{escape(_sentence(d) or n)}</digest>',
               f'\t\t\t<description>{escape(d or _generic_message(n, a))}</description>', '\t\t</method>']
     x += ['\t</methodlist>', '', '\t<attributelist>']
-    attrs = [(_t(e.get('name')), _t(e.get('desc')).strip('"'), _t(e.get('type')), _t(e.get('default')))
-             for e in (y.get('attributes') or []) if isinstance(e, dict) and e.get('name')]
-    if not attrs:
-        attrs = [(n, '', '', '') for n in src[1]]
-    for n, d, t, dflt in attrs:
-        d = d or hc.get(n, '') or lb.get(n, '')
+    for n, d, _, t, dflt in entries(name, 'attributes', y, hc, lb):
         t = t if t in ('int', 'float', 'symbol', 'atom', 'long', 'char') else {
             'toggle': 'int', 'integer': 'int', 'decimal': 'float', 'boolean': 'int'}.get(t, 'atom')
         x += [f"\t\t<attribute name='{escape(n, q)}' get='1' set='1' type='{t}' size='1'>",
               f'\t\t\t<digest>{escape(_sentence(d) or n)}</digest>',
-              f'\t\t\t<description>{escape((d or _generic_attr(n)) + (f" Default: {dflt}." if dflt else ""))}'
+              f'\t\t\t<description>{escape((d or _generic_attr(n)) + _default(d, dflt))}'
               '</description>', '\t\t</attribute>']
     x += ['\t</attributelist>', '']
     img = example_image(name)
@@ -644,7 +728,7 @@ def write():
         os.remove(f)
     os.makedirs(os.path.join(OUT, 'images'), exist_ok=True)
     every = sorted((names() | set(ymls) | set(OWN)) - NOT_BUILT)
-    counts = {'yml': 0, 'source': 0, 'help only': 0}
+    counts = {'yml': 0, 'class': 0, 'source': 0, 'help only': 0}
     for name in every:
         y = dict(ymls.get(name, {}))
         if name in OWN:
@@ -653,15 +737,97 @@ def write():
                  'inputs': [{'name': n, 'desc': d} for n, d in o['inputs']],
                  'messages': [{'name': n, 'desc': d} for n, d in o['messages']]}
         src = from_source(name)
-        kind = 'yml' if name in ymls or name in OWN else ('source' if src[0] or src[1] else 'help only')
+        kind = 'yml' if name in ymls or name in OWN else 'class' if class_of(name) else \
+            'source' if src[0] or src[1] else 'help only'
         counts[kind] += 1
         with open(os.path.join(OUT, name + '.maxref.xml'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(page(name, descs.get(name, ''), y, src))
         img = example_image(name)
         if img:		# Max 9 finds a page's pictures in images/ beside it (as HIRT and HoaLibrary ship them)
             shutil.copyfile(img, os.path.join(OUT, 'images', name + '.png'))	# make_package leaves out *.maxref.png
-    print(f'{OUT}: {len(every)} reference pages ({counts["yml"]} from .maxref.yml, {counts["source"]} from the C '
-          f'source, {counts["help only"]} from the help file only)')
+    print(f'{OUT}: {len(every)} reference pages ({counts["yml"]} from .maxref.yml, {counts["class"]} from the '
+          f'library class, {counts["source"]} from the C source, {counts["help only"]} from the help file only)')
+
+
+def text_problems(root):
+    """Entries of a page whose text says nothing (audit 2026-12-13: 90 of 118 pages had some): the general fallback
+    texts, a placeholder, only the entry's own name, or nothing."""
+    def text(e, tag):
+        for c in e.childNodes:
+            if c.nodeName == tag:
+                return ' '.join(''.join(t.data for t in c.childNodes if t.nodeType == t.TEXT_NODE).split())
+        return ''
+    name = root.getAttribute('name')
+    general = set(STANDARD_MESSAGES.values()) | set(STANDARD_ATTRIBUTES.values())
+    out = []
+    if len(text(root, 'description')) < 20 or text(root, 'digest') == name:
+        out.append(f'{name}: no description')
+    for kind in ('method', 'attribute', 'objarg'):
+        for e in root.getElementsByTagName(kind):
+            d = re.sub(r'\s*Default: .*$', '', text(e, 'description'))
+            n = e.getAttribute('name')
+            if d in general or len(d) < 4 or d == 'ADD_TEXT' or d.strip('.').lower() == n.lower() or \
+                    re.match(r'The \S+ (?:message, with|attribute\.$)', d):
+                out.append(f'{name}: {kind} {n} has no text of its own: "{d}"')
+    for kind in ('inlet', 'outlet'):
+        for e in root.getElementsByTagName(kind):
+            if text(e, 'digest').lower() in ('', 'messages', 'output', 'input', 'inlet', 'outlet', 'anything'):
+                out.append(f'{name}: {kind} {e.getAttribute("id")} has no text of its own')
+    return out
+
+
+def invented():
+    """Texts of reference_texts.py for an object, class, message or attribute that does not exist."""
+    out, every, wrapped = [], names(), CM.wrapped()
+    for name, t in TX.OBJECTS.items():
+        if name not in every:
+            out.append(f'reference_texts.py: no object {name}')
+            continue
+        code, cls, yml = _source_code(name), from_class(name), ''
+        for part in IMPL:
+            for f in glob.glob(os.path.join(ROOT, part, '**', glob.escape(name) + '.maxref.yml'), recursive=True):
+                with open(f, encoding='utf-8') as fh:
+                    yml += fh.read()
+        for n in list(t.get('messages', {})) + list(t.get('attributes', {})):
+            if f'"{n}"' not in code and n not in cls[0] + [a[0] for a in cls[1]] and \
+                    not re.search(r'name:\s*["\']?/?' + re.escape(n) + r'["\']?\s*$', yml, re.M):
+                out.append(f'reference_texts.py: {name} has no {n}')
+    members = {}
+    for obj, c in wrapped.items():
+        got = CM.read().get(obj)
+        if got:
+            members[c] = set(got[0]) | {a[0] for a in got[1]}
+    for c, t in TX.CLASSES.items():
+        if c not in wrapped.values():
+            out.append(f'reference_texts.py: no object wraps the class {c}')
+        for n in list(t.get('messages', {})) + list(t.get('attributes', {})):
+            if c in members and n not in members[c]:
+                out.append(f'reference_texts.py: class {c} has no {n}')
+    return out
+
+
+def self_test():
+    def page_of(method, attribute, desc='Multiplies a signal by a number.'):
+        return xml.dom.minidom.parseString(
+            f"<c74object name='jcom.x'><digest>Gain</digest><description>{desc}</description><inletlist><inlet id='0'>"
+            f"<digest>signal</digest></inlet></inletlist><methodlist><method name='bang'><description>{method}"
+            f"</description></method></methodlist><attributelist><attribute name='gain'><description>{attribute}"
+            "</description></attribute></attributelist></c74object>").documentElement
+    good = ('Put out the last value again', 'Gain in decibels. Default: 0.')
+    bad = 0
+    for args, n in ((good, 0), ((STANDARD_MESSAGES['bang'], good[1]), 1), ((good[0], 'The gain attribute. Default: 0.'), 1),
+                    ((good[0], 'gain'), 1), (('ADD_TEXT', good[1]), 1), (good + ('',), 1)):
+        if len(text_problems(page_of(*args))) != n:
+            print('FAIL', args)
+            bad += 1
+    TX.OBJECTS['jcom.gain%']['attributes']['nosuch'] = 'x'
+    found = any('nosuch' in b for b in invented())
+    del TX.OBJECTS['jcom.gain%']['attributes']['nosuch']
+    if not found:
+        print('FAIL an invented message not reported')
+        bad += 1
+    print(f'self-test: {bad} failed')
+    return 1 if bad else 0
 
 
 def check(pkg):
@@ -690,6 +856,7 @@ def check(pkg):
                 # a first sentence cut off at an abbreviation ("The osc class name (e.g")
                 if re.search(r'\b(?:e\.g|i\.e)$', d.strip()):
                     bad.append(f'{f}: text cut off after an abbreviation: "{d}"')
+            bad += text_problems(root)
             for e in root.getElementsByTagName('example'):
                 img = e.getAttribute('img')
                 if img and not os.path.isfile(os.path.join(ref, 'images', img)):
@@ -702,11 +869,13 @@ def check(pkg):
 def main():
     sys.stdout.reconfigure(errors='replace')
     if sys.argv[1:2] == ['--check'] and len(sys.argv) == 3:
-        bad = check(sys.argv[2])
+        bad = check(sys.argv[2]) + invented()
         for b in bad:
             print(b)
         print(f'reference pages: {len(bad)} problems')
         return 1 if bad else 0
+    if sys.argv[1:] == ['--self-test']:
+        return self_test()
     if len(sys.argv) != 1:
         print(__doc__)
         return 2

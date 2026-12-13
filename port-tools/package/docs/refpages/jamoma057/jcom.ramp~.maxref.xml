@@ -45,14 +45,23 @@
 
 	<methodlist>
 		<method name='int'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
 			<digest>Jumps to this value at once (sets the start value of the next ramp)</digest>
 			<description>Jumps to this value at once (sets the start value of the next ramp).</description>
 		</method>
 		<method name='float'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
 			<digest>Jumps to this value at once (sets the start value of the next ramp)</digest>
 			<description>Jumps to this value at once (sets the start value of the next ramp).</description>
 		</method>
 		<method name='list'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
 			<digest>destination time: ramps from the current value to destination in time milliseconds (example: 0.5 2000)</digest>
 			<description>destination time: ramps from the current value to destination in time milliseconds (example: 0.5 2000).</description>
 		</method>

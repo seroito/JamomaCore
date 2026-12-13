@@ -5,7 +5,7 @@
 <c74object name='jcom.send' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Send messages to any Jamoma module</digest>
-	<description>Send messages to any Jamoma module</description>
+	<description>Sends messages to every jcom.receive with the same name. Modules listen to the name jcom.remote.module.to: a message such as /degrade~/bitdepth 8 reaches the parameter of that module.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Messages to send</digest>
 		</inlet>
 	</inletlist>
 
@@ -28,9 +28,45 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='bang'>
+			<digest>Send this to every jcom.receive with the same name</digest>
+			<description>Send this to every jcom.receive with the same name</description>
+		</method>
+		<method name='int'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
+			<digest>Send this to every jcom.receive with the same name</digest>
+			<description>Send this to every jcom.receive with the same name</description>
+		</method>
+		<method name='float'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
+			<digest>Send this to every jcom.receive with the same name</digest>
+			<description>Send this to every jcom.receive with the same name</description>
+		</method>
+		<method name='list'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Send this to every jcom.receive with the same name</digest>
+			<description>Send this to every jcom.receive with the same name</description>
+		</method>
+		<method name='anything'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Send this to every jcom.receive with the same name</digest>
+			<description>Send this to every jcom.receive with the same name</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='name' get='1' set='1' type='atom' size='1'>
+			<digest>Name that connects it with jcom.receive</digest>
+			<description>Name that connects it with jcom.receive</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

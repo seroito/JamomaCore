@@ -4,8 +4,8 @@
 
 <c74object name='jcom.stencil%' module='Jamoma057' category='Jamoma057'>
 
-	<digest>perform operations on a stencil of points in a matrix</digest>
-	<description>perform operations on a stencil of points in a matrix</description>
+	<digest>Average the neighbours of each cell of a matrix</digest>
+	<description>Replaces each cell of a two-dimensional Jitter matrix by the average of four neighbours at the distance stepSize (left, right, above, below), which blurs the picture. Similar to jit.avg4, the help file shows both side by side.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Jitter matrix, messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>Jitter matrix</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -34,6 +34,14 @@
 	</methodlist>
 
 	<attributelist>
+		<attribute name='stepSize' get='1' set='1' type='atom' size='1'>
+			<digest>Distance in cells between the points of the stencil: columns, rows</digest>
+			<description>Distance in cells between the points of the stencil: columns, rows</description>
+		</attribute>
+		<attribute name='edges' get='1' set='1' type='atom' size='1'>
+			<digest>What cells outside the matrix count as: zero, or clip (the cell at the edge)</digest>
+			<description>What cells outside the matrix count as: zero, or clip (the cell at the edge)</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

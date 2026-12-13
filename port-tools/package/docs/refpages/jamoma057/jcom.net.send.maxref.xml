@@ -5,7 +5,7 @@
 <c74object name='jcom.net.send' module='Jamoma057' category='Jamoma057'>
 
 	<digest>send data over a network socket</digest>
-	<description>send data over a network socket</description>
+	<description>Sends messages over the network, to jcom.net.receive or another program. It does not write the OSC format, so udpreceive cannot read them.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Messages (send) and attributes</digest>
 		</inlet>
 	</inletlist>
 
@@ -28,9 +28,37 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='send'>
+			<digest>Send the rest of the message over the network</digest>
+			<description>Send the rest of the message over the network</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='address' get='1' set='1' type='symbol' size='1'>
+			<digest>Network address of the receiver, e.g. 127.0.0.1 for this computer</digest>
+			<description>Network address of the receiver, e.g. 127.0.0.1 for this computer</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>Network protocol: udp or tcp</digest>
+			<description>Network protocol: udp or tcp</description>
+		</attribute>
+		<attribute name='port' get='1' set='1' type='int' size='1'>
+			<digest>Network port of the receiver</digest>
+			<description>Network port of the receiver. Default: 0.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

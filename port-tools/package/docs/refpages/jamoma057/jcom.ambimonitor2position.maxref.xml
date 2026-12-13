@@ -49,15 +49,15 @@
 		</attribute>
 		<attribute name='radius' get='1' set='1' type='float' size='1'>
 			<digest>The maximum distance displayed in the ambimonitor</digest>
-			<description>The maximum distance displayed in the ambimonitor. (default 1.0) Default: 1.0.</description>
+			<description>The maximum distance displayed in the ambimonitor. (default 1.0). Default: 1.</description>
 		</attribute>
 		<attribute name='offset' get='1' set='1' type='int' size='1'>
 			<digest>Offset added to incomming instance number N</digest>
-			<description>Offset added to incomming instance number N. (default 0) Default: 0.</description>
+			<description>Offset added to incomming instance number N. (default 0). Default: 0.</description>
 		</attribute>
 		<attribute name='orientation' get='1' set='1' type='int' size='1'>
 			<digest>Enables/disables returning of orientation messages</digest>
-			<description>Enables/disables returning of orientation messages. (default 0) Default: 0.</description>
+			<description>Enables/disables returning of orientation messages. (default 0). Default: 0.</description>
 		</attribute>
 	</attributelist>
 

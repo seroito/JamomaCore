@@ -50,8 +50,8 @@
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Set the position (see the attribute position)</digest>
+			<description>Set the position (see the attribute position)</description>
 		</method>
 	</methodlist>
 
@@ -65,8 +65,8 @@
 			<description>Determines the algorithm to use. In most cases it is best to use the 512-point lookup table.</description>
 		</attribute>
 		<attribute name='position' get='1' set='1' type='atom' size='1'>
-			<digest>position</digest>
-			<description>The position attribute.</description>
+			<digest>0 = only the first input, 1 = only the second; a signal at the last inlet overrides it</digest>
+			<description>0 = only the first input, 1 = only the second; a signal at the last inlet overrides it</description>
 		</attribute>
 	</attributelist>
 

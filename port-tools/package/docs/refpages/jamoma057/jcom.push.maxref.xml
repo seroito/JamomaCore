@@ -32,45 +32,45 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Calculate the next position from force, speed and friction and put it out</digest>
+			<description>Calculate the next position from force, speed and friction and put it out</description>
 		</method>
 		<method name='force'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>force</digest>
-			<description>The force message, with arguments.</description>
+			<digest>Push the object: one number per dimension; works at the next bang</digest>
+			<description>Push the object: one number per dimension; works at the next bang</description>
 		</method>
 		<method name='position'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>position</digest>
-			<description>The position message, with arguments.</description>
+			<digest>Put the object at this place and stop it: one number per dimension</digest>
+			<description>Put the object at this place and stop it: one number per dimension</description>
 		</method>
 		<method name='clear'>
-			<digest>clear</digest>
-			<description>Clears the stored contents.</description>
+			<digest>Put the object back to 0 and stop it</digest>
+			<description>Put the object back to 0 and stop it</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='friction' get='1' set='1' type='atom' size='1'>
-			<digest>friction</digest>
-			<description>The friction attribute.</description>
+			<digest>How fast the object slows down by itself (between 0 and 1)</digest>
+			<description>How fast the object slows down by itself (between 0 and 1)</description>
 		</attribute>
 		<attribute name='dimensions' get='1' set='1' type='atom' size='1'>
-			<digest>dimensions</digest>
-			<description>The dimensions attribute.</description>
+			<digest>Number of dimensions (1 or more)</digest>
+			<description>Number of dimensions (1 or more)</description>
 		</attribute>
 		<attribute name='size' get='1' set='1' type='atom' size='1'>
-			<digest>size</digest>
-			<description>The size attribute.</description>
+			<digest>Size of the space around 0, one number per dimension (20 = from -10 to 10)</digest>
+			<description>Size of the space around 0, one number per dimension (20 = from -10 to 10)</description>
 		</attribute>
 		<attribute name='boundary' get='1' set='1' type='atom' size='1'>
-			<digest>boundary</digest>
-			<description>The boundary attribute.</description>
+			<digest>What happens at the edge: none, clip (stays there), wrap (comes in on the other side), bounce, or repel (is pushed back near the edge)</digest>
+			<description>What happens at the edge: none, clip (stays there), wrap (comes in on the other side), bounce, or repel (is pushed back near the edge)</description>
 		</attribute>
 	</attributelist>
 

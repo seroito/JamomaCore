@@ -37,10 +37,16 @@
 			<description>A bang message sent at the input clears peak indication.</description>
 		</method>
 		<method name='int'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
 			<digest>An integer sent at the input is converted to float</digest>
 			<description>An integer sent at the input is converted to float.</description>
 		</method>
 		<method name='float'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
 			<digest>A decimal value sent at the input sets the meter displayed value</digest>
 			<description>A decimal value sent at the input sets the meter displayed value.</description>
 		</method>
@@ -48,28 +54,35 @@
 			<digest>The peak amplitude of the incoming signal is displayed by the on-screen level meter according to a logartihmic scale</digest>
 			<description>The peak amplitude of the incoming signal is displayed by the on-screen level meter according to a logartihmic scale.</description>
 		</method>
+		<method name='set'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
+			<digest>Show this level (amplitude) without a signal</digest>
+			<description>Show this level (amplitude) without a signal</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='orientation' get='1' set='1' type='atom' size='1'>
-			<digest>Orientation</digest>
-			<description>Orientation</description>
+			<digest>Automatic (by the shape of the box), Horizontal or Vertical</digest>
+			<description>Automatic (by the shape of the box), Horizontal or Vertical</description>
 		</attribute>
 		<attribute name='bgcolor' get='1' set='1' type='atom' size='1'>
-			<digest>Background Color</digest>
-			<description>Background Color</description>
+			<digest>Color of the background</digest>
+			<description>Color of the background</description>
 		</attribute>
 		<attribute name='defeat' get='1' set='1' type='atom' size='1'>
-			<digest>defeat</digest>
-			<description>defeat</description>
+			<digest>When on (1), the meter stands still and needs no processing time</digest>
+			<description>When on (1), the meter stands still and needs no processing time</description>
 		</attribute>
 		<attribute name='patching_rect' get='1' set='1' type='atom' size='1'>
-			<digest>patching_rect</digest>
-			<description>Position and size of the box in the patching view (Max standard attribute).</description>
+			<digest>Position and size of the box in the patching view (Max standard attribute)</digest>
+			<description>Position and size of the box in the patching view (Max standard attribute)</description>
 		</attribute>
 		<attribute name='patching_size' get='1' set='1' type='atom' size='1'>
-			<digest>patching_size</digest>
-			<description>Size of the box in the patching view (Max standard attribute).</description>
+			<digest>Size of the box in the patching view (Max standard attribute)</digest>
+			<description>Size of the box in the patching view (Max standard attribute)</description>
 		</attribute>
 	</attributelist>
 

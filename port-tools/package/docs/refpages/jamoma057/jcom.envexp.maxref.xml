@@ -32,19 +32,39 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Calculate nothing new, only put out the envelope again (to line~)</digest>
+			<description>Calculate nothing new, only put out the envelope again (to line~)</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Set the amplitude and put out the envelope</digest>
+			<description>Set the amplitude and put out the envelope</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='attack' get='1' set='1' type='atom' size='1'>
+			<digest>Attack time in milliseconds</digest>
+			<description>Attack time in milliseconds</description>
+		</attribute>
+		<attribute name='amplitude' get='1' set='1' type='atom' size='1'>
+			<digest>Highest value of the envelope</digest>
+			<description>Highest value of the envelope</description>
+		</attribute>
+		<attribute name='decayrate' get='1' set='1' type='atom' size='1'>
+			<digest>Speed of the decay in decibels per second</digest>
+			<description>Speed of the decay in decibels per second</description>
+		</attribute>
+		<attribute name='threshold' get='1' set='1' type='atom' size='1'>
+			<digest>Level in decibels (below 0) at which the envelope ends and goes to 0</digest>
+			<description>Level in decibels (below 0) at which the envelope ends and goes to 0</description>
+		</attribute>
+		<attribute name='steal' get='1' set='1' type='atom' size='1'>
+			<digest>When off (0), the envelope starts with a jump to 0; when on (1), it goes on from the value line~ has</digest>
+			<description>When off (0), the envelope starts with a jump to 0; when on (1), it goes on from the value line~ has</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

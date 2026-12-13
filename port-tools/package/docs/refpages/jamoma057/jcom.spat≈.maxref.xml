@@ -5,7 +5,7 @@
 <c74object name='jcom.spat≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Jamoma's Spatialization Lib</digest>
-	<description>Jamoma's Spatialization Lib</description>
+	<description>Was meant to distribute sound sources over loudspeakers with a choice of methods. Only the simplest one, spat.thru, was finished: it passes each source to the loudspeaker of the same number.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>multichannel input and control messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,73 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getFunctionParameter'>
+			<digest>Output the value of the parameter with this name</digest>
+			<description>Output the value of the parameter with this name</description>
+		</method>
+		<method name='getFunctionParameters'>
+			<digest>Output the names of the parameters of the current method</digest>
+			<description>Output the names of the parameters of the current method</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='getSpatFunctions'>
+			<digest>Output the names of the methods from the dumpout outlet</digest>
+			<description>Output the names of the methods from the dumpout outlet</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='setFunctionParameter'>
+			<digest>Set a parameter of the current method: name, value</digest>
+			<description>Set a parameter of the current method: name, value</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='destinationCount' get='1' set='1' type='int' size='1'>
+			<digest>Number of loudspeakers (output channels)</digest>
+			<description>Number of loudspeakers (output channels). Default: 8.</description>
+		</attribute>
+		<attribute name='destinationPositions' get='1' set='1' type='float' size='1'>
+			<digest>Positions of the loudspeakers: x, y, z for each; kept, but no finished method uses them</digest>
+			<description>Positions of the loudspeakers: x, y, z for each; kept, but no finished method uses them</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='sourceCount' get='1' set='1' type='int' size='1'>
+			<digest>Number of sources; the incoming signal overrides it</digest>
+			<description>Number of sources; the incoming signal overrides it. Default: 2.</description>
+		</attribute>
+		<attribute name='sourcePositions' get='1' set='1' type='float' size='1'>
+			<digest>Positions of the sources: x, y, z for each; kept, but no finished method uses them</digest>
+			<description>Positions of the sources: x, y, z for each; kept, but no finished method uses them</description>
+		</attribute>
+		<attribute name='spatFunction' get='1' set='1' type='symbol' size='1'>
+			<digest>Method: spat.thru (each source to the loudspeaker of the same number)</digest>
+			<description>Method: spat.thru (each source to the loudspeaker of the same number). spat.dbap and spat.matrix were never finished and are silent. Default: spat.thru.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

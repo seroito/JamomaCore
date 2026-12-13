@@ -5,7 +5,7 @@
 <c74object name='jcom.resample≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Resample an input signal at a different sample rate or block size</digest>
-	<description>Resample an input signal at a different sample rate or block size.</description>
+	<description>Processes the objects before it at half or double the sample rate and vector size, e.g. to distort with less aliasing.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>multichannel input and control messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,45 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='direction' get='1' set='1' type='symbol' size='1'>
+			<digest>up (double the sample rate) or down (half of it)</digest>
+			<description>up (double the sample rate) or down (half of it). Default: down.</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>Filter for the conversion: staircase (repeat or leave out samples), third, fifth or ninth (halfband filters of that order)</digest>
+			<description>Filter for the conversion: staircase (repeat or leave out samples), third, fifth or ninth (halfband filters of that order). Default: staircase.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

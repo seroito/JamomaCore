@@ -5,7 +5,7 @@
 <c74object name='jcom.degrade≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Degrade audio fidelity</digest>
-	<description>Degrade audio fidelity</description>
+	<description>Makes audio sound like an early digital device: fewer bits and a lower sample rate.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>multichannel input and control messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,45 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bitdepth' get='1' set='1' type='int' size='1'>
+			<digest>Number of bits per sample, 1 to 24; fewer bits give more noise</digest>
+			<description>Number of bits per sample, 1 to 24; fewer bits give more noise. Default: 24.</description>
+		</attribute>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='srRatio' get='1' set='1' type='float' size='1'>
+			<digest>Sample rate of the result as a part of the real one: 1 = unchanged, 0.5 = half, and so on</digest>
+			<description>Sample rate of the result as a part of the real one: 1 = unchanged, 0.5 = half, and so on. Default: 1.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

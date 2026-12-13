@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>Input</digest>
+			<digest>Value</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>Output</digest>
+			<digest>Value</digest>
 		</outlet>
 	</outletlist>
 
@@ -29,76 +29,76 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Put out the current value</digest>
+			<description>Put out the current value</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Set the value and put it out</digest>
+			<description>Set the value and put it out</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Set the value and put it out</digest>
+			<description>Set the value and put it out</description>
 		</method>
 		<method name='set'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>set</digest>
-			<description>The set message, with a floating-point number.</description>
+			<digest>Show this value without output</digest>
+			<description>Show this value without output</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='patching_rect' get='1' set='1' type='atom' size='1'>
-			<digest>patching_rect</digest>
-			<description>Position and size of the box in the patching view (Max standard attribute).</description>
+			<digest>Position and size of the box in the patching view (Max standard attribute)</digest>
+			<description>Position and size of the box in the patching view (Max standard attribute)</description>
 		</attribute>
 		<attribute name='patching_size' get='1' set='1' type='atom' size='1'>
-			<digest>patching_size</digest>
-			<description>Size of the box in the patching view (Max standard attribute).</description>
+			<digest>Size of the box in the patching view (Max standard attribute)</digest>
+			<description>Size of the box in the patching view (Max standard attribute)</description>
 		</attribute>
 		<attribute name='fontname' get='1' set='1' type='atom' size='1'>
-			<digest>fontname</digest>
-			<description>Font of the text (Max standard attribute).</description>
+			<digest>Font of the text (Max standard attribute)</digest>
+			<description>Font of the text (Max standard attribute)</description>
 		</attribute>
 		<attribute name='fontsize' get='1' set='1' type='atom' size='1'>
-			<digest>fontsize</digest>
-			<description>Font size of the text (Max standard attribute).</description>
+			<digest>Font size of the text (Max standard attribute)</digest>
+			<description>Font size of the text (Max standard attribute)</description>
 		</attribute>
 		<attribute name='bgcolor' get='1' set='1' type='atom' size='1'>
-			<digest>Background Color</digest>
-			<description>Background Color</description>
+			<digest>Color of the background</digest>
+			<description>Color of the background</description>
 		</attribute>
 		<attribute name='fgcolor' get='1' set='1' type='atom' size='1'>
-			<digest>Foreground Color</digest>
-			<description>Foreground Color</description>
+			<digest>Color of the part left of the value</digest>
+			<description>Color of the part left of the value</description>
 		</attribute>
 		<attribute name='bordercolor' get='1' set='1' type='atom' size='1'>
-			<digest>Border Color</digest>
-			<description>Border Color</description>
+			<digest>Color of the border</digest>
+			<description>Color of the border</description>
 		</attribute>
 		<attribute name='textcolor' get='1' set='1' type='atom' size='1'>
-			<digest>Text Color</digest>
-			<description>Text Color</description>
+			<digest>Color of the text</digest>
+			<description>Color of the text</description>
 		</attribute>
 		<attribute name='knobcolor' get='1' set='1' type='atom' size='1'>
-			<digest>Knob Color</digest>
-			<description>Knob Color</description>
+			<digest>Color of the line at the current value</digest>
+			<description>Color of the line at the current value</description>
 		</attribute>
 		<attribute name='range' get='1' set='1' type='atom' size='1'>
-			<digest>Range</digest>
-			<description>Range</description>
+			<digest>Lowest and highest value</digest>
+			<description>Lowest and highest value</description>
 		</attribute>
 		<attribute name='textpos' get='1' set='1' type='atom' size='1'>
-			<digest>Text position</digest>
-			<description>Text position</description>
+			<digest>Position of the text in the box: x, y in pixels</digest>
+			<description>Position of the text in the box: x, y in pixels</description>
 		</attribute>
 		<attribute name='text' get='1' set='1' type='atom' size='1'>
 			<digest>Displayed Text</digest>

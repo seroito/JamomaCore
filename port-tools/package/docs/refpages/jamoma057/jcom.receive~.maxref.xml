@@ -14,16 +14,16 @@
 
 	<inletlist>
 		<inlet id='0' type='signal'>
-			<digest>signal input, control messages</digest>
+			<digest>input to send to a named module</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='signal'>
-			<digest>signal output</digest>
+			<digest>dumpout</digest>
 		</outlet>
 		<outlet id='1' type='signal'>
-			<digest>signal output</digest>
+			<digest>dumpout</digest>
 		</outlet>
 		<outlet id='2' type='anything'>
 			<digest>dumpout</digest>
@@ -34,9 +34,17 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='bang'>
+			<digest>Send the names of all modules that can be a target to the dumpout outlet (for a menu)</digest>
+			<description>Send the names of all modules that can be a target to the dumpout outlet (for a menu)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='target' get='1' set='1' type='atom' size='1'>
+			<digest>OSC name of the module to take the audio from, e.g. /degrade~</digest>
+			<description>OSC name of the module to take the audio from, e.g. /degrade~</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

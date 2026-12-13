@@ -5,7 +5,7 @@
 <c74object name='jcom.ramp' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Ramping from a value to a value</digest>
-	<description>Ramping from a value to a value... with some extra features</description>
+	<description>Moves from the current value to a new one in a given time, as a line or with another curve (function). The message "value ramp milliseconds" starts it; drive sets what sends out the steps.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>input</digest>
+			<digest>Value, or value ramp milliseconds</digest>
 		</inlet>
 	</inletlist>
 
@@ -32,87 +32,95 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Calculate and put out the next value now (for the drive that waits for a bang)</digest>
+			<description>Calculate and put out the next value now (for the drive that waits for a bang)</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='1' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Jump to this value and put it out</digest>
+			<description>Jump to this value and put it out</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='1' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Jump to this value and put it out</digest>
+			<description>Jump to this value and put it out</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>list</digest>
-			<description>Sets the value with a list (or does what the object does with several values).</description>
+			<digest>Jump to these values; "value ramp milliseconds" moves there in that time</digest>
+			<description>Jump to these values; "value ramp milliseconds" moves there in that time</description>
 		</method>
 		<method name='set'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>set</digest>
-			<description>The set message, with arguments.</description>
+			<digest>Set the value the next ramp starts from, without output</digest>
+			<description>Set the value the next ramp starts from, without output</description>
 		</method>
 		<method name='stop'>
-			<digest>stop</digest>
-			<description>Stops what is running.</description>
+			<digest>Stop the ramp</digest>
+			<description>Stop the ramp</description>
 		</method>
 		<method name='attrset'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>attrset</digest>
-			<description>The attrset message, with arguments.</description>
+			<digest>Set an attribute of the ramp drive: name, value</digest>
+			<description>Set an attribute of the ramp drive: name, value</description>
 		</method>
 		<method name='attrget'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>attrget</digest>
-			<description>The attrget message, with arguments.</description>
+			<digest>Output an attribute of the ramp drive from the dumpout outlet</digest>
+			<description>Output an attribute of the ramp drive from the dumpout outlet</description>
 		</method>
 		<method name='function.parameter.get'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>function.parameter.get</digest>
-			<description>The function.parameter.get message, with arguments.</description>
+			<digest>Output a parameter of the ramp function from the dumpout outlet</digest>
+			<description>Output a parameter of the ramp function from the dumpout outlet</description>
 		</method>
 		<method name='function.parameter'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>function.parameter</digest>
-			<description>The function.parameter message, with arguments.</description>
+			<digest>Set a parameter of the ramp function: name, value</digest>
+			<description>Set a parameter of the ramp function: name, value</description>
 		</method>
 		<method name='drives.get'>
-			<digest>drives.get</digest>
-			<description>The drives.get message, without arguments.</description>
+			<digest>Send the names of all drives to the dumpout outlet (for a menu)</digest>
+			<description>Send the names of all drives to the dumpout outlet (for a menu)</description>
 		</method>
 		<method name='functions.get'>
-			<digest>functions.get</digest>
-			<description>The functions.get message, without arguments.</description>
+			<digest>Send the names of all functions to the dumpout outlet (for a menu)</digest>
+			<description>Send the names of all functions to the dumpout outlet (for a menu)</description>
 		</method>
 		<method name='clock'>
 			<arglist>
 				<arg name='value' optional='0' type='symbol' />
 			</arglist>
-			<digest>clock</digest>
-			<description>The clock message, with a symbol.</description>
+			<digest>Use the setclock object with this name as the time of the ramp</digest>
+			<description>Use the setclock object with this name as the time of the ramp</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='drive' get='1' set='1' type='atom' size='1'>
+			<digest>What sends out the steps of a ramp: scheduler, queue, async (one step per bang) or none; drives.get lists them</digest>
+			<description>What sends out the steps of a ramp: scheduler, queue, async (one step per bang) or none; drives.get lists them</description>
+		</attribute>
+		<attribute name='function' get='1' set='1' type='atom' size='1'>
+			<digest>Shape of the ramp, e.g. linear or cosine; functions.get lists them</digest>
+			<description>Shape of the ramp, e.g. linear or cosine; functions.get lists them</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

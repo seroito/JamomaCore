@@ -17,266 +17,266 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Calculate the delays and gains for the positions and settings given since the last bang</digest>
+			<description>Calculate the delays and gains for the positions and settings given since the last bang</description>
 		</method>
 		<method name='sourcePosAbs'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>sourcePosAbs</digest>
-			<description>The sourcePosAbs message, with arguments.</description>
+			<digest>Position of the source in meters from the center of the room: x, y, z; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Position of the source in meters from the center of the room: x, y, z; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='sourcePos'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>sourcePos</digest>
-			<description>The sourcePos message, with arguments.</description>
+			<digest>Position of the source relative to the room: x, y, z from -1 (wall) to 1 (opposite wall); the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Position of the source relative to the room: x, y, z from -1 (wall) to 1 (opposite wall); the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='reflGain'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>reflGain</digest>
-			<description>The reflGain message, with arguments.</description>
+			<digest>Gain of the direct sound (0), the first (1) or second (2) reflections: number, amplitude 0 to 8</digest>
+			<description>Gain of the direct sound (0), the first (1) or second (2) reflections: number, amplitude 0 to 8</description>
 		</method>
 		<method name='micPos'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>micPos</digest>
-			<description>The micPos message, with arguments.</description>
+			<digest>Position of a virtual microphone in meters: [microphone,] x, y, z; without a number for all; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Position of a virtual microphone in meters: [microphone,] x, y, z; without a number for all; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='micAngle'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>micAngle</digest>
-			<description>The micAngle message, with arguments.</description>
+			<digest>Direction of a microphone in degrees: microphone, azimuth, elevation; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Direction of a microphone in degrees: microphone, azimuth, elevation; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='directivity'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>directivity</digest>
-			<description>The directivity message, with arguments.</description>
+			<digest>Directivity of a microphone: [microphone,] 0 (figure of eight) to 1 (all directions), 0.5 = cardioid; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Directivity of a microphone: [microphone,] 0 (figure of eight) to 1 (all directions), 0.5 = cardioid; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='micGain'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>micGain</digest>
-			<description>The micGain message, with arguments.</description>
+			<digest>Gain of a microphone as an amplitude: [microphone,] gain; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Gain of a microphone as an amplitude: [microphone,] gain; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='roomSize'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>roomSize</digest>
-			<description>The roomSize message, with arguments.</description>
+			<digest>Size of the room in meters: width, depth, height; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Size of the room in meters: width, depth, height; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='disPow'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>disPow</digest>
-			<description>The disPow message, with arguments.</description>
+			<digest>How fast the sound gets quieter with distance (distModel 1): [microphone,] power; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>How fast the sound gets quieter with distance (distModel 1): [microphone,] power; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='dirPow'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>dirPow</digest>
-			<description>The dirPow message, with arguments.</description>
+			<digest>How sharp the directivity is: [microphone,] whole number (1 = normal); the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>How sharp the directivity is: [microphone,] whole number (1 = normal); the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='dbUnit'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>dbUnit</digest>
-			<description>The dbUnit message, with arguments.</description>
+			<digest>Loss in decibels per meter, 0 to 60 (distModel 2): [microphone,] decibels; the sound changes at the next bang, or at once with directBang 1</digest>
+			<description>Loss in decibels per meter, 0 to 60 (distModel 2): [microphone,] decibels; the sound changes at the next bang, or at once with directBang 1</description>
 		</method>
 		<method name='temperature'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>temperature</digest>
-			<description>The temperature message, with a floating-point number.</description>
+			<digest>Air temperature in degrees Celsius; sets the speed of sound</digest>
+			<description>Air temperature in degrees Celsius; sets the speed of sound</description>
 		</method>
 		<method name='minSensi'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>minSensi</digest>
-			<description>The minSensi message, with a floating-point number.</description>
+			<digest>Lowest sensitivity of the microphones, 0 to 1; used while minSensiFlag is on</digest>
+			<description>Lowest sensitivity of the microphones, 0 to 1; used while minSensiFlag is on</description>
 		</method>
 		<method name='directBang'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>directBang</digest>
-			<description>The directBang message, with an integer.</description>
+			<digest>When on (1), each new setting is calculated at once, without a bang</digest>
+			<description>When on (1), each new setting is calculated at once, without a bang</description>
 		</method>
 		<method name='micPolarity'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>micPolarity</digest>
-			<description>The micPolarity message, with an integer.</description>
+			<digest>1: microphones may turn the phase (gain -1 to 1), 0: gain 0 to 1 only</digest>
+			<description>1: microphones may turn the phase (gain -1 to 1), 0: gain 0 to 1 only</description>
 		</method>
 		<method name='distModel'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>distModel</digest>
-			<description>The distModel message, with an integer.</description>
+			<digest>How the level falls with distance: 1 (power, see disPow) or 2 (decibels per unit, see dbUnit)</digest>
+			<description>How the level falls with distance: 1 (power, see disPow) or 2 (decibels per unit, see dbUnit)</description>
 		</method>
 		<method name='renderType'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>renderType</digest>
-			<description>The renderType message, with an integer.</description>
+			<digest>Kind of calculation: 0 off, 1 ViMiC with one filter for all walls, 2 only levels (amplitude panning), 3 delays without Doppler effect, 4 as 3 with a filter for each wall, 5 ViMiC with a filter for each wall, 6 delays in whole samples (nothing moves)</digest>
+			<description>Kind of calculation: 0 off, 1 ViMiC with one filter for all walls, 2 only levels (amplitude panning), 3 delays without Doppler effect, 4 as 3 with a filter for each wall, 5 ViMiC with a filter for each wall, 6 delays in whole samples (nothing moves)</description>
 		</method>
 		<method name='report'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>report</digest>
-			<description>The report message, with an integer.</description>
+			<digest>When on (1), changed settings are written to the console</digest>
+			<description>When on (1), changed settings are written to the console</description>
 		</method>
 		<method name='sourceYaw'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>sourceYaw</digest>
-			<description>The sourceYaw message, with an integer.</description>
+			<digest>Direction the source faces, in degrees</digest>
+			<description>Direction the source faces, in degrees</description>
 		</method>
 		<method name='renderintervall'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>renderintervall</digest>
-			<description>The renderintervall message, with an integer.</description>
+			<digest>Number of audio blocks over which a change is spread; larger = smoother and slower</digest>
+			<description>Number of audio blocks over which a change is spread; larger = smoother and slower</description>
 		</method>
 		<method name='sourceDirectivityFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>sourceDirectivityFlag</digest>
-			<description>The sourceDirectivityFlag message, with an integer.</description>
+			<digest>When on (1), the source is louder in some directions (see getDirTable)</digest>
+			<description>When on (1), the source is louder in some directions (see getDirTable)</description>
 		</method>
 		<method name='normalizeSensiFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>normalizeSensiFlag</digest>
-			<description>The normalizeSensiFlag message, with an integer.</description>
+			<digest>When on (1), the gains are scaled so that the overall level stays the same</digest>
+			<description>When on (1), the gains are scaled so that the overall level stays the same</description>
 		</method>
 		<method name='minimumDelayFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>minimumDelayFlag</digest>
-			<description>The minimumDelayFlag message, with an integer.</description>
+			<digest>When on (1), the delay all microphones share is removed (less latency)</digest>
+			<description>When on (1), the delay all microphones share is removed (less latency)</description>
 		</method>
 		<method name='minSensiFlag'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>minSensiFlag</digest>
-			<description>The minSensiFlag message, with an integer.</description>
+			<digest>When on (1), no microphone gets less sensitive than minSensi</digest>
+			<description>When on (1), no microphone gets less sensitive than minSensi</description>
 		</method>
 		<method name='xFadeLength'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>xFadeLength</digest>
-			<description>The xFadeLength message, with an integer.</description>
+			<digest>Length of the crossfades between two delays (renderType 3 and 4)</digest>
+			<description>Length of the crossfades between two delays (renderType 3 and 4)</description>
 		</method>
 		<method name='xFadeFunction'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>xFadeFunction</digest>
-			<description>The xFadeFunction message, with an integer.</description>
+			<digest>Curve of the crossfades: 0 cosine, 1 cosine squared, 2 linear, 3 tanh, 4 square root, 5 logarithmic, 6 sigmoid</digest>
+			<description>Curve of the crossfades: 0 cosine, 1 cosine squared, 2 linear, 3 tanh, 4 square root, 5 logarithmic, 6 sigmoid</description>
 		</method>
 		<method name='xFadeThreshold'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>xFadeThreshold</digest>
-			<description>The xFadeThreshold message, with an integer.</description>
+			<digest>Change of a delay in samples (1 or more) from which a crossfade is made</digest>
+			<description>Change of a delay in samples (1 or more) from which a crossfade is made</description>
 		</method>
 		<method name='reportAll'>
-			<digest>reportAll</digest>
-			<description>The reportAll message, without arguments.</description>
+			<digest>Write all settings to the console</digest>
+			<description>Write all settings to the console</description>
 		</method>
 		<method name='warnings'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>warnings</digest>
-			<description>The warnings message, with an integer.</description>
+			<digest>When on (1), wrong messages are reported in the console</digest>
+			<description>When on (1), wrong messages are reported in the console</description>
 		</method>
 		<method name='airfilter'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>airfilter</digest>
-			<description>The airfilter message, with an integer.</description>
+			<digest>Cutoff frequency in Hz of the filter for the loss of high frequencies in air</digest>
+			<description>Cutoff frequency in Hz of the filter for the loss of high frequencies in air</description>
 		</method>
 		<method name='getDirTable'>
 			<arglist>
 				<arg name='value' optional='1' type='symbol' />
 			</arglist>
-			<digest>getDirTable</digest>
-			<description>The getDirTable message, with a symbol (optional).</description>
+			<digest>Read the directivity of the source from the table object with this name</digest>
+			<description>Read the directivity of the source from the table object with this name</description>
 		</method>
 		<method name='highCf'>
 			<arglist>
 				<arg name='value1' optional='0' type='int' />
 				<arg name='value2' optional='0' type='int' />
 			</arglist>
-			<digest>highCf</digest>
-			<description>The highCf message, with an integer and an integer.</description>
+			<digest>Frequency of the high shelf filter of a wall: wall (1 to 6), Hz</digest>
+			<description>Frequency of the high shelf filter of a wall: wall (1 to 6), Hz</description>
 		</method>
 		<method name='lowCf'>
 			<arglist>
 				<arg name='value1' optional='0' type='int' />
 				<arg name='value2' optional='0' type='int' />
 			</arglist>
-			<digest>lowCf</digest>
-			<description>The lowCf message, with an integer and an integer.</description>
+			<digest>Frequency of the low shelf filter of a wall: wall (1 to 6), Hz</digest>
+			<description>Frequency of the low shelf filter of a wall: wall (1 to 6), Hz</description>
 		</method>
 		<method name='lowAbsorption'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>lowAbsorption</digest>
-			<description>The lowAbsorption message, with arguments.</description>
+			<digest>Gain of the low frequencies at a wall: wall (1 to 6), gain</digest>
+			<description>Gain of the low frequencies at a wall: wall (1 to 6), gain</description>
 		</method>
 		<method name='midAbsorption'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>midAbsorption</digest>
-			<description>The midAbsorption message, with arguments.</description>
+			<digest>Gain of the middle frequencies at a wall: wall (1 to 6), gain</digest>
+			<description>Gain of the middle frequencies at a wall: wall (1 to 6), gain</description>
 		</method>
 		<method name='highAbsorption'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>highAbsorption</digest>
-			<description>The highAbsorption message, with arguments.</description>
+			<digest>Gain of the high frequencies at a wall: wall (1 to 6), gain</digest>
+			<description>Gain of the high frequencies at a wall: wall (1 to 6), gain</description>
 		</method>
 		<method name='wallFilter'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>wallFilter</digest>
-			<description>The wallFilter message, with arguments.</description>
+			<digest>All settings of a wall at once: wall (1 left, 2 right, 3 front, 4 rear, 5 floor, 6 ceiling), low, middle and high gain, low and high frequency in Hz</digest>
+			<description>All settings of a wall at once: wall (1 left, 2 right, 3 front, 4 rear, 5 floor, 6 ceiling), low, middle and high gain, low and high frequency in Hz</description>
 		</method>
 	</methodlist>
 

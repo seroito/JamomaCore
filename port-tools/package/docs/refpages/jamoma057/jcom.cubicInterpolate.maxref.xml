@@ -5,7 +5,7 @@
 <c74object name='jcom.cubicInterpolate' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Cubic interpolation on a stream of number</digest>
-	<description>Cubic interpolation on a stream of number</description>
+	<description>Gives smooth values between single numbers that come in slowly: each bang puts out the next point of a curve through the last four numbers.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -35,30 +35,34 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Go on by one step and put out the value of the curve there; the second outlet sends a bang when the next number is needed</digest>
+			<description>Go on by one step and put out the value of the curve there; the second outlet sends a bang when the next number is needed</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='0' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Next number the curve goes to (gives no output)</digest>
+			<description>Next number the curve goes to (gives no output)</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Next number the curve goes to (gives no output)</digest>
+			<description>Next number the curve goes to (gives no output)</description>
 		</method>
 		<method name='clear'>
-			<digest>clear</digest>
-			<description>Clears the stored contents.</description>
+			<digest>Forget all numbers; the next bang asks for a new one</digest>
+			<description>Forget all numbers; the next bang asks for a new one</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='step' get='1' set='1' type='atom' size='1'>
+			<digest>Part of the way to the next number that one bang covers (0 to 1)</digest>
+			<description>Part of the way to the next number that one bang covers (0 to 1)</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

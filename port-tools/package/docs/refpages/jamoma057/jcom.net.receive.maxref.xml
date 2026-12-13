@@ -5,7 +5,7 @@
 <c74object name='jcom.net.receive' module='Jamoma057' category='Jamoma057'>
 
 	<digest>receive data via a network socket</digest>
-	<description>receive data via a network socket</description>
+	<description>Receives messages sent over the network by jcom.net.send and puts them out.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Messages and attributes</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>Messages received from the network</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,29 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>Network protocol: udp or tcp</digest>
+			<description>Network protocol: udp or tcp</description>
+		</attribute>
+		<attribute name='port' get='1' set='1' type='int' size='1'>
+			<digest>Network port to listen on</digest>
+			<description>Network port to listen on. Default: 0.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

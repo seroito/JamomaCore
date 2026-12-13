@@ -43,6 +43,9 @@
 			<description>Get the algoritm type of this module</description>
 		</method>
 		<method name='/alias'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
 			<digest>Provide the module with an OSC alias</digest>
 			<description>Provide the module with an OSC alias. This can be used for future remote OSC communiation to the module.</description>
 		</method>
@@ -106,9 +109,55 @@
 			<digest>Get the names of all jcom.message, jcom.parameter and jcom.return objects associated with this module</digest>
 			<description>Get the names of all jcom.message, jcom.parameter and jcom.return objects associated with this module</description>
 		</method>
-		<method name='(anything)'>
-			<digest>a</digest>
-			<description>a</description>
+		<method name='anything'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>A message for a parameter of the module, starting with its name (e.g. /gain -6.); * addresses all parameters, name:/attribute one attribute of a parameter</digest>
+			<description>A message for a parameter of the module, starting with its name (e.g. /gain -6.); * addresses all parameters, name:/attribute one attribute of a parameter</description>
+		</method>
+		<method name='refreshSubscriptions'>
+			<digest>Look for the parameters, messages and returns of the module again</digest>
+			<description>Look for the parameters, messages and returns of the module again</description>
+		</method>
+		<method name='alias'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Give the module another OSC name; without a name it gets its own back</digest>
+			<description>Give the module another OSC name; without a name it gets its own back</description>
+		</method>
+		<method name='alias/remove'>
+			<digest>Remove the other name set with alias</digest>
+			<description>Remove the other name set with alias</description>
+		</method>
+		<method name='name:/get'>
+			<digest>Report the OSC name of the module</digest>
+			<description>Report the OSC name of the module</description>
+		</method>
+		<method name='module_name:/get'>
+			<digest>Report the OSC name of the module</digest>
+			<description>Report the OSC name of the module</description>
+		</method>
+		<method name='core_module_name:/get'>
+			<digest>Report the name of the module file (jmod.*)</digest>
+			<description>Report the name of the module file (jmod.*)</description>
+		</method>
+		<method name='parameter_names:/dump'>
+			<digest>List the names of all parameters of the module</digest>
+			<description>List the names of all parameters of the module</description>
+		</method>
+		<method name='message_names:/dump'>
+			<digest>List the names of all messages of the module</digest>
+			<description>List the names of all messages of the module</description>
+		</method>
+		<method name='return_names:/dump'>
+			<digest>List the names of all returns of the module</digest>
+			<description>List the names of all returns of the module</description>
+		</method>
+		<method name='*_names:/dump'>
+			<digest>List the names of all parameters, messages and returns of the module</digest>
+			<description>List the names of all parameters, messages and returns of the module</description>
 		</method>
 	</methodlist>
 

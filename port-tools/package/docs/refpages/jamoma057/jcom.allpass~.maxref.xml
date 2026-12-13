@@ -5,7 +5,7 @@
 <c74object name='jcom.allpass~' module='Jamoma057' category='Jamoma057'>
 
 	<digest>An audio allpass filter swiss army knife</digest>
-	<description>An audio allpass filter swiss army knife</description>
+	<description>An allpass filter passes all frequencies equally loud and changes their phase. The structure is chosen with the filter attribute, its coefficients are set directly.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -37,9 +37,53 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='clear'>
+			<digest>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</digest>
+			<description>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</description>
+		</method>
+		<method name='getFilters'>
+			<digest>Output the names of the filter structures from the dumpout outlet</digest>
+			<description>Output the names of the filter structures from the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='setCoefficients'>
+			<digest>Set the coefficients: one number for the structures allpass.1a, 1b and 1c, two for allpass.2a and 2b</digest>
+			<description>Set the coefficients: one number for the structures allpass.1a, 1b and 1c, two for allpass.2a and 2b</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='filter' get='1' set='1' type='symbol' size='1'>
+			<digest>Filter structure: allpass.1a, 1b, 1c (first order) or allpass.2a, 2b (second order)</digest>
+			<description>Filter structure: allpass.1a, 1b, 1c (first order) or allpass.2a, 2b (second order). Default: allpass.1a.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

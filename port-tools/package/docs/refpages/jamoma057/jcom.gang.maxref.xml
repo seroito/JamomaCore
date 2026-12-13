@@ -4,8 +4,8 @@
 
 <c74object name='jcom.gang' module='Jamoma057' category='Jamoma057'>
 
-	<digest>Link objects together</digest>
-	<description>Link objects together</description>
+	<digest>Keep objects on the same value</digest>
+	<description>Connects up to four objects (e.g. a number box, a pattr object and a display) so that a change of one is sent to all others, without a loop. A value equal to the last one is ignored.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -50,19 +50,19 @@
 
 	<methodlist>
 		<method name='float'>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>New value from the object at this inlet; goes to all outlets except the one for that object</digest>
+			<description>New value from the object at this inlet; goes to all outlets except the one for that object</description>
 		</method>
 		<method name='int'>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>New value from the object at this inlet; goes to all outlets except the one for that object</digest>
+			<description>New value from the object at this inlet; goes to all outlets except the one for that object</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>list</digest>
-			<description>Sets the value with a list (or does what the object does with several values).</description>
+			<digest>New value from the object at this inlet; goes to all outlets except the one for that object</digest>
+			<description>New value from the object at this inlet; goes to all outlets except the one for that object</description>
 		</method>
 	</methodlist>
 

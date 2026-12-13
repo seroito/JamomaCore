@@ -4,8 +4,8 @@
 
 <c74object name='jcom.midi.in#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>jcom.midi.in#</digest>
-	<description>jcom.midi.in#</description>
+	<digest>Receive MIDI for Jamoma Graph objects</digest>
+	<description>Receives MIDI from a device and sends each event as a dictionary to other Jamoma Graph (#) objects, e.g. jcom.midi.filter#.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>multichannel audio connection and control messages</digest>
+			<digest>Messages and attributes</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>stats on DSP graph</digest>
+			<digest>MIDI events for # objects</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -32,15 +32,15 @@
 
 	<methodlist>
 		<method name='getAvailableDeviceNames'>
-			<digest>getAvailableDeviceNames</digest>
-			<description>Outputs the names of the available devices from the dumpout outlet.</description>
+			<digest>Output the names of the available MIDI devices from the dumpout outlet</digest>
+			<description>Output the names of the available MIDI devices from the dumpout outlet</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='device' get='1' set='1' type='atom' size='1'>
-			<digest>device</digest>
-			<description>Device to use (see getAvailableDeviceNames).</description>
+			<digest>Name of the MIDI device; getAvailableDeviceNames lists them</digest>
+			<description>Name of the MIDI device; getAvailableDeviceNames lists them</description>
 		</attribute>
 	</attributelist>
 

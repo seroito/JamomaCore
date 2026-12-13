@@ -5,7 +5,7 @@
 <c74object name='jcom.ramp≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>ramping generator</digest>
-	<description>ramping generator</description>
+	<description>Moves from a start value to a destination value in a given time. Setting rampTime starts the ramp.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>messages and attributes</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,61 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='rampTimeInSamples'>
+			<digest>Set the ramp time in samples and start the ramp</digest>
+			<description>Set the ramp time in samples and start the ramp</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='stop'>
+			<digest>Stop the ramp and keep the value it has reached</digest>
+			<description>Stop the ramp and keep the value it has reached</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='destinationValue' get='1' set='1' type='float' size='1'>
+			<digest>Value the ramp goes to</digest>
+			<description>Value the ramp goes to. Default: 0.</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>sample (a new value for every sample) or vector (one value per signal vector: cheaper)</digest>
+			<description>sample (a new value for every sample) or vector (one value per signal vector: cheaper). Default: vector.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='rampTime' get='1' set='1' type='float' size='1'>
+			<digest>Duration in milliseconds; setting it starts the ramp</digest>
+			<description>Duration in milliseconds; setting it starts the ramp. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='startValue' get='1' set='1' type='float' size='1'>
+			<digest>Value the ramp starts from</digest>
+			<description>Value the ramp starts from. Default: 0.</description>
+		</attribute>
+		<attribute name='numChannels' get='1' set='1' type='int' size='1'>
+			<digest>Number of audio channels the object puts out</digest>
+			<description>Number of audio channels the object puts out. Default: 1.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

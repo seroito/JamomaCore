@@ -41,15 +41,8 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
-		</method>
-		<method name='audio.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>audio.connect</digest>
-			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
+			<digest>Report number of channels, sample rate, vector size and more again</digest>
+			<description>Report number of channels, sample rate, vector size and more again</description>
 		</method>
 	</methodlist>
 

@@ -35,90 +35,90 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>blur</digest>
-			<description>The blur message, with arguments.</description>
+			<digest>Spread of a source over the loudspeakers: source, blur (above 0; larger = wider)</digest>
+			<description>Spread of a source over the loudspeakers: source, blur (above 0; larger = wider)</description>
 		</method>
 		<method name='blurall'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>blurall</digest>
-			<description>The blurall message, with a floating-point number.</description>
+			<digest>Set the same blur for all sources</digest>
+			<description>Set the same blur for all sources</description>
 		</method>
 		<method name='polarity'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>polarity</digest>
-			<description>The polarity message, with arguments.</description>
+			<digest>Directivity used to decode a source: source, 0 (all directions) to 1 (cardioid)</digest>
+			<description>Directivity used to decode a source: source, 0 (all directions) to 1 (cardioid)</description>
 		</method>
 		<method name='polarityall'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>polarityall</digest>
-			<description>The polarityall message, with a floating-point number.</description>
+			<digest>Set the same polarity for all sources</digest>
+			<description>Set the same polarity for all sources</description>
 		</method>
 		<method name='src_position'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>src_position</digest>
-			<description>The src_position message, with arguments.</description>
+			<digest>Position of a source: source, x, y, z</digest>
+			<description>Position of a source: source, x, y, z</description>
 		</method>
 		<method name='dst_position'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>dst_position</digest>
-			<description>The dst_position message, with arguments.</description>
+			<digest>Position of a loudspeaker: loudspeaker, x, y, z</digest>
+			<description>Position of a loudspeaker: loudspeaker, x, y, z</description>
 		</method>
 		<method name='src_gain'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>src_gain</digest>
-			<description>The src_gain message, with arguments.</description>
+			<digest>Gain of a source as an amplitude: source, gain (1 = unchanged)</digest>
+			<description>Gain of a source as an amplitude: source, gain (1 = unchanged)</description>
 		</method>
 		<method name='src_weight'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>src_weight</digest>
-			<description>The src_weight message, with arguments.</description>
+			<digest>Weight of each loudspeaker for one source: source, then one number (0 or more) per loudspeaker</digest>
+			<description>Weight of each loudspeaker for one source: source, then one number (0 or more) per loudspeaker</description>
 		</method>
 		<method name='master_gain'>
 			<arglist>
 				<arg name='value' optional='0' type='float' />
 			</arglist>
-			<digest>master_gain</digest>
-			<description>The master_gain message, with a floating-point number.</description>
+			<digest>Gain of all sources together as an amplitude</digest>
+			<description>Gain of all sources together as an amplitude</description>
 		</method>
 		<method name='src_mute'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>src_mute</digest>
-			<description>The src_mute message, with arguments.</description>
+			<digest>Mute a source: source, 1 (mute) or 0</digest>
+			<description>Mute a source: source, 1 (mute) or 0</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='num_sources' get='1' set='1' type='atom' size='1'>
-			<digest>num_sources</digest>
-			<description>The num_sources attribute.</description>
+			<digest>Number of sources</digest>
+			<description>Number of sources</description>
 		</attribute>
 		<attribute name='num_destinations' get='1' set='1' type='atom' size='1'>
-			<digest>num_destinations</digest>
-			<description>The num_destinations attribute.</description>
+			<digest>Number of loudspeakers</digest>
+			<description>Number of loudspeakers</description>
 		</attribute>
 		<attribute name='rolloff' get='1' set='1' type='atom' size='1'>
-			<digest>rolloff</digest>
-			<description>The rolloff attribute.</description>
+			<digest>How much quieter a source gets when its distance doubles, in decibels (6 = open air, 3 to 5 = room)</digest>
+			<description>How much quieter a source gets when its distance doubles, in decibels (6 = open air, 3 to 5 = room)</description>
 		</attribute>
 		<attribute name='vicinity' get='1' set='1' type='atom' size='1'>
-			<digest>vicinity</digest>
-			<description>The vicinity attribute.</description>
+			<digest>Distance from a loudspeaker within which the directivity of a source fades to all directions (above 0)</digest>
+			<description>Distance from a loudspeaker within which the directivity of a source fades to all directions (above 0)</description>
 		</attribute>
 	</attributelist>
 

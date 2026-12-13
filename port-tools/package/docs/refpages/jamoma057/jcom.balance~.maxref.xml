@@ -35,12 +35,20 @@
 
 	<methodlist>
 		<method name='clear'>
-			<digest>clear</digest>
-			<description>Clears the stored contents.</description>
+			<digest>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</digest>
+			<description>Set the memory of the filter to zero (stops clicks and ringing, e.g. after a bad value)</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='atom' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed</description>
+		</attribute>
+		<attribute name='frequency' get='1' set='1' type='atom' size='1'>
+			<digest>Cutoff frequency in Hz of the filter that measures the levels: lower = slower and smoother adjustment</digest>
+			<description>Cutoff frequency in Hz of the filter that measures the levels: lower = slower and smoother adjustment</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

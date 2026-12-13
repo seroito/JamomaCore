@@ -5,7 +5,7 @@
 <c74object name='jcom.limiter≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Look-ahead limiter with built-in DC blocking and overdrive</digest>
-	<description>Look-ahead limiter with built-in DC blocking and overdrive</description>
+	<description>Keeps a signal below the threshold. It looks ahead and turns the level down smoothly before a peak comes, so the output is later by the lookahead time. Sound below the threshold is not changed.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>multichannel input and control messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,69 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='clear'>
+			<digest>Forget the stored samples and the current gain reduction</digest>
+			<description>Forget the stored samples and the current gain reduction</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='dcBlocker' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), a constant offset is removed from the signal first</digest>
+			<description>When on (1), a constant offset is removed from the signal first. Default: 1.</description>
+		</attribute>
+		<attribute name='lookahead' get='1' set='1' type='int' size='1'>
+			<digest>Number of samples to look ahead, 1 to 511; the output is later by as many samples</digest>
+			<description>Number of samples to look ahead, 1 to 511; the output is later by as many samples. Default: 100.</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>How the level comes back: exponential or linear</digest>
+			<description>How the level comes back: exponential or linear. Default: exponential.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='postamp' get='1' set='1' type='float' size='1'>
+			<digest>Gain in decibels after the limiter</digest>
+			<description>Gain in decibels after the limiter. Default: 0.</description>
+		</attribute>
+		<attribute name='preamp' get='1' set='1' type='float' size='1'>
+			<digest>Gain in decibels before the limiter</digest>
+			<description>Gain in decibels before the limiter. Default: 0.</description>
+		</attribute>
+		<attribute name='release' get='1' set='1' type='float' size='1'>
+			<digest>Time in milliseconds to go back to full level after a peak</digest>
+			<description>Time in milliseconds to go back to full level after a peak. Default: 1000.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='threshold' get='1' set='1' type='float' size='1'>
+			<digest>Highest level in decibels (0 = full scale)</digest>
+			<description>Highest level in decibels (0 = full scale). Default: 0.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

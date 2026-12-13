@@ -5,7 +5,7 @@
 <c74object name='jcom.soundfile.player≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Play back sound files</digest>
-	<description>Play back sound files.</description>
+	<description>Plays a sound file with any number of channels; the output gets as many channels as the file has.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,16 +14,16 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>messages and attributes</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output 1</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output 2</digest>
 		</outlet>
 		<outlet id='2' type='anything'>
 			<digest>dumpout</digest>
@@ -34,9 +34,81 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='pause'>
+			<digest>Stop playing and keep the position</digest>
+			<description>Stop playing and keep the position</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='resume'>
+			<digest>Go on playing from that position</digest>
+			<description>Go on playing from that position</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='annotation' get='1' set='1' type='symbol' size='1'>
+			<digest>Comment stored in the file (read only)</digest>
+			<description>Comment stored in the file (read only)</description>
+		</attribute>
+		<attribute name='artist' get='1' set='1' type='symbol' size='1'>
+			<digest>Artist stored in the file (read only)</digest>
+			<description>Artist stored in the file (read only)</description>
+		</attribute>
+		<attribute name='date' get='1' set='1' type='symbol' size='1'>
+			<digest>Date stored in the file (read only)</digest>
+			<description>Date stored in the file (read only)</description>
+		</attribute>
+		<attribute name='duration' get='1' set='1' type='float' size='1'>
+			<digest>Length of the file in seconds (read only)</digest>
+			<description>Length of the file in seconds (read only). Default: 0.</description>
+		</attribute>
+		<attribute name='filePath' get='1' set='1' type='symbol' size='1'>
+			<digest>Sound file to open: a file in the search path or a full path</digest>
+			<description>Sound file to open: a file in the search path or a full path</description>
+		</attribute>
+		<attribute name='loop' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the file starts again at its end</digest>
+			<description>When on (1), the file starts again at its end. Default: 0.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='numChannels' get='1' set='1' type='int' size='1'>
+			<digest>Number of channels of the file (read only)</digest>
+			<description>Number of channels of the file (read only). Default: 0.</description>
+		</attribute>
+		<attribute name='play' get='1' set='1' type='int' size='1'>
+			<digest>1 plays from the start, 0 stops</digest>
+			<description>1 plays from the start, 0 stops. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='seek' get='1' set='1' type='float' size='1'>
+			<digest>Go to this position in milliseconds and play</digest>
+			<description>Go to this position in milliseconds and play. Default: 0.</description>
+		</attribute>
+		<attribute name='title' get='1' set='1' type='symbol' size='1'>
+			<digest>Title stored in the file (read only)</digest>
+			<description>Title stored in the file (read only)</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

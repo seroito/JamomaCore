@@ -48,8 +48,32 @@
 			<description>Any OSC message</description>
 		</method>
 		<method name='anything'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
 			<digest>any list, if it does not match any argument, it will be send to the rightmost outlet</digest>
 			<description>any list, if it does not match any argument, it will be send to the rightmost outlet</description>
+		</method>
+		<method name='int'>
+			<arglist>
+				<arg name='value' optional='1' type='int' />
+			</arglist>
+			<digest>Goes to the outlet whose argument is equal to it (a list: to its first item), else to the last outlet</digest>
+			<description>Goes to the outlet whose argument is equal to it (a list: to its first item), else to the last outlet</description>
+		</method>
+		<method name='float'>
+			<arglist>
+				<arg name='value' optional='1' type='float' />
+			</arglist>
+			<digest>Goes to the outlet whose argument is equal to it (a list: to its first item), else to the last outlet</digest>
+			<description>Goes to the outlet whose argument is equal to it (a list: to its first item), else to the last outlet</description>
+		</method>
+		<method name='list'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Goes to the outlet whose argument is equal to it (a list: to its first item), else to the last outlet</digest>
+			<description>Goes to the outlet whose argument is equal to it (a list: to its first item), else to the last outlet</description>
 		</method>
 	</methodlist>
 

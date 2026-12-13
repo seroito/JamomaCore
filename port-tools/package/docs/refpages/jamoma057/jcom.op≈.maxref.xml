@@ -34,30 +34,16 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='audio.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>audio.connect</digest>
-			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
-		</method>
-		<method name='graph.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>graph.connect</digest>
-			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='operator' get='1' set='1' type='atom' size='1'>
-			<digest>operator</digest>
-			<description>Mathematical operator applied to each sample or value.</description>
+			<digest>Operation: + - * / % &gt; &gt;= == != &lt;= &lt; with the operand, or a function of the input alone: abs acos asin atan ceil cos cosh exp floor log log10 sin sinh sqrt tan tanh</digest>
+			<description>Operation: + - * / % &gt; &gt;= == != &lt;= &lt; with the operand, or a function of the input alone: abs acos asin atan ceil cos cosh exp floor log log10 sin sinh sqrt tan tanh</description>
 		</attribute>
 		<attribute name='operand' get='1' set='1' type='atom' size='1'>
-			<digest>operand</digest>
-			<description>Second operand of the operator.</description>
+			<digest>Second number of the operation, if no signal is connected to the right inlet</digest>
+			<description>Second number of the operation, if no signal is connected to the right inlet</description>
 		</attribute>
 	</attributelist>
 

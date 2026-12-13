@@ -54,6 +54,9 @@
 
 	<methodlist>
 		<method name='window_size'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
 			<digest>how many recent messages are considered to compute the statistics</digest>
 			<description>how many recent messages are considered to compute the statistics</description>
 		</method>
@@ -66,15 +69,32 @@
 			<description>generates output without any new input data</description>
 		</method>
 		<method name='set'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
 			<digest>add new value to stream but do not output</digest>
 			<description>add new value to stream but do not output</description>
+		</method>
+		<method name='int'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
+			<digest>Add this number to the statistics and put out the results</digest>
+			<description>Add this number to the statistics and put out the results</description>
+		</method>
+		<method name='float'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
+			<digest>Add this number to the statistics and put out the results</digest>
+			<description>Add this number to the statistics and put out the results</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='windowed' get='1' set='1' type='int' size='1'>
 			<digest>flag indicating if calculation history is windowed or infinite</digest>
-			<description>flag indicating if calculation history is windowed or infinite Default: 1.</description>
+			<description>flag indicating if calculation history is windowed or infinite. Default: 1.</description>
 		</attribute>
 	</attributelist>
 

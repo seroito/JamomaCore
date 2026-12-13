@@ -5,7 +5,7 @@
 <c74object name='jcom.gain≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Control overall level</digest>
-	<description>Control overall level</description>
+	<description>Sets the level of a signal. The same gain can be given in decibels, as an amplitude or as a MIDI value.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>multichannel input and control messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,53 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='gain' get='1' set='1' type='float' size='1'>
+			<digest>Gain in decibels (0 = unchanged)</digest>
+			<description>Gain in decibels (0 = unchanged). Default: -inf.</description>
+		</attribute>
+		<attribute name='interpolated' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), a new gain is reached smoothly over one signal vector, without clicks</digest>
+			<description>When on (1), a new gain is reached smoothly over one signal vector, without clicks. Default: 0.</description>
+		</attribute>
+		<attribute name='linearGain' get='1' set='1' type='float' size='1'>
+			<digest>Gain as an amplitude (1 = unchanged)</digest>
+			<description>Gain as an amplitude (1 = unchanged). Default: 0.</description>
+		</attribute>
+		<attribute name='midiGain' get='1' set='1' type='float' size='1'>
+			<digest>Gain on the scale of a Max gain~ fader (100 = 0 dB)</digest>
+			<description>Gain on the scale of a Max gain~ fader (100 = 0 dB). Default: 0.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

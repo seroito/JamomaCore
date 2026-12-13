@@ -5,7 +5,7 @@
 <c74object name='jcom.receive' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Receive messages from any Jamoma module</digest>
-	<description>Receive messages from any Jamoma module</description>
+	<description>Receives what any jcom.send with the same name sends. Modules report under the name jcom.remote.module.from, so it can listen to all modules.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>Messages (name)</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>What was sent</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -34,6 +34,10 @@
 	</methodlist>
 
 	<attributelist>
+		<attribute name='name' get='1' set='1' type='atom' size='1'>
+			<digest>Name that connects it with jcom.send</digest>
+			<description>Name that connects it with jcom.send</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

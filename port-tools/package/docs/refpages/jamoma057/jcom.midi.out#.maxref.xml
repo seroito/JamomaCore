@@ -32,22 +32,15 @@
 
 	<methodlist>
 		<method name='getAvailableDeviceNames'>
-			<digest>getAvailableDeviceNames</digest>
-			<description>Outputs the names of the available devices from the dumpout outlet.</description>
-		</method>
-		<method name='graph.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>graph.connect</digest>
-			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
+			<digest>Output the names of the available MIDI devices from the dumpout outlet</digest>
+			<description>Output the names of the available MIDI devices from the dumpout outlet</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='device' get='1' set='1' type='atom' size='1'>
-			<digest>device</digest>
-			<description>Device to use (see getAvailableDeviceNames).</description>
+			<digest>Name of the MIDI device; getAvailableDeviceNames lists them</digest>
+			<description>Name of the MIDI device; getAvailableDeviceNames lists them</description>
 		</attribute>
 	</attributelist>
 

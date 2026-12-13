@@ -40,13 +40,6 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='audio.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>audio.connect</digest>
-			<description>Sent between Jamoma AudioGraph (≈) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>

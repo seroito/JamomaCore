@@ -41,12 +41,16 @@
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>anything</digest>
-			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
+			<digest>Result of the algorithm: passes to the outlet of the same number; kept, so that it can be repeated while the module is frozen</digest>
+			<description>Result of the algorithm: passes to the outlet of the same number; kept, so that it can be repeated while the module is frozen</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='num_outputs' get='1' set='1' type='atom' size='1'>
+			<digest>Number of outlets (set by the argument)</digest>
+			<description>Number of outlets (set by the argument)</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

@@ -35,6 +35,9 @@
 			<description>Same as front</description>
 		</method>
 		<method name='load'>
+			<arglist>
+				<arg name='value' optional='0' type='symbol' />
+			</arglist>
 			<digest>Open the patcher or help file with this name (found in the search path, as with pcontrol's load) on the display of this patcher's window, not larger than it</digest>
 			<description>Open the patcher or help file with this name (found in the search path, as with pcontrol's load) on the display of this patcher's window, not larger than it</description>
 		</method>

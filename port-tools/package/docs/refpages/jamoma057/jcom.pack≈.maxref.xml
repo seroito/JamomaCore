@@ -5,7 +5,7 @@
 <c74object name='jcom.pack≈' module='Jamoma057' category='Jamoma057'>
 
 	<digest>MSP signals to multicore</digest>
-	<description>MSP signals to multicore</description>
+	<description>Joins several MSP signals (one per inlet) into one multichannel signal for Jamoma AudioGraph (≈) objects. The argument sets the number of inlets.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>

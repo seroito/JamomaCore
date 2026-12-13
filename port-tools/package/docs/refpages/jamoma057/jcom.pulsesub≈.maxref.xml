@@ -4,8 +4,8 @@
 
 <c74object name='jcom.pulsesub≈' module='Jamoma057' category='Jamoma057'>
 
-	<digest>jcom.pulsesub≈</digest>
-	<description>jcom.pulsesub≈</description>
+	<digest>Chop a signal into repeating pulses</digest>
+	<description>Repeats an envelope and applies it to the level of the input signal, which gives a rhythmic pulse (amplitude gating).</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>messages</digest>
+			<digest>multichannel input and control messages</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>output</digest>
+			<digest>multichannel output</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,9 +31,69 @@
 	</objarglist>
 
 	<methodlist>
+		<method name='calculate'>
+			<digest>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</digest>
+			<description>Process the numbers that follow as if they were samples and send the result to the dumpout outlet</description>
+		</method>
+		<method name='getProcessingBenchmark'>
+			<digest>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</digest>
+			<description>Report the average processing time from the dumpout outlet (only in builds made with benchmarking; for developers)</description>
+		</method>
+		<method name='resetBenchmarking'>
+			<digest>Start the time measurement of getProcessingBenchmark again (for developers)</digest>
+			<description>Start the time measurement of getProcessingBenchmark again (for developers)</description>
+		</method>
+		<method name='test'>
+			<digest>Run the class's built-in unit test and write the result to the console (for developers)</digest>
+			<description>Run the class's built-in unit test and write the result to the console (for developers)</description>
+		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='attack' get='1' set='1' type='float' size='1'>
+			<digest>Attack time of each pulse in milliseconds</digest>
+			<description>Attack time of each pulse in milliseconds. Default: 50.</description>
+		</attribute>
+		<attribute name='bypass' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the signal passes through unprocessed</digest>
+			<description>When on (1), the signal passes through unprocessed. Default: 0.</description>
+		</attribute>
+		<attribute name='decay' get='1' set='1' type='float' size='1'>
+			<digest>Decay time of each pulse in milliseconds</digest>
+			<description>Decay time of each pulse in milliseconds. Default: 100.</description>
+		</attribute>
+		<attribute name='frequency' get='1' set='1' type='float' size='1'>
+			<digest>Number of pulses per second (Hz)</digest>
+			<description>Number of pulses per second (Hz). Default: 1.</description>
+		</attribute>
+		<attribute name='length' get='1' set='1' type='float' size='1'>
+			<digest>Part of the pulse in which the envelope is on (0 to 1)</digest>
+			<description>Part of the pulse in which the envelope is on (0 to 1). Default: 0.25.</description>
+		</attribute>
+		<attribute name='mode' get='1' set='1' type='symbol' size='1'>
+			<digest>Curve of the envelope: linear, exponential or hybrid</digest>
+			<description>Curve of the envelope: linear, exponential or hybrid. Default: linear.</description>
+		</attribute>
+		<attribute name='mute' get='1' set='1' type='int' size='1'>
+			<digest>When on (1), the output is silent</digest>
+			<description>When on (1), the output is silent. Default: 0.</description>
+		</attribute>
+		<attribute name='release' get='1' set='1' type='float' size='1'>
+			<digest>Release time of each pulse in milliseconds</digest>
+			<description>Release time of each pulse in milliseconds. Default: 500.</description>
+		</attribute>
+		<attribute name='sampleRate' get='1' set='1' type='int' size='1'>
+			<digest>Sample rate in Hz the object calculates with; Max sets it when audio is turned on</digest>
+			<description>Sample rate in Hz the object calculates with; Max sets it when audio is turned on. Default: 44100.</description>
+		</attribute>
+		<attribute name='sustain' get='1' set='1' type='float' size='1'>
+			<digest>Sustain level of each pulse in decibels</digest>
+			<description>Sustain level of each pulse in decibels. Default: -6.</description>
+		</attribute>
+		<attribute name='trigger' get='1' set='1' type='int' size='1'>
+			<digest>Trigger of the envelope inside; the pulses set it themselves</digest>
+			<description>Trigger of the envelope inside; the pulses set it themselves. Default: 0.</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

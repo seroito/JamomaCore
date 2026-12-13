@@ -39,84 +39,84 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Report the name of the return without a value to the world outside the module</digest>
+			<description>Report the name of the return without a value to the world outside the module</description>
 		</method>
 		<method name='int'>
 			<arglist>
 				<arg name='value' optional='1' type='int' />
 			</arglist>
-			<digest>int</digest>
-			<description>Sets the value with an integer (or does what the object does with a number).</description>
+			<digest>Report this value (converted to the type and limited to the range of the return)</digest>
+			<description>Report this value (converted to the type and limited to the range of the return)</description>
 		</method>
 		<method name='float'>
 			<arglist>
 				<arg name='value' optional='1' type='float' />
 			</arglist>
-			<digest>float</digest>
-			<description>Sets the value with a floating-point number (or does what the object does with a number).</description>
+			<digest>Report this value (converted to the type and limited to the range of the return)</digest>
+			<description>Report this value (converted to the type and limited to the range of the return)</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>list</digest>
-			<description>Sets the value with a list (or does what the object does with several values).</description>
+			<digest>Report this list, or only its first item if the type is a single value</digest>
+			<description>Report this list, or only its first item if the type is a single value</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>anything</digest>
-			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
+			<digest>Report this symbol, with the values after it if the type allows a list</digest>
+			<description>Report this symbol, with the values after it if the type allows a list</description>
 		</method>
 		<method name='dump'>
-			<digest>dump</digest>
-			<description>Outputs the current state from the dumpout outlet.</description>
+			<digest>Report all attributes of the return to the hub of the module</digest>
+			<description>Report all attributes of the return to the hub of the module</description>
 		</method>
 		<method name='dataspace/get'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>dataspace/get</digest>
-			<description>The dataspace/get message, with arguments.</description>
+			<digest>Output the dataspace from the dumpout outlet</digest>
+			<description>Output the dataspace from the dumpout outlet</description>
 		</method>
 		<method name='dataspace/unit/get'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>dataspace/unit/get</digest>
-			<description>The dataspace/unit/get message, with arguments.</description>
+			<digest>Output the unit from the dumpout outlet</digest>
+			<description>Output the unit from the dumpout outlet</description>
 		</method>
 		<method name='enable/get'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>enable/get</digest>
-			<description>The enable/get message, with arguments.</description>
+			<digest>Output whether the return is on from the dumpout outlet</digest>
+			<description>Output whether the return is on from the dumpout outlet</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='enable' get='1' set='1' type='int' size='1'>
 			<digest>Activates sending of input data to the Jamoma World</digest>
-			<description>Activates sending of input data to the Jamoma World Default: 0.</description>
+			<description>Activates sending of input data to the Jamoma World. Default: 0.</description>
 		</attribute>
 		<attribute name='type' get='1' set='1' type='symbol' size='1'>
 			<digest>Datatype of the input data</digest>
-			<description>Datatype of the input data. Optinons are: decimal, integer, boolean, string, array, generic Default: generic.</description>
+			<description>Datatype of the input data. Optinons are: decimal, integer, boolean, string, array, generic. Default: generic.</description>
 		</attribute>
 		<attribute name='range/bounds' get='1' set='1' type='atom' size='1'>
 			<digest>Lower and upper boundaries defining the range of possible parameter values</digest>
-			<description>Lower and upper boundaries defining the range of possible parameter values. Default: 0. 1..</description>
+			<description>Lower and upper boundaries defining the range of possible parameter values. Default: 0. 1.</description>
 		</attribute>
 		<attribute name='range/clipmode' get='1' set='1' type='symbol' size='1'>
 			<digest>Define clipping behaviour at the boundaries of the parameter range</digest>
-			<description>Define clipping behaviour at the boundaries of the parameter range. Options are: none, low, high, wrap, fold Default: none.</description>
+			<description>Define clipping behaviour at the boundaries of the parameter range. Options are: none, low, high, wrap, fold. Default: none.</description>
 		</attribute>
 		<attribute name='repetitions/allow' get='1' set='1' type='int' size='1'>
 			<digest>Determines whether repeated parameter values will be filtered: when this attribute is disabled (default), repetitions are filtered out (like [change] object in Max)</digest>
-			<description>Determines whether repeated parameter values will be filtered: when this attribute is disabled (default), repetitions are filtered out (like [change] object in Max) Default: 0.</description>
+			<description>Determines whether repeated parameter values will be filtered: when this attribute is disabled (default), repetitions are filtered out (like [change] object in Max). Default: 0.</description>
 		</attribute>
 		<attribute name='dataspace' get='1' set='1' type='symbol' size='1'>
 			<digest>Set what dataspace used internally by the parameter for unit conversions</digest>

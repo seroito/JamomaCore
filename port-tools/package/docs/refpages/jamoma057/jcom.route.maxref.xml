@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>Input</digest>
+			<digest>Message to check</digest>
 		</inlet>
 	</inletlist>
 
@@ -35,26 +35,38 @@
 
 	<methodlist>
 		<method name='bang'>
-			<digest>bang</digest>
-			<description>Outputs or triggers the current value or state.</description>
+			<digest>Take over the search words again; gives no output</digest>
+			<description>Take over the search words again; gives no output</description>
 		</method>
 		<method name='list'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>list</digest>
-			<description>Sets the value with a list (or does what the object does with several values).</description>
+			<digest>Goes unchanged to the left outlet if it contains one of the search words at the place they have, else to the right outlet</digest>
+			<description>Goes unchanged to the left outlet if it contains one of the search words at the place they have, else to the right outlet</description>
 		</method>
 		<method name='anything'>
 			<arglist>
 				<arg name='list' optional='0' type='list' />
 			</arglist>
-			<digest>anything</digest>
-			<description>A message the object passes on or interprets by its first word (the help file shows which).</description>
+			<digest>Goes unchanged to the left outlet if it contains one of the search words at the place they have, else to the right outlet</digest>
+			<description>Goes unchanged to the left outlet if it contains one of the search words at the place they have, else to the right outlet</description>
 		</method>
 	</methodlist>
 
 	<attributelist>
+		<attribute name='searchstring' get='1' set='1' type='atom' size='1'>
+			<digest>Word to look for (several words form one text with spaces)</digest>
+			<description>Word to look for (several words form one text with spaces)</description>
+		</attribute>
+		<attribute name='searchpositions' get='1' set='1' type='atom' size='1'>
+			<digest>Places in the message where the word may stand, counted from 1</digest>
+			<description>Places in the message where the word may stand, counted from 1</description>
+		</attribute>
+		<attribute name='partialmatch' get='1' set='1' type='atom' size='1'>
+			<digest>When on (1), it is enough that a word of the message starts with the search word</digest>
+			<description>When on (1), it is enough that a word of the message starts with the search word</description>
+		</attribute>
 	</attributelist>
 
 	<seealsolist>

@@ -47,12 +47,36 @@
 			<description>A getdataspace message returns the current dataspace at the dumpout outlet</description>
 		</method>
 		<method name='units.get'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
 			<digest>A units.get message returns a list of all units of the selected dataspace at the dumpout outlet</digest>
 			<description>A units.get message returns a list of all units of the selected dataspace at the dumpout outlet</description>
 		</method>
 		<method name='dataspaces.get'>
 			<digest>A dataspaces.get message returns a list of all implemented dataspaces at the dumpout outlet</digest>
 			<description>A dataspaces.get message returns a list of all implemented dataspaces at the dumpout outlet</description>
+		</method>
+		<method name='int'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Convert this from the input unit to the output unit and put it out</digest>
+			<description>Convert this from the input unit to the output unit and put it out</description>
+		</method>
+		<method name='float'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Convert this from the input unit to the output unit and put it out</digest>
+			<description>Convert this from the input unit to the output unit and put it out</description>
+		</method>
+		<method name='list'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
+			<digest>Convert this from the input unit to the output unit and put it out</digest>
+			<description>Convert this from the input unit to the output unit and put it out</description>
 		</method>
 	</methodlist>
 

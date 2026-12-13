@@ -45,10 +45,16 @@
 			<description>A bang sent at the input calculates and outputs difference, second order difference and velocity using currently stored values.</description>
 		</method>
 		<method name='int'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
 			<digest>An integer sent at the input is converted to decimal value</digest>
 			<description>An integer sent at the input is converted to decimal value.</description>
 		</method>
 		<method name='float'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
 			<digest>A decimal sent at the input is stored as the most recent value x[n] , and difference, second order difference and velocity is calculated and output</digest>
 			<description>A decimal sent at the input is stored as the most recent value x[n] , and difference, second order difference and velocity is calculated and output.</description>
 		</method>
@@ -57,6 +63,9 @@
 			<description>The message clear sent at the input clears the history of previously received values. Next time a value is received, x[n-1] and x[n-2] are set equal to x[n].</description>
 		</method>
 		<method name='set'>
+			<arglist>
+				<arg name='list' optional='0' type='list' />
+			</arglist>
 			<digest>The message set followed by a decimal sent at the input stores its value as the most recent (x[n]) without performing any calculation or producing any output</digest>
 			<description>The message set followed by a decimal sent at the input stores its value as the most recent (x[n]) without performing any calculation or producing any output.</description>
 		</method>

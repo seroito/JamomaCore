@@ -4,8 +4,8 @@
 
 <c74object name='jcom.append#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>A multi-operator graph object</digest>
-	<description>A multi-operator graph object</description>
+	<digest>Add an entry to a Jamoma Graph dictionary</digest>
+	<description>Adds an entry (key and value) to each dictionary that comes in from another Jamoma Graph (#) object and passes it on.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,13 +14,13 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>dictionary input and control messages</digest>
+			<digest>Dictionary from another # object</digest>
 		</inlet>
 	</inletlist>
 
 	<outletlist>
 		<outlet id='0' type='anything'>
-			<digest>dictionary output</digest>
+			<digest>Dictionary with the entry added</digest>
 		</outlet>
 		<outlet id='1' type='anything'>
 			<digest>dumpout</digest>
@@ -31,23 +31,16 @@
 	</objarglist>
 
 	<methodlist>
-		<method name='graph.connect'>
-			<arglist>
-				<arg name='value' optional='0' type='int' />
-			</arglist>
-			<digest>graph.connect</digest>
-			<description>Sent between Jamoma Graph (#) objects when a patch cord connects them; not for the user.</description>
-		</method>
 	</methodlist>
 
 	<attributelist>
 		<attribute name='key' get='1' set='1' type='atom' size='1'>
-			<digest>key</digest>
-			<description>Key that addresses the value.</description>
+			<digest>Name of the entry to add</digest>
+			<description>Name of the entry to add</description>
 		</attribute>
 		<attribute name='value' get='1' set='1' type='atom' size='1'>
-			<digest>value</digest>
-			<description>Current value.</description>
+			<digest>Value of the entry</digest>
+			<description>Value of the entry</description>
 		</attribute>
 	</attributelist>
 
