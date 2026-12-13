@@ -298,6 +298,12 @@ def main():
     spec.loader.exec_module(helpfix)
     print(f'help abstractions: {len(helpfix.run(pkg, fix=True))} problems fixed, {len(helpfix.run(pkg))} left')
 
+    # Single modules: the playback speed of jmod.input~ limited (crash in Max's sfplay~, test 10): fix_modules.py
+    spec = importlib.util.spec_from_file_location('fix_modules', os.path.join(ROOT, 'port-tools', 'fix_modules.py'))
+    modules = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modules)
+    print(f'modules: {len(modules.run(pkg, fix=True))} problems fixed, {len(modules.run(pkg))} left')
+
     print(f'help: jcom.midi.in# output through jcom.iter# instead of the never existing jcom.log#: '
           f'{fix_midi_in_help(pkg)}')
 
