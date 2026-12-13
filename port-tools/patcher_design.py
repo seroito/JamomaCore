@@ -803,10 +803,19 @@ def calibrate_main(args):
     boxes.append({'box': {'id': 'c11-hidden', 'maxclass': 'comment', 'patching_rect': [330, y + 65, 300, 20],
                           'text': 'C11 this text comes after the panel', 'textcolor': [0, 0, 0, 1.0]}})
     lines.append('C11 yellow panel: which of its two texts can be seen (expected: only the first)')
+    # C12: fonts Windows does not have (Max 9's resources/init/max-fontmappings.txt maps only the generic names);
+    # the same text in each, beside Arial and Verdana, shows which font Max falls back to and how wide it is
+    fy = y + 110
+    for k, fname in enumerate(('Helvetica Neue Light', 'Helvetica', 'Geneva', 'Lucida Grande', 'Arial', 'Verdana')):
+        boxes.append({'box': {'id': 'c12-%d' % k, 'maxclass': 'comment', 'patching_rect': [90, fy + 22 * k, 560, 20],
+                              'fontname': fname, 'fontsize': 12.0, 'textcolor': [0, 0, 0, 1.0],
+                              'bgcolor': [0.949, 0.949, 0.949, 1.0],
+                              'text': 'C12 %s: jcom.array~ 3 @class filter 0123456789' % fname}})
+    lines.append('C12 six font lines: which look alike on Windows (fallback font) and how long each line is')
     lines.append('C9  legacy bgcolor only (Max 5/6 files): does Max 9 paint it?')
     lines.append('C10 black comment on it')
     doc = {'patcher': {'fileversion': 1, 'appversion': {'major': 9, 'minor': 0, 'revision': 0},
-                       'rect': [60, 80, 860, y + 140], 'default_fontname': 'Arial', 'default_fontsize': 12.0,
+                       'rect': [60, 80, 860, y + 260], 'default_fontname': 'Arial', 'default_fontsize': 12.0,
                        'boxes': boxes, 'lines': lines_}}
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(doc, f, indent=1)
