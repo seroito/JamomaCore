@@ -4,8 +4,8 @@
 
 <c74object name='jcom.midi.out#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>A multi-operator graph object</digest>
-	<description>A multi-operator graph object</description>
+	<digest>Send MIDI from Jamoma Graph objects</digest>
+	<description>Sends the MIDI events of other Jamoma Graph (#) objects, e.g. jcom.midi.format#, to a device.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>dictionary input and control messages</digest>
+			<digest>MIDI events from # objects, messages</digest>
 		</inlet>
 	</inletlist>
 

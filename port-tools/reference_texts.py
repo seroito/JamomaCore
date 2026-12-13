@@ -332,6 +332,7 @@ SEND = {m: 'Send this to every jcom.receive with the same name' for m in ('bang'
 VIMIC = ('; the sound changes at the next bang, or at once with directBang 1')
 
 OBJECTS = {
+    'jcom.dataspace#': {'brief': 'Convert units between Jamoma Graph objects'},
     'jcom.net.receive': {'attributes': {'bypass': None}, 'in': ['Messages and attributes'], 'out': ['Messages received from the network', 'dumpout']},
     'jcom.net.send': {'attributes': {'bypass': None}, 'in': ['Messages (send) and attributes']},
     'jcom.append#': {
@@ -498,6 +499,9 @@ OBJECTS = {
         'messages': {'getAvailableDeviceNames': DEVICES}, 'attributes': {'device': DEVICE},
         'in': ['Messages and attributes'], 'out': ['MIDI events for # objects']},
     'jcom.midi.out#': {
+        'brief': 'Send MIDI from Jamoma Graph objects',
+        'desc': 'Sends the MIDI events of other Jamoma Graph (#) objects, e.g. jcom.midi.format#, to a device.',
+        'in': ['MIDI events from # objects, messages'],
         'messages': {'getAvailableDeviceNames': DEVICES}, 'attributes': {'device': DEVICE}},
     'jcom.op#': {'attributes': {'operator': OPERATORS, 'operand': 'Second number of the operation'}},
     'jcom.op~': {'attributes': {'operator': OPERATORS, 'operand': 'Second number of the operation, if no signal is '

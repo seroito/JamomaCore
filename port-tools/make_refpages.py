@@ -834,6 +834,7 @@ def check(pkg):
     """Problems: an external without a page, a page that does not parse or names another object."""
     bad = []
     ref = os.path.join(pkg, 'docs', 'refpages', 'jamoma057')
+    digests = {}
     for f in sorted(os.listdir(os.path.join(pkg, 'externals'))):
         if f.endswith(('.mxe64', '.mxo')):
             n = os.path.splitext(f)[0]
@@ -857,6 +858,11 @@ def check(pkg):
                 if re.search(r'\b(?:e\.g|i\.e)$', d.strip()):
                     bad.append(f'{f}: text cut off after an abbreviation: "{d}"')
             bad += text_problems(root)
+            # the same digest on two objects is a copied header, except for the ~, \u2248, # and % versions of one object
+            d, n = re.search(r'<digest>([^<]*)', text).group(1), root.getAttribute('name')
+            other = digests.setdefault(d, n)
+            if len({re.sub(r'(?<=dcblock)er|[~\u2248#%]$', '', x) for x in (re.sub(r'[~\u2248#%]$', '', n), other)}) > 1:
+                bad.append(f'{n}: same digest as {other}: "{d}"')
             for e in root.getElementsByTagName('example'):
                 img = e.getAttribute('img')
                 if img and not os.path.isfile(os.path.join(ref, 'images', img)):

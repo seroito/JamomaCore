@@ -21,6 +21,10 @@ User test 10 (2026-12-13):
 6. simpleRecorder~ example: the second audio channel. jcom.ramp~ help: "stop", cords clear of the 0.7 box.
 7. Hint in the help of the 20 modules whose default preset starts muted with gain 0 (the authors' quiet start, 2012;
    the presets stay as they are): the user took the silence for a fault.
+8. Headers (reference page audit, 2026-12-13): five helps copied from jcom.op#'s still said "jcom.op#", so their
+   reference link opened the wrong page; jcom.pulsesub≈ had no description. Texts: reference_texts.py.
+9. jcom.stencil% help, copied from jcom.gain%'s in 2011 with "gain" replaced by "stencil": its number box sends
+   "stencil", which no version of the object had (hidden), @stencil in five boxes, and the text "astencilst".
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import copy
@@ -28,6 +32,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reference_texts as TX  # noqa: E402
 
 ADDRESS = re.compile(r':/ramp/(function|drive)/parameter (\w+)')
 # id: (x, y, width, height, text or None); presentation view of jmod.attr_params.maxpat
@@ -57,9 +64,15 @@ NAMES = {                   # help file: {name in the help: name in the module}
     'jmod.sur.ambi.adjust~.maxhelp': {'/mute': '/audio/mute', '/save_settings': '/preset/write',
                                       '/load_settings': '/preset/read', '/restore_defaults': '/preset/default'},
 }
+CLASS = {'jcom.pulsesub≈': 'pulsesub'}
 WEIGHTS = {'obj-30': ('obj-31', 'omni'), 'obj-28': ('obj-29', 'first order'),    # jmod.sur.ambi.adjust~ help:
            'obj-26': ('obj-27', 'second order'), 'obj-24': ('obj-25', 'third order')}   # (number box, label)
-DEAD = {'jmod.fluoride%.maxhelp': ('obj-5', 'obj-20', 'obj-4', 'obj-21')}       # /gain and /bleed: jmod.wake%'s too
+DEAD = {'jmod.fluoride%.maxhelp': ('obj-5', 'obj-20', 'obj-4', 'obj-21'),       # /gain and /bleed: jmod.wake%'s too
+        'jcom.stencil%.maxhelp': ('obj-4', 'obj-21', 'obj-29')}
+TEXTS = {'jcom.stencil%.maxhelp': [
+    (re.compile(r' @stencil 0\.5$'), ''),
+    (re.compile(r'^The jit\.simple object multiplies a constant astencilst.*', re.S),
+     'Each cell becomes the average of four neighbours at the distance stepSize. jit.avg4 beside it does the same.')]}
 PLACEHOLDER = ('jmod._template~.maxhelp', 'jmod._template.maxhelp')     # names to be replaced by the module's author
 ADD = {                     # file: (boxes, cords), in the sources' coordinates (help_design.py runs afterwards)
     'jmod.panpot~.maxhelp': ([('fix-r', 'newobj', 'r jmod.panpot~.cmd', [60.0, 240.0, 134.0, 19.0], 0)],
@@ -191,6 +204,36 @@ def controls(p, name, fix):
                 for l in (l['patchline'] for l in p['lines']):
                     if i in (l['source'][0], l['destination'][0]):
                         l['hidden'] = 1
+    return bad
+
+
+def texts(p, name, fix):
+    bad = []
+    for b in boxes(p):
+        t = b.get('text')
+        for rx, new in TEXTS.get(name, ()):
+            if isinstance(t, str) and rx.search(t):
+                bad.append(f'wrong text: {t[:60]}')
+                if fix:
+                    b['text'] = rx.sub(new, t)
+    return bad
+
+
+def header(p, name, fix):
+    """The help header (jcom.maxhelpui) names its own object and has a description."""
+    bad, obj = [], name[:-len('.maxhelp')]
+    for b in (b['box'] for b in p.get('boxes', [])):
+        args = b.get('args') or []
+        if 'maxhelpui' not in str(b.get('name')) or '@name' not in args:
+            continue
+        shown = str(args[args.index('@name') + 1])
+        own = TX.OBJECTS.get(obj, {}).get('brief') or TX.CLASSES.get(CLASS.get(obj), {}).get('brief')
+        if not obj.startswith('jcom.') or (shown.lower() == obj.lower() and '@description' in args):
+            continue
+        bad.append(f'the header says {shown}' + ('' if '@description' in args else ', without a description'))
+        old = ' '.join(map(str, args[args.index('@description') + 1:])) if '@description' in args else ''
+        if fix and (own or old):        # the copied description only where the text was copied, too
+            b['args'] = ['@name', obj, '@description', own if own and old in ('', 'A multi-operator graph object') else old]
     return bad
 
 
@@ -347,7 +390,9 @@ def run(pkg, fix=False):
             bad += controls(p, name, fix) + additions(p, name, fix)
             if name == 'jmod.sur.ambi.adjust~.maxhelp':
                 bad += weights(p, fix)
+            bad += texts(p, name, fix)
             if name.endswith('.maxhelp'):
+                bad += header(p, name, fix)
                 bad += sends(p, name, names, fix)
                 bad += hint(p, name, library, fix)
                 if not fix:
@@ -422,6 +467,14 @@ def self_test_10(root):
         p = load(name)
         if len(hint(p, name, found, True)) != n or hint(p, name, found, False):
             errors.append(f'hint: {name}')
+    for name, n in (('jcom.pack#.maxhelp', 1), ('jcom.pulsesub≈.maxhelp', 1), ('jcom.op#.maxhelp', 0)):
+        p = load(name)
+        if len(header(p, name, True)) != n or header(p, name, False):
+            errors.append(f'header: {name}')
+    p = load('jcom.stencil%.maxhelp')
+    if len(texts(p, 'jcom.stencil%.maxhelp', True)) != 6 or texts(p, 'jcom.stencil%.maxhelp', False) or \
+            len(controls(p, 'jcom.stencil%.maxhelp', True)) != 2:
+        errors.append('the stencil help')
     two = {n: load(n) for n in ('jcom.hub.maxhelp', 'jcom.parameter.maxhelp')}
     if 'incoming' not in shared(two):
         errors.append('the shared name "incoming" is not found')

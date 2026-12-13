@@ -4,7 +4,7 @@
 
 <c74object name='jcom.dataspace#' module='Jamoma057' category='Jamoma057'>
 
-	<digest>A swiss-army knife unit converter for the Jamoma Graph</digest>
+	<digest>Convert units between Jamoma Graph objects</digest>
 	<description>jcom.dataspace# converts between various types of units using the Jamoma dataspaceLib.</description>
 
 	<metadatalist>
@@ -52,7 +52,7 @@
 	</attributelist>
 
 	<examplelist>
-		<example img='jcom.dataspace#.png' caption='A swiss-army knife unit converter for the Jamoma Graph' />
+		<example img='jcom.dataspace#.png' caption='Convert units between Jamoma Graph objects' />
 	</examplelist>
 
 	<seealsolist>
