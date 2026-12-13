@@ -311,6 +311,19 @@ installation or the `Packages` folder.
     command: make_qlookup.py --check failed there unseen (stale object browser file after the refpage fixes). Now
     shell: bash; check_workflow.py rule PWSH-EXIT (self-test, finds the 3 old steps). Also: rebuilding the suite
     package without --samples drops media/samples (rebuild with --samples build/local/samples).
+  - Test 9 (user, 2026-12-13, partly done): T9-02/03 passed (jcom.ramp~ ramps in both modes). Calibration screenshots
+    (Max 9, theme dark-lazurite: measured background #28333e, object fill #17242e = theme bgcolor, NOT bgfillcolor):
+    C1 syntax colours; C2 "color" = outline; C3 "textcolor" does not win over syntax colouring, and the box became
+    white; C4/C5 light "bgcolor": light fill, text stays in syntax colours (arguments vanish), also with black
+    "textcolor"; C6 theme text; C7 black comment unreadable on the dark background; C8 message with light bgcolor:
+    black text; C9 a Max 5/6 "bgcolor" IS painted (white window, theme comment hardly readable); C11 later in the
+    file = further back, confirmed; C12 the Mac-only fonts are drawn like Verdana on Windows, Arial is narrower.
+    The calibration patcher itself had a cord into "p legacy_bg", which has no inlet ("patchcord inlet out of range").
+  - jcom.ramp~ help unreadable (user's screenshot): comments carry the authors' textcolor 0.0039 (black on Max 5's
+    light patcher) on the theme's dark background; jcom.ramp~ and line~ are filled #dedede = 0.87, the grey of our
+    package style Jamoma057, under orange syntax text. The style has no newobj section: cause of the fill not proven
+    yet. Compared: of the styles Max saved in the user's reference files nearly all have a "default" section, but
+    class-only ones (e.g. number + umenu) exist too.
 
 ## Steps
 

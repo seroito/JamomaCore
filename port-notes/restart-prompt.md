@@ -10,15 +10,14 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-13):
-- Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
-  messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
-  build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
-- Pushed 2026-12-13 up to 15ebb0d40 (qlookup regenerated; CI package checks now in bash: PowerShell had judged only
-  the last command). CI 49118715447 green; its package is in build/ci-package/Jamoma057, all step 3 checks pass.
-- Test 9 ready: cases in the workbook (T9-01..10 + T8-18..24); install steps given (Jamoma057 from
-  build/ci-package, suite from the suite's build/package with samples). T9-01 = calibration screenshot
-  (build/local/design/patcher_design-calibration.maxpat). Waiting for my results.
-- Next after test 9 / the screenshot: correct the model -> design guideline PROPOSAL (no patcher changes before my OK).
+- Pushed up to c20e63a70, CI 49118715447 green. Test 9 (its package) partly done, workbook read: T9-02/03 passed
+  (jcom.ramp~ ramps), T9-01 screenshots are in build/local/design/, all other T9 and T8-18..24 not run yet.
+- Calibration read (first-test-windows.md History, "Test 9"): my Max uses the theme dark-lazurite, not follow-live.
+- My new report: the jcom.ramp~ help is unreadable (screenshot-jcom-ramp-help-patch.png). Found: near-black comments
+  (the authors' textcolor) on the theme's dark background; object boxes filled 0.87 = our package style's grey.
+  OPEN: why a style without a newobj section fills object boxes (not proven). Nothing changed yet.
+- Next: finish that investigation, then TELL ME the proposed fix first (no patcher/style changes before my OK);
+  correct patcher_design.py (C3-C5, C8, C12); then the design guideline proposal; rest of test 9.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
