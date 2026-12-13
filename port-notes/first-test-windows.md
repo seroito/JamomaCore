@@ -324,6 +324,10 @@ installation or the `Packages` folder.
     package style Jamoma057, under orange syntax text. The style has no newobj section: cause of the fill not proven
     yet. Compared: of the styles Max saved in the user's reference files nearly all have a "default" section, but
     class-only ones (e.g. number + umenu) exist too.
+    Max's user guide ("Styles"): a style made from a single object applies its colours to all objects, one made from
+    several objects only to their classes; ours says "multi" 0. Likely the cause, but saved class-only styles come
+    with 0 (34) and 1 (31), so a test in Max must decide. A style can set the syntax colours (syntax_objectcolor ...
+    in "default", 220 saved styles): the only way found to give object boxes dark text (C3/C5: textcolor does not).
 
 ## Steps
 

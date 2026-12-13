@@ -15,9 +15,10 @@ State now (2026-12-13):
 - Calibration read (first-test-windows.md History, "Test 9"): my Max uses the theme dark-lazurite, not follow-live.
 - My new report: the jcom.ramp~ help is unreadable (screenshot-jcom-ramp-help-patch.png). Found: near-black comments
   (the authors' textcolor) on the theme's dark background; object boxes filled 0.87 = our package style's grey.
-  OPEN: why a style without a newobj section fills object boxes (not proven). Nothing changed yet.
-- Next: finish that investigation, then TELL ME the proposed fix first (no patcher/style changes before my OK);
-  correct patcher_design.py (C3-C5, C8, C12); then the design guideline proposal; rest of test 9.
+  Likely cause ("multi" 0 = colours for ALL objects, Max user guide "Styles"), to be proven in Max. Nothing changed.
+- Told me the two looks (build/local/design/look-now-A-B.png): A follow the theme, B fixed light look (Claude's
+  recommendation). Waiting for my choice; then a small test patcher for the style, then the fix in package copies.
+- Also: correct patcher_design.py (C3-C5, C8, C12), design guideline proposal, rest of test 9.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
