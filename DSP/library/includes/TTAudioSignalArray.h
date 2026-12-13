@@ -34,8 +34,8 @@ public:
 
 	void clearAll()
 	{
-		for (TTUInt16 i=0; i<maxNumAudioSignals; i++)
-			audioSignals[i]->clear();
+		for (TTUInt16 i=0; i<numAudioSignals; i++)
+			audioSignals[i]->clear();	// Jamoma057: was maxNumAudioSignals, slots without a signal crashed
 	}
 	
 	void		allocAllWithVectorSize(TTUInt16 vs);
@@ -83,7 +83,7 @@ public:
 
 	void matchNumChannels(TTAudioSignalArray& anotherArray)
 	{
-		TTUInt16	audioSignalCount =  TTClip<TTUInt16>(maxNumAudioSignals, 0, anotherArray.maxNumAudioSignals);
+		TTUInt16	audioSignalCount =  TTClip<TTUInt16>(numAudioSignals, 0, anotherArray.numAudioSignals);	// Jamoma057: was max...
 		TTValue		v;
 		
 		for (int i=0; i<audioSignalCount; i++) {
@@ -102,7 +102,7 @@ public:
 	{
 		TTUInt16 maxNumChannels = 0;
 		
-		for (TTUInt16 i=0; i<maxNumAudioSignals; i++) {
+		for (TTUInt16 i=0; i<numAudioSignals; i++) {		// Jamoma057: was maxNumAudioSignals
 			if (audioSignals[i]->getMaxNumChannelsAsInt() > maxNumChannels)
 				maxNumChannels = audioSignals[i]->getMaxNumChannelsAsInt();
 		}

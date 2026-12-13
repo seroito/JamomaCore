@@ -50,7 +50,7 @@ ObjectPtr wrappedClass_new(SymbolPtr name, AtomCount argc, AtomPtr argv)
 		x->wrappedClassDefinition = wrappedMaxClass;
 		x->maxNumChannels = 2;		// An initial argument to this object will set the maximum number of channels
 		if(attrstart && argv)
-			x->maxNumChannels = atom_getlong(argv);
+			x->maxNumChannels = TTClip<long>(atom_getlong(argv), 1, 256);	// Jamoma057: no 0 or negative channel count
 		
 		ttEnvironment->setAttributeValue(kTTSym_sampleRate, sr);
 

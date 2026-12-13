@@ -62,6 +62,8 @@ ObjectPtr wrappedClass_new(SymbolPtr name, AtomCount argc, AtomPtr argv)
 			if ((attrstart-argumentOffsetToDefineTheNumberOfInlets > 0) && argv+argumentOffsetToDefineTheNumberOfInlets)
 				numInputs = atom_getlong(argv+argumentOffsetToDefineTheNumberOfInlets);
 		}
+		// Jamoma057: an argument of 0 or above the size of the lists wrote outside them
+		numInputs = TTClip<long>(numInputs, 1, MAX_NUM_INLETS);
 		for (TTUInt16 i=numInputs-1; i>0; i--)
 			self->inlets[i-1] = proxy_new(self, i, NULL);
 		
@@ -71,6 +73,7 @@ ObjectPtr wrappedClass_new(SymbolPtr name, AtomCount argc, AtomPtr argv)
 			if ((attrstart-argumentOffsetToDefineTheNumberOfOutlets > 0) && argv+argumentOffsetToDefineTheNumberOfOutlets)
 				numOutputs = atom_getlong(argv+argumentOffsetToDefineTheNumberOfOutlets);
 		}
+		numOutputs = TTClip<long>(numOutputs, 0, MAX_NUM_INLETS);		// Jamoma057: as above
 		for (TTInt16 i=numOutputs-1; i>=0; i--)
 			self->graphOutlets[i] = outlet_new(self, "audio.connect");
 
@@ -117,7 +120,7 @@ TTErr MaxGraphSetup(ObjectPtr x)
 	TTUInt16			i=0;
 	
 	atom_setobj(a+0, ObjectPtr(self->graphObject));
-	while (self->graphOutlets[i]) {
+	while (i < MAX_NUM_INLETS && self->graphOutlets[i]) {		// Jamoma057: with 16 outlets it read past the list
 		atom_setlong(a+1, i);
 		outlet_anything(self->graphOutlets[i], GENSYM("graph.connect"), 2, a);
 		i++;

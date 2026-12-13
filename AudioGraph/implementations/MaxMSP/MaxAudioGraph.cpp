@@ -81,6 +81,9 @@ ObjectPtr MaxAudioGraphWrappedClass_new(SymbolPtr name, AtomCount argc, AtomPtr 
 		// make sure that numInputs is not too large
 		self->numInputs = min(self->numInputs, (TTUInt8)MAX_NUM_INLETS);
 
+		if (self->numInputs < 1)		// Jamoma057: an argument of 0 counted down from 65535
+			self->numInputs = 1;
+
 		for (TTUInt16 i=self->numInputs-1; i>0; i--)
 			self->inlets[i-1] = proxy_new(self, i, NULL);
 		
@@ -147,7 +150,7 @@ TTErr MaxAudioGraphSetup(ObjectPtr x)
 	TTUInt16	i=0;
 	
 	atom_setobj(a+0, ObjectPtr(self->audioGraphObject));
-	while (self->audioGraphOutlets[i]) {
+	while (i < MAX_NUM_OUTLETS && self->audioGraphOutlets[i]) {	// Jamoma057: with 32 outlets it read past the list
 		atom_setlong(a+1, i);
 		outlet_anything(self->audioGraphOutlets[i], GENSYM("audio.connect"), 2, a);
 		i++;

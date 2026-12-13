@@ -50,13 +50,16 @@ void TTAudioSignalArray::init()
 
 void TTAudioSignalArray::releaseAll()
 {
-	for (TTUInt16 i=0; i<maxNumAudioSignals; i++)
-		TTObjectRelease(&audioSignals[i]);
+	// Jamoma057: here and below: only slots that have a signal (the others are NULL)
+	for (TTUInt16 i=0; i<maxNumAudioSignals; i++) {
+		if (audioSignals[i])
+			TTObjectRelease(&audioSignals[i]);
+	}
 }
 
 void TTAudioSignalArray::allocAllWithVectorSize(TTUInt16 vs)
 {
-	for (TTUInt16 i=0; i<maxNumAudioSignals; i++)
+	for (TTUInt16 i=0; i<numAudioSignals; i++)
 		audioSignals[i]->allocWithVectorSize(vs);
 }
 
@@ -67,13 +70,13 @@ TTUInt16 TTAudioSignalArray::getVectorSize()
 
 void TTAudioSignalArray::setAllMaxNumChannels(TTUInt16 newMaxNumChannels)
 {
-	for (TTUInt16 i=0; i<maxNumAudioSignals; i++)
+	for (TTUInt16 i=0; i<numAudioSignals; i++)
 		audioSignals[i]->setMaxNumChannels(newMaxNumChannels);
 }
 
 void TTAudioSignalArray::setAllNumChannels(TTUInt16 newNumChannels)
 {
-	for (TTUInt16 i=0; i<maxNumAudioSignals; i++)
+	for (TTUInt16 i=0; i<numAudioSignals; i++)
 		audioSignals[i]->setNumChannels(newNumChannels);
 }
 

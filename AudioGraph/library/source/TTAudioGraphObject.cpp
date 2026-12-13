@@ -222,9 +222,13 @@ TTErr TTAudioGraphObject::preprocess(const TTAudioGraphPreprocessData& initData)
 			if (mVectorSize != initData.vectorSize) {
 				mVectorSize = initData.vectorSize;					
 				mOutputSignals->allocAllWithVectorSize(initData.vectorSize);
-				mInputSignals->setMaxNumAudioSignals(0);
 			}			
+			// Jamoma057: was setMaxNumAudioSignals(0) above: the list had no slots from then on, and every vector
+			// wrote the inlets' signals into it all the same
+			mInputSignals->numAudioSignals = 0;				// a generator gets no input
 		}
+		else
+			mInputSignals->numAudioSignals = mAudioInlets.size();
 	}
 	unlock();
 	return kTTErrNone;
@@ -312,6 +316,7 @@ TTErr TTAudioGraphObject::process(TTAudioSignalPtr& returnedSignal, TTUInt64 sam
 			
 			// we should never get here
 			default:
+				returnedSignal = NULL;		// Jamoma057: was left unset; an object that was connected just now
 				unlock();
 				return kTTErrGeneric;
 		}

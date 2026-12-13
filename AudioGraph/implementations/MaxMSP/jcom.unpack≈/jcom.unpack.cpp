@@ -99,7 +99,7 @@ UnpackPtr UnpackNew(SymbolPtr msg, AtomCount argc, AtomPtr argv)
     if (self) {
 		self->maxNumChannels = 2;		// An initial argument to this object will set the maximum number of channels
 		if(attrstart && argv)
-			self->maxNumChannels = atom_getlong(argv);
+			self->maxNumChannels = TTClip<long>(atom_getlong(argv), 1, 256);	// Jamoma057: no 0 or negative channel count
 
 		ttEnvironment->setAttributeValue(kTTSym_sampleRate, sr);
 		

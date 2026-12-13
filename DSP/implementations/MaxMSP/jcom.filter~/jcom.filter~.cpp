@@ -153,7 +153,7 @@ void* filter_new(t_symbol *msg, long argc, t_atom *argv)
 		
 		x->maxNumChannels = 2;		// An initial argument to this object will set the maximum number of channels
 		if(attrstart && argv)
-			x->maxNumChannels = atom_getlong(argv);
+			x->maxNumChannels = TTClip<long>(atom_getlong(argv), 1, 256);	// Jamoma057: no 0 or negative channel count
 
 		x->sr = sr;
 		ttEnvironment->setAttributeValue(kTTSym_sampleRate, sr);

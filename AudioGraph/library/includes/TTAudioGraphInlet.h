@@ -127,6 +127,7 @@ public:
 	void reset()
 	{
 		mSourceObjects.clear();
+		mDirectInput = NULL;	// Jamoma057: pointed at the output of an object that may be gone
 	}
 	
 	/** Establish a connection from an output of an upstream node to one of the inlets of this node so that processing might occur.
@@ -179,6 +180,7 @@ public:
 		
 		if (iter != mSourceObjects.end())
 			mSourceObjects.erase(iter);
+		mDirectInput = NULL;	// Jamoma057: as in reset(): the inlet went on playing the last vector, or freed memory
 	}
 	
 	
@@ -207,7 +209,7 @@ public:
 	TTErr process(TTUInt64 sampleStamp)
 	{
 		int					err = kTTErrNone;
-		TTAudioSignalPtr	sourceAudioOutput;
+		TTAudioSignalPtr	sourceAudioOutput = NULL;
 		
 		if (mSourceObjects.size() == 1) {
 			// here we optimize the operation:
@@ -218,6 +220,8 @@ public:
 		else {
 			for (TTAudioGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++) {
 				err |= (*source).process(sourceAudioOutput, sampleStamp);
+				if (!sourceAudioOutput)		// Jamoma057: not ready yet
+					continue;
 				// Buffering sample values from the first connection
 				if (mClean) {
 					(*mBufferedInput) = (*sourceAudioOutput);

@@ -88,6 +88,10 @@ void *oscroute_new(t_symbol *s, long argc, t_atom *argv)
 	if (x) {
 		x->outlet_overflow = outlet_new(x, 0);		// overflow outlet
 		//object_obex_store((void *)x, _sym_dumpout, (object *)x->outlet_overflow);	// dumpout
+		if (argc > MAX_ARGCOUNT) {		// Jamoma057: wrote past the lists
+			object_error((t_object *)x, "only the first %d arguments are used", MAX_ARGCOUNT);
+			argc = MAX_ARGCOUNT;
+		}
 		x->num_args = argc;
 		
 		if (argc < 1) {	// if no args are provided, we provide a way to set the arg using an inlet
