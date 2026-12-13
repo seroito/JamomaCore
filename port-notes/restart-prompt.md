@@ -12,7 +12,7 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-13):
 - Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook: menus/colours of my template (Open, In progress, Ready
-  to test, Passed, Failed, Blocked); make_test_cases.py --merge OLD keeps my entries.
+  to test, Passed, Failed, Blocked); build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
 - Fix 1 done (local, not pushed): jcom.ramp~ list A_GIMME, TTRamp one ramp for all channels, all outlets;
   check_methods.py rule + self-test. Fix 2 done: hub mix message names module/real presets, once per preset set;
   check_preset_items.py. All local CI steps green before fix 2; fix 2 built (Linux, MinGW, format build).
