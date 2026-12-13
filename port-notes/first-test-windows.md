@@ -418,8 +418,7 @@ installation or the `Packages` folder.
       wrong name; jcom.stencil% help without its copied gain control (`fix_help.py`)
     - suite: 57 entries of its pages only repeated their name (`scripts/module_docs.py`, TEXTS); for three the author's text
       stood in the box without the word @description
-    OPEN: all checks, push (ask), CI, package, test 11 (cases T11-01 ... T11-22 in the workbook generator; set BUILD11RUN,
-    then --merge)
+    DONE 2026-12-14: pushed, CI 49178003611 green, package checked, cases T11-01 ... T11-22 in the workbook. OPEN: test 11
 
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
     in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and

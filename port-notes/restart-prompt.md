@@ -13,12 +13,12 @@ State now (2026-12-13):
 - Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
   Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Test 10: all findings fixed (first-test-windows.md, "Fix plan for test 10"); since then also, on my wish: jcom.spat≈ with
-  spat.matrix, spat.dbap, spat.snap, and all uses of empty signal slots. Committed in both repos, NOT pushed.
-  All local checks passed with this code (ctest b and basan, bfmt, MinGW bwin, run_ci_checks 27/0, package checks, suite
-  package with --samples and --videos); the new signal list tests fail on the old code, as they should.
-  NEXT: ask me before pushing both repos, then CI, package, workbook (T11-01 ... T11-22 in
-  build/local/testcases/make_test_cases.py; set BUILD11RUN, run --merge on a copy), steps for test 11.
+- Test 10: all findings fixed (first-test-windows.md, "Fix plan for test 10"); also, on my wish: jcom.spat≈ with
+  spat.matrix, spat.dbap, spat.snap, and all uses of empty signal slots. Both repos pushed 2026-12-14 with my OK (only
+  later notes commits are local).
+- Test 11 is READY: CI 49178003611 (a321a7ab1, green, Windows tests 6/6), package in build/ci-package/Jamoma057, all checks
+  0; suite in build/package; T11-01 ... T11-22 are in the workbook (backup-before-t11.ods). I have the steps.
+  NEXT: wait for my test 11, then step 4 below. Later, ask: remove spat.matrix's dummyTest, dummyTest2?
 - My rules: trace a parameter through sources and history before calling it unused; stop builds whose result is outdated.
 <!-- /STATE NOW -->
 
