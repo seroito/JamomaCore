@@ -51,10 +51,13 @@ OWN = {
                  "(with two or three monitors): same distance from the display's top left corner, made smaller "
                  "if it does not fit, nothing if it is already there. Place it left of a thispatcher that gets "
                  "front (Max sends right to left, so it runs after the window is open). Jamoma057's own object "
-                 "(2026); the package scripts add it beside every thispatcher that gets front."),
+                 "(2026); the package scripts add it beside every thispatcher that gets front. With load it opens "
+                 "a file on the display of the patcher it sits in, as the packages' start pages do."),
         'messages': [('front', 'Move this patcher\'s window to the display of its parent window'),
-                     ('place', 'Same as front'), ('bang', 'Same as front')],
-        'inputs': [('left', 'front, place or bang')],
+                     ('place', 'Same as front'), ('bang', 'Same as front'),
+                     ('load', 'Open the patcher or help file with this name (found in the search path, as with '
+                              "pcontrol's load) on the display of this patcher's window, not larger than it")],
+        'inputs': [('left', 'front, place, bang or load with a file name')],
         'seealso': ['thispatcher', 'pcontrol'],
     },
 }

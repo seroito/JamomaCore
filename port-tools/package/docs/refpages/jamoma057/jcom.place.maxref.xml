@@ -5,7 +5,7 @@
 <c74object name='jcom.place' module='Jamoma057' category='Jamoma057'>
 
 	<digest>Put a subpatcher window on its parent window's display</digest>
-	<description>jcom.place moves the window of the patcher it sits in to the display of its parent window (with two or three monitors): same distance from the display's top left corner, made smaller if it does not fit, nothing if it is already there. Place it left of a thispatcher that gets front (Max sends right to left, so it runs after the window is open). Jamoma057's own object (2026); the package scripts add it beside every thispatcher that gets front.</description>
+	<description>jcom.place moves the window of the patcher it sits in to the display of its parent window (with two or three monitors): same distance from the display's top left corner, made smaller if it does not fit, nothing if it is already there. Place it left of a thispatcher that gets front (Max sends right to left, so it runs after the window is open). Jamoma057's own object (2026); the package scripts add it beside every thispatcher that gets front. With load it opens a file on the display of the patcher it sits in, as the packages' start pages do.</description>
 
 	<metadatalist>
 		<metadata name='author'>Jamoma</metadata>
@@ -14,7 +14,7 @@
 
 	<inletlist>
 		<inlet id='0' type='anything'>
-			<digest>front, place or bang</digest>
+			<digest>front, place, bang or load with a file name</digest>
 		</inlet>
 	</inletlist>
 
@@ -33,6 +33,10 @@
 		<method name='bang'>
 			<digest>Same as front</digest>
 			<description>Same as front</description>
+		</method>
+		<method name='load'>
+			<digest>Open the patcher or help file with this name (found in the search path, as with pcontrol's load) on the display of this patcher's window, not larger than it</digest>
+			<description>Open the patcher or help file with this name (found in the search path, as with pcontrol's load) on the display of this patcher's window, not larger than it</description>
 		</method>
 	</methodlist>
 

@@ -13,11 +13,14 @@
  * window: same distance from the display's top left corner, smaller if it does not fit. Nothing
  * else (it does not open or raise the window). Always deferred to the main thread, and retried until
  * the window exists (see place_tick).
+ * load NAME: open the patcher or help file NAME (found by name in the search path, as pcontrol's "load"),
+ * on the display of this patcher's window and not larger than it. For the packages' start pages.
  *
  * License: BSD, as Jamoma (License.txt).
  */
 #include "ext.h"
 #include "ext_obex.h"
+#include "ext_path.h"
 #include "ext_systhread.h"
 #include "jpatcher_api.h"
 #include "Jamoma057WindowPlace.h"	// the placement, shared with jcom.hub and jcom.in
@@ -68,10 +71,36 @@ static void place_front(t_place *x)
 	qelem_set(x->qelem);	// always deferred: the window is not there yet while "front" is being sent
 }
 
+static void place_doload(t_place *x, t_symbol *name, long argc, t_atom *argv)	// main thread (defer_low)
+{
+	char		file[MAX_PATH_CHARS];
+	short		path = 0;
+	t_fourcc	type = 0;
+	t_object	*p;
+
+	strncpy_zero(file, name->s_name, MAX_PATH_CHARS);
+	if (locatefile_extended(file, &path, &type, NULL, 0)) {
+		object_error((t_object *)x, "%s: can't find file", name->s_name);
+		return;
+	}
+	p = (t_object *)fileload(file, path);		// opens the window and brings it to the front
+	if (!p || !x->patcher || !jpatcher_is_patcher(p))
+		return;
+	if (!jpatcher_get_firstview(p))
+		object_method(p, gensym("vis"));		// the window now, not deferred (as jcom.hub's preset window)
+	jamoma057_window_open_place(p, x->patcher);
+}
+
+static void place_load(t_place *x, t_symbol *name)
+{
+	if (name && *name->s_name)
+		defer_low(x, (method)place_doload, name, 0, NULL);
+}
+
 static void place_assist(t_place *x, void *b, long m, long a, char *s)
 {
 	if (m == ASSIST_INLET)
-		snprintf_zero(s, 256, "front: put this patcher's window on its parent window's display");
+		snprintf_zero(s, 256, "front: put this patcher's window on its parent window's display; load NAME: open a file on this one");
 }
 
 static void *place_new(t_symbol *s, long argc, t_atom *argv)
@@ -104,6 +133,7 @@ void ext_main(void *r)
 	class_addmethod(c, (method)place_front, "front", 0);
 	class_addmethod(c, (method)place_front, "place", 0);
 	class_addmethod(c, (method)place_front, "bang", 0);
+	class_addmethod(c, (method)place_load, "load", A_SYM, 0);
 	class_addmethod(c, (method)place_assist, "assist", A_CANT, 0);
 	class_register(CLASS_BOX, c);
 	s_place_class = c;

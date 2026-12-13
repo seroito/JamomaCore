@@ -72,4 +72,39 @@ static void jamoma057_window_place(t_object *win, t_object *ref)
 	jpatcher_set_rect(win, &r);
 }
 
+// For a window just opened by the window of ref (a start page's button): always onto ref's display, and no
+// larger than it. The rectangle is the patcher's page; Max 9 draws title, menu and tool bars outside it, so
+// room is left for them (user test 9, 2026-12-13: a help window's left edge lay on the display beside).
+static void jamoma057_window_open_place(t_object *win, t_object *ref)
+{
+	const double left = 60.0, top = 100.0, right = 50.0, bottom = 45.0;
+	t_object *refwin = jamoma057_window_patcher(ref);
+	t_rect r, from, dst;
+	t_pt pt;
+
+	if (!win || !refwin || refwin == win || !jpatcher_get_firstview(win))
+		return;
+	jamoma057_window_place(win, ref);
+	if (jpatcher_get_rect(refwin, &from) != MAX_ERR_NONE || jpatcher_get_rect(win, &r) != MAX_ERR_NONE)
+		return;
+	pt.x = from.x + 0.5 * from.width;
+	pt.y = from.y + 10.0;
+	jmonitor_getdisplayrect_forpoint(1, pt, &dst);
+	if (dst.width < 400.0 || dst.height < 300.0)
+		return;
+	if (r.width > dst.width - left - right)
+		r.width = dst.width - left - right;
+	if (r.height > dst.height - top - bottom)
+		r.height = dst.height - top - bottom;
+	if (r.x + r.width > dst.x + dst.width - right)
+		r.x = dst.x + dst.width - right - r.width;
+	if (r.y + r.height > dst.y + dst.height - bottom)
+		r.y = dst.y + dst.height - bottom - r.height;
+	if (r.x < dst.x + left)
+		r.x = dst.x + left;
+	if (r.y < dst.y + top)
+		r.y = dst.y + top;
+	jpatcher_set_rect(win, &r);
+}
+
 #endif
