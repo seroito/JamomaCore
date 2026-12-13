@@ -13,12 +13,12 @@ State now (2026-12-13):
 - Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
   build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
-- Pushed 2026-12-13, CI 49115794343 green (Linux + Windows), package not yet downloaded (step 3): refpage generator, jcom.ramp~ docs, check_contrast.py drawing order fix
-  (suite copy too), port-tools/patcher_design.py (design survey), check_fonts.py (Mac fonts -> Arial/Verdana/Tahoma).
-- Fix 3: survey done (build/local/design/); waiting for my screenshot of
-  build/local/design/patcher_design-calibration.maxpat in Max 9 (C1-C12: syntax colours, legacy bgcolor, order, fonts).
-- Next: correct the model from the screenshot -> design guideline PROPOSAL (no patcher changes before my OK) ->
-  test 9 package and cases in the workbook (incl. T8-18..24, fonts, contrast fixes).
+- Pushed 2026-12-13 up to 15ebb0d40 (qlookup regenerated; CI package checks now in bash: PowerShell had judged only
+  the last command). CI 49118715447 was running: when green, download its package (step 3) = test 9 Jamoma057.
+- Test 9 cases are in the workbook (T9-01..10 + T8-18..24, BUILD9 names run 49118715447); suite package ready
+  (build/package, with samples). Then give me the install steps. T9-01 = calibration screenshot
+  (build/local/design/patcher_design-calibration.maxpat), needs no new package.
+- Next after test 9 / the screenshot: correct the model -> design guideline PROPOSAL (no patcher changes before my OK).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

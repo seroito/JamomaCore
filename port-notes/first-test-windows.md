@@ -307,6 +307,10 @@ installation or the `Packages` folder.
     patcher defaults in Helvetica (Neue), Geneva, Lucida Grande (help examples, 5 presentation text fields; the
     jcom.maxhelpui header's are hidden) -> Arial / Verdana / Tahoma where Verdana would not fit
     (port-tools/check_fonts.py, make_package.py, CI). Pushed 2026-12-13, CI 49115794343.
+  - CI hole: the Windows step "Assemble package" ran in PowerShell (no shell given), which only judges the last
+    command: make_qlookup.py --check failed there unseen (stale object browser file after the refpage fixes). Now
+    shell: bash; check_workflow.py rule PWSH-EXIT (self-test, finds the 3 old steps). Also: rebuilding the suite
+    package without --samples drops media/samples (rebuild with --samples build/local/samples).
 
 ## Steps
 
