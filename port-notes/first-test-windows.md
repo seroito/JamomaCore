@@ -328,6 +328,11 @@ installation or the `Packages` folder.
     several objects only to their classes; ours says "multi" 0. Likely the cause, but saved class-only styles come
     with 0 (34) and 1 (31), so a test in Max must decide. A style can set the syntax colours (syntax_objectcolor ...
     in "default", 220 saved styles): the only way found to give object boxes dark text (C3/C5: textcolor does not).
+  - Test 9, second part (user, 2026-12-13): look B readable. Found and fixed (package copies, jcom.place): "bad number" = the
+    help patcher jmod.attr_params sent `:/ramp/function/parameter powerValue`, 0.5.7 wants `:/ramp/function:/powerValue`
+    (`fix_help.py`); a window saved at left 0 hangs over onto the display to the left, as "rect" is the page and Max draws
+    its left tool bar outside (`check_windows.py`, LEFT 60); tabs without a tabcolor are dark (0.39) in spite of the
+    style; a cord between hidden boxes needs "hidden" itself; a comment is drawn with as many lines as linecount says.
 
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
     in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and
@@ -380,8 +385,3 @@ installation or the `Packages` folder.
 | `Error 126 loading external jcom.xxx` | a DLL it needs was not found (unexpected: Max finds DLLs in a package's `support\`, as FTM's `ftmlib64.dll` shows) | fallback: DLL copies next to the externals, or `AddDllDirectory` in `jcom.loader` (research.md §9) |
 | `Error 193 ...` | wrong architecture | should not happen (x64 build) |
 | Max crashes at launch | `jcom.loader` | move `extensions\jcom.loader.mxe64` out, restart, report |
-  - Test 9, second part (user, 2026-12-13): look B readable. Found and fixed (package copies, jcom.place): "bad number" = the
-    help patcher jmod.attr_params sent `:/ramp/function/parameter powerValue`, 0.5.7 wants `:/ramp/function:/powerValue`
-    (`fix_help.py`); a window saved at left 0 hangs over onto the display to the left, as "rect" is the page and Max draws
-    its left tool bar outside (`check_windows.py`, LEFT 60); tabs without a tabcolor are dark (0.39) in spite of the
-    style; a cord between hidden boxes needs "hidden" itself; a comment is drawn with as many lines as linecount says.
