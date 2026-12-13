@@ -130,17 +130,19 @@ void ramp_free(t_ramp *x)
 // Method for Assistance Messages
 void ramp_assist(t_ramp *x, void *b, long msg, long arg, char *dst)
 {
+	// Jamoma057: texts say what the object does (they were a filter's: "input", "Filtered output"); the signal
+	// inlets only receive messages, and every signal outlet carries the same ramp (one per channel)
 	if(msg==1){ 	// Inlets
 		if(arg == 0)
-			strcpy(dst, "(signal) input 1, control messages");					
+			strcpy(dst, "control messages: number, destination time (list), stop, mode (signal not used)");
 		else 
-			snprintf(dst, 256, "(signal) input %ld", arg+1); 
+			snprintf(dst, 256, "(signal) not used (inlet %ld of %d channels)", arg+1, (int)x->maxNumChannels); 
 	}
 	else if(msg==2){ // Outlets
 		if(arg == x->maxNumChannels)
 			strcpy(dst, "dumpout");					
 		else 
-			snprintf(dst, 256, "(signal) Filtered output %ld", arg+1); 
+			snprintf(dst, 256, "(signal) ramp, channel %ld (every channel carries the same ramp)", arg+1); 
 	}
 }
 

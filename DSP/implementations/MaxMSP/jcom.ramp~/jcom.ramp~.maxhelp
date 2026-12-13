@@ -20,6 +20,22 @@
 		"devicewidth" : 0.0,
 		"boxes" : [ 			{
 				"box" : 				{
+					"fontname" : "Verdana",
+					"fontsize" : 10.0,
+					"frgb" : [ 0.003922, 0.003922, 0.003922, 1.0 ],
+					"id" : "obj-30",
+					"linecount" : 4,
+					"maxclass" : "comment",
+					"numinlets" : 1,
+					"numoutlets" : 0,
+					"patching_rect" : [ 320.0, 320.0, 225.0, 55.0 ],
+					"text" : "The argument sets the number of channels (default 2): every signal outlet carries the same ramp. The signal inlets only take the messages.",
+					"textcolor" : [ 0.003922, 0.003922, 0.003922, 1.0 ]
+				}
+
+			}
+, 			{
+				"box" : 				{
 					"args" : [ "@name", "jcom.ramp~", "@description", "Generate ramping signal" ],
 					"bgmode" : 1,
 					"id" : "obj-21",
@@ -201,8 +217,8 @@
 					"maxclass" : "comment",
 					"numinlets" : 1,
 					"numoutlets" : 0,
-					"patching_rect" : [ 318.0, 161.0, 167.0, 31.0 ],
-					"text" : "Type of envelope-following operation to use.",
+					"patching_rect" : [ 190.0, 110.0, 300.0, 31.0 ],
+					"text" : "mode: vector_accurate (default) changes the value once per signal vector, sample_accurate at every sample.",
 					"textcolor" : [ 0.003922, 0.003922, 0.003922, 1.0 ]
 				}
 

@@ -1,0 +1,51 @@
+title: jcom.ramp~
+author: [Jamoma, Timothy Place]
+tags: [audio, generator, ramp]
+
+brief: Generate a ramping signal
+
+desc: >
+ jcom.ramp~ outputs a signal that ramps from its current value to a destination in a given time, like MSP's
+ line~. In the default mode (vector_accurate) the value changes once per signal vector; in sample_accurate mode
+ it changes at every sample. The argument sets the number of channels (default 2): each channel has a signal
+ outlet, and every signal outlet carries the same ramp (Jamoma057; in 0.5.7 only the first outlet had a signal).
+ The signal inlets only receive the control messages; their signals are not used.
+
+args:
+ - name: channels
+   type: int
+   optional: 1
+   desc: Number of channels, i.e. of signal outlets that carry the ramp (default 2).
+
+inputs:
+ - name: 1
+   type: signal
+   desc: Control messages (a number, a destination-time list, stop, mode). The signal is not used.
+ - name: 2
+   type: signal
+   desc: Not used (one inlet per channel).
+
+outputs:
+ - name: 1
+   type: signal
+   desc: The ramp.
+ - name: 2
+   type: signal
+   desc: The same ramp (one outlet per channel).
+ - name: 3
+   desc: dumpout
+
+messages:
+ - name: int
+   desc: Jumps to this value at once (sets the start value of the next ramp).
+ - name: float
+   desc: Jumps to this value at once (sets the start value of the next ramp).
+ - name: list
+   desc: "destination time: ramps from the current value to destination in time milliseconds (example: 0.5 2000)."
+ - name: stop
+   desc: Stops the ramp; the output keeps its current value.
+
+attributes:
+ - name: mode
+   type: symbol
+   desc: "vector_accurate (default): the value changes once per signal vector; sample_accurate: at every sample."
