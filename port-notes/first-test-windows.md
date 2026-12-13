@@ -290,6 +290,11 @@ installation or the `Packages` folder.
     jmod.ag.granular.control has view/highlight (author's data), reported at every mouse move. Now named and once
     per preset set (jcom.hub), check_preset_items.py lists such gaps (suite 24, Jamoma 151). "can't find preset 0"
     once per demo opening = 2014 behaviour (left). Mixpad help: load its presets first (help step 1).
+  - User question: why the same ramp on both jcom.ramp~ outlets? Nothing documents it: the argument sets the
+    channels (default 2), TTRamp fills every channel with its one ramp, the 0.5.7 wrapper (also 32-bit) filled
+    outlet 1 only; no patcher uses outlet 2. User: keep, document. Its refpage was wrong ("%ld", inlet 2 among the
+    outlets): make_refpages.py split assist texts at the first "else"; now evaluates the if chain per port, and
+    --check fails on a "%" placeholder (39 in the test 8 package).
 
 ## Steps
 
