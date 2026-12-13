@@ -369,10 +369,11 @@ installation or the `Packages` folder.
       fluoride% (/bleed /gain /normalize were never its own, copied from the wake% help 2006; now /mode, two rows
       hidden), panpot~ (no receive at all), sur.ambi.adjust~ (/orderWeights list since 2009-12-02, /preset/...)
     - patcher_design.py render finds the real Arial itself (a picture drawn with a substitute showed texts cut off)
-    OPEN, in this order:
-    - default values in the help number boxes: `port-tools/help_defaults.py`, all values already decided in
-      build/local/test10/defaults-decisions.md (jcom.array≈ and jcom.unpack≈ help: gain 0.5 really sent)
-    - hint "starts muted, gain 0" in the help of the 20 modules with audio/mute 1 (list in the same file)
+    - `help_defaults.py` + `known/help_defaults.txt`: 382 number boxes, 268 get their start value (hidden "loadmess set",
+      nothing sent), the rest a reason for none; gain 0.5 really sent in the jcom.array≈ and jcom.unpack≈ helps
+    - hint "starts muted, with gain 0" in the help of the 20 modules with audio/mute 1 (`fix_help.py`)
+    - T8-17: a wrong entry of the user's (2026-12-13), no fault; look again briefly in the next test
+    OPEN, in this order (pictures of the new hints and number boxes not looked at yet):
     - new help files for jcom.unfocus and jcom.place (user's question, 2026-12-13; both have reference pages);
       jcom.loader needs none (extension, loaded at startup, no messages): make_package.py says so
     - suite: larger livebuffer display
