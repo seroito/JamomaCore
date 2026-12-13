@@ -198,6 +198,10 @@ TTErr TTLimiter::clear()
 // it is based on the release time attr, which is specified in seconds
 void TTLimiter::setRecover()
 {
+	if (!(attrRelease > 0.0)) {		// Jamoma057: no release time: back to full level at once (was a division by zero)
+		recover = 1.0;
+		return;
+	}
 	recover = 1000.0 / (attrRelease * sr);		
 	if (attrMode == TT("linear"))
 		recover = recover * 0.5;
@@ -206,21 +210,24 @@ void TTLimiter::setRecover()
 }
 
 
+// Jamoma057 (2026-12-13): two faults of the 2008 code fixed. The playback position wrapped at the look-ahead instead of
+// at the end of the buffer, so it was always the sample just written: no look-ahead, the level went down only at the
+// peak itself. And the gain recovered to the threshold instead of to 1, so a threshold of -6 dB made everything 6 dB
+// quieter. Now the buffer is a ring of maxBufferSize samples, as in tap.limi~, and the output is attrLookahead late.
 TTErr TTLimiter::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
 	TTAudioSignal&	in = inputs->getSignal(0);
 	TTAudioSignal&	out = outputs->getSignal(0);
 	TTUInt16		vs = in.getVectorSizeAsInt();
-	TTUInt16		i, j;
+	TTUInt16		i;
+	TTUInt32		j;
 	TTSampleValue	tempSample;
 	TTSampleValue	hotSample;
-	TTFloat64		maybe,
-					curgain,
+	TTFloat64		curgain,
 					newgain,
 					inc,
 					acc;
-	TTInt16			flag,
-					lookaheadBufferPlayback,
+	TTUInt32		lookaheadBufferPlayback,
 					ind;
 	TTUInt16		numchannels = TTAudioSignal::getMinChannelCount(in, out);
 	TTUInt16		channel;
@@ -240,60 +247,41 @@ TTErr TTLimiter::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPt
 			if (tempSample > hotSample)
 				hotSample = tempSample;
 		}
-			
-		if (isLinear)
+		
+		// The gain of this sample recovers from the last one, up to 1 (unchanged)
+		if (isLinear || last <= 0.01)
 			tempSample = last + recover;
-		else {
-			if (last > 0.01)
-				tempSample = last + recover * last;
-			else
-				tempSample = last + recover;
-		}
-
-		if (tempSample > attrThreshold)
-			maybe = attrThreshold;
 		else
-			maybe = tempSample;
-		gain[lookaheadBufferIndex] = maybe;
-	
-		lookaheadBufferPlayback = lookaheadBufferIndex - attrLookahead;
-		if (lookaheadBufferPlayback < 0)
-			lookaheadBufferPlayback += attrLookahead;		
+			tempSample = last + recover * last;
+		if (tempSample > 1.0)
+			tempSample = 1.0;
+		gain[lookaheadBufferIndex] = tempSample;
 		
 		// Process Stage ...
-		// this ***very slow*** : with a lookahead of 100, and vs = 64, we loop 640 times!
-		if (hotSample * maybe > attrThreshold) {
+		// A peak: this sample gets the gain that holds it at the threshold, and the waiting samples before it go down
+		// to that gain smoothly. The loop stops at the first one that is already quiet enough.
+		if (hotSample * tempSample > attrThreshold) {
 			curgain = attrThreshold / hotSample;
-			inc = (attrThreshold - curgain);
-			acc = 0;
-			flag = 0;
-			for (j=0; flag==0 && j<attrLookahead; j++) {
-				ind = lookaheadBufferIndex - j;
-				if (ind<0)
-					ind += maxBufferSize;
-					
-				if (isLinear) //TODO: can't we move this condition outside the loop? isLinear won't change during a vs [NP]
-					newgain = curgain + inc * acc;
-				else
-					newgain = curgain + inc * (acc * acc);
-					
-				if (newgain < gain[ind])
-					gain[ind] = newgain;
-				else
-					flag = 1;
-				acc = acc + lookaheadInv;
+			inc = 1.0 - curgain;
+			acc = 0.0;
+			for (j=0; j<=attrLookahead; j++) {
+				ind = (lookaheadBufferIndex + maxBufferSize - j) % maxBufferSize;
+				newgain = curgain + inc * (isLinear ? acc : acc * acc);
+				if (!(newgain < gain[ind]))
+					break;
+				gain[ind] = newgain;
+				acc += lookaheadInv;
 			}
 		}
+		last = gain[lookaheadBufferIndex];
 		
 		// Actual application of the gain
-		for (channel=0; channel<numchannels; channel++) {
+		lookaheadBufferPlayback = (lookaheadBufferIndex + maxBufferSize - attrLookahead) % maxBufferSize;
+		for (channel=0; channel<numchannels; channel++)
 			out.mSampleVectors[channel][i] = lookaheadBuffer[channel][lookaheadBufferPlayback] * gain[lookaheadBufferPlayback];
-		}
 		
-		last = gain[lookaheadBufferIndex];
-		lookaheadBufferIndex++;
-		if (lookaheadBufferIndex >= attrLookahead)
-			lookaheadBufferIndex = 0;		
+		lookaheadBufferIndex = (lookaheadBufferIndex + 1) % maxBufferSize;
 	}
 	return kTTErrNone;
 }
+

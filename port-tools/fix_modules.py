@@ -8,6 +8,10 @@ jmod.input~, soundfile/transpose: the parameter has the range -12..12, but clipm
 limits. Max's own sfplay~ wraps its read position only once per sample, so a speed longer than its buffer reads past
 it: 275 semitones (speed 7.3 million) crashed Max. Now -64..64 semitones with clipmode both (user's choice), the
 number box stops there too, and the module's reference page says so.
+
+jalg.echo~, jalg.multidelay~, jalg.spectralShift~: their limiter sits in the feedback path. Until 2026-12-13
+jcom.limiter~ never looked ahead and so had no delay; now it has one of lookahead samples (100 by default = 2.3 ms),
+which would add up with every repeat. @lookahead 1 keeps their delay times.
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import json
@@ -16,6 +20,8 @@ import re
 import sys
 
 LIMIT = 64.
+FEEDBACK = ('echo~', 'multidelay~', 'spectralShift~')
+LIMITER = re.compile(r'^jcom\.limiter~(?=\s|$)(?!.*@lookahead)')
 TRANSPOSE = re.compile(r'^(jcom\.parameter soundfile/transpose .*?)@range/bounds (\S+) (\S+) @range/clipmode (\w+)')
 MODULE = os.path.join('audio', 'input~', 'jmod.input~')
 PAGE = re.compile(r'(<td class="instructionName"> soundfile/transpose </td>.*?instructionRangeBounds"> )([^<]*?)'
@@ -37,7 +43,32 @@ def transpose(p, fix):
     return bad
 
 
+def limiters(pkg, fix):
+    bad = []
+    for m in FEEDBACK:
+        path = os.path.join(pkg, 'patchers', 'modules', 'audio', m, f'jalg.{m}.maxpat')
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+        boxes = [b['box'] for b in data['patcher']['boxes'] if b['box'].get('text', '').startswith('jcom.limiter~')]
+        if not boxes:
+            bad.append(f'jalg.{m}: no jcom.limiter~ found (the source changed)')
+        old = [b for b in boxes if LIMITER.match(b['text'])]
+        if old:
+            bad.append(f'jalg.{m}: the limiter in the feedback path delays every repeat')
+        if old and fix:
+            for b in old:
+                b['text'] += ' @lookahead 1'
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                json.dump(data, f, indent='\t', ensure_ascii=False)
+                f.write('\n')
+    return bad
+
+
 def run(pkg, fix=False):
+    return limiters(pkg, fix) + input_module(pkg, fix)
+
+
+def input_module(pkg, fix):
     base = os.path.join(pkg, 'patchers', 'modules', MODULE)
     with open(base + '.maxpat', encoding='utf-8') as f:
         data = json.load(f)
@@ -63,7 +94,7 @@ def run(pkg, fix=False):
 
 
 def self_test():
-    """Counter-test on a copy of the unchanged source: the three faults are found there and gone after the fix."""
+    """Counter-test on a copy of the unchanged source: the faults are found there and gone after the fix."""
     import shutil
     import tempfile
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Modular', 'Max', 'modules')
@@ -73,7 +104,11 @@ def self_test():
         os.makedirs(os.path.dirname(dst))
         for ext in ('.maxpat', '.html'):
             shutil.copy(os.path.join(root, MODULE) + ext, dst + ext)
-        if len(run(t)) != 3:
+        for m in FEEDBACK:
+            sub = os.path.join('audio', m, f'jalg.{m}.maxpat')
+            os.makedirs(os.path.join(t, 'patchers', 'modules', 'audio', m))
+            shutil.copy(os.path.join(root, sub), os.path.join(t, 'patchers', 'modules', sub))
+        if len(run(t)) != 6:
             errors.append(f'source: {run(t)}')
         run(t, fix=True)
         if run(t):

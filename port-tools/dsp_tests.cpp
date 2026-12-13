@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -310,6 +311,82 @@ void stencilTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&out);
 }
 
+// 2026-12-13: the limiter never looked ahead (its playback position was always the one just written, in Jamoma since
+// 2008), so it turned the level down only at the peak itself; and its threshold also scaled everything below it.
+std::vector<double> limited(TTAudioObjectPtr limiter, const std::vector<double>& input)
+{
+	const TTUInt16 vs = 64;
+	TTAudioSignalPtr in = newSignal(1, vs), out = newSignal(1, vs);
+	std::vector<double> result;
+	limiter->sendMessage(TT("clear"));
+	for (size_t at = 0; at + vs <= input.size(); at += vs) {
+		for (int i = 0; i < vs; i++)
+			in->mSampleVectors[0][i] = input[at + i];
+		limiter->process(*in, *out);
+		for (int i = 0; i < vs; i++)
+			result.push_back(out->mSampleVectors[0][i]);
+	}
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+	return result;
+}
+
+void limiterTests(int& errors, int& count)
+{
+	TTTestLog("TTLimiter (jcom.limiter~, jcom.limiter≈)");
+	TTAudioObjectPtr l = NULL;
+	if (TTObjectInstantiate(TT("limiter"), (TTObjectPtr*)&l, TTValue(1)) || !l) {
+		TTTestAssertion("limiter class exists", false, count, errors);
+		return;
+	}
+	l->setAttributeValue(TT("sampleRate"), 44100);
+	l->setAttributeValue(TT("dcBlocker"), 0);
+	const int looks[] = {1, 100, 511};
+	const double thresholds[] = {0.0, -6.0};
+	const char* modes[] = {"exponential", "linear"};
+	bool delays = true, unchanged = true, ceiling = true;
+	for (int look : looks) {
+		l->setAttributeValue(TT("lookahead"), look);
+		for (double threshold : thresholds) {
+			l->setAttributeValue(TT("threshold"), threshold);
+			l->setAttributeValue(TT("release"), 1000.0);
+			std::vector<double> quiet(2048), loud(4096);
+			for (size_t i = 0; i < quiet.size(); i++)
+				quiet[i] = 0.4 * cos(0.05 * i);
+			std::vector<double> out = limited(l, quiet);
+			for (int i = 0; i < look; i++)
+				delays = delays && out[i] == 0.0;
+			for (size_t i = look; i < out.size(); i++)
+				unchanged = unchanged && fabs(out[i] - quiet[i - look]) < 1e-9;
+			l->setAttributeValue(TT("release"), 5.0);
+			for (const char* mode : modes) {
+				l->setAttributeValue(TT("mode"), TT(mode));
+				for (size_t i = 0; i < loud.size(); i++)	// peaks closer together than the look-ahead
+					loud[i] = i % 37 ? 3.0 * sin(0.3 * i) : (i % 2 ? 40.0 : -40.0);
+				double largest = 0.0;
+				for (double v : limited(l, loud))
+					largest = fabs(v) > largest ? fabs(v) : largest;
+				ceiling = ceiling && largest <= pow(10.0, threshold * 0.05) * (1.0 + 1e-9) && largest > 0.4;
+			}
+		}
+	}
+	TTTestAssertion("the sound comes out lookahead samples later", delays, count, errors);
+	TTTestAssertion("sound below the threshold is not changed", unchanged, count, errors);
+	TTTestAssertion("no sample is above the threshold", ceiling, count, errors);
+	l->setAttributeValue(TT("threshold"), 0.0);
+	l->setAttributeValue(TT("lookahead"), 100);
+	l->setAttributeValue(TT("release"), 10.0);
+	l->setAttributeValue(TT("mode"), TT("exponential"));
+	std::vector<double> step(3008, 0.4);
+	step[500] = 4.0;	// comes out at 600
+	std::vector<double> out = limited(l, step);
+	TTTestLog("peak: out[499] %.3f, out[580] %.3f, out[599] %.3f, out[600] %.3f", out[499], out[580], out[599], out[600]);
+	TTTestAssertion("the level goes down smoothly before a peak", fabs(out[499] - 0.4) < 1e-9 && out[580] < 0.4 &&
+		out[599] < out[580] && fabs(out[600] - 1.0) < 1e-9, count, errors);
+	TTTestAssertion("the level comes back after the peak", fabs(out.back() - 0.4) < 1e-6, count, errors);
+	TTObjectRelease((TTObjectPtr*)&l);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -331,5 +408,6 @@ int portedDspTests()
 	r |= finish("pick", pickTests);
 	r |= finish("waveforms", waveformTests);
 	r |= finish("stencil", stencilTests);
+	r |= finish("limiter", limiterTests);
 	return finish("array", arrayTests) | r;
 }
