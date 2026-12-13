@@ -12,14 +12,13 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-13):
 - I chose look B (fixed light look, the same in every theme) for both packages, plus Max 9's package layout; compare
   only with Cycling '74's own packages (Max 9 resources/packages). Work carefully: beautiful human readability.
-- Done, committed, NOT pushed: check_light_style.py (style with "default" section, page + syntax colours on every
-  patcher, panels; copy in the suite), check_contrast.py (all views), patcher_design.py (model = my calibration).
-  Local result: 0 unreadable texts in both packages in all 30 themes. Nothing seen in Max yet.
-- Next: light patch cords on the authors' dark pages (demo: cords vanish; patcher attribute patchlinecolor); engine
-  help text cut off (module_docs.py line 418); small style test patcher for me (incl. ftm.mess/ftm.object, whose
-  text colour is unknown); then layout: launch patcher in extras/ = homepatcher, demos in examples/, icon.png,
-  package_extra forcerestart (Jamoma057); build both, checks, test cases, ask before the push.
-- Rest of test 9 waits for B (T9-01 may be set to Passed). Design proposal (sizes, overlaps) still to come.
+- Done and committed, NOT pushed (ask first): check_light_style.py, check_contrast.py, package_layout.py (copies in
+  the suite), patcher_design.py, make_look_test.py. Both packages built locally, all checks 0:
+  build/b-package/Jamoma057 (binaries of CI 49118715447) and the suite's build/package/ag.granular.suite.
+- Waiting for me: open build/local/design/look-test.maxpat in Max, screenshots locked and unlocked (rows L1-L9;
+  unknown: text colour of the ftm.* boxes, L7), then install both packages.
+- Next: correct what the screenshots show, push, CI, test cases for B in the workbook (only when it is closed).
+- Rest of test 9 then runs on the new packages (T9-01 may be set to Passed). Design proposal (sizes, overlaps) to come.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

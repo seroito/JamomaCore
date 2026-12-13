@@ -329,6 +329,17 @@ installation or the `Packages` folder.
     with 0 (34) and 1 (31), so a test in Max must decide. A style can set the syntax colours (syntax_objectcolor ...
     in "default", 220 saved styles): the only way found to give object boxes dark text (C3/C5: textcolor does not).
 
+  - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
+    in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and
+    Max then also filled object boxes with its grey. Now: "default" section, page colours ("bgcolor" locked,
+    "editing_bgcolor" unlocked) and the patcher attributes syntax_objectcolor/objargcolor/attributecolor/attrargcolor
+    ("overrides the current theme's ... for this patcher", patcher reference page) on every patcher, fills on panels,
+    light cords on dark pages. By the model: unreadable texts 538 -> 0 in Jamoma057, 0 in the suite, the same in all 30
+    themes (texts that are pale only while a patcher is edited: 15, kept for the presentation view). Not yet seen in Max.
+    Pictures found what the numbers missed: cords vanishing on the demo's dark page, a help text cut off.
+    Layout: start page in extras/ = homepatcher, demos in examples/, media/, icon.png, forcerestart (Jamoma057 has
+    extensions). Templates and html stay in patchers/documentation (they use paths). Check: package_layout.py.
+
 ## Steps
 
 1. Quit Max. Delete an older `Packages\Jamoma057` first (replace the whole folder). Copy the folder `Jamoma057` into `Documents\Max 9\Packages\` (the whole folder; afterwards
