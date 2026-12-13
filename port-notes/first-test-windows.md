@@ -274,6 +274,22 @@ installation or the `Packages` folder.
   build/local/testcases/test-cases-jamoma057.ods (gitignored; rules in .claude/CLAUDE.md): 24 cases for test 8,
   37 backlog cases (everything still untested or open from tests 3-7). Lesson: CSV exports lose colours and layout;
   render with soffice to PDF and pdftoppm to see a document as the user does.
+  Test 8 results (user, 2026-12-13, workbook): passed: style test patcher, /engine~ texts, first "+" panel on the
+  demo's monitor, mixpad labels, mouse wheel (no change: the 28 columns stay unexplained), jcom.array≈ signal and
+  levels. Failed: jcom.ramp~ (no ramp in either mode). Readability: light grey controls with too little contrast,
+  subpatcher object text too light, orange/grey object text (jcom.oscroute in the demo), "List Generators", mixed
+  font sizes, overlapping boxes, Jamoma help backgrounds too dark for black text (user: design guidelines first).
+  - jcom.ramp~: "list" was A_FLOAT, A_FLOAT; in Max 9 on Windows the list did nothing (values arrived as 0, by
+    every symptom; not provable without Max). Now A_GIMME; check_methods.py flags >1 typed float (self-test).
+    Found reading the code: TTRamp advanced once per channel (2 channels = twice as fast, channels unequal; unit
+    test) and only outlet 1 was filled. Upstream history checked: their #185 (output before advancing) is NOT
+    taken: extensions.known records the decision to keep the original sound. jcom.out~ creates ramps but never
+    processes them. Mixing a commit by `git add` of the `*~` folder happened again (fixed with the user's OK by a
+    local split; always `git add -f` there).
+  - Preset messages: "of preset 0 in preset N" = positions in the mix list (0.5.7 wording); only preset 1 of
+    jmod.ag.granular.control has view/highlight (author's data), reported at every mouse move. Now named and once
+    per preset set (jcom.hub), check_preset_items.py lists such gaps (suite 24, Jamoma 151). "can't find preset 0"
+    once per demo opening = 2014 behaviour (left). Mixpad help: load its presets first (help step 1).
 
 ## Steps
 

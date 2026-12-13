@@ -9,15 +9,15 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
-State now (2026-12-12):
-- Test 8 package READY: CI 48895442957 (f9f84f4ca, green), in build/ci-package/Jamoma057, all package checks 0
-  problems; suite package rebuilt locally (build/package). Test 8 = cases T8-01..24 in the test case workbook
-  (backlog BL-01..37); waiting for my results there.
-- Mixpad: COLUMNS 28 / ROWS ?9 grew step by step (matrix "1. 2. 1. 1 ..."; tutorial_04: new cells get ones).
-  Hypothesis: Max 9 number boxes follow the scroll wheel; asked in test 8 (3a-3d).
-- Transcripts: all 7 done in suite build/local/video-transcripts (tutorial_04 read; 01: presets loaded from the
-  control module before mixing). Next: read 01-03 fully for presets (item 4 of test 7) and the demo's use.
-- Open: 10 overlapping comments with contrast backgrounds; presets (item 4 of test 7 later).
+State now (2026-12-13):
+- Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
+  messages), 7 not run (T8-18..24: MIDI, refpages). Workbook: menus/colours of my template (Open, In progress, Ready
+  to test, Passed, Failed, Blocked); make_test_cases.py --merge OLD keeps my entries.
+- Fix 1 done (local, not pushed): jcom.ramp~ list A_GIMME, TTRamp one ramp for all channels, all outlets;
+  check_methods.py rule + self-test. Fix 2 done: hub mix message names module/real presets, once per preset set;
+  check_preset_items.py. All local CI steps green before fix 2; fix 2 built (Linux, MinGW, format build).
+- Next: push (ask me), CI, then fix 3 = design survey of all patchers -> design guideline PROPOSAL for me (no
+  changes before my OK); then test 9 cases in the workbook (incl. T8-18..24, mixpad help: load presets first).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
