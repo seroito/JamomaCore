@@ -32,10 +32,10 @@ calibrate Writes a Max patcher that shows each case the model below cannot settl
 
 The colour model (Max 9 refpages jbox.maxref.xml and the theme files; open points marked "calibrate"):
   - object box (newobj): "color" is the OUTLINE (jbox: "Sets the color for the object box outline"), never the
-    text. Text: "textcolor" if set (calibrate: does it win over syntax colouring?), else with syntax colouring
-    on (Max's default) the theme's syntax_objectcolor for the class name, syntax_objargcolor for arguments,
-    syntax_attributecolor for @names and syntax_attrargcolor for their values; with it off textcolor_inverse.
-    Fill: box "bgcolor" or "bgfillcolor", else the style, else the theme's bgfillcolor.
+    text. Text with syntax colouring on (Max's default; "textcolor" does not win over it, calibration C3/C5):
+    the patcher's own (patcher attributes of the same names), else the style's, else the theme's
+    syntax_objectcolor for the class name, syntax_objargcolor for arguments, syntax_attributecolor for @names and syntax_attrargcolor for their values; with it off textcolor_inverse.
+    Fill: box "bgcolor" or "bgfillcolor", else the style, else the theme's bgcolor.
   - message: text textcolor, else textcolor_inverse; fill bgfillcolor/bgcolor, else theme bgfillcolor.
   - comment: text textcolor, else the style, else the theme's textcolor; behind it its own bgcolor if opaque,
     else the first panel/painting box below it, else the patcher background.
@@ -46,7 +46,7 @@ The colour model (Max 9 refpages jbox.maxref.xml and the theme files; open point
     textcolor_inverse; fill bgcolor (umenu bgfillcolor), else style, else theme.
   - textbutton: text textcolor else live_control_fg_off; fill bgcolor else live_control_bg.
   - patcher background: locked view locked_bgcolor, patching view editing_bgcolor; a patcher saved by Max 5/6
-    has only "bgcolor": taken for both (calibrate), else the theme's.
+    has only "bgcolor": taken for both (calibration C9), else the style's "default" section, else the theme's.
   - style: a patcher's "style" names a style; its class entries count where the box sets nothing (the style is
     looked up in the patcher's own "styles" list and in the styles/ folders given with --styles or found in a
     package path).
@@ -88,7 +88,7 @@ TEXT_CLASSES = ('comment', 'newobj', 'message', 'number', 'flonum', 'attrui', 't
 # class -> (text attribute, theme slot of the text, fill attributes, theme slot of the fill; None: behind it)
 MODEL = {
     'comment': ('textcolor', 'textcolor', ('bgcolor',), None),
-    'newobj': ('textcolor', 'syntax', ('bgfillcolor', 'bgcolor'), 'bgfillcolor'),
+    'newobj': ('textcolor', 'syntax', ('bgfillcolor', 'bgcolor'), 'bgcolor'),
     'message': ('textcolor', 'textcolor_inverse', ('bgfillcolor', 'bgcolor'), 'bgfillcolor'),
     'number': ('textcolor', 'textcolor_inverse', ('bgcolor',), 'bgcolor'),
     'flonum': ('textcolor', 'textcolor_inverse', ('bgcolor',), 'bgcolor'),
@@ -194,11 +194,17 @@ def style_value(box, attr, style):
     """A colour for attr from the style's entry for the box's class (or its "default" entry), else None."""
     if not style:
         return None
-    for key in (box.get('maxclass'), 'default'):
+    cls = box.get('maxclass')
+    for key in (cls, 'default'):
+        if key == 'default':    # its entries are colour slots: use the one the class maps attr to (refpages)
+            if cls in ('panel', 'textbutton'):      # live_control_* slots, which a style does not set
+                return None
+            if cls == 'comment' and attr == 'bgcolor':
+                return color((style.get(key) or {}).get('clearcolor'))
         s = style.get(key) or {}
         c = color(s.get(attr)) or color(s.get(attr + '_color'))
-        if c is None and attr == 'textcolor' and box.get('maxclass') != 'comment':
-            c = color(s.get('textcolor_inverse'))
+        if attr == 'textcolor' and box.get('maxclass') != 'comment' and s.get('textcolor_inverse'):
+            c = color(s.get('textcolor_inverse'))       # "textcolor" in a style is the comments' slot
         if c is None and attr == 'bgfillcolor' and s.get('bgfillcolor_type') == 'color':
             c = color(s.get('bgfillcolor_color'))
         if c:
@@ -230,13 +236,14 @@ def painter(box, style, th):
     return None
 
 
-def patcher_bg(patcher, view, th):
+def patcher_bg(patcher, view, th, style=None):
     """(RGB, from the theme?) of the patcher's background in view 'patching' (unlocked) or 'locked'."""
     key = 'editing_bgcolor' if view == 'patching' else 'locked_bgcolor'
     c = color(patcher.get(key)) or color(patcher.get('bgcolor'))     # Max 5/6 files: bgcolor only (calibrate)
+    s = color(((style or {}).get('default') or {}).get(key))
     if c:
-        return over(c, th[key]), False
-    return th[key], True
+        return over(c, s or th[key]), False
+    return (s[:3], False) if s else (th[key], True)
 
 
 def object_parts(text):
@@ -264,14 +271,15 @@ def text_colours(patcher, boxes, i, style, th, view, syntax=True):
     b = boxes[i]
     c = b.get('maxclass')
     tattr, tslot, fattrs, fslot = MODEL[c]
-    tc = color(b.get(tattr)) or style_value(b, tattr, style)
+    # object boxes: textcolor does not win over syntax colouring (calibration C3, C5, 2026-12-13)
+    tc = None if tslot == 'syntax' and syntax else color(b.get(tattr)) or style_value(b, tattr, style)
     fill = own_fill(b, fattrs, style)
     bgv = 'patching' if view == 'patching' else 'locked'
-    base, base_theme = patcher_bg(patcher, bgv, th)
+    base, base_theme = patcher_bg(patcher, bgv, th, style)
     # what is drawn behind a box without an opaque fill of its own
     behind = None
     r = rect_of(b, view)
-    if r and (fill is None or fill[3] < 1.0) and fslot is None:
+    if r and (fill[3] < 1.0 if fill else fslot is None):     # also a see-through number box on a dark panel
         cx, cy = r[0] + r[2] / 2, r[1] + r[3] / 2
         # below b: the boxes AFTER it in the file (a later box is drawn further back: in Max 9's own help
         # files every panel under text comes after that text, 582 of 582, 2026-12-13), then the background
@@ -298,7 +306,8 @@ def text_colours(patcher, boxes, i, style, th, view, syntax=True):
         return [(over(tc, bg), bg, False)]
     if tslot == 'syntax':
         slots = object_parts(b.get('text')) if syntax else {'textcolor_inverse'}
-        return [(th[s], bg, bg_theme) for s in sorted(slots)]
+        own = {s: color(patcher.get(s)) or color(((style or {}).get('default') or {}).get(s)) for s in slots}
+        return [(own[s][:3] if own[s] else th[s], bg, bg_theme and not own[s]) for s in sorted(slots)]
     return [(th[tslot], bg, bg_theme)]
 
 
@@ -638,7 +647,7 @@ def render_main(args):
     H = int(max(rect_of(b, rview)[1] + rect_of(b, rview)[3] for b in shown) - y0 + 10)
     scale = 2
     bgv = 'patching' if view == 'patching' else 'locked'
-    img = Image.new('RGB', (W * scale, H * scale), tuple(int(c * 255) for c in patcher_bg(patcher, bgv, th)[0]))
+    img = Image.new('RGB', (W * scale, H * scale), tuple(int(c * 255) for c in patcher_bg(patcher, bgv, th, style)[0]))
     d = ImageDraw.Draw(img)
     fcache = {}
 
@@ -667,16 +676,54 @@ def render_main(args):
     s.walk(patcher, 'x', 'x', view == 'presentation')
     low = {x[9] for x in s.low if x[4] == rview}
     ovl = {x[7] for x in s.overlaps if x[2] == rview} | {x[8] for x in s.overlaps if x[2] == rview}
+    if rview == 'patching':     # patch cords, straight, above the panels as Max draws them
+        for b in [x for x in order if painter(x, style, th)]:
+            d.rectangle(R(rect_of(b, rview)), fill=col(over(painter(b, style, th), patcher_bg(patcher, bgv, th, style)[0])))
+        order = [x for x in order if not painter(x, style, th)]
+        ids = {b.get('id'): b for b in order}
+        cord = style_value({'maxclass': ''}, 'patchlinecolor', style) or [0.5, 0.5, 0.5]
+        for pl in patcher.get('lines', []):
+            (si, so), (di, dn) = pl['patchline']['source'][:2], pl['patchline']['destination'][:2]
+            if pl['patchline'].get('hidden') or si not in ids or di not in ids:
+                continue
+            a, z = rect_of(ids[si], rview), rect_of(ids[di], rview)
+            put = lambda r, k, n: r[0] + 8 + ((r[2] - 16) * k / (n - 1) if n > 1 else 0) - x0
+            d.line([put(a, so, ids[si].get('numoutlets', 1)) * scale, (a[1] + a[3] - y0) * scale,
+                    put(z, dn, ids[di].get('numinlets', 1)) * scale, (z[1] - y0) * scale], fill=col(cord), width=scale)
     for b in order:
         c, r = b.get('maxclass'), rect_of(b, rview)
         paint = painter(b, style, th)
         if paint:
-            d.rectangle(R(r), fill=col(over(paint, patcher_bg(patcher, bgv, th)[0])))
+            d.rectangle(R(r), fill=col(over(paint, patcher_bg(patcher, bgv, th, style)[0])))
+            continue
+        if c in ('inlet', 'outlet', 'toggle', 'button', 'bpatcher') or c.endswith(('scope~', 'meter~', 'pwindow', 'slider')):
+            # controls without text: their shape, so the picture can be compared with Max at a glance
+            q = R(r)
+            fill = style_value(b, 'bgcolor', style) or th['bgcolor']
+            mark = col(style_value(b, 'elementcolor', style) or [0.5, 0.5, 0.5])
+            m = min(q[2] - q[0], q[3] - q[1]) * 0.22
+            cx = (q[0] + q[2]) / 2
+            if c in ('inlet', 'outlet'):
+                cy = (q[1] + q[3]) / 2
+                d.ellipse(q, fill=col(fill), outline=mark, width=scale)
+                d.polygon([(cx - m, cy - m * 0.6), (cx + m, cy - m * 0.6), (cx, cy + m)], fill=(60, 60, 60))
+            elif c == 'toggle':
+                d.rectangle(q, fill=col(fill), outline=mark, width=scale)
+                d.line([q[0] + m, q[1] + m, q[2] - m, q[3] - m], fill=mark, width=scale * 2)
+                d.line([q[0] + m, q[3] - m, q[2] - m, q[1] + m], fill=mark, width=scale * 2)
+            elif c == 'button':
+                d.rectangle(q, fill=col(fill), outline=mark, width=scale)
+                d.ellipse([q[0] + m, q[1] + m, q[2] - m, q[3] - m], outline=mark, width=scale)
+            else:       # what is inside comes from another file or from the running patch: its name
+                d.rectangle(q, fill=col(color(b.get('bgcolor')) or fill), outline=mark, width=scale)
+                name = str(b.get('name') or c)
+                if d.textlength(name, font=font({'fontsize': 9.0})) < q[2] - q[0]:
+                    d.text((q[0] + 3 * scale, q[1] + scale), name, fill=(128, 128, 128), font=font({'fontsize': 9.0}))
             continue
         if c not in MODEL:      # not modelled (e.g. ftm.mess): its own fill if set, text in grey, no judgement
             fill = color(b.get('bgcolor'))
-            d.rectangle(R(r), fill=col(over(fill, patcher_bg(patcher, bgv, th)[0])) if fill else None,
-                        outline=col(th['textcolor']), width=1)
+            d.rectangle(R(r), fill=col(over(fill, patcher_bg(patcher, bgv, th, style)[0])) if fill else None,
+                        outline=(128, 128, 128), width=1)
             if b.get('text'):
                 d.text(((r[0] - x0 + 3) * scale, (r[1] - y0 + 2) * scale), str(b['text']), fill=(128, 128, 128),
                        font=font(b))
@@ -689,13 +736,17 @@ def render_main(args):
         f = font(b)
         text = str(b.get('text', ''))
         tx, ty = (r[0] - x0 + INSET) * scale, (r[1] - y0 + 2) * scale
-        if c == 'newobj' and len(parts) > 1 and not color(b.get('textcolor')):
+        if c == 'newobj':
             words, attr = text.split(), False
+            left = tx
             for k, w in enumerate(words):
+                if k and tx + d.textlength(w, font=f) > (r[0] + r[2] - x0 - INSET) * scale:
+                    tx, ty = left, ty + font_px(b, patcher) * 1.25 * scale      # Max wraps long object text
                 slot = 'syntax_objectcolor' if k == 0 else 'syntax_attributecolor' if w.startswith('@') else \
                     'syntax_attrargcolor' if attr else 'syntax_objargcolor'
                 attr = attr or w.startswith('@')
-                d.text((tx, ty), w + ' ', fill=col(th[slot]), font=f)
+                own = color(patcher.get(slot)) or color(((style or {}).get('default') or {}).get(slot))
+                d.text((tx, ty), w + ' ', fill=col(own or th[slot]), font=f)
                 tx += d.textlength(w + ' ', font=f)
         else:
             lines = []
@@ -778,6 +829,8 @@ def calibrate_main(args):
         y += 34
     sub = {'fileversion': 1, 'rect': [120, 120, 520, 260], 'bgcolor': [1.0, 1.0, 1.0, 1.0],
            'boxes': [
+               {'box': {'id': 'in', 'maxclass': 'inlet', 'patching_rect': [20, 140, 30, 30], 'numinlets': 0,
+                        'numoutlets': 1, 'outlettype': [''], 'index': 1, 'comment': 'open'}},
                {'box': {'id': 's1', 'maxclass': 'comment', 'patching_rect': [20, 20, 460, 20],
                         'text': 'C9 legacy bgcolor (white) only: is this window white? (theme text on it)'}},
                {'box': {'id': 's2', 'maxclass': 'newobj', 'patching_rect': [20, 60, 160, 22],
@@ -846,7 +899,18 @@ def self_test():
     expect('light fill, theme text low', min(ratio(a, b) for a, b, _ in p) < 4.5)
     p = pairs({'maxclass': 'newobj', 'text': 'sel 0', 'bgcolor': [0.9, 0.9, 0.9, 1.0],
                'textcolor': [0, 0, 0, 1.0]})
-    expect('light fill, black text fine', min(ratio(a, b) for a, b, _ in p) >= 4.5)
+    expect('textcolor does not win over syntax colours (C5)', min(ratio(a, b) for a, b, _ in p) < 4.5)
+    p = pairs({'maxclass': 'newobj', 'text': 'sel 0 @a 1', 'bgcolor': [0.9, 0.9, 0.9, 1.0]},
+              {k: [0, 0, 0, 1.0] for k in THEME_KEYS if k.startswith('syntax_')})
+    expect("the patcher's syntax colours win over the theme's", min(ratio(a, b) for a, b, _ in p) > 10)
+    q = text_colours({}, [{'maxclass': 'comment', 'text': 'x', 'patching_rect': [0, 0, 50, 20]}], 0,
+                     {'default': {'textcolor': [0, 0, 0, 1.0], 'editing_bgcolor': [0.95, 0.95, 0.95, 1.0]}},
+                     th['follow-live'], 'patching')
+    expect('default section of a style: page and comment text', ratio(q[0][0], q[0][1]) > 10)
+    st = {'default': {'bgcolor': [0.87, 0.87, 0.87, 1.0], 'editing_bgcolor': [0.95, 0.95, 0.95, 1.0]}}
+    q = text_colours({}, [{'maxclass': 'comment', 'text': 'x', 'patching_rect': [0, 0, 50, 20]}], 0, st,
+                     th['follow-live'], 'patching')
+    expect("a style's object fill is not the comments' background", abs(q[0][1][0] - 0.95) < 0.01)
     # legacy patcher bgcolor white: theme comment text on it is unreadable in a dark theme, black is fine
     white = {'bgcolor': [1.0, 1.0, 1.0, 1.0]}
     p = pairs({'maxclass': 'comment', 'text': 'x', 'patching_rect': [0, 0, 50, 20]}, white)
