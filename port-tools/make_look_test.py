@@ -4,8 +4,8 @@
 Usage:  make_look_test.py OUT.maxpat
 
 The patcher is built without colours and then gets exactly what the packages' patchers get (style, page, syntax
-colours), so it proves the look before many files are judged. It needs no package installed; the two ftm.* boxes need
-FTM. Two windows can be opened from it: a subpatcher, and one with a dark page of its own (light cords). The right
+colours), so it proves the look before many files are judged. An installed Jamoma057 package must be the new one: its
+style has the same name, and Max could take an older one instead. The ftm.* boxes (row L7) need FTM. Two windows can be opened from it: a subpatcher, and one with a dark page of its own (light cords). The right
 answers are written beside each row. Existing files are not overwritten.
 """
 import importlib.util
