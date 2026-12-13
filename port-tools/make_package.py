@@ -39,6 +39,8 @@ Patchers get the package style styles/<package>.maxstyle: the 2014 light look fo
 menus, buttons and text fields without colours of their own, embedded in each patcher as Max 9 saves it
 (`port-tools/check_light_style.py`). Text in presentation views that would not read in every Max 9 theme
 (contrast below 4.5:1) gets colours of its own (`port-tools/check_contrast.py`).
+Fonts only macOS has (Helvetica, Helvetica Neue, Geneva, Lucida Grande; Max 9 on Windows draws them in a fallback)
+become Arial, Verdana or Tahoma (`port-tools/check_fonts.py`).
 Every thispatcher that gets "front" gets a hidden jcom.place left of it, so the window opens on the display of
 its parent window (`port-tools/check_window_place.py`). The sources stay unchanged. Left out:
 Modular/Max/deprecated and object-palettes (Max 5 palette format), the .maxref.yml sources of
@@ -276,6 +278,14 @@ def main():
     contrast = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(contrast)
     contrast.main(['--fix', pkg])
+
+    # Fonts only macOS has -> Arial / Verdana / Tahoma, so Windows and macOS draw the same text: check_fonts.py
+    spec = importlib.util.spec_from_file_location('check_fonts', os.path.join(ROOT, 'port-tools', 'check_fonts.py'))
+    fonts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fonts)
+    out, files = fonts.run([os.path.join(pkg, 'patchers'), os.path.join(pkg, 'help')], do_fix=True)
+    print(f'patchers and help: {sum(1 for x in out if x[4])} Mac-only fonts replaced in {files} files'
+          + (f', {sum(1 for x in out if not x[4])} unknown left' if any(not x[4] for x in out) else ''))
 
     # Windows opened with thispatcher "front" go to their parent window's display (jcom.place):
     # check_window_place.py
