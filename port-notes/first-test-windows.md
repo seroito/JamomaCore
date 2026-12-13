@@ -471,3 +471,12 @@ installation or the `Packages` folder.
 | `Error 126 loading external jcom.xxx` | a DLL it needs was not found (unexpected: Max finds DLLs in a package's `support\`, as FTM's `ftmlib64.dll` shows) | fallback: DLL copies next to the externals, or `AddDllDirectory` in `jcom.loader` (research.md §9) |
 | `Error 193 ...` | wrong architecture | should not happen (x64 build) |
 | Max crashes at launch | `jcom.loader` | move `extensions\jcom.loader.mxe64` out, restart, report |
+
+## Modulation part of the suite's demo (2026-12-14, read, not yet heard)
+
+Traced play -> /modulate -> engine~ against tutorials 01 and 03. The chain and the order are right; faults of the original
+files, fixed in the suite's package copies by `scripts/module_fixes.py` (suite repo; its docstring lists them): attack
+multiplied by 0 in all 19 cues, stereo-out add/multiply moved the position, `$revese`, `translate Hz`, send2-level computed
+from send1-level (also in /control; cues 14 to 19 matched to the same average loudness, the user lets them stay random),
+speedTranspose under two names, the minimum view of length and gain. Left as the author made it: stereo-out add/multiply/
+replace also replaces the recorded gain by the module's own gain (default 1). Test cases T11-23 ... T11-28.

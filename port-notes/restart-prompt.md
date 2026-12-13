@@ -17,7 +17,8 @@ State now (2026-12-13):
   spat.matrix, spat.dbap, spat.snap, and all uses of empty signal slots. Both repos pushed 2026-12-14 with my OK (only
   later notes commits are local).
 - Test 11 is READY: CI 49178003611 (a321a7ab1, green, Windows tests 6/6), package in build/ci-package/Jamoma057, all checks
-  0; suite in build/package; T11-01 ... T11-22 are in the workbook (backup-before-t11.ods). I have the steps.
+  0; suite in build/package (rebuilt with scripts/module_fixes.py: /modulate and /control faults); T11-01 ... T11-28 are in
+  the workbook. I have the steps.
   NEXT: wait for my test 11, then step 4 below. Later, ask: remove spat.matrix's dummyTest, dummyTest2?
 - My rules: trace a parameter through sources and history before calling it unused; stop builds whose result is outdated.
 <!-- /STATE NOW -->
