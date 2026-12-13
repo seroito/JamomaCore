@@ -36,6 +36,9 @@ builds
 
 # Backup files from various Linux text editors
 *~
+# Jamoma057: *~ is for editor backup files; object folders such as jcom.ramp~/ are not ignored (git add of
+# their files printed an error but staged them anyway, which mixed commits; new files there stayed unseen)
+!*~/
 
 # TextMate project files
 *.tmproj
