@@ -13,16 +13,11 @@ State now (2026-12-13):
 - Test 8 done (results in the workbook): 7 passed, 3 failed (jcom.ramp~), 7 in progress (readability, preset
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
   build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
-- Pushed (CI 49112826954): ramp fixes (list A_GIMME, one ramp for all channels, every outlet; my OK: keep),
-  hub mix message, check_methods/check_preset_items. Local, not pushed (9 commits): make_refpages.py assist chains
-  + --check rules, jcom.ramp~ documented (help, assist, maxref.yml), .gitignore !*~/, check_contrast.py drawing
-  order fix (later box = further back; suite copy committed too, not pushed), port-tools/patcher_design.py (new).
-- Fix 3 started: port-tools/patcher_design.py survey of both packages; results, themes.json, a render and the
-  calibration patcher in build/local/design/ (gitignored). Model proven from Max 9 files (object color = outline,
-  file order back to front); open points C3, C9, C11 need my screenshot of
-  build/local/design/patcher_design-calibration.maxpat in Max 9.
-- Next: my screenshot of the calibration patcher -> correct the model -> design guideline PROPOSAL (fonts: keep
-  Verdana/Arial, map Mac-only fonts; sizes; contrast; overlaps), no patcher changes before my OK; then test 9.
+- Pushed (CI 49112826954): ramp fixes, hub mix message, check_methods/check_preset_items. Local, not pushed
+  (10 commits): refpage generator, jcom.ramp~ docs, .gitignore, check_contrast.py order fix (suite copy too), new
+  port-tools/patcher_design.py. Fix 3 started: survey, render and calibration patcher in build/local/design/.
+- Next: my screenshot of build/local/design/patcher_design-calibration.maxpat in Max 9 (cases C3, C9, C11) ->
+  correct the model -> design guideline PROPOSAL (no patcher changes before my OK) -> test 9.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
