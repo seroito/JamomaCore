@@ -14,10 +14,10 @@ State now (2026-12-13):
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
   build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
 - Pushed 2026-12-13 up to 15ebb0d40 (qlookup regenerated; CI package checks now in bash: PowerShell had judged only
-  the last command). CI 49118715447 was running: when green, download its package (step 3) = test 9 Jamoma057.
-- Test 9 cases are in the workbook (T9-01..10 + T8-18..24, BUILD9 names run 49118715447); suite package ready
-  (build/package, with samples). Then give me the install steps. T9-01 = calibration screenshot
-  (build/local/design/patcher_design-calibration.maxpat), needs no new package.
+  the last command). CI 49118715447 green; its package is in build/ci-package/Jamoma057, all step 3 checks pass.
+- Test 9 ready: cases in the workbook (T9-01..10 + T8-18..24); install steps given (Jamoma057 from
+  build/ci-package, suite from the suite's build/package with samples). T9-01 = calibration screenshot
+  (build/local/design/patcher_design-calibration.maxpat). Waiting for my results.
 - Next after test 9 / the screenshot: correct the model -> design guideline PROPOSAL (no patcher changes before my OK).
 <!-- /STATE NOW -->
 
