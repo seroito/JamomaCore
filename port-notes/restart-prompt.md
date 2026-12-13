@@ -18,8 +18,8 @@ State now (2026-12-13):
 - Next: push both (only with my OK), CI, then a new Jamoma057 package from it. The start pages need its new
   jcom.place: build/b-package/Jamoma057 still has the old one, so install both packages together, not before.
 - The suite is built with --samples build/local/samples and --videos (folder: suite CLAUDE.md).
-- Then: design guideline (proposal given to me in the chat: Arial 13 as Cycling '74's help, minimum 12, at most three
-  sizes, no overlaps; wait for my OK), test cases for these fixes in the workbook (only when it is closed).
+- Two questions to me are open: push both repos? Design guideline right, start with three help files? (text: port-notes/design-guideline.md)
+- After that: test cases for these fixes in the workbook (only when it is closed).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
