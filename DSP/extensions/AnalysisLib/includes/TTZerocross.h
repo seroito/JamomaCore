@@ -70,7 +70,7 @@ protected:
 	/**	Reset the history used in the analysis.	
 	 @return					#TTErr error code if the method fails to execute, else #kTTErrNone.
 	 */
-	TTErr Clear();
+	TTErr clear();
 	
 };
 

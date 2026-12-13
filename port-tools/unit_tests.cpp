@@ -153,7 +153,12 @@ int main(int argc, char** argv) {
 			o->getAttributeNames(names);
 			for (TTUInt32 k = 0; k < names.getSize(); k++) {
 				names.get(k, name);
-				printf("attribute %s %s\n", argv[i], name.c_str());
+				TTValue value;
+				o->getAttributeValue(name, value);
+				value.toString();
+				TTString text;
+				value.get(0, text);
+				printf("attribute %s %s = %s\n", argv[i], name.c_str(), text.c_str());
 			}
 		}
 		if (createOnly) {

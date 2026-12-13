@@ -63,6 +63,67 @@ void rampTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&ramp);
 }
 
+// Test 10 (user, 2026-12-13): "stop" did nothing in jcom.ramp~; it must hold the value reached, and a new ramp
+// must start from there.
+void rampStopTests(int& errors, int& count)
+{
+	TTTestLog("TTRamp stop (jcom.ramp~)");
+	TTAudioObjectPtr ramp = NULL;
+	TTObjectInstantiate(TT("ramp"), (TTObjectPtr*)&ramp, TTValue(1));
+	const TTUInt16 vs = 64;
+	TTAudioSignalPtr out = newSignal(1, vs);
+	ramp->setAttributeValue(TT("sampleRate"), 44100);
+	const char* modes[] = {"vector", "sample"};
+	for (const char* mode : modes) {
+		ramp->setAttributeValue(TT("mode"), TT(mode));
+		ramp->setAttributeValue(TT("startValue"), 0.0);
+		ramp->setAttributeValue(TT("destinationValue"), 1.0);
+		ramp->setAttributeValue(TT("rampTime"), 100.0);
+		for (int v = 0; v < 20; v++)
+			ramp->process(*out);
+		double reached = out->mSampleVectors[0][vs - 1];
+		TTErr err = ramp->sendMessage(TT("stop"));
+		for (int v = 0; v < 20; v++)
+			ramp->process(*out);
+		std::string what = std::string(mode) + " mode: stop holds the value reached";
+		TTTestAssertion(what.c_str(), !err && reached > 0.25 && reached < 0.35
+						&& out->mSampleVectors[0][0] == reached && out->mSampleVectors[0][vs - 1] == reached, count, errors);
+		ramp->setAttributeValue(TT("destinationValue"), -0.5);
+		ramp->setAttributeValue(TT("rampTime"), 100.0);
+		ramp->process(*out);
+		double next = out->mSampleVectors[0][vs - 1];
+		what = std::string(mode) + " mode: the next ramp starts at the held value";
+		TTTestAssertion(what.c_str(), next < reached && next > reached - 0.05, count, errors);
+		TTValue samples(4410), none;
+		ramp->setAttributeValue(TT("startValue"), 0.0);
+		ramp->setAttributeValue(TT("destinationValue"), 1.0);
+		err = ramp->sendMessage(TT("rampTimeInSamples"), samples, none);
+		for (int v = 0; v < 20; v++)
+			ramp->process(*out);
+		next = out->mSampleVectors[0][vs - 1];
+		what = std::string(mode) + " mode: rampTimeInSamples sets the ramp time";
+		TTTestAssertion(what.c_str(), !err && next > 0.25 && next < 0.35, count, errors);
+	}
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&ramp);
+}
+
+// Same fault in jcom.zerox~: "clear" never arrived, and the default analysis size was set under a wrong name.
+void zerocrossTests(int& errors, int& count)
+{
+	TTTestLog("TTZerocross (jcom.zerox~)");
+	TTAudioObjectPtr zerox = NULL;
+	if (TTObjectInstantiate(TT("zerocross"), (TTObjectPtr*)&zerox, TTValue(1)) || !zerox) {
+		TTTestAssertion("zerocross class exists", false, count, errors);
+		return;
+	}
+	TTValue size;
+	zerox->getAttributeValue(TT("size"), size);
+	TTTestAssertion("the default size is 2000", int(size) == 2000, count, errors);
+	TTTestAssertion("clear is understood", zerox->sendMessage(TT("clear")) == kTTErrNone, count, errors);
+	TTObjectRelease((TTObjectPtr*)&zerox);
+}
+
 // jcom.ramp~ makes 2 channels by default. TTRamp advanced its one ramp once per channel, so with 2 channels a
 // ramp took half its time and the channels differed (0.5.7 code; found reading the code after test 8).
 void rampChannelTests(int& errors, int& count)
@@ -168,5 +229,7 @@ int portedDspTests()
 {
 	int r = finish("ramp", rampTests);
 	r |= finish("ramp channels", rampChannelTests);
+	r |= finish("ramp stop", rampStopTests);
+	r |= finish("zerocross", zerocrossTests);
 	return finish("array", arrayTests) | r;
 }

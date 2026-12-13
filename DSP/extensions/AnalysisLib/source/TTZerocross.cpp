@@ -29,14 +29,14 @@ TT_AUDIO_CONSTRUCTOR
 	addAttributeWithSetter(Size, kTypeUInt32);
 	
 	// Messages
-	addMessage(Clear);
+	addMessage(clear);	// Jamoma057: was "Clear"; jcom.zerox~ sends "clear", names are case-sensitive
 	addUpdates(MaxNumChannels);
 	
 	// Set Defaults
-	setAttributeValue(TT("MaxNumChannels"),	initialMaxNumChannels);
-	setAttributeValue(TT("Size"), 2000);
+	setAttributeValue(TT("maxNumChannels"),	initialMaxNumChannels);
+	setAttributeValue(TT("size"), 2000);	// Jamoma057: was "Size", registered nowhere: size stayed unset
 	setProcessMethod(processAudio);
-	Clear();
+	clear();
 }
 
 
@@ -48,11 +48,11 @@ TTZerocross::~TTZerocross()
 
 TTErr TTZerocross::updateMaxNumChannels(const TTValue& oldMaxNumChannels, TTValue&)
 {
-	return Clear();
+	return clear();
 }
 
 
-TTErr TTZerocross::Clear()
+TTErr TTZerocross::clear()
 {
 	lastSampleWasOverZero = false;
 	counter = 0;

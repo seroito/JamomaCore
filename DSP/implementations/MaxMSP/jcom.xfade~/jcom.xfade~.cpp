@@ -207,9 +207,9 @@ t_max_err attr_set_mode(t_fade *x, void *attr, long argc, t_atom *argv)
 {
 	x->attr_mode = atom_getlong(argv);
 	if(x->attr_mode == 0) 
-		x->xfade->setAttributeValue(TT("Mode"), TT("lookup"));
+		x->xfade->setAttributeValue(TT("mode"), TT("lookup"));
 	else 
-		x->xfade->setAttributeValue(TT("Mode"), TT("calculate"));
+		x->xfade->setAttributeValue(TT("mode"), TT("calculate"));
 	
 	return MAX_ERR_NONE;
 }

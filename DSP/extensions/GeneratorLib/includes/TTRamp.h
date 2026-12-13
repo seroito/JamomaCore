@@ -55,12 +55,12 @@ protected:
 	TTErr setMode(const TTValue& value);
 	
 	/** Trigger a ramp with a time set in samples */
-	TTErr RampTimeInSamples(const TTValue& newValue);
+	TTErr rampTimeInSamples(const TTValue& newValue, TTValue&);
 	/** Trigger a ramp with a time set in milliseconds */
 	TTErr setRampTime(const TTValue& newValue);
 	
 	/**	Stop the current ramp.			*/
-	TTErr Stop();
+	TTErr stop();
 	
 	/**	Unit Tests	*/
 	virtual TTErr test(TTValue& returnedTestInfo);	

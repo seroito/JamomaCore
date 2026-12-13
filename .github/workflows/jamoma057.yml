@@ -85,6 +85,8 @@ jobs:
         run: |
           python3 -I port-tools/check_methods.py
           python3 -I port-tools/check_methods.py --self-test
+          python3 -I port-tools/check_tt_names.py
+          python3 -I port-tools/check_tt_names.py --self-test
           python3 -I port-tools/check_preset_items.py --self-test
           python3 -I port-tools/check_def_exports.py
           python3 -I port-tools/check_workflow.py .github/workflows/*.yml

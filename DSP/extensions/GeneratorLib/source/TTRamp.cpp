@@ -22,8 +22,10 @@ TT_AUDIO_CONSTRUCTOR
 	registerAttribute(TT("destinationValue"),	kTypeFloat64,	&attrDestinationValue);
 	registerAttribute(TT("mode"),				kTypeSymbol,	&attrMode,		(TTSetterMethod)&TTRamp::setMode);
 	
-	addMessage(Stop);
-	addMessage(RampTimeInSamples);
+	// Jamoma057: these were "Stop" and "RampTimeInSamples"; names are case-sensitive and jcom.ramp~ sends "stop", so it
+	// never arrived (test 10). Nothing used the capital forms. rampTimeInSamples got no value (registered without).
+	addMessage(stop);
+	addMessageWithArguments(rampTimeInSamples);
 
 	setAttributeValue(TT("mode"), TT("vector"));
 }
@@ -35,7 +37,7 @@ TTRamp::~TTRamp()
 }
 
 
-TTErr TTRamp::RampTimeInSamples(const TTValue& newValue)
+TTErr TTRamp::rampTimeInSamples(const TTValue& newValue, TTValue&)
 {
 	rampSamples = newValue;
 	if (rampSamples == 0) {
@@ -77,7 +79,7 @@ TTErr TTRamp::setMode(const TTValue& newValue)
 }
 
 
-TTErr TTRamp::Stop()
+TTErr TTRamp::stop()
 {
 	step = 0;
 	return kTTErrNone;
