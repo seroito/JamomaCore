@@ -12,13 +12,9 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-13):
 - Look B (fixed light look) and the Max 9 package layout are installed and tested: readable (look test, jcom.ramp~).
   Compare only with Cycling '74's own packages. Never change anything in the FTM package (my rule).
-- Fixed after test 9, committed in both repos, not tested in Max: start pages open files with jcom.place "load" (new C
-  code), windows clear of the display edge (left >= 60), help addresses of the ramps ("bad number"), jmod.attr_params
-  grid, full help titles, light tabs; suite: hidden cords, wrapped texts, ag.map stand-in, decimalArray, local videos.
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
-- Pushed; CI 49139176649 is green, its package is in build/ci-package/Jamoma057 (step 3 checks done, clean). T10-01..07
-  are in the workbook (old one: backup-before-t10.ods beside it). I have both packages and the test steps:
-  next step is my test 10 (read the workbook and Max.log, step 4).
+- Test 10 done on CI 49139176649 and read (first-test-windows.md, "Test 10": 9 findings, causes found, nothing fixed yet).
+  Reported to me with a proposal; next step: my answer, then the fixes, each with a check and its own commit.
 - The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md). Notes commits not pushed.
 <!-- /STATE NOW -->
 

@@ -334,6 +334,27 @@ installation or the `Packages` folder.
     its left tool bar outside (`check_windows.py`, LEFT 60); tabs without a tabcolor are dark (0.39) in spite of the
     style; a cord between hidden boxes needs "hidden" itself; a comment is drawn with as many lines as linecount says.
 
+  - Test 10 (user, 2026-12-13; CI 49139176649): passed T10-01 (windows), T10-05 (videos), T9-05/09/10, BL-01; T10-06/07 not
+    run. Findings, nothing fixed yet:
+    1. CRASH in Max's own sfplay~ (minidump: read past its buffer, sfplay~+0x9546). Step per sample on the stack 7270933.3
+       = transposition 275.0 semitones for a 44.1 kHz file at 48 kHz: jmod.input~ soundfile/transpose has range -12..12
+       but clipmode none, and sfplay~ wraps its read position only once. Fix: limit the speed in jmod.input~.
+    2. Silent /degrade~: muted. Its default preset (2012, unchanged) has audio/mute 1 and audio/gain 0, like 14 other audio
+       modules and the templates: a deliberate quiet start, not a port fault. Not proven: the red frozen /input~ meter after
+       the restart (transpose was 1. there, so sfplay~ probably ran on a broken position again).
+    3. Help windows too small: the Max 5 key "defrect" wins over "rect" in Max 9 (screenshots: page 1162 and 378 wide =
+       defrect). 550 of 685 patchers have it, in 259 the size differs, so help_design's larger windows had no effect.
+    4. jcom.ramp~ "stop": the object sends "stop", TTRamp registers "Stop" (names are case-sensitive); same pattern in
+       TTZerocross ("Clear"). An original fault. The user's own "stop" box in the installed help is wired correctly.
+    5. jcom.parameter help -> "No message or parameter named my_menu (in jcom.hub module)": both help files use the global
+       "r incoming"; with the jcom.hub help open its hub gets the messages too. Needs a name per help file.
+    6. simpleRecorder~: only channel 1 is cabled, since the first version in git.
+    7. jcom.hub help: the message box of my_message is wider than the jcom.ui frame.
+    8. Live demo: the two grey livebuffer displays get data only with Display = "external" (the test step said
+       "internal"); their ftm.editor is 123 x 101 in the original, the bpatchers are 628 and 927 wide.
+    9. jcom.array≈ help: gain's default 0 means silence until set (known); the upper four spectroscopes and the filter
+       are still to be checked. T8-17 was set to Failed without a remark.
+
   - Fixed light look and package layout (user's choice B and request, 2026-12-13; model: only Cycling '74's own packages
     in Max 9's resources/packages). Every style shipped there has a "default" section; ours had class sections only, and
     Max then also filled object boxes with its grey. Now: "default" section, page colours ("bgcolor" locked,
