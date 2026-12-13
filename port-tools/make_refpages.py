@@ -665,8 +665,13 @@ def check(pkg):
                 bad.append(f'{f}: <c74object name> is not the file name')
             # user test 7: every description said "See the help file."
             with open(f, encoding='utf-8') as fh:
-                if 'See the help file.' in fh.read():
-                    bad.append(f'{f}: placeholder "See the help file." instead of a description')
+                text = fh.read()
+            if 'See the help file.' in text:
+                bad.append(f'{f}: placeholder "See the help file." instead of a description')
+            # test 8 question: "(signal) input %ld" - a C format placeholder instead of the port's number
+            for d in re.findall(r'<digest>([^<]*)</digest>', text):
+                if re.search(r'%[-+ #0]*\d*(?:\.\d+)?(?:l{0,2}|h|z)[diuxXfgeEsc]', d):
+                    bad.append(f'{f}: C format placeholder in "{d}"')
             for e in root.getElementsByTagName('example'):
                 img = e.getAttribute('img')
                 if img and not os.path.isfile(os.path.join(ref, 'images', img)):
