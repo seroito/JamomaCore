@@ -373,10 +373,33 @@ installation or the `Packages` folder.
       nothing sent), the rest a reason for none; gain 0.5 really sent in the jcom.array≈ and jcom.unpack≈ helps
     - hint "starts muted, with gain 0" in the help of the 20 modules with audio/mute 1 (`fix_help.py`)
     - T8-17: a wrong entry of the user's (2026-12-13), no fault; look again briefly in the next test
-    OPEN, in this order (pictures of the new hints and number boxes not looked at yet):
-    - new help files for jcom.unfocus and jcom.place (user's question, 2026-12-13; both have reference pages);
-      jcom.loader needs none (extension, loaded at startup, no messages): make_package.py says so
-    - suite: larger livebuffer display
+    - help files and reference pages for jcom.unfocus and jcom.place; pictures of hints and number boxes looked at
+    - suite: the live demo's waveforms fill their displays, both the same size (`scripts/live_display.py`)
+    - 13 DSP classes started with random values (jcom.pick≈, jcom.hmlshelf~, jcom.pulsesub≈, jcom.ramp≈, jcom.trajectory≈,
+      jcom.spat≈ ...): `port-tools/class_members.py`, ctest "members" (every class twice with other bytes in fresh memory)
+    - jcom.pick≈ read a channel past the input; jcom.pack# sent the word "message"/"attribute" instead of a symbol argument
+      and shifted lists by one; the boundary menu of jcom.push had "fold" (refused) instead of "wrap"
+    - jcom.stencil%: each cell becomes the average of its four neighbours at distance stepSize (columns, rows), like
+      jit.avg4 (class header, 2011-04-19); bounds were from the time when matrix cells were counted from 1 (first row and
+      column never used, one row past the end read). x/y in its help drive the jit.avg4 beside it; "stencil $1" and
+      "@stencil 0.5" never existed (gain help copied with gain -> stencil, hence also "astencilst")
+    OPEN, in this order:
+    - uncommitted, NOT proven: TTSampleMatrix.cpp (sawtooth, sawtoothMod, triangleMod write one sample past the table and
+      never the first; triangle leaves out its peak). By reading the code; the test waveformTests (full version:
+      build/local/tmp/dsp_tests.wip.cpp) still sees a table of length 1: find out why lengthInSamples does not arrive
+      (e.g. the attribute's setter, or peek), then show it failing on the old and passing on the new code
+    - reference pages (user's request 2026-12-13): survey build/local/test10/refaudit.py: 90 of 118 pages with empty or
+      general texts (28 descriptions, ~160 messages, ~75 attributes, ~94 ports), ~45 wrapped objects list no message and
+      no attribute at all, attr_offset_new attributes left out (jcom.envexp, jcom.cubicInterpolate, jcom.balance~).
+      Written after the C source, not yet connected: port-tools/reference_texts.py (CLASSES, OBJECTS; uncommitted). To do:
+      make_refpages.py reads it and known/class_members.txt (names, types, start values) and attr_offset_new; leave out
+      graph.*/audio.* methods (internal); stencil text with the facts above; check the facts marked below; a check with
+      self-test that fails on general texts; then make_refpages, make_qlookup, the suite's 8 pages too. Still to verify
+      in the source: adsr mode hybrid and audio trigger level, dbapBformat vicinity and polarity range, vimic directivity
+      scale and renderType 5/6, average/limiter limits, spat positions format, midiGain scale, jcom.info≈ outlets
+    - fix_help.py: header texts copied from jcom.op# ("A multi-operator graph object" on append#, pack#, unpack#,
+      midi.filter#), jcom.stencil% help (@stencil, "stencil $1", "astencilst")
+    - check_cli.py: reference_texts.py has no command line (NO_PATHS)
     - workbook: T10-04 must say Display = "external"; cases for the next test
     - then all checks, local CI steps, pictures, ask before the push
 
