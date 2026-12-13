@@ -63,6 +63,36 @@ void rampTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&ramp);
 }
 
+// jcom.ramp~ makes 2 channels by default. TTRamp advanced its one ramp once per channel, so with 2 channels a
+// ramp took half its time and the channels differed (0.5.7 code; found reading the code after test 8).
+void rampChannelTests(int& errors, int& count)
+{
+	TTTestLog("TTRamp with 2 channels (jcom.ramp~ default)");
+	TTAudioObjectPtr ramp = NULL;
+	if (TTObjectInstantiate(TT("ramp"), (TTObjectPtr*)&ramp, TTValue(2)) || !ramp) {
+		TTTestAssertion("ramp class exists", false, count, errors);
+		return;
+	}
+	const TTUInt16 vs = 64;
+	TTAudioSignalPtr out = newSignal(2, vs);
+	ramp->setAttributeValue(TT("sampleRate"), 44100);
+	const char* modes[] = {"vector", "sample"};
+	for (const char* mode : modes) {
+		ramp->setAttributeValue(TT("mode"), TT(mode));
+		ramp->setAttributeValue(TT("startValue"), 0.0);
+		ramp->setAttributeValue(TT("destinationValue"), 1.0);
+		ramp->setAttributeValue(TT("rampTime"), 100.0);	// 4410 samples
+		for (int v = 0; v < 20; v++)
+			ramp->process(*out);
+		TTSampleValue a = out->mSampleVectors[0][vs - 1], b = out->mSampleVectors[1][vs - 1];
+		TTTestLog("%s mode: after 20 vectors channel 1 %.4f, channel 2 %.4f", mode, a, b);
+		std::string what = std::string(mode) + " mode: 2 channels ramp at the set speed and carry the same value";
+		TTTestAssertion(what.c_str(), a > 0.25 && a < 0.35 && a == b, count, errors);
+	}
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&ramp);
+}
+
 // Test 7 (user, 2026-12-11): the jcom.array≈ help stayed silent and its number boxes changed nothing. The graph
 // grows the array while processing (adaptMaxNumChannels -> maxNumChannels -> size), and setSize replaced every
 // instance with a new one at its defaults (gain: linearGain 0), losing what "set" had given them.
@@ -137,5 +167,6 @@ int finish(const char* name, void (*tests)(int&, int&))
 int portedDspTests()
 {
 	int r = finish("ramp", rampTests);
+	r |= finish("ramp channels", rampChannelTests);
 	return finish("array", arrayTests) | r;
 }

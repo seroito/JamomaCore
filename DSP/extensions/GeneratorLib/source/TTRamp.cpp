@@ -7,6 +7,7 @@
  */
 
 #include "TTRamp.h"
+#include <cstring>
 
 #define thisTTClass TTRamp
 #define thisTTClassName		"ramp"
@@ -103,25 +104,31 @@ void TTRamp::setStep()
 }
 
 
+// Jamoma057: the ramp is computed once per vector, in channel 1, and copied to the other channels. 0.5.7 advanced
+// it once per channel, so with jcom.ramp~'s default 2 channels a ramp took half its time and the channels differed.
+static void copyToOtherChannels(TTAudioSignal& out)
+{
+	TTUInt16 vs = out.getVectorSizeAsInt();
+	for (TTUInt16 channel = 1; channel < out.getNumChannelsAsInt(); channel++)
+		memcpy(out.mSampleVectors[channel], out.mSampleVectors[0], sizeof(TTSampleValue) * vs);
+}
+
+
 TTErr TTRamp::processVectorAccurateDown(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
 	TTAudioSignal&	out = outputs->getSignal(0);
-	TTSampleValue	*outSample;
-	TTUInt16		numchannels = out.getNumChannelsAsInt();
-	TTUInt16		channel;
+	TTSampleValue	*outSample = out.mSampleVectors[0];
 
-	for (channel=0; channel<numchannels; channel++) {
-		outSample = out.mSampleVectors[channel];
-		if (step) {
-			attrCurrentValue += (step * out.getVectorSizeAsInt());
-			if (attrCurrentValue <= attrDestinationValue) {
-				step = 0;
-				attrCurrentValue = attrDestinationValue;	// clamp
-			}
+	if (step) {
+		attrCurrentValue += (step * out.getVectorSizeAsInt());
+		if (attrCurrentValue <= attrDestinationValue) {
+			step = 0;
+			attrCurrentValue = attrDestinationValue;	// clamp
 		}
-		for (TTUInt16 i = out.getVectorSizeAsInt(); i > 0; i--)	// Jamoma057: was only the first sample;
-			*outSample++ = attrCurrentValue;					// the rest of the vector kept 0 (test 7)
 	}
+	for (TTUInt16 i = out.getVectorSizeAsInt(); i > 0; i--)	// Jamoma057: was only the first sample;
+		*outSample++ = attrCurrentValue;					// the rest of the vector kept 0 (test 7)
+	copyToOtherChannels(out);
 	return kTTErrNone;
 }
 
@@ -129,22 +136,18 @@ TTErr TTRamp::processVectorAccurateDown(TTAudioSignalArrayPtr inputs, TTAudioSig
 TTErr TTRamp::processVectorAccurateUp(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
 	TTAudioSignal&	out = outputs->getSignal(0);
-	TTSampleValue	*outSample;
-	TTUInt16		numchannels = out.getNumChannelsAsInt();
-	TTUInt16		channel;
+	TTSampleValue	*outSample = out.mSampleVectors[0];
 
-	for (channel=0; channel<numchannels; channel++) {
-		outSample = out.mSampleVectors[channel];
-		if (step) {
-			attrCurrentValue += (step * out.getVectorSizeAsInt());
-			if (attrCurrentValue >= attrDestinationValue) {
-				step = 0;
-				attrCurrentValue = attrDestinationValue;	// clamp
-			}
+	if (step) {
+		attrCurrentValue += (step * out.getVectorSizeAsInt());
+		if (attrCurrentValue >= attrDestinationValue) {
+			step = 0;
+			attrCurrentValue = attrDestinationValue;	// clamp
 		}
-		for (TTUInt16 i = out.getVectorSizeAsInt(); i > 0; i--)	// Jamoma057: was only the first sample;
-			*outSample++ = attrCurrentValue;					// the rest of the vector kept 0 (test 7)
 	}
+	for (TTUInt16 i = out.getVectorSizeAsInt(); i > 0; i--)	// Jamoma057: was only the first sample;
+		*outSample++ = attrCurrentValue;					// the rest of the vector kept 0 (test 7)
+	copyToOtherChannels(out);
 	return kTTErrNone;
 }
 
@@ -152,25 +155,20 @@ TTErr TTRamp::processVectorAccurateUp(TTAudioSignalArrayPtr inputs, TTAudioSigna
 TTErr TTRamp::processSampleAccurateDown(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
 	TTAudioSignal&	out = outputs->getSignal(0);
-	TTSampleValue	*outSample;
-	TTUInt16		numchannels = out.getNumChannelsAsInt();
-	TTUInt16		channel;
-	TTUInt16		vs;
+	TTSampleValue	*outSample = out.mSampleVectors[0];
+	TTUInt16		vs = out.getVectorSizeAsInt();
 
-	for (channel=0; channel<numchannels; channel++) {
-		vs = out.getVectorSizeAsInt();
-		outSample = out.mSampleVectors[channel];
-		while (vs--) {
-			if (step) {
-				attrCurrentValue += step;
-				if (attrCurrentValue <= attrDestinationValue) {
-					step = 0;
-					attrCurrentValue = attrDestinationValue; // clamp
-				}
+	while (vs--) {
+		if (step) {
+			attrCurrentValue += step;
+			if (attrCurrentValue <= attrDestinationValue) {
+				step = 0;
+				attrCurrentValue = attrDestinationValue; // clamp
 			}
-			*outSample++ = attrCurrentValue;	
 		}
+		*outSample++ = attrCurrentValue;
 	}
+	copyToOtherChannels(out);
 	return kTTErrNone;
 }
 
@@ -178,25 +176,19 @@ TTErr TTRamp::processSampleAccurateDown(TTAudioSignalArrayPtr inputs, TTAudioSig
 TTErr TTRamp::processSampleAccurateUp(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
 	TTAudioSignal&	out = outputs->getSignal(0);
-	TTSampleValue	*outSample;
-	TTUInt16		numchannels = out.getNumChannelsAsInt();
-	TTUInt16		channel;
-	TTUInt16		vs;
+	TTSampleValue	*outSample = out.mSampleVectors[0];
+	TTUInt16		vs = out.getVectorSizeAsInt();
 
-	for (channel=0; channel<numchannels; channel++) {
-		vs = out.getVectorSizeAsInt();
-		outSample = out.mSampleVectors[channel];
-		while (vs--) {
-			if (step) {
-				attrCurrentValue += step;
-				if (attrCurrentValue >= attrDestinationValue) {
-					step = 0;
-					attrCurrentValue = attrDestinationValue; // clamp
-				}
+	while (vs--) {
+		if (step) {
+			attrCurrentValue += step;
+			if (attrCurrentValue >= attrDestinationValue) {
+				step = 0;
+				attrCurrentValue = attrDestinationValue; // clamp
 			}
-			*outSample++ = attrCurrentValue;	
 		}
+		*outSample++ = attrCurrentValue;
 	}
+	copyToOtherChannels(out);
 	return kTTErrNone;
 }
-
