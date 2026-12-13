@@ -23,7 +23,8 @@
 #define thisTTClassTags		"audio, spatialization, DSP, bypass, processing"
 
 
-TT_AUDIO_CONSTRUCTOR
+TT_AUDIO_CONSTRUCTOR,
+	mSourceCount(0), mDestinationCount(0)	// Jamoma057: was not initialized (random until set)
 {
 	addAttributeWithSetter(SourceCount,			kTypeInt16);
 	//addAttributeProperty(SourceCount,			range,			TTValue(1, 1024));

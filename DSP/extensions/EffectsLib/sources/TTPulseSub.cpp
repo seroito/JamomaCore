@@ -14,6 +14,7 @@
 
 
 TT_AUDIO_CONSTRUCTOR, 
+	attrTrigger(0),			// Jamoma057: was not initialized
 	attrMode(TT("linear")), 
 	env_gen(NULL),
 	phasor(NULL), 
@@ -52,6 +53,7 @@ TT_AUDIO_CONSTRUCTOR,
 	setAttributeValue(TT("release"), 500.);
 	setAttributeValue(TT("mode"), TT("linear"));	// <-- sets the process method
 	setAttributeValue(TT("length"), 0.25);
+	setAttributeValue(TT("frequency"), 1.);	// Jamoma057: had no value; the phasor already started at 1 Hz
 	
 	setProcessMethod(processAudio);
 }

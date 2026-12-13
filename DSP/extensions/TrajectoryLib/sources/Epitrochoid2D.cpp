@@ -22,7 +22,8 @@
 #define thisTTClassTags		"audio, trajectory, 2D"
 
 
-TT_AUDIO_CONSTRUCTOR
+TT_AUDIO_CONSTRUCTOR,
+	mB(0.0)	// Jamoma057: was not initialized (random until set)
 {   addAttributeWithSetter(A,				kTypeFloat64);
 	addAttribute(B,				kTypeFloat64);
 	setAttributeValue(TT("a"),	0.0);

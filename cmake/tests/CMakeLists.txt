@@ -42,6 +42,14 @@ jamoma057_unit_test(classes audiograph --create
 	audio.offset audio.join audio.pick audio.split audio.sig
 	gain limiter crossfade ramp dataspace dcblock operator ${graph_classes})
 
+# No class starts with a random value (port-tools/class_members.py: two runs with other bytes in new memory), and
+# the members file behind the reference pages is up to date. glibc only (MALLOC_PERTURB_).
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND JAMOMA057_HAVE_SNDFILE)
+	add_test(NAME members COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/port-tools/class_members.py"
+		--check $<TARGET_FILE:jamoma057_unit_tests>)
+endif()
+
 # SoundfileLib (libsndfile): record a file under a UTF-8 name and play it back (port-tools/unit_tests.cpp).
 if(JAMOMA057_HAVE_SNDFILE)
 	add_test(NAME soundfile COMMAND jamoma057_unit_tests --soundfile "${CMAKE_CURRENT_BINARY_DIR}")

@@ -94,7 +94,7 @@ static int jamoma057_main(void)
 	// ATTRIBUTE: boundary mode - options are none, clip, wrap, fold, repel
 	CLASS_ATTR_SYM( c, 		"boundary",			0,		t_push, attrBoundaryMode);
 	CLASS_ATTR_ACCESSORS(c, "boundary",			NULL,	push_attr_setBoundaryMode);
-	CLASS_ATTR_ENUM(c,		"boundary",		0,	(char*)"none clip bounce fold repel");
+	CLASS_ATTR_ENUM(c,		"boundary",		0,	(char*)"none clip wrap bounce repel");	// Jamoma057: had fold, which the setter refuses, not wrap
 	
 	// Finalize our class
 	class_register(CLASS_BOX, c);

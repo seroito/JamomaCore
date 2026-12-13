@@ -22,7 +22,8 @@
 
 
 TT_AUDIO_CONSTRUCTOR,
-	mMatrixObject(NULL)
+	mMatrixObject(NULL),
+	mDummyTest2(0.0)	// Jamoma057: was not initialized
 {
 	// Instantiate an audio matrix
 	TTObjectInstantiate(TT("audiomatrix"), &mMatrixObject, kTTValNONE);

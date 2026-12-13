@@ -213,6 +213,39 @@ void arrayTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&array);
 }
 
+// Found 2026-12-13 while checking the reference pages: the number of picked channels was random until picks was set,
+// and picking channel N + 1 of N read past the signal.
+void pickTests(int& errors, int& count)
+{
+	const TTUInt16 vs = 8;
+	TTAudioObjectPtr pick = NULL;
+	TTObjectInstantiate(TT("audio.pick"), (TTObjectPtr*)&pick, TTValue(1));
+	TTValue picks;
+	pick->getAttributeValue(TT("picks"), picks);
+	TTTestAssertion("a new audio.pick picks one channel", picks.getSize() == 1 && int(picks) == 1, count, errors);
+
+	TTAudioSignalPtr in = newSignal(2, vs);
+	TTAudioSignalPtr out = newSignal(3, vs);
+	for (int c = 0; c < 2; c++)
+		for (int i = 0; i < vs; i++)
+			in->mSampleVectors[c][i] = c + 1;
+	TTValue three;
+	three.setSize(3);
+	three.set(0, 2);
+	three.set(1, 1);
+	three.set(2, 3);	// the input has no third channel
+	pick->setAttributeValue(TT("picks"), three);
+	pick->process(*in, *out);
+	out->mSampleVectors[2][0] = 0.5;
+	pick->process(*in, *out);
+	TTTestAssertion("picks 2 1 3 of two channels: second, first, silence",
+					out->mSampleVectors[0][0] == 2.0 && out->mSampleVectors[1][0] == 1.0 &&
+						out->mSampleVectors[2][0] == 0.0, count, errors);
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&pick);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -231,5 +264,6 @@ int portedDspTests()
 	r |= finish("ramp channels", rampChannelTests);
 	r |= finish("ramp stop", rampStopTests);
 	r |= finish("zerocross", zerocrossTests);
+	r |= finish("pick", pickTests);
 	return finish("array", arrayTests) | r;
 }

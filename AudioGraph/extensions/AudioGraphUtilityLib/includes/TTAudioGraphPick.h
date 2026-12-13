@@ -63,7 +63,7 @@ protected:
 			outSample = out.mSampleVectors[i];
 			//n = vs;
 			currentPick = mPickChannels[i];
-			if (currentPick <= inputChannelCount) {
+			if (currentPick < inputChannelCount) {
 				inSample = in.mSampleVectors[mPickChannels[i]];					
 				//while (n--)
 				//	*outSample++ = *inSample++;

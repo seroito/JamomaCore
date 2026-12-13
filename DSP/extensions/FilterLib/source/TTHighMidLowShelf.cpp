@@ -11,7 +11,8 @@
 #define thisTTClassTags		"audio, processor, threebandfilter"
 
 
-TT_AUDIO_CONSTRUCTOR
+TT_AUDIO_CONSTRUCTOR,
+	mFrequencyLm(300.0), mFrequencyMh(3000.0)	// Jamoma057: was not initialized (random until set)
 {
 	// register attributes
 	addAttributeWithSetter(FrequencyLm,			kTypeFloat64);

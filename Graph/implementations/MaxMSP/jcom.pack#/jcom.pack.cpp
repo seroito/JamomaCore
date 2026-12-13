@@ -379,6 +379,8 @@ void PackAnything(PackPtr self, SymbolPtr s, AtomCount ac, AtomPtr ap)
 }
 
 
+// Jamoma057, PackMessage and PackAttribute: ap[0] is the name, the arguments follow. The old code sent the word
+// "message"/"attribute" instead of a symbol argument, and lists from the name on, one place too far (past the end).
 void PackMessage(PackPtr self, SymbolPtr s, AtomCount ac, AtomPtr ap)
 {
 	TTValue v;
@@ -393,15 +395,15 @@ void PackMessage(PackPtr self, SymbolPtr s, AtomCount ac, AtomPtr ap)
 	if (ac > 2) {
 		
 		for (int i=0; i < ac-1; i++) {
-			switch (atom_gettype(ap+i)) {
+			switch (atom_gettype(ap+i+1)) {
 				case A_LONG:
-					v.set(i+1, (int)atom_getlong(ap+i));
+					v.set(i, (int)atom_getlong(ap+i+1));
 					break;
 				case A_FLOAT:
-					v.set(i+1, atom_getfloat(ap+i));
+					v.set(i, atom_getfloat(ap+i+1));
 					break;
 				case A_SYM:
-					v.set(i+1, TT(atom_getsym(ap+i)->s_name));
+					v.set(i, TT(atom_getsym(ap+i+1)->s_name));
 					break;
 				default:
 					break;
@@ -410,7 +412,7 @@ void PackMessage(PackPtr self, SymbolPtr s, AtomCount ac, AtomPtr ap)
 	}
 	else if (ac > 1) {
 		if (atom_gettype(ap+1) == A_SYM)
-			v.set(0, TT(s->s_name));
+			v.set(0, TT(atom_getsym(ap+1)->s_name));
 		else if (atom_gettype(ap+1) == A_LONG || atom_gettype(ap+1) == A_FLOAT)
 			v.set(0, atom_getfloat(ap+1));
 	}
@@ -434,15 +436,15 @@ void PackAttribute(PackPtr self, SymbolPtr s, AtomCount ac, AtomPtr ap)
 	if (ac > 2) {
 		
 		for (int i=0; i < ac-1; i++) {
-			switch (atom_gettype(ap+i)) {
+			switch (atom_gettype(ap+i+1)) {
 				case A_LONG:
-					v.set(i+1, (int)atom_getlong(ap+i));
+					v.set(i, (int)atom_getlong(ap+i+1));
 					break;
 				case A_FLOAT:
-					v.set(i+1, atom_getfloat(ap+i));
+					v.set(i, atom_getfloat(ap+i+1));
 					break;
 				case A_SYM:
-					v.set(i+1, TT(atom_getsym(ap+i)->s_name));
+					v.set(i, TT(atom_getsym(ap+i+1)->s_name));
 					break;
 				default:
 					break;
@@ -451,7 +453,7 @@ void PackAttribute(PackPtr self, SymbolPtr s, AtomCount ac, AtomPtr ap)
 	}
 	else if (ac > 1) {
 		if (atom_gettype(ap+1) == A_SYM)
-			v.set(0, TT(s->s_name));
+			v.set(0, TT(atom_getsym(ap+1)->s_name));
 		else if (atom_gettype(ap+1) == A_LONG || atom_gettype(ap+1) == A_FLOAT)
 			v.set(0, atom_getfloat(ap+1));
 	}

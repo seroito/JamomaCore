@@ -5,7 +5,7 @@
 //       Jamoma 1.0; with audiograph also port-tools/dsp_tests.cpp)
 // Each CLASS is instantiated and sent the message "test"; with --create only instantiated (for classes the
 // Max externals create by name: a missing one crashed Max at launch before the wrappers checked for it);
-// with --messages also lists the message and attribute names, which the Max wrappers register as A_GIMME
+// with --messages also lists the message and attribute names (with type and first value), which the Max wrappers register as A_GIMME
 // methods (port-tools/check_methods.py compares them with the methods Max calls itself). The assertions go to stderr (TTLogMessage),
 // the class summary to stdout; port-tools/check_tests.cmake compares the failures with a known list.
 #include "TTFoundationAPI.h"
@@ -158,7 +158,17 @@ int main(int argc, char** argv) {
 				value.toString();
 				TTString text;
 				value.get(0, text);
-				printf("attribute %s %s = %s\n", argv[i], name.c_str(), text.c_str());
+				TTAttributePtr attribute = NULL;
+				o->findAttribute(name, &attribute);
+				const char* type = "int";
+				if (attribute)
+					switch (attribute->type) {
+						case kTypeFloat32: case kTypeFloat64: type = "float"; break;
+						case kTypeSymbol: case kTypeString: type = "symbol"; break;
+						case kTypeBoolean: type = "boolean"; break;
+						default: break;
+					}
+				printf("attribute %s %s (%s) = %s\n", argv[i], name.c_str(), type, text.c_str());
 			}
 		}
 		if (createOnly) {

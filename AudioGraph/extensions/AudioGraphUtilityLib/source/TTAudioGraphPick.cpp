@@ -14,7 +14,8 @@
 
 
 TT_AUDIO_CONSTRUCTOR,
-mPickChannels(1),
+mPickChannels(1, 0),
+mNumPickChannels(1),			// Jamoma057: was not initialized: random number of channels until picks was set
 outputNeedsResize(true)
 {
 	addAttributeWithGetterAndSetter(Picks, kTypeUInt16);	

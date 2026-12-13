@@ -15,7 +15,7 @@
 
 
 TT_AUDIO_CONSTRUCTOR
-, attrMode(TT("vector")), attrCurrentValue(0), attrDestinationValue(0), step(0), direction(0)
+, attrMode(TT("vector")), attrRampTime(0.0), rampSamples(0), attrCurrentValue(0), attrDestinationValue(0), step(0), direction(0)
 {
 	registerAttribute(TT("rampTime"),			kTypeFloat64,	&attrRampTime,	(TTSetterMethod)&TTRamp::setRampTime);
 	registerAttribute(TT("startValue"),			kTypeFloat64,	&attrCurrentValue);
