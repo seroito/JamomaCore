@@ -38,7 +38,7 @@ void		ramp_dsp64(t_ramp *x, t_object *dsp64, short *count, double samplerate, lo
 void		ramp_stop(t_ramp *x);
 void		ramp_int(t_ramp *x, long newCurrentValue);
 void		ramp_float(t_ramp *x, double newCurrentValue);
-void		ramp_list(t_ramp *x, double endValue, double time);
+void		ramp_list(t_ramp *x, t_symbol *s, long argc, t_atom *argv);
 t_max_err	ramp_setMode(t_ramp *x, void *attr, long argc, t_atom *argv);
 
 
@@ -65,7 +65,7 @@ static int jamoma057_main(void)
 
     class_addmethod(c, (method)ramp_int,				"int",		A_LONG, 0L);		// Jamoma057: A_LONG matches ramp_int(long)
     class_addmethod(c, (method)ramp_float,				"float",	A_FLOAT, 0L);
-    class_addmethod(c, (method)ramp_list,				"list",		A_FLOAT, A_FLOAT, 0L);	// Jamoma057: the argument list needs its 0 end
+    class_addmethod(c, (method)ramp_list,				"list",		A_GIMME, 0L);	// Jamoma057: was A_FLOAT, A_FLOAT (test 8: no ramp in Max 9 on Windows)
  	class_addmethod(c, (method)ramp_stop,				"stop",		0L);		
 	class_addmethod(c, (method)ramp_dsp64,				"dsp64",	A_CANT, 0);
 	class_addmethod(c, (method)ramp_assist,				"assist",	A_CANT, 0L); 
@@ -161,10 +161,16 @@ void ramp_float(t_ramp *x, double newCurrentValue)
 	x->ramp->setAttributeValue(TT("startValue"), newCurrentValue);
 }
 
-void ramp_list(t_ramp *x, double endValue, double time)
+// "destination time": ramp to destination in time ms. Jamoma057: registered A_GIMME and read from the atoms;
+// with two typed A_FLOAT arguments the list did nothing in Max 9 on Windows (test 8: no ramp, the value stayed).
+void ramp_list(t_ramp *x, t_symbol *s, long argc, t_atom *argv)
 {
-	x->ramp->setAttributeValue(TT("destinationValue"), endValue);
-	x->ramp->setAttributeValue(TT("rampTime"), time);
+	if (argc < 2 || !argv) {
+		object_error((t_object *)x, "list needs a destination and a time in ms");
+		return;
+	}
+	x->ramp->setAttributeValue(TT("destinationValue"), (TTFloat64)atom_getfloat(argv));
+	x->ramp->setAttributeValue(TT("rampTime"), (TTFloat64)atom_getfloat(argv + 1));
 }
 
 
