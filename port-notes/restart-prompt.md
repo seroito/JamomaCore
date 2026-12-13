@@ -17,7 +17,7 @@ State now (2026-12-13):
   grid, full help titles, light tabs; suite: hidden cords, wrapped texts, ag.map stand-in, decimalArray, local videos.
 - All help files laid out after port-notes/design-guideline.md (my OK; port-tools/help_design.py), object boxes darker.
 - Pushed; CI 49139176649 was running before the restart. When green: download its package (step 3, all checks), then
-  merge the cases T10-01..07 into the workbook (build/local/testcases: make_test_cases.py has them; copy the .ods,
+  merge the cases T10-01..07 into the workbook (the generator beside it in build/local/testcases/ has them; copy the .ods,
   delete it, --merge COPY; only when it is closed), give me both packages (install together) and the test steps.
 - The suite is built (--samples build/local/samples, --videos; folder: suite CLAUDE.md). Notes commit not pushed.
 <!-- /STATE NOW -->
