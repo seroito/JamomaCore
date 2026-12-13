@@ -14,10 +14,15 @@ State now (2026-12-13):
   messages), 7 not run (T8-18..24: MIDI, refpages). Workbook menus/colours = my template;
   build/local/testcases/make_test_cases.py --merge OLD keeps my entries.
 - Pushed (CI 49112826954): ramp fixes (list A_GIMME, one ramp for all channels, every outlet; my OK: keep),
-  hub mix message, check_methods/check_preset_items. Local, not pushed: make_refpages.py assist chains (%ld, split,
-  dumpout last; 11 pages) + --check placeholder rule.
-- Next (my go): document jcom.ramp~ (assist texts "ramp output", channels argument, help comment), then fix 3 =
-  design survey of all patchers -> guideline PROPOSAL (no changes before my OK); test 9 cases in the workbook.
+  hub mix message, check_methods/check_preset_items. Local, not pushed (9 commits): make_refpages.py assist chains
+  + --check rules, jcom.ramp~ documented (help, assist, maxref.yml), .gitignore !*~/, check_contrast.py drawing
+  order fix (later box = further back; suite copy committed too, not pushed), port-tools/patcher_design.py (new).
+- Fix 3 started: port-tools/patcher_design.py survey of both packages; results, themes.json, a render and the
+  calibration patcher in build/local/design/ (gitignored). Model proven from Max 9 files (object color = outline,
+  file order back to front); open points C3, C9, C11 need my screenshot of
+  build/local/design/patcher_design-calibration.maxpat in Max 9.
+- Next: my screenshot of the calibration patcher -> correct the model -> design guideline PROPOSAL (fonts: keep
+  Verdana/Arial, map Mac-only fonts; sizes; contrast; overlaps), no patcher changes before my OK; then test 9.
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
