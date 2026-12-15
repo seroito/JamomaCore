@@ -326,9 +326,9 @@ void in_bang(t_in *x)
 	if (x->attr_mute)
 		;
 	else if (x->attr_freeze)
-		object_method(x->out_object, jps_sendlastvalue);
+		{ if (x->out_object) object_method(x->out_object, jps_sendlastvalue); }	// Jamoma057: there may be no jcom.out
 	else if (x->attr_bypass)
-		object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), _sym_bang, 0, NULL);
+		{ if (x->out_object) object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), _sym_bang, 0, NULL); }	// Jamoma057: there may be no jcom.out
 	else
 		outlet_bang(x->outlet[proxy_getinlet((t_object *)x)]);
 }
@@ -339,11 +339,11 @@ void in_int(t_in *x, long value)
 	if (x->attr_mute)
 		;
 	else if (x->attr_freeze)
-		object_method(x->out_object, jps_sendlastvalue);
+		{ if (x->out_object) object_method(x->out_object, jps_sendlastvalue); }	// Jamoma057: there may be no jcom.out
 	else if (x->attr_bypass) {
 		t_atom a;
 		atom_setlong(&a, value);
-		object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), _sym_int, 1, &a);
+		{ if (x->out_object) object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), _sym_int, 1, &a); }	// Jamoma057: there may be no jcom.out
 	}
 	else
 		outlet_int(x->outlet[proxy_getinlet((t_object *)x)], value);
@@ -355,11 +355,11 @@ void in_float(t_in *x, double value)
 	if (x->attr_mute)
 		;
 	else if (x->attr_freeze)
-		object_method(x->out_object, jps_sendlastvalue);
+		{ if (x->out_object) object_method(x->out_object, jps_sendlastvalue); }	// Jamoma057: there may be no jcom.out
 	else if (x->attr_bypass) {
 		t_atom a;
 		atom_setfloat(&a, value);
-		object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), _sym_float, 1, &a);
+		{ if (x->out_object) object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), _sym_float, 1, &a); }	// Jamoma057: there may be no jcom.out
 	}
 	else
 		outlet_float(x->outlet[proxy_getinlet((t_object *)x)], value);
@@ -371,9 +371,9 @@ void in_anything(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 	if (x->attr_mute)
 		;
 	else if (x->attr_freeze)
-		object_method(x->out_object, jps_sendlastvalue);
+		{ if (x->out_object) object_method(x->out_object, jps_sendlastvalue); }	// Jamoma057: there may be no jcom.out
 	else if (x->attr_bypass)
-		object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), msg, argc, argv);
+		{ if (x->out_object) object_method(x->out_object, jps_sendbypassedvalue, proxy_getinlet((t_object *)x), msg, argc, argv); }	// Jamoma057: there may be no jcom.out
 	else
 		outlet_anything(x->outlet[proxy_getinlet((t_object *)x)], msg, argc, argv);
 }

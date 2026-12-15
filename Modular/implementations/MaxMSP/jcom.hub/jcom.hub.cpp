@@ -305,7 +305,7 @@ void hub_examine_context(t_hub *x)
 	if (argc) {
 		if (context == jps_bpatcher)
 			x->osc_alias = atom_getsym(argv);
-		else if (context == jps_subpatcher)
+		else if (context == jps_subpatcher && argc > 1)	// Jamoma057: without an argument 0.5.7 read past the end of argv
 			x->osc_alias = atom_getsym(argv+1);
 		sysmem_freeptr(argv);
 		
@@ -407,6 +407,14 @@ void hub_free(t_hub *x)
 	object_method_typed(g_jcom_send_notifications, gensym("module.removed"), 2, a, NULL);
 
 	critical_enter(0);
+	// Jamoma057: jcom.in and jcom.out stay without a hub, and one can be deleted before the other: unlink them
+	if (x->in_object)
+		object_method(x->in_object, jps_unlink_out);
+	if (x->out_object) {
+		object_method(x->out_object, jps_unlink_in);
+		object_method(x->out_object, gensym("remove_meters"));
+		object_method(x->out_object, jps_register_preview, NULL);
+	}
 	for (i = subscriber->begin(); i != subscriber->end(); ++i) {
 		// notify the subscriber that the hub is going away
 		if (!NOGOOD((*i)->object))
@@ -454,6 +462,112 @@ void hub_notify(t_hub *x, t_symbol *s, t_symbol *msg, void *sender, void *data)
 // Communication with jcom.param objects
 
 // This method is called from clients such as jcom.parameter to register it with this hub
+// Jamoma057: take an object out of the subscriber list; false if it was not in it
+static bool hub_remove_subscriber(t_hub *x, t_object *subscriber_object)
+{
+	subscriberList	*subscribers = x->subscriber;
+
+	for (subscriberIterator item = subscribers->begin(); item != subscribers->end(); ++item) {
+		t_subscriber* t = *item;
+
+		if (t->object == subscriber_object) {
+			if (t->type == jps_subscribe_parameter)
+				x->num_parameters--;
+			subscribers->erase(item);
+			sysmem_freeptr(t);
+			return true;
+		}
+	}
+	return false;
+}
+
+
+// Jamoma057: the number of the meter (1...) a jcom.remote stands for, or 0
+static int hub_meter_number(t_subscriber *t)
+{
+	int meternum = 0;
+
+	if (t->type == jps_subscribe_remote)
+		sscanf(t->name->s_name, "%i__meter__", &meternum);
+	return (meternum > 0 && meternum <= MAX_NUM_CHANNELS) ? meternum : 0;
+}
+
+
+// Jamoma057: an object has left this hub (deleted, or it belongs to the hub of a module inside this one): drop the
+// pointers to it and take the module's own object again, if there is one. 0.5.7 kept the pointers, so the hub, jcom.in
+// and jcom.out went on using freed memory.
+static void hub_forget_object(t_hub *x, t_object *gone)
+{
+	subscriberIterator	i;
+	subscriberList		*subscribers = x->subscriber;
+
+	if (x->in_object == gone) {
+		object_method(gone, jps_unlink_out);
+		x->in_object = NULL;
+		for (i = subscribers->begin(); i != subscribers->end(); ++i) {
+			if ((*i)->type == jps_subscribe_in)
+				x->in_object = (*i)->object;
+		}
+		if (x->out_object) {
+			if (x->in_object) {
+				object_method(x->in_object, jps_link_out, x->out_object);
+				object_method(x->out_object, jps_link_in, x->in_object);
+			}
+			else
+				object_method(x->out_object, jps_unlink_in);
+		}
+	}
+
+	if (x->out_object == gone) {
+		object_method(gone, jps_unlink_in);
+		object_method(gone, gensym("remove_meters"));
+		object_method(gone, jps_register_preview, NULL);
+		x->out_object = NULL;
+		for (i = subscribers->begin(); i != subscribers->end(); ++i) {
+			if ((*i)->type == jps_subscribe_out)
+				x->out_object = (*i)->object;
+		}
+		if (x->in_object) {
+			if (x->out_object) {
+				object_method(x->in_object, jps_link_out, x->out_object);
+				object_method(x->out_object, jps_link_in, x->in_object);
+			}
+			else
+				object_method(x->in_object, jps_unlink_out);
+		}
+		if (x->out_object) {
+			for (int n = 0; n < MAX_NUM_CHANNELS; n++) {
+				if (x->meter_object[n])
+					object_method(x->out_object, jps_register_meter, n, x->meter_object[n]);
+			}
+			object_method(x->out_object, jps_register_preview, x->gui_object);
+		}
+	}
+
+	for (int n = 0; n < MAX_NUM_CHANNELS; n++) {
+		if (x->meter_object[n] == gone) {
+			x->meter_object[n] = NULL;
+			for (i = subscribers->begin(); i != subscribers->end(); ++i) {
+				if (hub_meter_number(*i) == n + 1)
+					x->meter_object[n] = (*i)->object;
+			}
+			if (x->out_object)
+				object_method(x->out_object, jps_register_meter, n, x->meter_object[n]);
+		}
+	}
+
+	if (x->gui_object == gone) {
+		x->gui_object = NULL;
+		for (i = subscribers->begin(); i != subscribers->end(); ++i) {
+			if ((*i)->name == jps__gui__)
+				x->gui_object = (*i)->object;
+		}
+		if (x->out_object)
+			object_method(x->out_object, jps_register_preview, x->gui_object);
+	}
+}
+
+
 t_symbol* hub_subscribe(t_hub *x, t_symbol *name, t_object *subscriber_object, t_symbol *type)
 {
 	t_subscriber	*new_subscriber;
@@ -468,7 +582,10 @@ t_symbol* hub_subscribe(t_hub *x, t_symbol *name, t_object *subscriber_object, t
 	
 	// if this object has been previously subscribed, we remove it before adding it again
 	// perhaps we could just ignore the second subscription instead?  what about parameter renaming situations?
-	hub_unsubscribe(x, subscriber_object);
+	// (only the list entry: the object stays with this hub, so what it is linked to is not touched)
+	critical_enter(0);
+	hub_remove_subscriber(x, subscriber_object);
+	critical_exit(0);
 	
 	// Create the new item
 	new_subscriber = (t_subscriber *)sysmem_newptr(sizeof(t_subscriber));
@@ -502,9 +619,8 @@ t_symbol* hub_subscribe(t_hub *x, t_symbol *name, t_object *subscriber_object, t
 	}
 
 	if (new_subscriber->type == jps_subscribe_remote) {
-		int meternum = 0;
-		sscanf( new_subscriber->name->s_name, "%i__meter__", &meternum);
-		if (meternum > 0 && meternum <= MAX_NUM_CHANNELS) {
+		int meternum = hub_meter_number(new_subscriber);
+		if (meternum) {
 			x->meter_object[meternum-1] = (t_object*)new_subscriber->object;
 			if (x->out_object)
 				object_method(x->out_object, jps_register_meter, meternum-1, x->meter_object[meternum-1]);
@@ -526,57 +642,10 @@ t_symbol* hub_subscribe(t_hub *x, t_symbol *name, t_object *subscriber_object, t
 
 void hub_unsubscribe(t_hub *x, t_object *subscriber_object)
 {
-	subscriberList	*subscribers = x->subscriber;
-	
-	// Search the linked list for this object and remove it
-	t_subscriber* t;
-	critical_enter(0);
-	for (subscriberIterator item = subscribers->begin(); item != subscribers->end(); ++item) {
-		t = *item;
-		
-		if (t->object == subscriber_object) {
-			if (t->type == jps_subscribe_parameter)
-				x->num_parameters--;
-			/*	Temporarily disabling this for Jamoma 0.5
-				We need to evaluate whether or not this is needed any more given the new way we are doing the UI.
-				[TAP]
-
-			else if (t->type == jps_subscribe_in) {
-				if (x->out_object)
-					object_method(x->out_object, jps_unlink_out);
-			}
-			else if (t->type == jps_subscribe_out) {
-				if (x->in_object)
-					object_method(x->in_object, jps_unlink_in);
-			}
-				
-			else if (t->type == jps_subscribe_remote) {
-				char temp[32];
-				for (short i=0; i<MAX_NUM_CHANNELS; i++) {
-					snprintf(temp, 32, "__meter__%i", i);
-					if (t->name == gensym(temp)) {
-						if (x->out_object)
-							object_method(x->out_object, gensym("remove_meters"));
-					}
-				}
-			}
-			*/
-			item = subscribers->erase(item);
-			sysmem_freeptr(t);
-			
-			/** XXX why does this need to be here?  It seems Microsoft's compiler is generating code 
-			 * that will preincrement (++) the item iterator in the for loop despite the fact that 
-			 * the for loops if condition has been met and following conditional statement shouldn't
-			 * execute.  Either that or something awkward about the the behavior of their STL 
-			 * implementation */
-			// XXX -- TIM is commenting it out temporarily.  It may not effect us anymore with all of the recent changes?
-			// If we have processed the unsub then we really want to just break right away...
-			//if (item == subscribers->end())
-				break;
-
-		}
-	}
 	// TODO: We really need to use our own mutex instead of the global critical region [TAP]
+	critical_enter(0);
+	if (hub_remove_subscriber(x, subscriber_object))
+		hub_forget_object(x, subscriber_object);
 	critical_exit(0);
 }
 

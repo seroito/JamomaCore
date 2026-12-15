@@ -341,7 +341,7 @@ void out_anything(t_out *x, t_symbol *msg, long argc, t_atom *argv)
 	x->last_argc[inletnum] = argc;
 	sysmem_copyptr(argv, x->last_argv[inletnum], argc * sizeof(t_atom));
 	
-	if (x->attr_preview == 1) {
+	if (x->attr_preview == 1 && x->preview_object) {	// Jamoma057: there may be no jcom.ui
 		if (msg == _sym_jit_matrix)
 			object_method_typed(x->preview_object, _sym_jit_matrix, argc, argv, NULL);
 		else if (msg == _sym_jit_gl_texture)

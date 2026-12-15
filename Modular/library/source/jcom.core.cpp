@@ -15,8 +15,8 @@
 #pragma mark -
 #pragma mark Hub Bindings
 
-// Registering with the jcom.hub object
-t_object *jcom_core_subscribe(t_object *x, t_symbol *name, t_object *container, t_symbol *object_type)
+// Find the jcom.hub a subscriber belongs to: in its own patcher, or else in the nearest patcher around it
+t_object *jcom_core_find_hub(t_object *container)
 {
 	t_object	*patcher = container;
 	t_object	*box;
@@ -29,7 +29,6 @@ again5:
 		objclass = object_attr_getsym(box, _sym_maxclass);
 		if (objclass == jps_jcom_hub) {
 			hub = object_attr_getobj(box, _sym_object);
-			object_method(hub, jps_subscribe, name, x, object_type);
 			return hub;
 		}
 		box = object_attr_getobj(box, _sym_nextobject);
@@ -39,6 +38,17 @@ again5:
 		goto again5;
 
 	return NULL;
+}
+
+
+// Registering with the jcom.hub object
+t_object *jcom_core_subscribe(t_object *x, t_symbol *name, t_object *container, t_symbol *object_type)
+{
+	t_object	*hub = jcom_core_find_hub(container);
+
+	if (hub)
+		object_method(hub, jps_subscribe, name, x, object_type);
+	return hub;
 }
 
 
@@ -291,11 +301,19 @@ void jcom_core_subscriber_new_extended(t_jcom_core_subscriber_extended *x, t_sym
 // function for registering with the jcom.hub object
 void jcom_core_subscriber_subscribe(t_jcom_core_subscriber_common *x)
 {
-	if (x->hub)
-		x->hub = jcom_core_subscribe((t_object*)x, x->attr_name, x->container, x->subscriber_type, x->hub);
-	else
-		x->hub = jcom_core_subscribe((t_object*)x, x->attr_name, x->container, x->subscriber_type);
+	// Jamoma057: look for the hub every time. An object placed before the jcom.hub in its patcher file is created
+	// before that hub; inside a patcher that has a hub of its own (a module typed into another module or into a help
+	// with a jcom.hub) it found the outer hub first and stayed there, also when its own hub asked for it:
+	// "No message or parameter named factors (in /10harmonics~ module)" (user test 11, TU-02).
+	t_object	*hub = jcom_core_find_hub(x->container);
+
+	if (!hub)
+		hub = x->hub;
+	else if (x->hub && x->hub != hub)
+		jcom_core_unsubscribe(x->hub, x);
+	x->hub = hub;
 	if (x->hub) {
+		jcom_core_subscribe((t_object*)x, x->attr_name, x->container, x->subscriber_type, x->hub);
 		x->module_name = (t_symbol *)object_method(x->hub, jps_core_module_name_get);
 		if (x->custom_subscribe)
 			x->custom_subscribe(x);
