@@ -12,13 +12,15 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-15):
 - TEST 11: every finding is fixed except the 13:42 heap crash (two possible causes fixed, not proven; watch it). Table:
   first-test-windows.md, section "Test 11". My rule: tell me first, then fix every failure before calling it done.
-- PUSHED with my OK: here up to c2f6e9a9f, suite up to 48b2859. CI run 49568416585 was still running at the last save.
-- NEXT: when it is green: step 3 (build/ci-package still holds the OLD package until then: do not give it to me), then the steps
-  for test 12. The suite package of 2026-12-15 is built with --samples and --videos and checked (0 problems).
-- WORKBOOK: ready, test 12 = T12-01 to T12-08 (build names run 49568416585; change BUILD12 if another run is used). TU-nn rows are my own
-  findings (TU-03 to TU-12 empty): I fill title, steps with where, result, date, time; you find the cause, fill the rest and add a
-  retest case. Still untested by me: T11-17, 18, 22, 23 to 28. Open: was there a jcom.hub in my patcher of TU-02?
-- clangd and its plugin work (LSP tool); local settings: .clangd (not committed) -> build/local/bwin.
+- PUSHED: here up to c2f6e9a9f, suite up to 48b2859. Later commits here change notes only (a push starts a full CI run: push them with
+  the next code change or when I say so).
+- TEST 12 IS WITH ME: CI 49568416585 (green) is in build/ci-package/Jamoma057, checked; suite package of 2026-12-15 checked. I have the
+  install and test steps. NEXT: wait for my results, then read the workbook (back it up first), the Max logs and crash dumps.
+- WORKBOOK: T12-01 to T12-08; TU-nn rows are my own findings (TU-03 to TU-12 were empty): I fill title, steps with where, result, date,
+  time; you find the cause, fill the rest and add a retest case. Still untested by me: T11-17, 18, 22, 23 to 28.
+- OPEN, can be done meanwhile: `--jcom.wavetable≈` in the jcom.hilbert≈ help (an object switched off with "--"? it may print "no such
+  object"). Question to me: was there a jcom.hub in my patcher of TU-02?
+- Code intelligence: use the LSP tool for C/C++ (clangd works here and in LitterPower); .clangd (not committed) -> build/local/bwin.
 - Open questions for me: stereo-out add/multiply in /modulate: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 

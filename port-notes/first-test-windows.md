@@ -506,3 +506,7 @@ here, not yet tested in Max.
 | `jcom.userlibpath` (jmod.layout, Jamoma Builder) does not exist | an abstraction of the separate UserLib, never in JamomaCore | DONE 241641d0c (fix_modules.py adds it) |
 | Suite's `scripts/patcher_design.py` | copy of the file changed in a224c81c8 | DONE, suite 48b2859 |
 | Log: dictionary_read error in package-info.json | IRCAM's SuperVPMaxMSP package (missing comma), not ours | nothing to do |
+| check_patchers.py: `--jcom.wavetable≈` in the jcom.hilbert≈ help is no known object | probably switched off by the authors with "--"; not traced yet | OPEN |
+
+Test 12 (2026-12-15): CI 49568416585 (c2f6e9a9f, green on Windows and Linux), package checked: 0 problems except the known third-party
+names; workbook cases T12-01 to T12-08. Given to the user on 2026-12-15.
