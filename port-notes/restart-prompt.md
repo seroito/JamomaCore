@@ -12,12 +12,13 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-15):
 - TEST 11: every finding is fixed except the 13:42 heap crash (two possible causes fixed, not proven; watch it). Table:
   first-test-windows.md, section "Test 11". My rule: tell me first, then fix every failure before calling it done.
-- Local commits from bbc7aae8f on (here) and 006eb23 on (suite), NOT PUSHED (ask me first). All local builds, tests, CI checks: 0 failed.
-- NEXT: my OK, push both, CI package, step 3, suite package with --samples and --videos, then the workbook (backup first; add my
-  cases TU-01, TU-02 to build/local/testcases/make_test_cases.py before any merge) with retest cases: stencil% with jit.qt.movie and
-  jit.movie, gain%, degrade~ srRatio, helps, output~, 10harmonics~ (also inside a patcher with a jcom.hub), /control presets 25/26.
-  Still untested by me: T11-17, 18, 22, 23 to 28.
-- clangd and its plugin are installed (2026-12-15); local settings: .clangd (not committed) -> build/local/bwin.
+- PUSHED with my OK: here up to c2f6e9a9f, suite up to 48b2859. CI run 49568416585 was still running at the last save.
+- NEXT: when it is green: step 3 (build/ci-package still holds the OLD package until then: do not give it to me), then the steps
+  for test 12. The suite package of 2026-12-15 is built with --samples and --videos and checked (0 problems).
+- WORKBOOK: ready, test 12 = T12-01 to T12-08 (build names run 49568416585; change BUILD12 if another run is used). TU-nn rows are my own
+  findings (TU-03 to TU-12 empty): I fill title, steps with where, result, date, time; you find the cause, fill the rest and add a
+  retest case. Still untested by me: T11-17, 18, 22, 23 to 28. Open: was there a jcom.hub in my patcher of TU-02?
+- clangd and its plugin work (LSP tool); local settings: .clangd (not committed) -> build/local/bwin.
 - Open questions for me: stereo-out add/multiply in /modulate: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
