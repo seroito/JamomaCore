@@ -79,9 +79,10 @@ TTErr TTDegrade::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPt
 			// SampeRate Reduction
 			mAccumulator[channel] += mSrRatio;
 			if (mAccumulator[channel] >= 1.0) {
-				mOutput[channel] = *inSample++;
+				mOutput[channel] = *inSample;
 				mAccumulator[channel] -= 1.0;
 			}
+			inSample++;		// Jamoma057: every sample; it moved on only when one was kept, which stretched the sound within each vector (user test 11)
 		
 			// BitDepth Reduction
 			l = (long)(mOutput[channel] * BIG_INT);			// change float to long int

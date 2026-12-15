@@ -682,6 +682,41 @@ void spatTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&spat);
 }
 
+// Test 11 (user, 2026-12-15): srRatio of jcom.degrade~ did not reduce the sample rate. The input moved on only when
+// a sample was kept, so each vector played its first part stretched. (Jamoma fixed it in 2015, after 0.5.7.)
+void degradeTests(int& errors, int& count)
+{
+	TTTestLog("TTDegrade (jcom.degrade~)");
+	TTAudioObjectPtr degrade = NULL;
+	if (TTObjectInstantiate(TT("degrade"), (TTObjectPtr*)&degrade, TTValue(1)) || !degrade) {
+		TTTestAssertion("degrade class exists", false, count, errors);
+		return;
+	}
+	const int vs = 64;
+	TTAudioSignalPtr in = newSignal(1, vs), out = newSignal(1, vs);
+	const double ratios[] = {1.0, 0.5, 0.25};
+	for (double ratio : ratios) {
+		degrade->setAttributeValue(TT("srRatio"), ratio);
+		const int hold = int(1.0 / ratio);
+		bool right = true;
+		for (int v = 0; v < 4; v++) {
+			for (int i = 0; i < vs; i++)
+				in->mSampleVectors[0][i] = (v * vs + i) / 1024.0;	// a ramp: every output tells which sample it is
+			degrade->process(in, out);
+			for (int i = 0; i < vs; i++) {
+				int n = v * vs + i, kept = (n + 1) / hold * hold - 1;	// the last sample kept
+				if (kept >= 0)
+					right = right && std::fabs(out->mSampleVectors[0][i] - kept / 1024.0) < 1e-6;
+			}
+		}
+		std::string what = "srRatio " + std::to_string(ratio) + ": holds every " + std::to_string(hold) + ". sample, in time";
+		TTTestAssertion(what.c_str(), right, count, errors);
+	}
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&degrade);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -707,5 +742,6 @@ int portedDspTests()
 	r |= finish("fold", foldTests);
 	r |= finish("signal lists", signalListTests);
 	r |= finish("spat", spatTests);
+	r |= finish("degrade", degradeTests);
 	return finish("array", arrayTests) | r;
 }
