@@ -12,6 +12,9 @@ number box stops there too, and the module's reference page says so.
 jalg.echo~, jalg.multidelay~, jalg.spectralShift~: their limiter sits in the feedback path. Until 2026-12-13
 jcom.limiter~ never looked ahead and so had no delay; now it has one of lookahead samples (100 by default = 2.3 ms),
 which would add up with every repeat. @lookahead 1 keeps their delay times.
+User test 11 (2026-12-15): creating a jmod.output~ also opened its subpatcher "Sound_processing": the authors saved the
+module while that window was open ("visible" : 1), and Max opens it again with every new instance. No subpatcher of a
+module is saved open now (help and example patchers open theirs on purpose and stay).
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import json
@@ -64,8 +67,38 @@ def limiters(pkg, fix):
     return bad
 
 
+def opened(p, fix, name=''):
+    """Subpatchers saved with an open window."""
+    bad = []
+    for b in (b['box'] for b in p.get('boxes', [])):
+        q = b.get('patcher')
+        if isinstance(q, dict):
+            if q.get('visible'):
+                bad.append(f'the window of "{b.get("text", b["maxclass"])}" opens with every instance')
+                if fix:
+                    del q['visible']
+            bad += opened(q, fix)
+    return bad
+
+
+def open_windows(pkg, fix):
+    bad = []
+    for dp, _, fn in os.walk(os.path.join(pkg, 'patchers', 'modules')):
+        for n in sorted(x for x in fn if x.endswith('.maxpat')):
+            path = os.path.join(dp, n)
+            with open(path, encoding='utf-8') as f:
+                data = json.load(f)
+            found = opened(data['patcher'], fix)
+            bad += [f'{n}: {x}' for x in found]
+            if found and fix:
+                with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                    json.dump(data, f, indent='\t', ensure_ascii=False)
+                    f.write('\n')
+    return bad
+
+
 def run(pkg, fix=False):
-    return limiters(pkg, fix) + input_module(pkg, fix)
+    return limiters(pkg, fix) + input_module(pkg, fix) + open_windows(pkg, fix)
 
 
 def input_module(pkg, fix):
@@ -108,7 +141,10 @@ def self_test():
             sub = os.path.join('audio', m, f'jalg.{m}.maxpat')
             os.makedirs(os.path.join(t, 'patchers', 'modules', 'audio', m))
             shutil.copy(os.path.join(root, sub), os.path.join(t, 'patchers', 'modules', sub))
-        if len(run(t)) != 6:
+        out = os.path.join('audio', 'output~', 'jmod.output~.maxpat')
+        os.makedirs(os.path.join(t, 'patchers', 'modules', os.path.dirname(out)))
+        shutil.copy(os.path.join(root, out), os.path.join(t, 'patchers', 'modules', out))
+        if len(run(t)) != 7 or not any('Sound_processing' in x for x in run(t)):
             errors.append(f'source: {run(t)}')
         run(t, fix=True)
         if run(t):
