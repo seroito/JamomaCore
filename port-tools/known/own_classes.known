@@ -1,4 +1,2 @@
 # jcom.* classes the Jamoma057 package's patchers use but that are not in the package (check_patchers.py own).
-# Each was already missing from Jamoma 0.5.7 itself; the patcher shows a dashed box there. Not fixed yet.
-jcom.userLibPath   # Jamoma Builder; never in JamomaCore 0.5.7 sources
-jcom.userlibpath   # jmod.layout; same object as jcom.userLibPath
+# None since 2026-12-15 (jcom.userLibPath is added by fix_modules.py).

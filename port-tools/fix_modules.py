@@ -15,6 +15,9 @@ which would add up with every repeat. @lookahead 1 keeps their delay times.
 User test 11 (2026-12-15): creating a jmod.output~ also opened its subpatcher "Sound_processing": the authors saved the
 module while that window was open ("visible" : 1), and Max opens it again with every new instance. No subpatcher of a
 module is saved open now (help and example patchers open theirs on purpose and stay).
+jcom.userLibPath (jmod.layout: folder menu "user lib"; Jamoma Builder): an abstraction of Jamoma's separate UserLib that
+was never in JamomaCore; it gives the path of the UserLib folder. Added to the package beside jcom.jamomaPath, made of
+that and the authors' own "sprintf %sUserLib", which still lies unconnected beside it in jmod.layout.
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import json
@@ -97,8 +100,45 @@ def open_windows(pkg, fix):
     return bad
 
 
+def user_lib_path(pkg, fix):
+    """The missing abstraction jcom.userLibPath, and jmod.layout's spelling of its name."""
+    bad = []
+    path = os.path.join(pkg, 'patchers', 'library', 'components', 'jamomaPath', 'jcom.userLibPath.maxpat')
+    if not os.path.isfile(path):
+        bad.append('jcom.userLibPath (jmod.layout, Jamoma Builder) does not exist')
+        if fix:
+            def box(i, cls, text, x, y, w, n_in, n_out):
+                b = {'id': f'obj-{i}', 'maxclass': cls, 'fontname': 'Verdana', 'fontsize': 10.0, 'numinlets': n_in,
+                     'numoutlets': n_out, 'patching_rect': [x, y, w, 25.0 if cls in ('inlet', 'outlet') else 19.0]}
+                if n_out:
+                    b['outlettype'] = [''] * n_out
+                if text:
+                    b['text'] = text
+                return {'box': b}
+            boxes = [box(1, 'comment', 'reports the path of the UserLib folder beside modules/', 60., 20., 320., 1, 0),
+                     box(2, 'inlet', '', 20., 20., 25., 0, 1), box(3, 'newobj', 't b', 20., 60., 32., 1, 1),
+                     box(4, 'newobj', 'jcom.jamomaPath', 20., 90., 105., 1, 1),
+                     box(5, 'newobj', 'sprintf %sUserLib', 20., 120., 110., 1, 1),
+                     box(6, 'newobj', 'tosymbol', 20., 150., 60., 1, 1), box(7, 'outlet', '', 20., 185., 25., 1, 0)]
+            lines = [{'patchline': {'source': [f'obj-{a}', 0], 'destination': [f'obj-{a + 1}', 0]}} for a in range(2, 7)]
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                json.dump({'patcher': {'fileversion': 1, 'rect': [180., 228., 420., 250.], 'default_fontname': 'Verdana',
+                                       'default_fontsize': 10., 'boxes': boxes, 'lines': lines}}, f, indent='\t')
+                f.write('\n')
+    layout = os.path.join(pkg, 'patchers', 'modules', 'control', 'layout', 'jmod.layout.maxpat')
+    with open(layout, encoding='utf-8') as f:
+        s = f.read()
+    if '"jcom.userlibpath"' in s:
+        bad.append('jmod.layout: jcom.userlibpath is jcom.userLibPath')
+        if fix:
+            with open(layout, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(s.replace('"jcom.userlibpath"', '"jcom.userLibPath"'))
+    return bad
+
+
 def run(pkg, fix=False):
-    return limiters(pkg, fix) + input_module(pkg, fix) + open_windows(pkg, fix)
+    return limiters(pkg, fix) + input_module(pkg, fix) + open_windows(pkg, fix) + user_lib_path(pkg, fix)
 
 
 def input_module(pkg, fix):
@@ -144,7 +184,10 @@ def self_test():
         out = os.path.join('audio', 'output~', 'jmod.output~.maxpat')
         os.makedirs(os.path.join(t, 'patchers', 'modules', os.path.dirname(out)))
         shutil.copy(os.path.join(root, out), os.path.join(t, 'patchers', 'modules', out))
-        if len(run(t)) != 7 or not any('Sound_processing' in x for x in run(t)):
+        out = os.path.join('control', 'layout', 'jmod.layout.maxpat')
+        os.makedirs(os.path.join(t, 'patchers', 'modules', os.path.dirname(out)))
+        shutil.copy(os.path.join(root, out), os.path.join(t, 'patchers', 'modules', out))
+        if len(run(t)) != 9 or not any('userLibPath' in x for x in run(t)) or not any('Sound_processing' in x for x in run(t)):
             errors.append(f'source: {run(t)}')
         run(t, fix=True)
         if run(t):
