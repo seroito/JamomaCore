@@ -21,6 +21,9 @@ Reports, per external (sources from cmake/externals via the old .yml files, plus
   ERROR   a 32-bit "dsp" method or a dsp_add()/dsp_addv() call: Max 9 calls only "dsp64"; the 32-bit audio code
           was removed on 2026-12-11 (proved unused: no caller, no patcher sends "dsp", the compiled 64-bit code
           unchanged), so it must not come back; an external with "dsp" but no "dsp64" would be silent
+  ERROR   an external that uses Max's common symbols (_sym_..., directly or through the shared Max wrappers and the
+          Modular library) but never calls common_symbols_init() (or wrap...AsMax..., which does): the symbols are
+          NULL and the first use crashes (jcom.stencil%, jcom.gain% at their first matrix, user test 11, 2026-12-15)
 Lessons: LitterPower (A_FLOAT registration of a list function crashed), JamomaMax3 (a message named like a
 method Max calls on saving crashed Max). Only reads files.
 """
@@ -35,6 +38,10 @@ CALLED_BY_MAX = {'save', 'jsave', 'appendtodictionary', 'notify', 'assist', 'inl
                  'documentation', 'quickref', 'connectupdate', 'linenotify', 'subpatcher', 'parentpatcher'}
 # methods Max sends with plain atoms (not A_CANT): bang, int, float, list, anything, and user messages
 TYPED = {'A_LONG', 'A_FLOAT', 'A_SYM', 'A_DEFLONG', 'A_DEFFLOAT', 'A_DEFSYM', 'A_OBJ'}
+
+USES_SYMBOLS = re.compile(r'\b_sym_\w+|"(?:TTClassWrapperMax|TTGraphicsClassWrapperMax|TTModularClassWrapperMax|maxGraph|MaxGraph|'
+                          r'maxAudioGraph|MaxAudioGraph|Jamoma)\.h"|\bTTMatrix\w*JitterMatrix\b')
+INITS_SYMBOLS = re.compile(r'\bcommon_symbols_init\s*\(|\bwrap\w*AsMax\w*\s*\(')
 
 
 def external_sources():
@@ -140,6 +147,13 @@ def check(name, files, verbose):
         for m in re.finditer(r'(?m)^(?!\s*//).*\bdsp_addv?\s*\(', t):
             line = t.count('\n', 0, m.start()) + 1
             found.append(('ERROR', f'{f}:{line}', '32-bit dsp_add/dsp_addv: use dsp_add64 in a "dsp64" method'))
+    # only the external's own files count: the shared wrapper in its source list calls common_symbols_init() in a
+    # function that jcom.stencil% never used
+    code = {f: re.sub(r'//[^\n]*', '', t) for f, t in texts.items()}
+    mains = [f for f, t in code.items() if re.search(r'\bext_main\s*\(', t)]
+    own = '\n'.join(t for f, t in code.items() if os.path.dirname(f) in {os.path.dirname(m) for m in mains})
+    if mains and USES_SYMBOLS.search(own) and not INITS_SYMBOLS.search(own):
+        found.append(('ERROR', mains[0], 'uses common symbols (_sym_...) but never calls common_symbols_init(): NULL, crash'))
     return found
 
 
@@ -153,9 +167,12 @@ def self_test():
                   'void f(t_class *c) { class_addmethod(c, (method)ramp_list, "list", A_GIMME, 0L); }\n')
     one = head + ('void ramp_float(t_ramp *x, double v) {}\n'
                   'void f(t_class *c) { class_addmethod(c, (method)ramp_float, "float", A_FLOAT, 0L); }\n')
+    nosym = head + '#include "TTClassWrapperMax.h"\nextern "C" void ext_main(void* r) { TTFoundationInit(); }\n'
+    sym = nosym.replace('TTFoundationInit();', 'common_symbols_init(); TTFoundationInit();')
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
-        for name, text, want in (('old', old, 1), ('new', new, 0), ('one float', one, 0)):
+        for name, text, want in (('old', old, 1), ('new', new, 0), ('one float', one, 0),
+                                 ('no symbols init', nosym, 1), ('symbols init', sym, 0)):
             f = os.path.join(tmp, name.replace(' ', '_') + '.cpp')
             open(f, 'w').write(text)
             errors = [r for r in check(name, [f], False) if r[0] == 'ERROR']

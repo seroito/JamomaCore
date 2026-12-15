@@ -39,6 +39,7 @@ static int jamoma057_main(void)
 	t_class	*c;
 	t_class	*q;
 	
+	common_symbols_init();		// Jamoma057: TTMatrixReferenceJitterMatrix reads _sym_lock etc.; without this NULL (crash, user test 11)
 	TTFoundationInit();
 	StencilClassInit();	
 	// Jamoma057: the Max 6+ Jitter class API (setup, max_jit_classex_* and addmess are gone in Max 9)
