@@ -488,6 +488,13 @@ void hub_preset_mix (t_hub *x, t_symbol *msg, long argc, t_atom *argv)
 		return;
 	}
 
+	// Jamoma057: preset number 0 in every pair = nothing to mix yet. The suite's mixpad sends this once while it loads
+	// (its size arrives before its preset list): "can't find preset 0". A real missing preset is still reported.
+	for (i = 0; i < nmix && argv[i*2].a_type != A_SYM && atom_getlong(argv + i*2) == 0; i++)
+		;
+	if (i == nmix && !find_preset(presetll, argv))
+		return;
+
 	for (i = 0; i < nmix; i++)
 	{
 	    plist[i] = find_preset(presetll, argv + i*2);
