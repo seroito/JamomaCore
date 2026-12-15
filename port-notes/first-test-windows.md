@@ -499,9 +499,10 @@ here, not yet tested in Max.
 | T11-15 `jcom.spatDisplay` missing | never part of 0.5.7 | DONE 645616135: multislider |
 | T11-09 "Sound_processing" opens with `jmod.output~` | saved with `visible 1` (also jalg.motiongram%) | DONE 93a2c4941 |
 | Help of `jcom.class.lfoParameters` not found (found here) | file name without the last s | DONE 645616135 |
-| BL-23 "No message or parameter named .../random/mode" in /control | presets 25 and 26 of the .xml name it for 10 units whose patcher deletes that parameter (`script delete ran_mode_param` when argument 5 is 0); only length has it | OPEN: drop the items in the suite's package copy, with a check |
-| TU-02 `jmod.10harmonics~`: factors and harmonic.N/gain not found, frequency is | Each name twice = one preset load (value + mix weight). The 11 missing ones come before jcom.hub in the file, frequency after it; but other modules (degrade~, echo~) have theirs before it, too. Only one copy on Windows; jcom.list2parameter is plain. Not in the saved logs | OPEN, cause unknown |
-| Max.exe.928, 13:42: heap corruption 0xC0000374 | seen in ntdll only, the damage came earlier; same Max session as the jcom.stencil% help at 13:08 | OPEN, cause unknown |
-| Log: /control "can't find preset 0", "view/highlight of preset 1 is missing" | not traced for this test | OPEN |
-| `jcom.userlibpath` (jmod.layout) does not exist | known/own_classes.known | OPEN |
-| Suite's `scripts/patcher_design.py` | copy of the file changed in a224c81c8 | OPEN: copy again |
+| BL-23 "No message or parameter named .../random/mode" in /control | presets 25 and 26 name it for 10 units. The author removed the parameter from them on 2011-06-07 (b7523dd; only length kept it, 38 cue lines use that one); all 20 items are 0; no other patcher, cue or run-time name uses it | DONE (suite 006eb23, scripts/module_fixes.py, package copy only) |
+| TU-02 `jmod.10harmonics~`: factors and harmonic.N/gain not found, frequency is | An object before jcom.hub in the file is created before it. If the patcher around the module has a jcom.hub too, it subscribed there and stayed there (jcom.core.cpp kept the hub once found). Reproduced without Max: `port-tools/check_hub_subscribe.py --git 76deedf80` gives exactly the reported names. That the tester's patcher had a hub is inferred, to be confirmed by the retest | DONE 535702864 |
+| Max.exe.928, 13:42: heap corruption 0xC0000374 | seen in ntdll only, the damage came earlier. Two faults that can do this are fixed since: jcom.stencil% (same session), and the hub's pointers to deleted jcom.in/out/meter/ui (535702864). Not proven to be the cause | OPEN: watch in the next test |
+| Log: /control "can't find preset 0", "view/highlight of preset 1 is missing" | The mixpad gets its size before its preset list and sends one mix of four zeros while loading; view/highlight was stored in preset 1 only | DONE b98d34f1a (only an all-0 mix is silent), suite 006eb23 (in all presets) |
+| `jcom.userlibpath` (jmod.layout, Jamoma Builder) does not exist | an abstraction of the separate UserLib, never in JamomaCore | DONE 241641d0c (fix_modules.py adds it) |
+| Suite's `scripts/patcher_design.py` | copy of the file changed in a224c81c8 | DONE, suite 48b2859 |
+| Log: dictionary_read error in package-info.json | IRCAM's SuperVPMaxMSP package (missing comma), not ours | nothing to do |
