@@ -12,12 +12,12 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-15):
 - TEST 11 IS READ, its fixes are under way. Table of every finding with DONE/OPEN: first-test-windows.md, section "Test 11". My
   rule: tell me first, then fix every failure before calling it done.
-- DONE, 5 local commits bbc7aae8f ... 645616135, NOT PUSHED (ask me first): stencil%/gain% crash, degrade~ srRatio, help files,
+- DONE, local commits from bbc7aae8f on, NOT PUSHED (ask me first): stencil%/gain% crash, degrade~ srRatio, help files,
   windows that open by themselves, patcher_design.py. Local tests 7/7, bwin 0 errors, package checks 0 on build/local/t11pkg.
 - NEXT: 10harmonics~ (preset names not found; no second copy on Windows, cause unknown), then the /control presets 25 and 26
   (suite package copy), the 13:42 heap crash, the rest of the OPEN list.
 - THEN: run_ci_checks.py, bfmt, basan, my OK, push, CI package, both packages to me, retest cases in the workbook (backup first; add my own
-  cases TU-01, TU-02 to make_test_cases.py before any merge). Still untested by me: T11-17, 18, 22, 23 to 28.
+  cases TU-01, TU-02 to build/local/testcases/make_test_cases.py before any merge). Still untested by me: T11-17, 18, 22, 23 to 28.
 - Open questions for me: stereo-out add/multiply in /modulate: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
