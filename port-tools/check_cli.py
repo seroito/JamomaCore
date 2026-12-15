@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 NO_PATHS = {'check_def_exports.py', 'class_closure.py', 'externals_list.py', 'check_cli.py',
-            'reference_texts.py'}        # only data
+            'reference_texts.py', 'help_contents.py'}        # only data
 
 
 def main():

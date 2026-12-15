@@ -9,8 +9,7 @@ jcom.allpass~ |  | obj-65 | - | 0 is the true start
 jcom.allpass~ |  | obj-93 | - | 0 is the true start
 jcom.allpass~ |  | obj-97 | - | 0 is the true start
 jcom.ambimonitor2position |  | obj-2 | 2 | the object's argument
-jcom.append# |  | obj-4 | 11 | one of the messages beside it
-jcom.append# |  | obj-6 | 5 | example value
+jcom.append# |  | number | 5 | example value
 jcom.array≈ |  | obj-17 | !0.5 | all was silent at the default gain 0 (test 10)
 jcom.array≈ |  | obj-19 | 0.5 | the gain sent at load, the messages beside it
 jcom.array≈ |  | obj-34 | 500 | the gain sent at load, the messages beside it
@@ -148,10 +147,6 @@ jcom.metro |  | obj-47 | 500 | the object's argument
 jcom.metro |  | obj-48 | - | precision, default in the object
 jcom.metro | compare_with_metro | obj-14 | 500 | the object's argument
 jcom.metro | compare_with_metro | obj-30 | 500 | the object's argument
-jcom.midi.filter# |  | obj-4 | 11 | one of the messages beside it
-jcom.midi.filter# |  | obj-6 | 5 | example value
-jcom.midi.out# |  | obj-4 | 11 | one of the messages beside it
-jcom.midi.out# |  | obj-6 | 5 | example value
 jcom.motion% |  | obj-2 | 0.1 | the object's argument
 jcom.multi.in% |  | obj-5 | - | which inlet triggers, free choice
 jcom.multi.out% |  | obj-4 | - | which inlet triggers, free choice
@@ -248,9 +243,12 @@ jcom.wavetable≈ |  | obj-27 | 1 | library default
 jcom.window≈ |  | obj-8 | 10 | the object's argument
 jcom.xfade~ |  | obj-17 | 0.5 | library default
 jcom.zerox~ |  | obj-19 | 2000 | the object's argument
+jmod.10harmonics~ |  | fix-gain | - | 0 is right: the module starts with gain 0
+jmod._template |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod._template |  | obj-3 | - | placeholder for the module author
 jmod._template | controlling_jmod._template~ | obj-30 | - | placeholder for the module author
 jmod._template | controlling_jmod._template~ | obj-32 | - | placeholder for the module author
+jmod._template~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod._template~ |  | obj-3 | - | placeholder for the module author
 jmod._template~ | controlling_jmod._template~ | obj-30 | - | placeholder for the module author
 jmod._template~ | controlling_jmod._template~ | obj-32 | - | placeholder for the module author
@@ -258,6 +256,7 @@ jmod.attr_params.maxpat |  | obj-1 | - | the range depends on the module
 jmod.attr_params.maxpat |  | obj-3 | 1 | library default
 jmod.attr_params.maxpat |  | obj-43 | 20 | library default
 jmod.attr_params.maxpat |  | obj-45 | 1 | library default
+jmod.audiounit~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.avg4% |  | obj-5 | 6 | module preset
 jmod.avg4% |  | obj-6 | 10 | module preset
 jmod.blur% |  | obj-1 | 0.5 | module preset
@@ -270,15 +269,19 @@ jmod.chromakey% |  | obj-11 | - | 0 is the preset
 jmod.chromakey% |  | obj-14 | 0.1 | module preset
 jmod.chromakey% |  | obj-17 | 0.2 | module preset
 jmod.chromakey% |  | obj-8 | 1 | module preset
+jmod.crossfade~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.crossfade~ | controlling_the_module | obj-19 | 1 | module preset
 jmod.cueScript |  | obj-37 | 1 | the first cue
+jmod.degrade~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.degrade~ |  | obj-3 | 24 | preset
 jmod.degrade~ | controlling_jmod.degrade~ | obj-30 | 24 | module preset
 jmod.degrade~ | controlling_jmod.degrade~ | obj-32 | 1 | module preset
+jmod.delay~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.delay~ | controlling_the_module | obj-17 | - | 0 is the preset
 jmod.delay~ | controlling_the_module | obj-18 | - | 0 is the preset
 jmod.delay~ | controlling_the_module | obj-2 | - | 0 is the preset
 jmod.delay~ | controlling_the_module | obj-9 | - | 0 is the preset
+jmod.echo~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.echo~ | controlling_the_module | obj-11 | 0.2 | module preset
 jmod.echo~ | controlling_the_module | obj-21 | 0.8016 | module preset
 jmod.echo~ | controlling_the_module | obj-23 | -0.5472 | module preset
@@ -292,14 +295,17 @@ jmod.emboss% |  | obj-13 | 0.4 | module preset
 jmod.emboss% |  | obj-2 | - | 0 is the preset
 jmod.emboss% |  | obj-3 | - | 0 is the preset
 jmod.emboss% |  | obj-4 | 11 | module preset
+jmod.equalizer~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.equalizer~ | communicate_to_module | obj-13 | 5 | module preset
 jmod.equalizer~ | communicate_to_module | obj-25 | 2 | module preset
 jmod.equalizer~ | communicate_to_module | obj-30 | 250 | module preset
 jmod.equalizer~ | communicate_to_module | obj-31 | - | 0 is the preset
 jmod.equalizer~ | communicate_to_module | obj-32 | 2 | the band the messages name
+jmod.filter~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.filter~ | Controlling_the_module | obj-11 | 1 | module preset
 jmod.filter~ | Controlling_the_module | obj-13 | - | 0 is the preset
 jmod.filter~ | Controlling_the_module | obj-28 | 1548 | module preset
+jmod.fluidsynth~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.fluoride% |  | obj-6 | 1 | module preset
 jmod.fluoride% |  | obj-7 | 1 | module preset
 jmod.gain_params.maxpat |  | obj-22 | 100 | full level (midi 100 = 0 dB)
@@ -315,6 +321,7 @@ jmod.keyscreen% |  | obj-14 | 1 | module preset
 jmod.keyscreen% |  | obj-20 | - | 0 is the preset
 jmod.keyscreen% |  | obj-8 | 3 | module preset
 jmod.layout |  | obj-13 | 1 | the first preset
+jmod.limiter~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.limiter~ | controlling_the _module | obj-22 | 300 | module preset
 jmod.limiter~ | controlling_the _module | obj-23 | 10 | module preset
 jmod.limiter~ | controlling_the _module | obj-24 | -6 | module preset
@@ -329,12 +336,15 @@ jmod.motion2% |  | obj-53 | 0.1 | module preset
 jmod.motion2% |  | obj-59 | 6 | module preset
 jmod.motion2% |  | obj-61 | 0.1 | module preset
 jmod.multicast |  | obj-19 | 1 | the first destination
+jmod.multidelay~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.multidelay~ | controlling_the_module | obj-1 | - | 0 is the preset
 jmod.multidelay~ | controlling_the_module | obj-6 | 10000 | module preset
+jmod.noisegate~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.noisegate~ | controlling_the_module | obj-10 | 300 | module preset
 jmod.noisegate~ | controlling_the_module | obj-25 | -40 | module preset
 jmod.noisegate~ | controlling_the_module | obj-7 | 10 | module preset
 jmod.noisegate~ | controlling_the_module | obj-8 | 10 | module preset
+jmod.noise~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.output~ | controlling_the_module | obj-28 | 300 | module preset
 jmod.output~ | controlling_the_module | obj-29 | 6 | module preset
 jmod.output~ | controlling_the_module | obj-34 | 10 | module preset
@@ -347,12 +357,15 @@ jmod.polhemus | 3D-balls | obj-37 | 0.5 | the object's argument
 jmod.polhemus | 3D-balls | obj-38 | - | 0 is the true start
 jmod.qmetro |  | obj-28 | 0.04 | the preset: 40 ms
 jmod.qmetro |  | obj-33 | 40 | module preset
+jmod.rissetGlissando~ |  | fix-gain | - | 0 is right: the module starts with gain 0
+jmod.saturation~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.saturation~ | controlling_the_module | obj-19 | 10 | module preset
 jmod.saturation~ | controlling_the_module | obj-3 | - | 0 is the preset
 jmod.scope~ | controling_the_module | obj-2 | 128 | module preset
 jmod.scope~ | controling_the_module | obj-22 | 128 | module preset
 jmod.scope~ | controling_the_module | obj-24 | 1 | module preset
 jmod.slitscan% | external_map | obj-7 | - | example input, free choice
+jmod.spectralGate~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.sur.ambi.adjust~ |  | obj-19 | - | 0 is the true start
 jmod.sur.ambi.adjust~ |  | obj-20 | - | 0 is the true start
 jmod.sur.ambi.adjust~ |  | obj-21 | - | 0 is the true start
@@ -379,6 +392,8 @@ jmod.sur.speaker.delay~ | unbalanced-distro | obj-26 | - | 0 is the true start
 jmod.sur.speaker.distamp~ |  | obj-13 | 8 | a common number of loudspeakers
 jmod.sur.vbap~ |  | obj-26 | - | 0 is the true start
 jmod.sur.zoomH2ambi~ |  | obj-48 | 8 | a common number of loudspeakers
+jmod.tremolo~ |  | fix-gain | - | 0 is right: the module starts with gain 0
+jmod.vst~ |  | fix-gain | - | 0 is right: the module starts with gain 0
 jmod.wake% |  | obj-10 | 0.1 | module preset
 jmod.wake% |  | obj-7 | 0.15 | module preset
 jmod.wake% |  | obj-8 | 1 | module preset

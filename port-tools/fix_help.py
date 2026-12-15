@@ -27,6 +27,12 @@ User test 10 (2026-12-13):
    "stencil", which no version of the object had (hidden), @stencil in five boxes, and the text "astencilst".
 10. jcom.spat≈ help: spat.snap in the menu, messages for positions and gains, the parameter rolloff instead of
    "dummyTest" (a placeholder without a function).
+User test 11 (2026-12-15):
+11. Controls without effect were only hidden (5. and 9.); their hidden loadmess still sent "stencil" to jcom.stencil%
+   ("doesn't understand"). Their cords are gone now, too.
+12. Beside the hint of 7.: a mute toggle and a gain number box that work on the module (the user looked for them).
+13. Helps with the wrong content, without sound or with an object that never existed: help_contents.py. Every jcom
+   help file must contain the object it describes, under the object's own name (RENAME; OWN: the ones that show it another way).
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import copy
@@ -36,6 +42,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import help_contents  # noqa: E402
 import reference_texts as TX  # noqa: E402
 
 ADDRESS = re.compile(r':/ramp/(function|drive)/parameter (\w+)')
@@ -218,13 +225,12 @@ def controls(p, name, fix):
                 b['text'] = NAMES[name][a] + t[len(a):]
     mine = {b['box']['id']: b['box'] for b in p['boxes']}
     for i in DEAD.get(name, ()):
-        if not mine[i].get('hidden'):
+        cords = [l for l in p['lines'] if i in (l['patchline']['source'][0], l['patchline']['destination'][0])]
+        if not mine[i].get('hidden') or cords:
             bad.append(f'{i} {mine[i].get("text", "")}: no such parameter in any version of the module')
             if fix:
                 mine[i]['hidden'] = 1
-                for l in (l['patchline'] for l in p['lines']):
-                    if i in (l['source'][0], l['destination'][0]):
-                        l['hidden'] = 1
+                p['lines'] = [l for l in p['lines'] if l not in cords]
     return bad
 
 
@@ -316,7 +322,25 @@ def weights(p, fix):
     return [f'{mine[i]["text"]}: now part of /orderWeights' for i in old]
 
 
-HINT = 'This module starts muted, with gain 0: click "m", then turn up the green knob.'
+HINT = 'This module starts muted, with gain 0. Switch mute off and set the gain to hear it.'
+
+
+OWN = {'jcom.js_systeminfo': 'js jcom.js_systeminfo.js', 'jcom.vimic~': 'not built, its help is the authors\' note'}
+
+
+def own_object(p, name):
+    """A jcom help file must show the object it is about (test 11: jcom.midi.out# showed jcom.op#)."""
+    obj = name[:-len('.maxhelp')]
+
+    def shown(q):
+        for b in (b['box'] for b in q.get('boxes', [])):
+            t = b.get('text')
+            words = t.split(' ') if isinstance(t, str) and b['maxclass'] == 'newobj' else ['']
+            names = (b['maxclass'], words[0], *(os.path.splitext(str(b.get(k, '')))[0] for k in ('name', 'filename')))
+            if obj.lower() in (n.lower() for n in names) or (isinstance(b.get('patcher'), dict) and shown(b['patcher'])):
+                return True
+        return False
+    return [] if not name.startswith('jcom.') or obj in OWN or shown(p) else [f'does not contain {obj}']
 
 
 def muted(preset):
@@ -332,7 +356,7 @@ def hint(p, name, library, fix):
     preset = library.get(module, '')[:-len('.maxpat')] + '.xml'
     if module not in library or not os.path.isfile(preset) or not muted(preset):
         return []
-    if any(b.get('text') == HINT for b in boxes(p)):
+    if any(b.get('text') == HINT for b in boxes(p)) and any(b.get('id') == 'fix-mute' for b in boxes(p)):
         return []
     if fix:
         m = next((b for b in (b['box'] for b in p['boxes']) if str(b.get('name', '')).startswith(module[:-len('.maxpat')])), None)   # _template shows _template~
@@ -340,7 +364,7 @@ def hint(p, name, library, fix):
             return [f'starts muted, but {module} is not in its help']
         x, y, w, h = m['patching_rect']
         used = [b['box']['patching_rect'] for b in p['boxes'] if not b['box'].get('hidden') and b['box']['id'] != m['id']]
-        size = (160.0, 43.0)
+        size = (160.0, 98.0)        # the hint, a row to mute, a row for the gain
         places = [(x + w + 12, y), (x + w + 12, y + h - size[1]), (x - size[0] - 12, y), (x + w + 12, y - 30),
                   (x + w + 12, y + h + 4)]
         free = [q for q in places if q[0] >= 5 and not any(
@@ -349,7 +373,19 @@ def hint(p, name, library, fix):
         q = (free or places)[0]
         p['boxes'].insert(0, {'box': {
             'id': 'fix-hint', 'maxclass': 'comment', 'text': HINT, 'fontname': 'Verdana', 'fontsize': 10.0, 'linecount': 3,
-            'numinlets': 1, 'numoutlets': 0, 'patching_rect': [q[0], q[1], *size]}})
+            'numinlets': 1, 'numoutlets': 0, 'patching_rect': [q[0], q[1], size[0], 43.0]}})
+        for i, cls, text, dx, dy, w, h in (('fix-mute', 'toggle', None, 0, 50, 19, 19), ('fix-mute-m', 'message', '/audio/mute $1', 60, 51, 90, 17),
+                                           ('fix-gain', 'flonum', None, 0, 76, 50, 19), ('fix-gain-m', 'message', '/audio/gain $1', 60, 77, 90, 17),
+                                           ('fix-mute-l', 'newobj', 'loadmess set 1', 0, 28, 85, 19)):
+            b = help_contents.box(i, text, q[0] + dx, q[1] + dy, w, h, cls, 2 if cls == 'message' else 1, 2 if cls == 'flonum' else 1)
+            if i == 'fix-mute-l':
+                b['hidden'] = 1
+            p['boxes'].insert(0, {'box': b})
+        for a, b in (('fix-mute-l', 'fix-mute'), ('fix-mute', 'fix-mute-m'), ('fix-gain', 'fix-gain-m'), ('fix-mute-m', m['id']), ('fix-gain-m', m['id'])):
+            l = {'source': [a, 0], 'destination': [b, 0]}
+            if a == 'fix-mute-l' or b == m['id']:       # the messages go to the module beside them: no cords across it
+                l['hidden'] = 1
+            p['lines'].append({'patchline': l})
     return ['starts muted with gain 0 and does not say so']
 
 
@@ -394,8 +430,16 @@ def unknown(p, name, library):
     return out
 
 
+RENAME = {'jcom.class.lfoParameter.maxhelp': 'jcom.class.lfoParameters.maxhelp'}     # Max looks for the object's name
+
+
 def run(pkg, fix=False):
     problems = []
+    for path in list(patchers(pkg)):
+        if os.path.basename(path) in RENAME:
+            problems.append(f'{os.path.basename(path)}: Max does not find this help, the object is {RENAME[os.path.basename(path)][:-8]}')
+            if fix:
+                os.replace(path, os.path.join(os.path.dirname(path), RENAME[os.path.basename(path)]))
     library, helps = {}, {}
     for path in patchers(pkg):
         library.setdefault(os.path.basename(path), path)
@@ -419,13 +463,13 @@ def run(pkg, fix=False):
             bad += controls(p, name, fix) + additions(p, name, fix)
             if name == 'jmod.sur.ambi.adjust~.maxhelp':
                 bad += weights(p, fix)
-            bad += texts(p, name, fix)
+            bad += texts(p, name, fix) + help_contents.contents(p, name, fix)
             if name.endswith('.maxhelp'):
                 bad += header(p, name, fix)
                 bad += sends(p, name, names, fix)
                 bad += hint(p, name, library, fix)
                 if not fix:
-                    bad += unknown(p, name, library)
+                    bad += unknown(p, name, library) + own_object(p, name)
         problems += [f'{name}: {x}' for x in bad]
         if fix and bad:
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -502,8 +546,23 @@ def self_test_10(root):
             errors.append(f'header: {name}')
     p = load('jcom.stencil%.maxhelp')
     if len(texts(p, 'jcom.stencil%.maxhelp', True)) != 6 or texts(p, 'jcom.stencil%.maxhelp', False) or \
-            len(controls(p, 'jcom.stencil%.maxhelp', True)) != 2:
+            len(controls(p, 'jcom.stencil%.maxhelp', True)) != 3:
         errors.append('the stencil help')
+    if any('stencil $1' in str(b.get('text')) and any(b['id'] in l['patchline']['source'] + l['patchline']['destination']
+                                                      for l in p['lines']) for b in boxes(p)):
+        errors.append('the hidden "stencil $1" is still connected')
+    for name, n in (('jcom.midi.out#.maxhelp', 1), ('jcom.midi.filter#.maxhelp', 1), ('jcom.append#.maxhelp', 1),
+                    ('jcom.wavetable≈.maxhelp', 1), ('jcom.trajectory≈.maxhelp', 1), ('jcom.stencil%.maxhelp', None), ('jcom.op#.maxhelp', 0)):
+        p = load(name)
+        wrong = own_object(p, name)
+        controls(p, name, True)
+        faults = help_contents.contents(p, name, True)
+        if not (len(faults) == n if n is not None else faults) or help_contents.contents(p, name, False) or own_object(p, name) or \
+                bool(wrong) != (name in help_contents.NEW):
+            errors.append(f'contents: {name}')
+        known = {b.get('id') for b in boxes(p)}
+        if any(x not in known for l in p['lines'] for x in (l['patchline']['source'][0], l['patchline']['destination'][0])):
+            errors.append(f'contents: {name} has a cord to a missing box')
     p = load('jcom.spat≈.maxhelp')
     if len(texts(p, 'jcom.spat≈.maxhelp', True)) != 4 or texts(p, 'jcom.spat≈.maxhelp', False):
         errors.append('the texts of the spat help')
