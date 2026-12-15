@@ -480,3 +480,28 @@ multiplied by 0 in all 19 cues, stereo-out add/multiply moved the position, `$re
 from send1-level (also in /control; cues 14 to 19 matched to the same average loudness, the user lets them stay random),
 speedTranspose under two names, the minimum view of length and gain. Left as the author made it: stereo-out add/multiply/
 replace also replaces the recorded gain by the module's own gain (default 1). Test cases T11-23 ... T11-28.
+
+## Test 11 (2026-12-15): findings and fixes
+
+18 cases passed. The installed packages were identical to the built ones. "Fixed" = in the code or package copy and checked
+here, not yet tested in Max.
+
+| Finding | Cause | State |
+|---|---|---|
+| T11-13 `jcom.stencil%` crashes with a movie (4 dumps 13:00 to 13:06, all at +0x1cb7) | `TTMatrixReferenceJitterMatrix` reads `_sym_lock`, but `common_symbols_init()` was never called: NULL. Same in `jcom.gain%` | DONE bbc7aae8f, rule in check_methods.py |
+| The user saw no crash with `jit.movie` in its place | Max 9 maps `jit.qt.movie` to `jit.movie` (jitter-objectmappings.txt), and it is on the stack of all 4 dumps. Max.log 13:09:33: "error connecting outlet 1 to jcom.stencil% inlet 1", so very probably no picture arrived (inferred). Retest both names | retest |
+| T11-13 "doesn't understand stencil" | fix_help.py had hidden those controls but left them connected: the hidden loadmess still sent | DONE 645616135 |
+| T11-13 cords across pictures | layout | DONE 645616135, check help_contents.across() |
+| TU-01 `jcom.degrade~` srRatio | the input moved on only when a sample was kept. Jamoma's later fix is the same (1c9a6a4d2, 2015) | DONE 08f80d1a5, unit test "degrade" |
+| T11-12 `jcom.midi.out#` help shows `jcom.op#` (also midi.filter#, append#) | copied helps | DONE 645616135, check own_object() |
+| T11-14 `jcom.wavetable≈` help silent | speaker button without a signal. About 40 other helps use it only as the audio switch: left so | DONE 645616135 |
+| T11-03 no mute control beside the muted modules | only a text | DONE 645616135: toggle and gain box |
+| T11-15 `jcom.spatDisplay` missing | never part of 0.5.7 | DONE 645616135: multislider |
+| T11-09 "Sound_processing" opens with `jmod.output~` | saved with `visible 1` (also jalg.motiongram%) | DONE 93a2c4941 |
+| Help of `jcom.class.lfoParameters` not found (found here) | file name without the last s | DONE 645616135 |
+| BL-23 "No message or parameter named .../random/mode" in /control | presets 25 and 26 of the .xml name it for 10 units whose patcher deletes that parameter (`script delete ran_mode_param` when argument 5 is 0); only length has it | OPEN: drop the items in the suite's package copy, with a check |
+| TU-02 `jmod.10harmonics~`: factors and harmonic.N/gain not found, frequency is | Each name twice = one preset load (value + mix weight). The 11 missing ones come before jcom.hub in the file, frequency after it; but other modules (degrade~, echo~) have theirs before it, too. Only one copy on Windows; jcom.list2parameter is plain. Not in the saved logs | OPEN, cause unknown |
+| Max.exe.928, 13:42: heap corruption 0xC0000374 | seen in ntdll only, the damage came earlier; same Max session as the jcom.stencil% help at 13:08 | OPEN, cause unknown |
+| Log: /control "can't find preset 0", "view/highlight of preset 1 is missing" | not traced for this test | OPEN |
+| `jcom.userlibpath` (jmod.layout) does not exist | known/own_classes.known | OPEN |
+| Suite's `scripts/patcher_design.py` | copy of the file changed in a224c81c8 | OPEN: copy again |

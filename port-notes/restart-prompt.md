@@ -9,16 +9,16 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
-State now (2026-12-14):
-- WAITING for my test 11. Ready: Jamoma057 = CI 49178003611 (a321a7ab1, green, Windows tests 6/6) in
-  build/ci-package/Jamoma057; suite in build/package (all checks 0, with samples and videos). I have the install steps.
-- Cases T11-01 ... T11-28 are in the workbook. Order: Max Console right after the demo opens, T11-23 ... T11-28
-  (/modulate, cues 14 to 19), then T11-01 ... T11-22 (test 10 fixes, jcom.spat≈, signal slots).
-- New in the suite: scripts/module_fixes.py (first-test-windows.md, last section). Its FTM formulas are checked only by
-  reading and arithmetic: an ftm.mess or ftm.object error in the Console would point there.
-- NEXT: after my test, step 4 below. Open questions for me: should stereo-out add/multiply in /modulate keep the recorded
-  gain? Remove spat.matrix's dummyTest, dummyTest2?
-- Both repos pushed and clean. Never change the FTM package; compare designs only with Cycling '74's own packages.
+State now (2026-12-15):
+- TEST 11 IS READ, its fixes are under way. Table of every finding with DONE/OPEN: first-test-windows.md, section "Test 11". My
+  rule: tell me first, then fix every failure before calling it done.
+- DONE, 5 local commits bbc7aae8f ... 645616135, NOT PUSHED (ask me first): stencil%/gain% crash, degrade~ srRatio, help files,
+  windows that open by themselves, patcher_design.py. Local tests 7/7, bwin 0 errors, package checks 0 on build/local/t11pkg.
+- NEXT: 10harmonics~ (preset names not found; no second copy on Windows, cause unknown), then the /control presets 25 and 26
+  (suite package copy), the 13:42 heap crash, the rest of the OPEN list.
+- THEN: run_ci_checks.py, bfmt, basan, my OK, push, CI package, both packages to me, retest cases in the workbook (backup first; add my own
+  cases TU-01, TU-02 to make_test_cases.py before any merge). Still untested by me: T11-17, 18, 22, 23 to 28.
+- Open questions for me: stereo-out add/multiply in /modulate: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
