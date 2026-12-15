@@ -10,10 +10,8 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-15):
-- TEST 11: every finding is fixed except the 13:42 heap crash (two possible causes fixed, not proven; watch it). Table:
-  first-test-windows.md, section "Test 11". My rule: tell me first, then fix every failure before calling it done.
-- PUSHED: here up to c2f6e9a9f, suite up to 48b2859. Later commits here change notes only (a push starts a full CI run: push them with
-  the next code change or when I say so).
+- TEST 11: all fixed but the 13:42 heap crash (two possible causes fixed, not proven; first-test-windows.md, "Test 11").
+- PUSHED: here c2f6e9a9f, suite 48b2859. Later commits here: notes only; push them with the next code change (ask me first).
 - TEST 12 IS WITH ME: CI 49568416585 (green) is in build/ci-package/Jamoma057, checked; suite package of 2026-12-15 checked. I have the
   install and test steps. NEXT: wait for my results, then read the workbook (back it up first), the Max logs and crash dumps.
 - WORKBOOK: T12-01 to T12-08; TU-nn rows are my own findings (TU-03 to TU-12 were empty): I fill title, steps with where, result, date,
