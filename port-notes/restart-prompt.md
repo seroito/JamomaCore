@@ -13,13 +13,13 @@ State now (2026-12-16):
 - PUSHED: JamomaCore to d51c57040, suite to 47d5508, LitterPower to 924257d, TapTools-Max to b59c01f, JamomaMax3 to 4d0361f, oldbus to a70bcbc.
   NOT PUSHED: JamomaCore (notes, wacom help; ask me first); TapTools-Max 229ad50 and JamomaMax3 c9b2f3c: I said yes, push them once the runs in both
   are finished (JamomaMax3: done, Windows green; TapTools-Max 49912923998 was still running).
-- DOING: my wish "all available tests work in all Max projects". Findings and steps: port-notes/test-plan.md section 4. Half done and uncommitted:
-  `filterTests` in port-tools/dsp_tests.cpp (only prints; turn into assertions). Local helpers: build/local/test-audit/.
+- DOING: my wish "all available tests work in all Max projects": port-notes/test-plan.md section 4. Filters lowpass.butterworth.1 (my OK) and svf fixed, 53 class
+  tests run, all committed. JamomaMax3 has one more commit (maxtest + refpages tests in CI), not covered by my yes. Local full run: build_all.sh.
 - TEST 12 = ONE build (my wish), I wait until you say it is ready. CI 49912651498 FAILED (wacom had no help; fixed, not pushed).
 - THEN: 1. build_all.sh, ask me for the push, CI green, download, checks (step 3). 2. suite: build/package-next -> build/package. 3. workbook: CURRENT = the
-  new run, rebuild (T12-01 to T12-26), check_clean, check_view. 4. tell me the steps. Untested from before: T11-17, 18, 22 to 28.
+  new run, rebuild (T12-01 to T12-28), check_clean, check_view. 4. tell me the steps. Untested from before: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom without tablet test.
-- QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows randdist (suite build/local/randdist-win)? Model of my Intuos? Remove
+- QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows randdist (suite build/local/randdist-win)? Model of my Intuos? svf above 3500 Hz (test-plan.md)? Remove
   spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
