@@ -102,6 +102,7 @@ IterPtr IterNew(SymbolPtr msg, AtomCount argc, AtomPtr argv)
 void IterFree(IterPtr self)
 {
 	TTObjectRelease((TTObjectPtr*)&self->graphObject);
+	TTObjectRelease(&self->callback);	// after the object that calls it
 }
 
 

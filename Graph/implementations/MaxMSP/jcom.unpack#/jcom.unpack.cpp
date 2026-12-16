@@ -102,6 +102,7 @@ UnpackPtr UnpackNew(SymbolPtr msg, AtomCount argc, AtomPtr argv)
 void UnpackFree(UnpackPtr self)
 {
 	TTObjectRelease((TTObjectPtr*)&self->graphObject);
+	TTObjectRelease(&self->callback);	// after the object that calls it
 }
 
 

@@ -145,6 +145,7 @@ void wrappedClass_free(WrappedInstancePtr x)
 {
 	dsp_free((t_pxobject *)x);
 	TTObjectRelease(&x->wrappedObject);
+	TTObjectRelease(&x->controlCallback);	// after the object that calls it
 	TTObjectRelease(&x->audioIn);
 	TTObjectRelease(&x->audioOut);
 	delete[] x->controlSignalNames;
