@@ -10,16 +10,17 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- PUSHED: JamomaCore to d51c57040 (CI 49912651498), suite to 47d5508, LitterPower to 924257d. NOT PUSHED (ask me first): TapTools-Max, JamomaMax3, oldbus,
-  two commits each (check_method_types, shared tools); later notes.
-- TEST 12 = ONE build (my wish: one build per test round): CI 49912651498 + the suite's build/package-next. I wait until you say it is ready.
-- NEXT: 1. CI green: download the package to build/ci-package/Jamoma057, all package checks (step 3). 2. suite: build/package-next -> build/package.
-  3. workbook: CURRENT = 49912651498, rebuild (T12-01 to T12-26; new: stereo-out, wacom, wavetable), check_clean, check_view. 4. tell me the steps.
-  5. After my test: read workbook, Max.log, dumps. Untested from before: T11-17, 18, 22 to 28.
-- OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom never tried with a
-  tablet (needs Wacom's driver).
-- QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows
-  randdist (suite build/local/randdist-win)? Model of my Intuos? Remove spat.matrix's dummyTest, dummyTest2?
+- PUSHED: JamomaCore to d51c57040, suite to 47d5508, LitterPower to 924257d, TapTools-Max to b59c01f, JamomaMax3 to 4d0361f, oldbus to a70bcbc.
+  NOT PUSHED: JamomaCore (notes, wacom help; ask me first); TapTools-Max 229ad50 and JamomaMax3 c9b2f3c: I said yes, push them once the runs in both
+  are finished (JamomaMax3: done, Windows green; TapTools-Max 49912923998 was still running).
+- DOING: my wish "all available tests work in all Max projects". Findings and steps: port-notes/test-plan.md section 4. Half done and uncommitted:
+  `filterTests` in port-tools/dsp_tests.cpp (only prints; turn into assertions). Local helpers: build/local/test-audit/.
+- TEST 12 = ONE build (my wish), I wait until you say it is ready. CI 49912651498 FAILED (wacom had no help; fixed, not pushed).
+- THEN: 1. build_all.sh, ask me for the push, CI green, download, checks (step 3). 2. suite: build/package-next -> build/package. 3. workbook: CURRENT = the
+  new run, rebuild (T12-01 to T12-26), check_clean, check_view. 4. tell me the steps. Untested from before: T11-17, 18, 22 to 28.
+- OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom without tablet test.
+- QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows randdist (suite build/local/randdist-win)? Model of my Intuos? Remove
+  spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values

@@ -40,3 +40,30 @@ and compare 0.5.7's filters with them. Also look at the SVF default settings (un
 
 Side finding: the TTAudioObjectArray `assign(sizeof(TTPtr), 0)` bug fixed here (c4573540a) is still in the old
 upstream copy `JamomaMax/JamomaCore`; JamomaMax3 does not have it.
+
+## 4. All tests of all Max projects run (user, 2026-12-16; in work)
+
+Found by counting the tests that exist against the tests that run:
+
+- **TapTools-Max:** CI built its 91 test programs on Windows and never ran them. The commit that added the tests (d853476, 2026-06-17)
+  speaks of macOS only and gives no reason. Commit 229ad50 adds the step; a local Linux run (build/local-linux) is under way.
+- **JamomaMax3:** PowerShell counted only the last of the Python tool tests (fixed, c9b2f3c). `tools/maxtest` (94 tests, pass on Linux) is not in CI:
+  add it to ci.yml. To do: compare the files in core/tests with core/CMakeLists.txt.
+- **LitterPower:** 28 test programs, 0 failed. **Suite:** run_checks.py finds every self-test itself. **oldbus:** two tool self-tests, no unit
+  tests for smooth-biquad~.
+- **JamomaCore:** 86 classes have a `test` message, 53 of them are not in cmake/tests/CMakeLists.txt. All 53 run without failure or crash, but only
+  11 contain assertions; 42 are empty shells (2012), nearly all filters among them.
+- **Need Max itself:** JamomaMax3 tests/integration, TapTools-Max runtime-tests, Jamoma */Tests/integration.
+
+Two filter faults, found by comparing spectra with the textbook formulas (both still to be told to the user, then fixed):
+
+1. `lowpass.butterworth.1` is too loud by 1/tan(pi f/sr), about 14 times (+23 dB) at 1000 Hz; the shape of the curve is right.
+   TTLowpassButterworth1.cpp has `mA0 = mK/(mK+mRadians)`; origin/master has `mRadians/(mK+mRadians)`: take that. Reached through the filter
+   menu of jcom.filter~ and jcom.filter≈; no fixed use in a module or the suite found so far.
+2. `svf` with its defaults (1000 Hz, resonance 1) grows without limit (1e300). Same code in origin/master. Calculated by hand from the formulas,
+   the defaults give F = 0.071 and damping 0.875, which should be stable, so the cause is probably not the formula itself but which values
+   the object really has (not proven: look at the order of the setters and their start values first). TapTools-Max svf.h is another algorithm
+   (Simper), only good for comparison.
+
+Next: fix 1 and 2; assertions in `filterTests` (port-tools/dsp_tests.cpp), each failing on the old code; a ctest group for the 53 classes; a script
+with --self-test, in CI, that fails when a class with a `test` message is not run (first version: build/local/test-audit/tc.py).
