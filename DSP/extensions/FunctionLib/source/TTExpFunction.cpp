@@ -79,5 +79,5 @@ TTErr TTExpFunction::calculateValueBypass(const TTFloat64& x, TTFloat64& y, TTPt
 
 TTErr TTExpFunction::processAudioBypass(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
-	TT_WRAP_CALCULATE_METHOD(calculateValue);
-}
+	TT_WRAP_CALCULATE_METHOD(calculateValueBypass);
+}	// Jamoma057: was calculateValue: base 1 gave 0/0 (as in TTLogFunction; JamomaMax3: base 1 is the identity)

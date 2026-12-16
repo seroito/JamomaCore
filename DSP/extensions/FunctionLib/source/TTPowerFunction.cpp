@@ -7,6 +7,7 @@
  * http://creativecommons.org/licenses/BSD/
  */
 
+#include <cmath>	// Jamoma057: std::isfinite
 #include "TTPowerFunction.h"
 
 #define thisTTClass			TTPowerFunction
@@ -79,6 +80,9 @@ TTErr TTPowerFunction::calculateAxis(const TTFloat64& x, TTFloat64& y, TTPtrSize
 TTErr TTPowerFunction::calculateNoSymmetry(const TTFloat64& x, TTFloat64& y, TTPtrSizedInt data)
 {
 	y = pow(x, mK);
+	// Jamoma057: an input without a result (a root of a negative number) gave NaN or infinity; 0 instead, as in JamomaMax3's function library
+	if (!std::isfinite(y))
+		y = 0.0;
 	return kTTErrNone;
 }
 

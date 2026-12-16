@@ -7,6 +7,7 @@
  * http://creativecommons.org/licenses/BSD/
  */
 
+#include <cmath>	// Jamoma057: std::isfinite
 #include "TTLogFunction.h"
 #include <math.h>
 
@@ -19,7 +20,7 @@ TT_AUDIO_CONSTRUCTOR
 {
 	// Register Attributes...
 	addAttributeWithSetter(Base,	kTypeFloat64);
-		addAttributeProperty(Base,			range,			TTValue(kTTEpsilon, 100000.0));
+		addAttributeProperty(Base,			range,			TTValue(1e-15, 100000.0));
 		addAttributeProperty(Base,			rangeChecking,	TT("cliplow")); // options are "clip" "cliphigh" "cliplow"
 
 	
@@ -68,7 +69,10 @@ TTErr TTLogFunction::calculateValue(const TTFloat64& x, TTFloat64& y, TTPtrSized
 	else 
 		return kTTErrInvalidValue;*/
 	
-	y = k * log(x*l+1.0);  //TODO: we need to make sure that log10() is not -inf or nan
+	y = k * log(x*l+1.0);
+	// Jamoma057: an input without a result (0 or less in the logarithm) gave NaN or infinity; 0 instead, as in JamomaMax3's function library
+	if (!std::isfinite(y))
+		y = 0.0;
 	return kTTErrNone;
 }
 

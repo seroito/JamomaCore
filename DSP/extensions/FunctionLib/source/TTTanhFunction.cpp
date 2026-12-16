@@ -7,6 +7,7 @@
  * http://creativecommons.org/licenses/BSD/
  */
 
+#include <cmath>	// Jamoma057: std::isfinite
 #include "TTTanhFunction.h"
 #include <math.h>
 
@@ -72,6 +73,9 @@ void TTTanhFunction::calculateOutputScaling(void)
 TTErr TTTanhFunction::calculateValue(const TTFloat64& x, TTFloat64& y, TTPtrSizedInt data)
 {
 	y = alpha * (tanh(a * (x-b)) - beta);
+	// Jamoma057: an input without a result (an offset so far away that the curve is flat) gave NaN or infinity; 0 instead, as in JamomaMax3's function library
+	if (!std::isfinite(y))
+		y = 0.0;
 	return kTTErrNone;
 }
 
