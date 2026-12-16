@@ -65,6 +65,7 @@ TTErr TTAverage::init(TTUInt64 newDelayMaxInSamples)
 			buffer->resize(mMaxInterval);
 			buffer->clear();
 		}
+		mAccumulator.assign(maxNumChannels, 0.0);	// Jamoma057: the sum of the emptied memory stayed in the output for ever
 		reset();
 
 return kTTErrNone;
@@ -125,9 +126,32 @@ TTErr TTAverage::setInterval(const TTValue& aNewInterval)
 
 TTErr TTAverage::setMaxInterval(const TTValue& aNewMaxInterval)
 {
-	mMaxInterval = aNewMaxInterval; 
-	
-	return init(mMaxInterval);
+	// Jamoma057: at least 1 sample; one that the computer does not have is refused (the old one stays).
+	// The range of "interval" follows: it stayed at 2000 samples, also for a larger maximum.
+	ProcessPause	pause(*this);
+	TTUInt64		oldMax = mMaxInterval;
+	TTFloat64		newMax = aNewMaxInterval;
+	TTAttributePtr	intervalAttribute = NULL;
+	TTErr			err = kTTErrNone;
+
+	if (!(newMax >= 1.0))
+		newMax = 1.0;
+	if (newMax > 2147483000.0)
+		return kTTErrInvalidValue;
+	mMaxInterval = (TTUInt64)newMax;
+	try {
+		init(mMaxInterval);
+	}
+	catch (std::bad_alloc&) {
+		mMaxInterval = oldMax;
+		init(mMaxInterval);
+		err = kTTErrAllocFailed;
+	}
+	if (!findAttribute(TT("interval"), &intervalAttribute) && intervalAttribute)
+		intervalAttribute->setrange(TTValue(1, TTFloat64(mMaxInterval)));
+	if (mInterval > mMaxInterval)
+		setInterval(TTFloat64(mMaxInterval));
+	return err;
 }
 
 
