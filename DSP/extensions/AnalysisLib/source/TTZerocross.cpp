@@ -64,7 +64,7 @@ TTErr TTZerocross::clear()
 
 TTErr TTZerocross::setSize(const TTValue& value)
 {
-	mSize = value;
+	mSize = TTUInt32(TTClip<TTFloat64>(TTFloat64(value), 1.0, 4294967295.0));	// Jamoma057: 0 gave NaN
 	rSize = 1.0 / mSize;
 	return kTTErrNone;
 }

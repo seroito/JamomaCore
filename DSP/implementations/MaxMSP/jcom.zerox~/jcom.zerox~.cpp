@@ -123,7 +123,7 @@ void zerox_assist(t_zerox *x, void *b, long msg, long arg, char *dst)
 t_max_err attr_set_size(t_zerox *x, void *attr, long argc, t_atom *argv)
 {
 	x->attr_size = (argc ? atom_getfloat(argv) : 0.);
-	x->zeroxUnit->setAttributeValue(TT("size"), (TTUInt16)x->attr_size);
+	x->zeroxUnit->setAttributeValue(TT("size"), (TTFloat64)x->attr_size);
 	return MAX_ERR_NONE;
 }
 
