@@ -60,9 +60,14 @@ TTFloat64 KaiserWindow::BesselFunctionI0(TTFloat64 x)
 }
 
 
+// Jamoma057: from about 713 on the Bessel function is larger than a double can hold: the result was NaN, and the loop
+// above ran for ever (infinity never gets small again).
+static const TTFloat64 kMaxBeta = 700.0;
+
+
 TTErr KaiserWindow::setAlpha(const TTValue& newValue)
 {
-	mAlpha = newValue;
+	mAlpha = TTClip<TTFloat64>(TTFloat64(newValue), -kMaxBeta/kTTPi, kMaxBeta/kTTPi);
 	mBeta = mAlpha * kTTPi;
 	mBesselIOofBeta = BesselFunctionI0(mBeta);
 	// the following 3 lines can be used for testing; comment out when not in use
@@ -74,7 +79,7 @@ TTErr KaiserWindow::setAlpha(const TTValue& newValue)
 
 TTErr KaiserWindow::setBeta(const TTValue& newValue)
 {
-	mBeta = newValue;
+	mBeta = TTClip<TTFloat64>(TTFloat64(newValue), -kMaxBeta, kMaxBeta);
 	mAlpha = mBeta / kTTPi;
 	mBesselIOofBeta = BesselFunctionI0(mBeta);
 	// the following 3 lines can be used for testing; comment out when not in use

@@ -48,6 +48,7 @@ TTErr WindowFunction::setFunction(const TTValue& function)
 {
 	TTErr err;
 	
+	ProcessPause pause(*this);		// Jamoma057: the old function object is freed
 	mFunction = function;
 	err = TTObjectInstantiate(mFunction, &mFunctionObject, maxNumChannels);
 	if (!err)
@@ -80,11 +81,11 @@ TTErr WindowFunction::fill()
 {
 	mLookupTable.assign(mNumPoints, 0.0);
 	if (mFunctionObject) {
-		TTInt32 numPoints = mNumPoints-(mPadding*2);
-		
-		TTLimitMin<TTInt32>(numPoints, 0);
+		// Jamoma057: with 64 bits; a padding longer than the table became a large number of points past its end
+		TTInt64 room = TTInt64(mNumPoints) - TTInt64(mPadding)*2;
+		TTInt32 numPoints = TTInt32(room > 0 ? room : 0);
 		for (TTInt32 i=0; i<numPoints; i++)
-			mFunctionObject->calculate(i/TTFloat64(numPoints-1), mLookupTable[i+mPadding]);
+			mFunctionObject->calculate(numPoints > 1 ? i/TTFloat64(numPoints-1) : 0.0, mLookupTable[i+mPadding]);
 	}
 	else
 		mLookupTable.assign(mNumPoints, 0.0);
@@ -95,7 +96,9 @@ TTErr WindowFunction::fill()
 
 TTErr WindowFunction::setNumPoints(const TTValue& numPoints)
 {
-	return doSetNumPoints(numPoints);
+	// Jamoma057: 1 to 2^27 points (1 GB); the table cannot be empty
+	ProcessPause pause(*this);
+	return doSetNumPoints(TTUInt32(TTClip<TTFloat64>(TTFloat64(numPoints), 1.0, 134217728.0)));
 }
 
 
@@ -109,7 +112,8 @@ TTErr WindowFunction::doSetNumPoints(const TTUInt32 numPoints)
 
 TTErr WindowFunction::setPadding(const TTValue& padding)
 {
-	mPadding = padding;
+	ProcessPause pause(*this);		// Jamoma057
+	mPadding = TTUInt32(TTClip<TTFloat64>(TTFloat64(padding), 0.0, 134217728.0));	// Jamoma057: a negative one became 4 billion
 	return fill();
 }
 
@@ -153,7 +157,8 @@ inline TTErr WindowFunction::calculateValue(const TTFloat64& x, TTFloat64& y, TT
 
 inline TTErr WindowFunction::lookupValue(const TTFloat64& x, TTFloat64& y, TTPtrSizedInt data)
 {
-	y = mLookupTable[TTClip(x, 0.0, 1.0) * mNumPoints];
+	TTUInt32 i = x > 0.0 ? TTUInt32(TTClip(x, 0.0, 1.0) * mNumPoints) : 0;
+	y = mLookupTable[i < mNumPoints ? i : mNumPoints - 1];		// Jamoma057: an input of 1 read past the table
 	return kTTErrNone;
 }
 
