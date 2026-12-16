@@ -64,12 +64,13 @@ TTErr Gear2D::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr o
 	TTSampleValuePtr	outSampleY			= out.mSampleVectors[1];
     TTFloat64 phi,r, temp1;
 	
-	temp1 = mA + 1.0/mB;
+	temp1 = mB != 0.0 ? mA + 1.0/mB : 0.0;
 	
 	for (int i=0; i<vs; i++) {	
 						
 		phi = inSampleX[i] * kTTPi; // 0 .. 2Pi
-		r = temp1 * tanh(mB * sin(mC * phi));
+		// Jamoma057: b = 0 (as created) gave infinity * 0 = NaN; the curve for b towards 0 is sin(c * phi)
+		r = mB != 0.0 ? temp1 * tanh(mB * sin(mC * phi)) : sin(mC * phi);
 		outSampleX[i] = r * sin(phi);
 		outSampleY[i] = r * cos(phi);
 
