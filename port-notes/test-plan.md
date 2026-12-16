@@ -67,6 +67,12 @@ Two filter faults found by it and fixed:
    the coefficient `mF`. Same fault in origin/master. Also: from resonance 10 up the damping was 0 or negative (growing without limit, range up to
    100): at least 0.005 now. Both are said in the help files and reference pages of jcom.filter~ and jcom.filter≈.
 
+Leaks (2026-12-16): running the 53 class tests with AddressSanitizer showed that `filter` (jcom.filter≈) never freed its inner filter (also in
+origin/master). The same kind of fault, searched everywhere: `trajectory` (inner object and one signal), and the callbacks of jcom.iter#, jcom.unpack# and the
+wrapper of the ~ objects with a control outlet. All freed now, the callback after the object that calls it. Checks: ctest "every" (creates and deletes all 204
+classes; the extremes test could not see it, its processes end with _exit), `check_releases.py` (the Max objects, by their sources; finds all five on the old code),
+`leak_owners.py LOG` (who owns the leaks of a report).
+
 Open: svf's coefficient stops at 0.25 (already before 2010), so every frequency above about 3500 Hz (at 44.1 kHz) sounds the same. The public formula it
 comes from limits f/(2 sr) to 0.25, not the coefficient. Not changed; user to decide. Not yet compared with a formula: lowpass.1/.2/.4, onepole, highmidlowshelf,
 halfband.*, mirror.*, hilbert.*.

@@ -13,11 +13,11 @@ State now (2026-12-16):
 - PUSHED: JamomaCore to d51c57040, suite to 47d5508, LitterPower to 924257d, TapTools-Max to b59c01f, JamomaMax3 to 4d0361f, oldbus to a70bcbc. NOT PUSHED:
   JamomaCore and suite (ask me); TapTools-Max 229ad50, JamomaMax3 c9b2f3c (I said yes, once TapTools run 49912923998 is finished), JamomaMax3 b1fc10a (ask me).
 - DONE, committed: filters, class tests (test-plan.md section 4); cords our scripts add get right-angled bends, hidden ones too (my wish): port-tools/route_cords.py.
-- NOW: build_all.sh stopped at basan, test "builtin": 413 leaks, 546 KB, in the newly run class tests (log: build/local/test-audit/leaks-builtin.log). Find the
-  owner of each (the test or the class), fix, then build_all.sh again, incl. the package step.
+- DONE, committed: the leaks (filter, trajectory, callbacks of jcom.iter#, jcom.unpack# and the ~ wrapper; test-plan.md section 4).
+- NOW: build_all.sh runs (all builds, tests, package, CI checks); if it ends with ALL PASSED: ask me for the push.
 - Small rest of the cords: 13 places where boxes lie on each other, e.g. jmod.edge% help, the hidden loadmess in the jcom.append# help is half under the header.
 - TEST 12 = ONE build (my wish), I wait until you say it is ready: ask me for the push, CI green, download, checks (step 3); suite: new package with both options into
-  build/package; workbook: CURRENT = the new run, T12-01 to T12-28, check_clean, check_view; tell me the steps. Untested from before: T11-17, 18, 22 to 28.
+  build/package; workbook: CURRENT = the new run, T12-01 to T12-29, check_clean, check_view; tell me the steps. Untested from before: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom without tablet test.
 - QUESTIONS to me: svf above 3500 Hz (test-plan.md)? a jcom.hub in my patcher of TU-02? Test the local Windows randdist? Model of my Intuos? Remove
   spat.matrix's dummyTest, dummyTest2?
