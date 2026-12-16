@@ -9,16 +9,17 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
-State now (2026-12-15):
+State now (2026-12-16):
+- FIX FIRST (my wish; CI is red until then): port-notes/max9-review.md, "Open: message types" (jcom.gang, jcom.dataspace, randdist).
 - TEST 11: all fixed but the 13:42 heap crash (two possible causes fixed, not proven; first-test-windows.md, "Test 11").
-- PUSHED: here c2f6e9a9f, suite 48b2859. Later commits here: notes only; push them with the next code change (ask me first).
+- PUSHED: here c2f6e9a9f (last CI), suite 48b2859; later commits: notes and the type checks only.
 - TEST 12 IS WITH ME: CI 49568416585 (green) is in build/ci-package/Jamoma057, checked; suite package of 2026-12-15 checked. I have the
   install and test steps. NEXT: wait for my results, then read the workbook (back it up first), the Max logs and crash dumps.
 - WORKBOOK: T12-01 to T12-08; TU-nn rows are my own findings (TU-03 to TU-12 were empty): I fill title, steps with where, result, date,
   time; you find the cause, fill the rest and add a retest case. Still untested by me: T11-17, 18, 22, 23 to 28.
 - OPEN, can be done meanwhile: `--jcom.wavetable≈` in the jcom.hilbert≈ help (an object switched off with "--"? it may print "no such
   object"). Question to me: was there a jcom.hub in my patcher of TU-02?
-- Code intelligence: use the LSP tool for C/C++ (clangd works here and in LitterPower); .clangd (not committed) -> build/local/bwin.
+- LSP tool for C/C++: .clangd (not committed) -> build/local/bwin.
 - Open questions for me: stereo-out add/multiply in /modulate: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 

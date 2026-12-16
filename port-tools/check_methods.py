@@ -12,6 +12,8 @@ Reports, per external (sources from cmake/externals via the old .yml files, plus
           (methods and the new method of class_new), a method Max calls itself
           (save, jsave, appendtodictionary, notify, assist, inletinfo, dblclick, dsp64, ...) not registered A_CANT,
           or a registration whose function takes a list (A_GIMME signature) for typed arguments,
+          or a handler that takes more values than Max passes (jcom.gang's "float", registered without a type), or
+          A_GIMME with a handler that takes a number (jcom.dataspace's "int" and "float"), both found 2026-12-16,
           or a type list without its closing 0 (class_addmethod then reads past its arguments),
           or bang/int/float/list/anything registered A_CANT,
           or more than one typed float argument (A_FLOAT/A_DEFFLOAT): jcom.ramp~'s "list" A_FLOAT, A_FLOAT did
@@ -66,6 +68,12 @@ def external_sources():
     return out
 
 
+def no_comments(text):
+    """Comments out, line numbers kept (registrations in comments are not registrations: jcom.hub)."""
+    return re.sub(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/',
+                  lambda m: m.group(0) if m.group(0)[0] == '"' else '\n' * m.group(0).count('\n') or ' ', text, flags=re.S)
+
+
 def functions(text):
     """name -> parameter list text, for C/C++ function definitions."""
     defs = {}
@@ -79,7 +87,7 @@ def params(plist):
 
 
 def check(name, files, verbose):
-    texts = {f: open(os.path.join(ROOT, f), encoding='latin-1').read() for f in files}
+    texts = {f: no_comments(open(os.path.join(ROOT, f), encoding='latin-1').read()) for f in files}
     defs = {}
     for t in texts.values():
         defs.update(functions(t))
@@ -105,6 +113,14 @@ def check(name, files, verbose):
                 found.append(('ERROR', where, f'"{msg}" registered A_CANT: typed calls (typedmess, object_method_typed) do not reach it'))
             if msg == 'dsp':
                 found.append(('ERROR', where, f'32-bit "dsp" ({types}): never called by 64-bit Max, use "dsp64"'))
+                continue
+            # 2026-12-16 (rules from LitterPower's check): what the handler takes and Max does not pass
+            passed = 3 if types == ['A_GIMME'] else len(types)
+            if types != ['A_CANT'] and len(args) > passed:
+                found.append(('ERROR', where, f'{msg}: registered {types or "without types"} but {fn} takes {len(args)} value(s) ({", ".join(args)}): garbage'))
+                continue
+            if types == ['A_GIMME'] and args and '*' not in args[0] and not re.match(r'(Symbol|t_symbol)Ptr\b', args[0]):
+                found.append(('ERROR', where, f'{msg}: A_GIMME but {fn} takes "{args[0]}" (Max passes a symbol, a count and atoms)'))
                 continue
             if types == ['A_GIMME']:
                 if len(args) >= 2 and re.match(r'(short|int|unsigned short)\b', args[1]):
@@ -167,11 +183,16 @@ def self_test():
                   'void f(t_class *c) { class_addmethod(c, (method)ramp_list, "list", A_GIMME, 0L); }\n')
     one = head + ('void ramp_float(t_ramp *x, double v) {}\n'
                   'void f(t_class *c) { class_addmethod(c, (method)ramp_float, "float", A_FLOAT, 0L); }\n')
+    untyped = one.replace('A_FLOAT, 0L', '0L')
+    number = one.replace('A_FLOAT, 0L', 'A_GIMME, 0L')
+    comment = untyped.replace('void f(', '//void f(')
     nosym = head + '#include "TTClassWrapperMax.h"\nextern "C" void ext_main(void* r) { TTFoundationInit(); }\n'
     sym = nosym.replace('TTFoundationInit();', 'common_symbols_init(); TTFoundationInit();')
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         for name, text, want in (('old', old, 1), ('new', new, 0), ('one float', one, 0),
+                                 ('float without a type', untyped, 1), ('A_GIMME for a number', number, 1),
+                                 ('in a comment', comment, 0),
                                  ('no symbols init', nosym, 1), ('symbols init', sym, 0)):
             f = os.path.join(tmp, name.replace(' ', '_') + '.cpp')
             open(f, 'w').write(text)

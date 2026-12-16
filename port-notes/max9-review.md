@@ -165,3 +165,24 @@ Patchers: `python3 -I port-tools/check_patchers.py survey "<WINDOWS>/Program Fil
 then `python3 -I port-tools/check_patchers.py check <package> <tmp>/max9.json [-v]`; the suite's patchers:
 `scripts/jamoma_closure.py` in the suite fork. Git: folders ending in `~` (jcom.meter~) match `*~` in
 .gitignore: stage their tracked files with `git add -u <path>`.
+
+## Open: message types, 2026-12-16 (found with LitterPower's check, nothing fixed yet)
+
+Max passes A_FLOAT as a double, A_LONG as t_atom_long, A_GIMME as (symbol, count, atoms); the `(method)` cast hides a handler
+that takes something else. The rules are now in `port-tools/check_methods.py`, which reports 4 errors (exit code 1, so CI
+fails) until these are fixed. Not proven in Max that the objects misbehave; say so when reporting.
+
+1. `Modular/implementations/MaxMSP/jcom.gang/jcom.gang.cpp:72-73`: "float" and "int" are registered without a type, the
+   handlers take `double` and `long`. Register A_FLOAT and A_LONG; `gang_int` takes `t_atom_long`.
+2. `Foundation/implementations/MaxMSP/jcom.dataspace/jcom.dataspace.cpp:60-61`: "int" and "float" are registered A_GIMME, the
+   handlers take `long` and `double`. Register A_LONG and A_FLOAT; `dataspace_int` takes `t_atom_long`.
+3. `AudioGraph/implementations/MaxMSP/jcom.plug.parameter#/jcom.plug.parameter.cpp:67` (not built, so not in the check):
+   "float" is registered A_LONG, the handler takes `double`. Register A_FLOAT.
+4. In the suite fork, `externals/randdist/randdist.c` (`scripts/check_method_types.py externals/randdist`, 5 errors): the new
+   method, list, anything and nonparametric take `short argc`, Max passes `long` (prototypes and definitions; follow the count
+   into libranddist); "loadbang" is registered without A_CANT. Probably harmless today.
+
+Then: `check_methods.py` 0 errors, `run_ci_checks.py`, retest cases in the workbook (a float and an int into jcom.gang and
+jcom.dataspace; randdist with a list and nonparametric), and a Windows build of randdist (ask the user; its workflow builds macOS).
+Looked at and left: the 185 warnings. 133 are outlet numbers in TTUInt16, the others `long` for A_LONG (32 bit on Windows,
+wrong only above 2 billion).

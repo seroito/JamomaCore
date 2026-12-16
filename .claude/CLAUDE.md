@@ -117,7 +117,10 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
 - `port-tools/check_def_exports.py`: every name Jamoma057Modular.dll exports on Windows (jamoma.def minus the
   CMake `gone` list) is defined in the sources (MSVC LNK2001 otherwise; Linux builds do not see it). In CI.
 - Max 9 checks (port-notes/max9-review.md, rerun commands at its end): `port-tools/check_methods.py` (method
-  signatures, in CI), `port-tools/fmtcheck.h` + `-DJAMOMA057_FORMAT_CHECK=ON` (format strings, in CI),
+  signatures, in CI; rules added 2026-12-16 from LitterPower: more values than Max passes, A_GIMME for a number, and
+  comments are no longer read as code. They report 4 errors, OPEN, the user decides: jcom.gang's `float`/`int` are
+  registered without a type, jcom.dataspace's `int`/`float` as A_GIMME, all with handlers that take a number; so CI
+  fails until they are fixed. Also jcom.plug.parameter#'s `float` as A_LONG, not built), `port-tools/fmtcheck.h` + `-DJAMOMA057_FORMAT_CHECK=ON` (format strings, in CI),
   `-DJAMOMA057_WARNING_AUDIT=ON -DCMAKE_BUILD_TYPE=Release` (bug-indicating warnings; local),
   `port-tools/add_ext_main.py [--check]` (ext_main entry points), `port-tools/externals_list.py` (what
   cmake/externals builds),
