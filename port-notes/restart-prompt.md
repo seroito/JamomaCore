@@ -10,10 +10,10 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- NOT PUSHED (ask me first): message types, missing arguments, extreme values, delay memory, cords of deleted objects, leaks, strings in
+- COMMITTED, NOT PUSHED (ask me first): message types, missing arguments, extreme values, delay memory, cords of deleted objects, leaks, strings in
   values (max9-review.md, last two sections); suite: randdist, its check command, find_messages.py. Pushed: c2f6e9a9f / suite 48b2859.
-- LAST STEP: build_all.sh was running (result: build/local/logs/all.txt, must end in ALL PASSED; else fix or run it again), then
-  `build/local/saved-2026-12-16/commits.sh` makes one commit per fix in JamomaCore (the suite is committed; all-uncommitted.patch beside it = copy).
+- LAST STEP: everything committed; all four builds, all tests (also with the memory check) and all 35 CI checks passed on the final code. Nothing is
+  running, nothing half done.
 - NEXT: compare_builds.sh old (build/local/bold) with new (build/local/b): only wrong values may differ; ask me for the push of both repos; CI; step 3
   below; suite package with both options (--samples, --videos); workbook; then the test steps. The packages of "test 12" are old, I do not test them.
 - TEST 12: T12-01 to T12-08, plus the cases listed at the end of first-test-windows.md. TU-nn rows are my own findings. Untested: T11-17, 18, 22 to 28.
