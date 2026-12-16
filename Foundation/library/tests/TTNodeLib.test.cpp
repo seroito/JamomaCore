@@ -350,6 +350,7 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 					errorCount);
 	
 	aNamespace->destroy(n);
+	delete n;		// Jamoma057: merge() made a copy
 	
 	TTTestAssertion("TTAddressItem: Test fails if the namespace is not empty",
 					aNamespace->isEmpty(),
@@ -448,6 +449,7 @@ void TTNodeLibTestAddressItem(int& errorCount, int& testAssertionCount)
 					testAssertionCount,
 					errorCount);
 	delete tree;
+	delete aNamespace;		// Jamoma057
 }
 
 void TTNodeLibTestAddressComparison(int& errorCount, int& testAssertionCount)

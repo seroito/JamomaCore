@@ -465,5 +465,6 @@ TTErr TimeDataspace::test(TTValue& returnedTestInfo)
     
     
     
+    TTObjectRelease(&myDataspace);		// Jamoma057
     return TTTestFinish(testAssertionCount, errorCount, returnedTestInfo);
 }

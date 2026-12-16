@@ -300,5 +300,6 @@ TTErr PositionDataspace::test(TTValue& returnedTestInfo)
 					testAssertionCount,
 					errorCount);
     
+    TTObjectRelease(&myDataspace);		// Jamoma057
     return TTTestFinish(testAssertionCount, errorCount, returnedTestInfo);
 }

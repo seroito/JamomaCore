@@ -99,9 +99,7 @@ TTSymbol& TTDataspace::getOutputUnit()
 
 void TTDataspace::registerUnit(const TTSymbol& className, const TTSymbol& unitName)
 {
-	TTValuePtr v = new TTValue(className);
-
-	unitHash->append(unitName, *v);
+	unitHash->append(unitName, TTValue(className));		// Jamoma057: the hash keeps a copy; the value made with new was never freed
 }
 
 

@@ -221,5 +221,6 @@ TTErr OrientationDataspace::test(TTValue& returnedTestInfo)
 					TTTestFloat64ArrayEquivalence(v, expected),
 					testAssertionCount, errorCount);
 	
+    TTObjectRelease(&myDataspace);		// Jamoma057
     return TTTestFinish(testAssertionCount, errorCount, returnedTestInfo);
 }

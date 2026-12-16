@@ -27,7 +27,13 @@ TT_AUDIO_CONSTRUCTOR
 
 TTFreeHandFunction::~TTFreeHandFunction()
 {
-	;
+	// Jamoma057: the functions of the sections were never freed
+	for (mFunctions.begin(); mFunctions.end(); mFunctions.next()) {
+		TTAudioObjectPtr aFunction = NULL;
+		mFunctions.current().get(0, (TTPtr*)&aFunction);
+		if (aFunction)
+			TTObjectRelease(TTObjectHandle(&aFunction));
+	}
 }
 
 TTErr TTFreeHandFunction::getCurveList(TTValue& value)

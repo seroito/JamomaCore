@@ -122,5 +122,6 @@ TTErr TemperatureDataspace::test(TTValue& returnedTestInfo)
 					errorCount);
     
     
+    TTObjectRelease(&myDataspace);		// Jamoma057
     return TTTestFinish(testAssertionCount, errorCount, returnedTestInfo);
 }

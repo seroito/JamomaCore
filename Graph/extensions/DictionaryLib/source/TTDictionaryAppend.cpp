@@ -28,7 +28,7 @@ TT_OBJECT_CONSTRUCTOR,
 // Destructor
 TTDictionaryAppend::~TTDictionaryAppend()
 {
-	;
+	delete mValue;		// Jamoma057: was never freed
 }
 
 
