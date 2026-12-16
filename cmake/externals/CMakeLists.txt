@@ -126,6 +126,8 @@ endif()
 # Jamoma057's own (2026, not in 0.5.7): jcom.place puts a subpatcher window on its parent window's display
 # (the package scripts put one beside every thispatcher that gets "front"; port-tools/check_window_place.py).
 jamoma057_max_external(jcom.place ${MX}/jcom.place/jcom.place.yml LIBS jamoma057_maxsdk)
+# wacom: the object jmod.wacom needs; the old one existed for the Mac only. Reads the tablet through Wacom's driver on Windows.
+jamoma057_max_external(wacom ${MX}/wacom/wacom.yml LIBS jamoma057_maxsdk)
 
 # jcom.loader loads the Jamoma057 libraries when Max starts: Max runs what is in a package's extensions/.
 if(WIN32)

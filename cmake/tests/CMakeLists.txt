@@ -61,3 +61,11 @@ endif()
 if(JAMOMA057_HAVE_SNDFILE)
 	add_test(NAME soundfile COMMAND jamoma057_unit_tests --soundfile "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
+
+# The tablet side of "wacom" with a stand-in for the tablet driver (port-tools/wacom_test.c).
+add_executable(jamoma057_wacom_test "${PROJECT_SOURCE_DIR}/port-tools/wacom_test.c")
+target_include_directories(jamoma057_wacom_test PRIVATE "${PROJECT_SOURCE_DIR}/Modular/implementations/MaxMSP/wacom")
+if(NOT WIN32)
+	target_link_libraries(jamoma057_wacom_test PRIVATE m)
+endif()
+add_test(NAME wacom COMMAND jamoma057_wacom_test)
