@@ -107,7 +107,7 @@ TTErr TTfft::updateProcessPointers()
 		mCosSinTable.assign(vs, 0.0); \
 		\
 		mBuffer.resize(vs*2); \
-		mBuffer.assign(vs, 0.0); \
+		mBuffer.assign(vs*2, 0.0); /* Jamoma057: was vs, which made it half as long again (real + imaginary) */ \
 		\
 		mVectorSize = vs; \
 		mRVectorSize = 1.0/(mVectorSize/2.0); \
@@ -148,7 +148,7 @@ TTErr TTfft::processComplexOoura(TTAudioSignalArrayPtr inputs, TTAudioSignalArra
 	
 	if (mInverse) {
 		for (channel=0; channel<numChannels/2; channel++) {
-			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel];
+			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel*2];
 			TTSampleValuePtr	inSampleImaginary	= in.mSampleVectors[channel*2+1];
 			TTSampleValuePtr	outSample			= out.mSampleVectors[channel];
 			
@@ -186,7 +186,7 @@ TTErr TTfft::processRealOoura(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPt
 	
 	if (mInverse) {
 		for (channel=0; channel<numChannels/2; channel++) {
-			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel];
+			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel*2];
 			TTSampleValuePtr	inSampleImaginary	= in.mSampleVectors[channel*2+1];
 			TTSampleValuePtr	outSample			= out.mSampleVectors[channel];
 			
@@ -224,7 +224,7 @@ TTErr TTfft::processComplexMayer(TTAudioSignalArrayPtr inputs, TTAudioSignalArra
 
 	if (mInverse) {
 		for (channel=0; channel<numChannels/2; channel++) {
-			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel];
+			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel*2];
 			TTSampleValuePtr	inSampleImaginary	= in.mSampleVectors[channel*2+1];
 			TTSampleValuePtr	outSample			= out.mSampleVectors[channel];
 			
@@ -262,7 +262,7 @@ TTErr TTfft::processRealMayer(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPt
 	
 	if (mInverse) {
 		for (channel=0; channel<numChannels/2; channel++) {
-			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel];
+			TTSampleValuePtr	inSampleReal		= in.mSampleVectors[channel*2];
 			TTSampleValuePtr	inSampleImaginary	= in.mSampleVectors[channel*2+1];
 			TTSampleValuePtr	outSample			= out.mSampleVectors[channel];
 			
