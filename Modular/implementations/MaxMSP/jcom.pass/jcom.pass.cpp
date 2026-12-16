@@ -90,6 +90,10 @@ void *pass_new(t_symbol *s, long argc, t_atom *argv)
 		x->outlet_overflow = outlet_new(x, 0);		// overflow outlet
 		object_obex_store((void *)x, _sym_dumpout, (object *)x->outlet_overflow);	// dumpout
 //		x->num_args = argc;
+		if (attrstart > MAX_ARGCOUNT) {		// Jamoma057: wrote past the lists (as jcom.oscroute did)
+			object_error((t_object *)x, "only the first %d arguments are used", MAX_ARGCOUNT);
+			attrstart = MAX_ARGCOUNT;
+		}
 		x->num_args = attrstart;
 
 		for (i=x->num_args-1; i >= 0; i--) {				
@@ -232,6 +236,10 @@ void pass_list(t_pass *x, t_symbol *msg, long argc, t_atom *argv)
 	}
 		
 	// parse and send
+	if (argc < 1) {		// Jamoma057: an empty list matches nothing
+		outlet_list(x->outlet_overflow, 0L, argc , argv);
+		return;
+	}
 	switch(argv[0].a_type) {
 		case A_LONG:
 			for (i=0; i< x->num_args; i++) {
