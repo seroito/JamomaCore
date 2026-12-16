@@ -54,6 +54,9 @@ jamoma057_unit_test(classes audiograph --create
 	audio.offset audio.join audio.pick audio.split audio.sig
 	gain limiter crossfade ramp dataspace dcblock operator ${graph_classes})
 
+# Every registered class created and deleted once: the leak check of the AddressSanitizer build sees what a class does not free.
+jamoma057_unit_test(every audiograph --create all)
+
 # No class starts with a random value (port-tools/class_members.py: two runs with other bytes in new memory), and
 # the members file behind the reference pages is up to date. glibc only (MALLOC_PERTURB_).
 find_package(Python3 COMPONENTS Interpreter)

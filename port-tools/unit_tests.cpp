@@ -17,6 +17,7 @@
 #include <cstring>
 #include <cmath>
 #include <string>
+#include <vector>
 
 int portedFoundationTests();	// port-tools/foundation_tests.cpp
 #ifdef JAMOMA057_WITH_AUDIOGRAPH
@@ -140,6 +141,24 @@ int main(int argc, char** argv) {
 	bool createOnly = listMessages || (argc > 2 && !strcmp(argv[2], "--create"));
 	if (createOnly)
 		first = 3;
+	// --create all: every class there is, created and deleted; with AddressSanitizer this finds what a class does not free (2026-12-16: filter, trajectory)
+	std::vector<std::string> every;
+	std::vector<char*> everyArg;
+	if (createOnly && argc == first + 1 && !strcmp(argv[first], "all")) {
+		TTValue classes;
+		TTGetRegisteredClassNames(classes);
+		for (TTUInt32 k = 0; k < classes.getSize(); k++) {
+			TTSymbol name;
+			classes.get(k, name);
+			if (name != TT("audio.object") && name != TT("graph.object"))		// need the wrapped class as argument
+				every.push_back(name.c_str());
+		}
+		for (std::string& name : every)
+			everyArg.push_back(&name[0]);
+		argv = everyArg.data();
+		argc = (int)everyArg.size();
+		first = 0;
+	}
 	for (int i = first; i < argc; i++) {
 		TTObjectPtr o = NULL;
 		// --create: one channel, as the Max wrappers pass numChannels (limiter crashes without it)

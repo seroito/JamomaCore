@@ -103,6 +103,9 @@ jobs:
           python3 -I port-tools/check_def_exports.py
           python3 -I port-tools/check_class_tests.py
           python3 -I port-tools/check_class_tests.py --self-test
+          python3 -I port-tools/check_releases.py
+          python3 -I port-tools/check_releases.py --self-test
+          python3 -I port-tools/leak_owners.py --self-test
           python3 -I port-tools/check_workflow.py .github/workflows/*.yml
           python3 -I port-tools/check_workflow.py --self-test
           python3 -I port-tools/check_cli.py
