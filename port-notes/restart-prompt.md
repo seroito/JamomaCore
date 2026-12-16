@@ -14,7 +14,7 @@ State now (2026-12-16):
   (max9-review.md, last section); suite: randdist fix, scripts/run_checks.py with its CI run. Pushed: c2f6e9a9f / suite 48b2859.
 - FINISH FIRST: build/local/tmp/all.sh b basan bfmt bwin with the final sources (b passed), then extreme_tests.cpp: build, run
   (`--extremes`), judge, fix, known list, ctest. Then ask me for the push; CI; download and check the package.
-- TEST 12: I have not installed its packages yet: use the new build instead (BUILD12 in make_test_cases.py), add cases: a float and an
+- TEST 12: I have not installed its packages yet: use the new build instead (BUILD12 in build/local/testcases/make_test_cases.py), add cases: a float and an
   int into jcom.gang and jcom.dataspace; a value after a message without one; cue lines ending in "ramp"; randdist (list, nonparametric).
 - WORKBOOK: T12-01 to T12-08; TU-nn rows are my own findings. Untested by me: T11-17, 18, 22, 23 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help (max9-review.md).
