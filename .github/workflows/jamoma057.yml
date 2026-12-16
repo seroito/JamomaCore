@@ -114,6 +114,7 @@ jobs:
           python3 -I port-tools/fix_modules.py --self-test
           python3 -I port-tools/class_members.py --self-test
           python3 -I port-tools/make_refpages.py --self-test
+          python3 -I port-tools/make_refpages.py --fresh
           python3 -I port-tools/help_design.py --self-test
           python3 -I port-tools/help_defaults.py --self-test
           python3 -I port-tools/check_links.py --self-test

@@ -50,10 +50,16 @@
 
 	<methodlist>
 		<method name='float'>
+			<arglist>
+				<arg name='value' optional='0' type='float' />
+			</arglist>
 			<digest>New value from the object at this inlet; goes to all outlets except the one for that object</digest>
 			<description>New value from the object at this inlet; goes to all outlets except the one for that object</description>
 		</method>
 		<method name='int'>
+			<arglist>
+				<arg name='value' optional='0' type='int' />
+			</arglist>
 			<digest>New value from the object at this inlet; goes to all outlets except the one for that object</digest>
 			<description>New value from the object at this inlet; goes to all outlets except the one for that object</description>
 		</method>

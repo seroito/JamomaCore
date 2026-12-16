@@ -59,14 +59,14 @@
 		</method>
 		<method name='int'>
 			<arglist>
-				<arg name='list' optional='0' type='list' />
+				<arg name='value' optional='0' type='int' />
 			</arglist>
 			<digest>Convert this from the input unit to the output unit and put it out</digest>
 			<description>Convert this from the input unit to the output unit and put it out</description>
 		</method>
 		<method name='float'>
 			<arglist>
-				<arg name='list' optional='0' type='list' />
+				<arg name='value' optional='0' type='float' />
 			</arglist>
 			<digest>Convert this from the input unit to the output unit and put it out</digest>
 			<description>Convert this from the input unit to the output unit and put it out</description>
