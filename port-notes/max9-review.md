@@ -240,3 +240,16 @@ place of 1). allpass.1 with a maximum delay of 1 or 2 samples: 4e-16, rounding (
 samples at 440 Hz) was random memory, mostly silence, and after a new `size` it stayed silent; now the waveform from the first sample.
 Left, to decide by the user: jcom.wavetable's "linear" reads without interpolation (`peek`); master uses `peeki`. `gain` below -96 dB: master gives
 silence, we keep the exact value.
+
+## Dead links (2026-12-16)
+
+The user reported that most links in the overview, helps and demos are broken and decided per link (replace or remove; no Internet Archive copies).
+Jamoma's old wiki, bug tracker, mailing lists, donation page and many outside pages no longer answer. Now:
+- Help header (`jcom.maxhelpui`, in 306 helps): overview, credits, report. "report" names https://www.jamoma.org/community/; bug tracker and donation are gone.
+- `jamoma-tutorials` starts with the packaged qmetro tutorial (`readfile`, as Cycling '74's own jweb patchers do), its menu has only pages that answer.
+- Local pages open through `conformpath slash boot` and `regexp ^/?(.*)$ @substitute file:///%1 @tosymbol 1` (user test T10-05).
+- jamoma.org/download no longer offers the UserLib installer: the overview says so. RACE: the paper at ResearchGate (a browser opens it, scripts get 403).
+- wacom: the external is no longer offered anywhere for Windows; the help says so and names s2m.wacom (Mac only).
+- 132 module pages and the pages jcom.hub writes: donation link removed; `modules.html`: three wrong local file names corrected.
+Check: `port-tools/check_links.py` (known dead addresses in `known/links.known`, missing local files; `--online` asks every address, before a release).
+The package before this had 187 problems, now 0.
