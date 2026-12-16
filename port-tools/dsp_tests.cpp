@@ -11,8 +11,10 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -1089,6 +1091,145 @@ void limitTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&out);
 }
 
+// Filters (2026-12-16). Their built-in tests in FilterLib/tests are empty (2012, "silence ruby noise"), and those of newer Jamoma compare with
+// values "calculated from this filter itself". Here: the spectrum of the impulse response against the formulas of the textbooks.
+typedef std::complex<double> Spectrum;
+const double kFilterRate = 44100.0;
+
+struct Setting { const char* name; double number; const char* symbol; };
+
+// The spectra of all outputs of CLASS at the frequencies F; empty if the class does not exist or refuses a setting.
+std::vector<std::vector<Spectrum>> spectra(const char* className, const std::vector<Setting>& settings, const std::vector<double>& f, int outputs = 1)
+{
+	std::vector<std::vector<Spectrum>> result;
+	TTAudioObjectPtr	filter = NULL;
+	const TTUInt16		vs = 64;
+	const int			vectors = 512;
+
+	if (TTObjectInstantiate(TT(className), (TTObjectPtr*)&filter, TTValue(1)) || !filter)
+		return result;
+	bool ok = true;
+	filter->setAttributeValue(TT("sampleRate"), (TTUInt32)kFilterRate);
+	for (const Setting& s : settings)
+		ok = ok && !(s.symbol ? filter->setAttributeValue(TT(s.name), TT(s.symbol)) : filter->setAttributeValue(TT(s.name), s.number));
+	filter->sendMessage(TT("clear"));
+	TTAudioSignalArrayPtr in = NULL, out = NULL;
+	TTObjectInstantiate(kTTSym_audiosignalarray, (TTObjectPtr*)&in, 1);
+	TTObjectInstantiate(kTTSym_audiosignalarray, (TTObjectPtr*)&out, outputs);
+	in->allocAllWithVectorSize(vs);
+	in->setMaxNumAudioSignals(1);
+	out->setMaxNumAudioSignals(outputs);
+	std::vector<TTAudioSignalPtr> signals;
+	signals.push_back(newSignal(1, vs));
+	in->setSignal(0, signals[0]);
+	in->numAudioSignals = 1;
+	for (int o = 0; o < outputs; o++) {
+		signals.push_back(newSignal(1, vs));
+		out->setSignal(o, signals.back());
+	}
+	out->numAudioSignals = outputs;
+	result.assign(outputs, std::vector<Spectrum>(f.size(), 0.0));
+	for (int v = 0; v < vectors && ok; v++) {
+		for (int i = 0; i < vs; i++)
+			signals[0]->mSampleVectors[0][i] = !v && !i ? 1.0 : 0.0;
+		ok = !filter->process(in, out);
+		for (int o = 0; o < outputs; o++)
+			for (size_t k = 0; k < f.size(); k++)
+				for (int i = 0; i < vs; i++)
+					result[o][k] += signals[o + 1]->mSampleVectors[0][i] * std::polar(1.0, -2.0 * kTTPi * f[k] / kFilterRate * (v * vs + i));
+	}
+	for (TTAudioSignalPtr& s : signals)
+		TTObjectRelease((TTObjectPtr*)&s);
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&filter);
+	if (!ok)
+		result.clear();
+	return result;
+}
+
+// Every filter that has a formula is compared with it at all frequencies; bilinear transform with prewarping, so r = tan(pi f/sr) / tan(pi fc/sr).
+void filterTests(int& errors, int& count)
+{
+	TTTestLog("Filters against their formulas");
+	const std::vector<double> f = {50, 200, 500, 900, 1000, 1500, 3000, 6000, 11025, 15000, 19000, 21500};
+	auto check = [&](const std::string& what, bool ok) { TTTestAssertion(what.c_str(), ok, count, errors); };
+	// the largest difference between the magnitudes and a formula; 1e9 if the filter gave nothing
+	auto worst = [&](const std::vector<Spectrum>& h, const std::function<double(double)>& formula) {
+		double d = h.size() == f.size() ? 0.0 : 1e9;
+		for (size_t k = 0; k < h.size(); k++) {
+			double e = std::abs(std::abs(h[k]) - formula(f[k]));
+			d = e <= d ? d : std::isfinite(e) ? e : 1e9;
+		}
+		return d;
+	};
+	auto first = [&](const char* c, const std::vector<Setting>& settings) {
+		auto h = spectra(c, settings, f);
+		return h.empty() ? std::vector<Spectrum>() : h[0];
+	};
+
+	for (double fc : {300.0, 1000.0, 5000.0}) {
+		const std::string at = " at " + std::to_string((int)fc) + " Hz";
+		const std::vector<Setting> settings = {{"frequency", fc, NULL}};
+		auto r = [fc](double x) { return tan(kTTPi * x / kFilterRate) / tan(kTTPi * fc / kFilterRate); };
+		for (int n = 1; n <= 4; n++) {
+			std::string order = std::to_string(n);
+			check("lowpass.butterworth." + order + at, worst(first(("lowpass.butterworth." + order).c_str(), settings),
+				[&](double x) { return 1.0 / sqrt(1.0 + pow(r(x), 2 * n)); }) < 1e-5);
+			check("highpass.butterworth." + order + at, worst(first(("highpass.butterworth." + order).c_str(), settings),
+				[&](double x) { return 1.0 / sqrt(1.0 + pow(r(x), -2 * n)); }) < 1e-5);
+		}
+		for (int n : {2, 4}) {
+			std::string order = std::to_string(n);
+			check("lowpass.linkwitzriley." + order + at, worst(first(("lowpass.linkwitzriley." + order).c_str(), settings),
+				[&](double x) { return 1.0 / (1.0 + pow(r(x), n)); }) < 1e-5);
+			check("highpass.linkwitzriley." + order + at, worst(first(("highpass.linkwitzriley." + order).c_str(), settings),
+				[&](double x) { return 1.0 / (1.0 + pow(r(x), -n)); }) < 1e-5);
+		}
+		const double q = 5.0;
+		auto band = [&](double x) {
+			double w = kTTTwoPi * x / kFilterRate, c = 1.0 / tan(kTTPi * fc / q / kFilterRate);
+			double e = c * (cos(w) - cos(kTTTwoPi * fc / kFilterRate)) / sin(w);
+			return 1.0 / (1.0 + e * e);
+		};
+		const std::vector<Setting> withQ = {{"frequency", fc, NULL}, {"q", q, NULL}};
+		check("bandpass.butterworth.2" + at, worst(first("bandpass.butterworth.2", withQ), [&](double x) { return sqrt(band(x)); }) < 1e-5);
+		check("bandreject.butterworth.2" + at, worst(first("bandreject.butterworth.2", withQ), [&](double x) { return sqrt(1.0 - band(x)); }) < 1e-5);
+	}
+
+	for (const char* c : {"allpass", "allpass.1", "allpass.1a", "allpass.1b", "allpass.1c", "allpass.2a", "allpass.2b", "allpass.2c", "allpass.4a", "allpass.1a.cascade2"})
+		check(std::string(c) + " lets every frequency through unchanged", worst(first(c, {}), [](double) { return 1.0; }) < 1e-4);
+
+	// svf: it multiplied with the frequency in Hz (2010 to 2026) and gave only infinity. Formula: its own difference equations, z-transformed.
+	for (double fc : {300.0, 1000.0, 3000.0})
+		for (double resonance : {0.1, 1.0, 5.0}) {
+			const double F = 2.0 * sin(kTTHalfPi * fc / kFilterRate), d = std::min(2.0 / F - F * 0.5, 2.0 * (1.0 - pow(resonance * 0.1, 0.25)));
+			auto svf = [&](double x, int output) {
+				// two passes per sample: s' = A(A s + b x) + b x, with s = (low, band)
+				Spectrum z = std::polar(1.0, kTTTwoPi * x / kFilterRate);
+				double a[2][2] = {{1.0, F}, {-F, 1.0 - F * d - F * F}}, b[2] = {0.0, F};
+				double m[2][2], g[2];
+				for (int i = 0; i < 2; i++) {
+					g[i] = a[i][0] * b[0] + a[i][1] * b[1] + b[i];
+					for (int k = 0; k < 2; k++)
+						m[i][k] = a[i][0] * a[0][k] + a[i][1] * a[1][k];
+				}
+				Spectrum det = (z - m[0][0]) * (z - m[1][1]) - m[0][1] * m[1][0];
+				Spectrum low = z * ((z - m[1][1]) * g[0] + m[0][1] * g[1]) / det, bandOut = z * (m[1][0] * g[0] + (z - m[0][0]) * g[1]) / det;
+				return 0.5 * std::abs(output ? bandOut : low);
+			};
+			const std::string at = " at " + std::to_string((int)fc) + " Hz, resonance " + std::to_string(resonance);
+			const std::vector<Setting> low = {{"mode", 0, "lowpass"}, {"frequency", fc, NULL}, {"resonance", resonance, NULL}};
+			const std::vector<Setting> mid = {{"mode", 0, "bandpass"}, {"frequency", fc, NULL}, {"resonance", resonance, NULL}};
+			check("svf lowpass" + at, worst(first("svf", low), [&](double x) { return svf(x, 0); }) < 1e-5);
+			check("svf bandpass" + at, worst(first("svf", mid), [&](double x) { return svf(x, 1); }) < 1e-5);
+		}
+	for (double resonance : {10.0, 100.0})
+		for (const char* mode : {"lowpass", "highpass", "bandpass", "notch", "peak"})
+			check(std::string("svf ") + mode + " stays limited at resonance " + std::to_string((int)resonance),
+				worst(first("svf", {{"mode", 0, mode}, {"frequency", 1000.0, NULL}, {"resonance", resonance, NULL}}), [](double) { return 0.0; }) < 1e3);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
@@ -1120,5 +1261,6 @@ int portedDspTests()
 	r |= finish("delay", delayTests);
 	r |= finish("fft", fftTests);
 	r |= finish("limits", limitTests);
+	r |= finish("filters", filterTests);
 	return finish("array", arrayTests) | r;
 }

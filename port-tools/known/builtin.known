@@ -1,0 +1,2 @@
+# Allowed failures of the test group 'builtin': one "FAIL -- ..." line each (see check_tests.cmake).
+# None.

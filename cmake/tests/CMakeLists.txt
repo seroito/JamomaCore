@@ -30,6 +30,17 @@ jamoma057_unit_test(extensions audiograph
 	dataspace.speed dataspace.temperature dataspace.time
 	freehand exponential crossFadeOut logarithm cosine linear crossFadeIn tanh smoothPolynomial power
 	gain thru ramp phasor)
+# The other classes with a test of their own; until 2026-12-16 nobody ran them. Most are empty shells (2012), the filters are
+# checked by filterTests in port-tools/dsp_tests.cpp. port-tools/check_class_tests.py (CI) fails if a class test is not listed here.
+jamoma057_unit_test(builtin audiograph
+	gauss hamming kaiser rectangular spat.dbap spat.matrix spat.snap spat.thru allpass allpass.1 allpass.1a
+	allpass.1a.cascade2 allpass.1b allpass.1c allpass.2a allpass.2b allpass.2c allpass.4a audio.generator average
+	bandpass.butterworth.2 bandreject.butterworth.2 filter halfband.3 halfband.5 halfband.9 halfband.linear.33
+	highmidlowshelf highpass.butterworth.1 highpass.butterworth.2 highpass.butterworth.3 highpass.butterworth.4
+	highpass.linkwitzriley.2 highpass.linkwitzriley.4 hilbert.9 hilbert.linear.33 lowpass.butterworth.1
+	lowpass.butterworth.2 lowpass.butterworth.3 lowpass.butterworth.4 lowpass.4 lowpass.linkwitzriley.2
+	lowpass.linkwitzriley.4 lowpass.1 lowpass.2 matrix matrix.gain matrix.stencil mirror.5 mirror.bandpass.10
+	onepole svf tukey)
 # The classes the 26 Max externals create by name (wrapAsMaxAudioGraph, wrapTTClassAsMaxClass, TTObjectInstantiate):
 # all must load from support/. audio.offset was missing in the first Max test (AudioGraphUtilityLib not built).
 # (audio.object needs the wrapped class as argument; the dsp group covers it.)
