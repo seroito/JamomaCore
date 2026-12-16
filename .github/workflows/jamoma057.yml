@@ -12,6 +12,11 @@ on:
       - '**.md'
   workflow_dispatch:
 
+# Actions are pinned to full commits (a tag can be moved); the version is in the comment. check_injection.py fails on
+# an action that is not pinned. The build only reads the repository.
+permissions:
+  contents: read
+
 jobs:
   build:
     strategy:
@@ -25,7 +30,7 @@ jobs:
     # The folder and VCPKG_BINARY_SOURCES are set in the step "vcpkg binary cache folder": actions/cache refuses
     # paths with "..", and env.X in expressions sees only variables the workflow sets (not the runner's ImageVersion).
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true   # max-sdk-base (Max SDK)
       - name: libxml2, libsndfile, PortMidi (Linux)
@@ -43,7 +48,7 @@ jobs:
           "ImageVersion=$env:ImageVersion" >> $env:GITHUB_ENV
       - name: vcpkg binary cache (Windows; GitHub Actions cache, removed after 7 days without use)
         if: runner.os == 'Windows'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.VCPKG_CACHE_DIR }}
           # exact hit: nothing new to store; otherwise restore the newest one and save what vcpkg added
@@ -86,6 +91,11 @@ jobs:
           python3 -I port-tools/check_methods.py
           python3 -I port-tools/check_methods.py --self-test
           python3 -I port-tools/check_hub_subscribe.py
+          python3 -I port-tools/check_values.py
+          python3 -I port-tools/check_argc.py --self-test
+          python3 -I port-tools/check_argc.py --known port-tools/known/argc.known Foundation DSP Modular AudioGraph Graph Shared
+          python3 -I port-tools/check_injection.py --self-test
+          python3 -I port-tools/check_injection.py
           python3 -I port-tools/check_tt_names.py
           python3 -I port-tools/check_tt_names.py --self-test
           python3 -I port-tools/check_preset_items.py --self-test
@@ -145,7 +155,7 @@ jobs:
           }
       - name: Upload package (Windows)
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Jamoma057-windows-x64
           path: build/package/Jamoma057

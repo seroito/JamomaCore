@@ -1,0 +1,37 @@
+# check_injection.py: places looked at and found harmless (2026-12-16). rule<TAB>file<TAB>part of the line ("*" = whole file)
+# authors' links to web pages, page views and Mac-only helpers (shell: osascript, find); mxj net.*: Max's own network objects
+patcher	AudioGraph/Max/plugtastic-overview.maxpat	"text" : ";\rmax launchbrowser http://vimeo.com/40836889"
+patcher	DSP/implementations/MaxMSP/jcom.vimic~/jcom.vimic~.maxhelp	"text" : ";\rmax launchbrowser https://github.com/Nilson/ViMiC-and-friends/archive/v0.5.7.RC2.zip"
+patcher	Foundation/implementations/MaxMSP/jcom.net.send/jcom.net.send.maxhelp	"text" : "mxj net.tcp.recv @port 7490"
+patcher	Foundation/implementations/MaxMSP/jcom.net.send/jcom.net.send.maxhelp	"text" : "mxj net.udp.recv @port 7419"
+patcher	Modular/Max/documentation/examples/GenerateModuleIndex.maxpat	"text" : ";\rmax launchbrowser $1"
+patcher	Modular/Max/documentation/examples/GenerateModuleIndex.maxpat	"text" : "shell"
+patcher	Modular/Max/documentation/examples/ModuleAliasDemo.maxpat	"maxclass" : "jweb"
+patcher	Modular/Max/documentation/jamoma-help/jcom.SpatDIF.coordinates.maxpat	"text" : ";\rmax launch_browser http://www.spatdif.org"
+patcher	Modular/Max/documentation/jamoma-overview.maxpat	"text" : ";\rmax launchbrowser http://jamoma.org/download.html"
+patcher	Modular/Max/documentation/jamoma-tutorials.maxpat	"maxclass" : "jweb"
+patcher	Modular/Max/library/components/maxhelpui/jcom.maxhelpui.maxpat	"text" : ";\rmax launchbrowser $1"
+patcher	Modular/Max/library/components/osc2opml/jcom.osc2opml.maxhelp	"text" : ";\rmax launchbrowser http://en.wikipedia.org/wiki/Opml"
+patcher	Modular/Max/library/components/sur.UHJ2ambi/jcom.sur.UHJ2ambi~.maxhelp	"text" : ";\rmax launchbrowser http://en.wikipedia.org/wiki/Ambisonic_UHJ_format"
+patcher	Modular/Max/library/components/sur.UHJ2ambi/jcom.sur.UHJ2ambi~.maxpat	"text" : ";\rmax launchbrowser http://en.wikipedia.org/wiki/Ambisonic_UHJ_format"
+patcher	Modular/Max/library/components/sur.ambi2UHJ/jcom.sur.ambi2UHJ~.maxhelp	"text" : ";\rmax launchbrowser http://en.wikipedia.org/wiki/Ambisonic_UHJ_format"
+patcher	Modular/Max/library/components/sur.ambi2UHJ/jcom.sur.ambi2UHJ~.maxpat	"text" : ";\rmax launchbrowser http://en.wikipedia.org/wiki/Ambisonic_UHJ_format"
+patcher	Modular/Max/library/components/webservice/jcom.webservice.maxhelp	"maxclass" : "jweb"
+patcher	Modular/Max/library/components/webservice/jcom.webservice.maxpat	"text" : "shell"
+patcher	Modular/Max/modules/control/cueScript/jmod.cueScript.maxhelp	"text" : ";\rmax launchbrowser http://vimeo.com/34349947"
+patcher	Modular/Max/modules/control/mouse.gdif/jmod.mouse.gdif.maxhelp	"text" : ";\rmax launch_browser http://www.hf.uio.no/imv/forskning/forskningsprosjekter/musicalgestures/gdif/index.html"
+patcher	Modular/Max/modules/control/oscnet/jalg.oscnet.maxpat	"text" : "mxj net.multi.recv @port 7500"
+patcher	Modular/Max/modules/control/oscnet/jalg.oscnet.maxpat	"text" : "mxj net.multi.send @port 7500"
+patcher	Modular/Max/modules/control/wacom/jmod.wacom.maxhelp	"text" : ";\rmax launchbrowser http://www.maxobjects.com/?v=objects&id_objet=1008&requested=wacom&operateur=AND&id_plateforme=0&id_format=0"
+patcher	Modular/Max/modules/spatialization/sur.input~/jmod.sur.input~.maxhelp	"text" : ";\rmax launchbrowser http://www.e--j.com/"
+patcher	Modular/Max/modules/spatialization/sur.race~/jmod.sur.race~.maxhelp	"text" : ";\rmax launchbrowser http://www.ambiophonics.org/papers/RG-RACE_AES123NYC0710.pdf"
+patcher	Modular/Max/modules/spatialization/sur.race~/jmod.sur.race~.maxhelp	"text" : ";\rmax launchbrowser http://www.ambiophonics.org/"
+patcher	Modular/Max/modules/spatialization/sur.zoomH2ambi~/jmod.sur.zoomH2ambi~.maxhelp	"text" : ";\rmax launchbrowser http://www.radio.uqam.ca/ambisonic/"
+patcher	Modular/Max/modules/spatialization/sur.zoomH2ambi~/jmod.sur.zoomH2ambi~.maxhelp	"text" : ";\rmax launchbrowser http://www.zoom.co.jp/english/products/h2/"
+patcher	Modular/Max/modules/video/slitscan%/jmod.slitscan%.maxhelp	"text" : ";\rmax launchbrowser http://vimeo.com/1163538"
+patcher	Modular/implementations/MaxMSP/jcom.folder/jcom.folder.maxhelp	"text" : ";\rmax launchbrowser http://shop.electrotap.com/products/taptools"
+comment	port-notes/restart-prompt.md	STATE NOW: the only place for the current state
+# fonts and pictures inside drawings (EPS, AI), file bookmarks of a Mac bibliography program
+blob	Documentation/images/jamoma-frameworks.eps	*
+blob	Documentation/references/Documentation.bib	Bdsk-File-1
+invisible	Modular/Resources/Icons/new-jamoma-icons.ai	*

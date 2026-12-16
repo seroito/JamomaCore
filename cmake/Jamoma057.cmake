@@ -16,7 +16,8 @@ option(JAMOMA057_WARNING_AUDIT "Linux only: compile with the warnings that point
 function(jamoma057_old_code_options target)
 	target_compile_definitions(${target} PRIVATE ${JAMOMA057_PLATFORM_DEFINES})
 	if(MSVC)
-		target_compile_options(${target} PRIVATE /EHsc /permissive /bigobj /W1 /utf-8)
+		target_compile_options(${target} PRIVATE /EHsc /permissive /bigobj /W1 /utf-8
+			/we4700)		# a variable used before it is set: an error (from LitterPower, 2026-12-16)
 	elseif(MINGW)
 		# Local Windows test build (port-tools/mingw-w64.cmake): as lenient as MSVC's /permissive (e.g. TTRound
 		# used before its declaration in TTLimits.h), and Windows header names in any case (port-tools/mingw-stubs).
@@ -25,14 +26,17 @@ function(jamoma057_old_code_options target)
 	elseif(JAMOMA057_FORMAT_CHECK)
 		# Format-string check build (port-tools/fmtcheck.h): only format warnings, as errors, with Windows types.
 		target_compile_options(${target} PRIVATE -include "${PROJECT_SOURCE_DIR}/port-tools/fmtcheck.h"
-			-Wformat -Wformat-security -Werror=format -Wno-error=format-truncation -Wno-format-zero-length)
+			-Wformat -Wformat-security -Werror=format -Wno-error=format-truncation -Wno-format-zero-length
+			# Also errors (from LitterPower, 2026-12-16): statements without effect, variables used before they are set
+			# (the second needs an optimized build, as CI and build/local/bfmt have)
+			-Werror=unused-value -Werror=uninitialized -Werror=maybe-uninitialized)
 	elseif(JAMOMA057_WARNING_AUDIT)
 		# Warning audit (local, with -O2 for the flow analysis): the warnings that point at bugs, not at old style.
 		target_compile_options(${target} PRIVATE -Wreturn-type -Wuninitialized -Wmaybe-uninitialized
 			-Warray-bounds -Wstringop-overflow -Wformat-overflow -Wrestrict -Wsizeof-pointer-memaccess
 			-Wsizeof-array-argument -Wint-to-pointer-cast -Wpointer-to-int-cast -Wnonnull -Waddress
 			-Wbool-compare -Wtautological-compare -Wlogical-not-parentheses -Wmemset-elt-size -Wfree-nonheap-object
-			-Wstrict-overflow=1 -Wdangling-pointer -Wuse-after-free -Wvla-larger-than=65536)
+			-Wunused-value -Wstrict-overflow=1 -Wdangling-pointer -Wuse-after-free -Wvla-larger-than=65536)
 	else()
 		target_compile_options(${target} PRIVATE -w)
 	endif()
