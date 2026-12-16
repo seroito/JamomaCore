@@ -478,8 +478,9 @@ Traced play -> /modulate -> engine~ against tutorials 01 and 03. The chain and t
 files, fixed in the suite's package copies by `scripts/module_fixes.py` (suite repo; its docstring lists them): attack
 multiplied by 0 in all 19 cues, stereo-out add/multiply moved the position, `$revese`, `translate Hz`, send2-level computed
 from send1-level (also in /control; cues 14 to 19 matched to the same average loudness, the user lets them stay random),
-speedTranspose under two names, the minimum view of length and gain. Left as the author made it: stereo-out add/multiply/
-replace also replaces the recorded gain by the module's own gain (default 1). Test cases T11-23 ... T11-28.
+speedTranspose under two names, the minimum view of length and gain. Test cases T11-23 ... T11-28. Since 2026-12-16 (user's
+decision) stereo-out add and multiply keep the recorded gain: gain = recorded gain * the module's gain; before, the module's
+own gain (default 1) replaced it. replace still does that, as the author made it. Not yet heard in Max.
 
 ## Test 11 (2026-12-15): findings and fixes
 
