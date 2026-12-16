@@ -1,0 +1,15 @@
+# Extreme values (port-tools/extreme_tests.cpp) whose output is rightly not finite: class attribute value
+# A gain of 1000000 dB is a factor of 10^50000: infinity. (JamomaMax3's newer limiter and overdrive refuse such a gain.)
+adsr sustain 1e+06
+gain gain 1e+06
+limiter postamp 1e+06
+limiter preamp 1e+06
+noise gain 1e+06
+overdrive preamp 1e+06
+phasor gain 1e+06
+wavetable gain 1e+06
+# A logarithmic spiral grows with e^(a * angle): e^(1000 * pi) is too large for a double.
+log.spiral.2D a -1e+06
+log.spiral.2D a -1000
+log.spiral.2D a 1000
+log.spiral.2D a 1e+06

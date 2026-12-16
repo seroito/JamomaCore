@@ -186,6 +186,9 @@ int main(int argc, char** argv) {
 		}
 		TTValue none, info;
 		err = o->sendMessage(TT("test"), none, info);
+		// test(TTValue& returnedTestInfo) has one argument, so the report of TTTestFinish comes back in the first one
+		if (none.getSize() == 1 && none.getType() == kTypePointer)
+			delete TTDictionaryPtr(TTPtr(none));
 		printf("=== %s: %s\n", argv[i], err ? "FAILED" : "passed");
 		if (err)
 			failedClasses++;

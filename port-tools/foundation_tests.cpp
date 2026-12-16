@@ -188,12 +188,74 @@ void addressTests(int& errors, int& count)
 	}
 }
 
+// Strings in values (2026-12-16): copies shared the string and both freed it; overwritten strings and toString() were never freed.
+// Run with AddressSanitizer this also finds the memory errors (ctest of build/local/basan).
+void stringValueTests(int& errors, int& count)
+{
+	TTTestLog("TTValue with strings");
+	TTString text("first"), other("second"), got;
+	TTValue a(text);
+	{
+		TTValue b = a, c;
+		c = b;
+		b = other;
+		c.get(0, got);
+		TTTestAssertion("a copy has its own string", got == "first", count, errors);
+	}
+	a.get(0, got);
+	TTTestAssertion("the original survives its copies", got == "first", count, errors);
+	a.append(1);
+	a.append(other);
+	a.append(a);			// appends the first value only, as always
+	TTTestAssertion("append", a.getSize() == 4 && a.getType(0) == kTypeString && a.getType(1) == kTypeInt32
+		&& a.getType(2) == kTypeString && a.getType(3) == kTypeString, count, errors);
+	TTValue part;
+	part.copyFrom(a, 2);
+	part.get(0, got);
+	TTTestAssertion("copyFrom", part.getSize() == 2 && got == "second", count, errors);
+	a.copyFrom(a, 2);
+	a.get(0, got);
+	TTTestAssertion("copyFrom itself", a.getSize() == 2 && got == "second", count, errors);
+	part.prepend(a);
+	part.get(1, got);
+	TTTestAssertion("prepend", part.getSize() == 4 && got == "first", count, errors);
+	part.set(0, 5);
+	part.setSize(1);
+	TTTestAssertion("numbers in the place of strings", part.getSize() == 1 && part.getType() == kTypeInt32, count, errors);
+	part = text;
+	part = 2.5;
+	TTTestAssertion("a number assigned over a string", part.getSize() == 1 && part.getType() == kTypeFloat64, count, errors);
+	TTValue numbers(TTUInt32(5));
+	numbers.append(-7);
+	numbers.append(TTInt64(1234567890123456789LL));
+	numbers.append(TTFloat64(12345678901.5));
+	numbers.append(TT("two words"));
+	numbers.toString();
+	numbers.get(0, got);
+	TTTestAssertion("toString", got == "5 -7 1234567890123456789 12345678901.500000 \"two words\"", count, errors);
+	numbers = TTValue(TTFloat64(1e300));
+	numbers.toString();
+	numbers.get(0, got);
+	TTTestAssertion("toString of a number with 301 digits", got.size() == 308, count, errors);
+	TTString list("3 word \"two words\"");
+	TTValue parsed(list);
+	parsed.fromString();
+	TTSymbol last;
+	parsed.get(2, last);
+	TTTestAssertion("fromString", parsed.getSize() == 3 && parsed.getType(0) == kTypeInt32 && last == TT("two words"), count, errors);
+	TTString blank("  ");
+	parsed = blank;
+	parsed.fromString();
+	TTTestAssertion("fromString of blanks: no values", parsed.getSize() == 0, count, errors);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
 	TTValue info;
 	tests(errors, count);
 	TTTestFinish(count, errors, info);
+	delete TTDictionaryPtr(TTPtr(info));
 	printf("=== ported.%s: %s\n", name, errors ? "FAILED" : "passed");
 	return errors ? 1 : 0;
 }
@@ -203,5 +265,5 @@ int finish(const char* name, void (*tests)(int&, int&))
 int portedFoundationTests()
 {
 	return finish("dictionary", dictionaryTests) + finish("list", listTests) + finish("object", objectTests) +
-	       finish("address", addressTests);
+	       finish("address", addressTests) + finish("string values", stringValueTests);
 }

@@ -51,6 +51,12 @@ if(Python3_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND JAMOMA057_HAVE_SNDFI
 		--check $<TARGET_FILE:jamoma057_unit_tests>)
 endif()
 
+# Extreme numbers into every DSP class (port-tools/extreme_tests.cpp; one process per class, so not on Windows).
+if(NOT WIN32)
+	add_test(NAME extremes COMMAND jamoma057_unit_tests audiograph --extremes
+		--known "${PROJECT_SOURCE_DIR}/port-tools/known/extremes.known")
+endif()
+
 # SoundfileLib (libsndfile): record a file under a UTF-8 name and play it back (port-tools/unit_tests.cpp).
 if(JAMOMA057_HAVE_SNDFILE)
 	add_test(NAME soundfile COMMAND jamoma057_unit_tests --soundfile "${CMAKE_CURRENT_BINARY_DIR}")

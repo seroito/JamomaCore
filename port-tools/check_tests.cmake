@@ -2,6 +2,7 @@
 # Runs port-tools/unit_tests.cpp and compares its failed assertions with the known list.
 # The assertions (PASS/FAIL lines) go to stderr, the class summary (=== lines) to stdout.
 string(REPLACE "," ";" ARGS "${ARGS}")
+set(ENV{LSAN_OPTIONS} "suppressions=${CMAKE_CURRENT_LIST_DIR}/known/lsan.supp:print_suppressions=0")	# AddressSanitizer build only
 execute_process(COMMAND "${RUNNER}" ${ARGS} OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
 message("${out}${err}")
 string(REGEX MATCHALL "FAIL -- [^\r\n]*" failed "${out}${err}")
@@ -20,6 +21,10 @@ foreach(k IN LISTS known)
 		list(APPEND problems "known failure now passes (update the list): ${k}")
 	endif()
 endforeach()
+string(REGEX MATCH "SUMMARY: [A-Za-z]*Sanitizer[^\r\n]*" sanitizer "${out}${err}")	# memory errors and leaks (a leak comes after the last class)
+if(sanitizer)
+	list(APPEND problems "${sanitizer}")
+endif()
 if(NOT out MATCHES "=== RUNNER DONE")
 	list(APPEND problems "runner did not reach the last test class (crash?), exit code ${rc}")
 endif()

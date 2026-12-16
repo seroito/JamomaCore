@@ -6,6 +6,8 @@
 #include "TTAudioGraph.h"
 #include "TTAudioGraphObject.h"
 #include "TTAudioGraphInlet.h"
+#include "TTGraphObject.h"
+#include "TTGraphInlet.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -266,9 +268,8 @@ void waveformTests(int& errors, int& count)
 		{"ramp", -1.0, -0.5, 0.875}, {"sawtooth", 0.875, 0.375, -1.0}, {"triangle", 0.0, 1.0, -0.25}};
 	for (auto& w : waves) {
 		TTValue none, out;
-		// as TTWavetable does; the message "fill" reaches TTMatrix::fill, whose name was registered first
-		((TTSampleMatrix*)table)->fill(TT("cosine"), none);		// the waveform before
-		((TTSampleMatrix*)table)->fill(TT(w.name), none);
+		((TTSampleMatrix*)table)->fill(TT("cosine"), none);		// the waveform before, as TTWavetable does
+		table->sendMessage(TT("fill"), TT(w.name), none);		// the message reached TTMatrix::fill, whose name was registered first
 		double got[length];
 		for (int i = 0; i < length; i++) {
 			((TTMatrixPtr)table)->get2d(i, 0, got[i]);
@@ -549,7 +550,92 @@ void signalListTests(int& errors, int& count)
 	thru->resetAudio();
 	TTTestAssertion("the graph is rebuilt without cords: silence", play() == 0.0, count, errors);
 	TTObjectRelease((TTObjectPtr*)&source[0]);
+
+	// objects deleted while their cords exist: the notification must reach the cord it was registered for. It stored the
+	// address of a place in a vector that moved with every removed cord: the wrong cord went, or freed memory was used
+	auto generator = [](double value, int outlets) {
+		TTAudioGraphObjectPtr object = NULL;
+		TTValue what, level(value);
+		what.append(TT("audio.sig"));
+		what.append(TTUInt16(3));
+		what.append(TTUInt16(outlets));
+		TTObjectInstantiate(TT("audio.object"), (TTObjectPtr*)&object, what);
+		object->addAudioFlag(kTTAudioGraphGenerator);
+		object->getUnitGenerator()->setAttributeValue(TT("value"), level);
+		return object;
+	};
+	TTAudioGraphObjectPtr a = generator(0.1, 1), b = generator(0.2, 1), c = generator(0.4, 1);
+	thru->connectAudio(a);
+	thru->connectAudio(b);
+	thru->connectAudio(c);
+	TTTestAssertion("three generators", std::fabs(play() - 0.7) < 1e-9, count, errors);
+	thru->dropAudio(a, 0, 0);
+	TTObjectRelease((TTObjectPtr*)&a);
+	TTTestAssertion("the first cord is removed, then its object deleted: the others stay", std::fabs(play() - 0.6) < 1e-9, count, errors);
+	a = generator(0.1, 2);
+	thru->connectAudio(a, 0, 0);
+	thru->connectAudio(a, 1, 0);
+	thru->connectAudio(b, 0, 0);			// exists already
+	TTObjectRelease((TTObjectPtr*)&a);
+	TTTestAssertion("an object with two cords to one inlet is deleted", std::fabs(play() - 0.6) < 1e-9, count, errors);
+	TTObjectRelease((TTObjectPtr*)&b);
+	TTTestAssertion("an object is deleted without removing its cord first", std::fabs(play() - 0.4) < 1e-9, count, errors);
+	TTObjectRelease((TTObjectPtr*)&c);
+	TTTestAssertion("the last object is deleted: silence", play() == 0.0, count, errors);
+	a = generator(0.1, 1);
+	b = generator(0.2, 1);
+	thru->connectAudio(a, 0, 0);
+	thru->connectAudio(b, 0, 2);			// more inlets: the first one is copied
+	TTObjectRelease((TTObjectPtr*)&a);
+	TTTestAssertion("an object is deleted after the inlets were copied: silence at the first one", play() == 0.0, count, errors);
+	TTObjectRelease((TTObjectPtr*)&b);
 	TTObjectRelease((TTObjectPtr*)&thru);
+}
+
+// The same for the control graph (the # objects), where copies even shared one callback
+void controlCordTests(int& errors, int& count)
+{
+	TTTestLog("TTGraphInlet (cords of the # objects)");
+	struct Inlet : TTGraphInlet {
+		size_t cords() const { return mSourceObjects.size(); }
+		bool has(TTGraphObjectPtr object)
+		{
+			for (TTGraphSource& source : mSourceObjects)
+				if (source.match(object, 0))
+					return true;
+			return false;
+		}
+	};
+	TTGraphObjectPtr	object[4];
+	for (TTGraphObjectPtr& o : object) {
+		TTValue what;
+		what.append(TT("thru"));
+		o = NULL;
+		TTObjectInstantiate(TT("graph.object"), (TTObjectPtr*)&o, what);
+	}
+	if (!object[0] || !object[3]) {
+		TTTestAssertion("graph.object exists", false, count, errors);
+		return;
+	}
+	std::vector<Inlet>	inlets(1);
+	for (TTGraphObjectPtr o : object)
+		inlets[0].connect(o, 0);
+	inlets[0].connect(object[1], 0);			// exists already
+	inlets[0].connect(object[1], 1);
+	TTTestAssertion("four objects, five cords", inlets[0].cords() == 5, count, errors);
+	inlets[0].drop(object[0], 0);
+	TTObjectRelease((TTObjectPtr*)&object[0]);
+	TTTestAssertion("the first cord is removed, then its object deleted: the others stay", inlets[0].cords() == 4
+		&& inlets[0].has(object[1]) && inlets[0].has(object[2]) && inlets[0].has(object[3]), count, errors);
+	TTObjectRelease((TTObjectPtr*)&object[1]);
+	TTTestAssertion("an object with two cords is deleted: both go", inlets[0].cords() == 2 && inlets[0].has(object[2])
+		&& inlets[0].has(object[3]), count, errors);
+	inlets.resize(3);							// the first one is copied
+	TTObjectRelease((TTObjectPtr*)&object[2]);
+	TTTestAssertion("an object is deleted after the inlets were copied", inlets[0].cords() == 1 && inlets[0].has(object[3]), count, errors);
+	inlets[1] = inlets[0];
+	TTObjectRelease((TTObjectPtr*)&object[3]);
+	TTTestAssertion("the last object is deleted: no cord at the inlet and at its copy", inlets[0].cords() == 0 && inlets[1].cords() == 0, count, errors);
 }
 
 void spatTests(int& errors, int& count)
@@ -717,12 +803,278 @@ void degradeTests(int& errors, int& count)
 	TTObjectRelease((TTObjectPtr*)&degrade);
 }
 
+TTAudioObjectPtr newObject(const char* name, TTUInt16 channels)
+{
+	TTAudioObjectPtr o = NULL;
+	TTObjectInstantiate(TT(name), (TTObjectPtr*)&o, TTValue(channels));
+	if (o)
+		o->setAttributeValue(TT("sampleRate"), 44100);
+	return o;
+}
+
+// Extreme values (2026-12-16, extreme_tests.cpp): the delay memory was one sample short in every round, also with normal
+// values (AddressSanitizer sees it here), and a maximum below 0, too large or below the current delay read other memory.
+void delayTests(int& errors, int& count)
+{
+	TTTestLog("TTDelay, TTAllpass1, TTAverage: the delay memory");
+	const TTUInt16 vs = 64;
+	TTAudioSignalPtr in = newSignal(1, vs), out = newSignal(1, vs);
+	TTAudioObjectPtr delay = newObject("delay", 1);
+	int n = 0;
+	// feeds a rising number: the output tells how long the delay is
+	auto delayIs = [&](int samples, int vectors) {
+		bool right = true;
+		for (int v = 0; v < vectors; v++) {
+			for (int i = 0; i < vs; i++)
+				in->mSampleVectors[0][i] = ++n;
+			delay->process(in, out);
+			for (int i = 0; i < vs; i++)
+				if (v * vs + i >= samples)
+					right = right && out->mSampleVectors[0][i] == n - vs + 1 + i - samples;
+		}
+		return right;
+	};
+	for (const char* interpolation : {"none", "linear", "cosine", "cubic"}) {
+		delay->setAttributeValue(TT("interpolation"), TT(interpolation));
+		for (int samples : {0, 1, 100, 255, 256}) {
+			delay->setAttributeValue(TT("delayMaxInSamples"), 256);
+			delay->setAttributeValue(TT("delayInSamples"), samples);
+			bool cubicEdge = !strcmp(interpolation, "cubic") && (samples < 2 || samples > 254);	// its neighbours wrap
+			if (cubicEdge)
+				delayIs(samples, 20);	// for AddressSanitizer
+			else {
+				std::string what = std::string(interpolation) + ": " + std::to_string(samples) + " of 256 samples, 20 vectors";
+				TTTestAssertion(what.c_str(), delayIs(samples, 20), count, errors);
+			}
+		}
+	}
+	delay->setAttributeValue(TT("interpolation"), TT("none"));
+	delay->setAttributeValue(TT("delayInSamples"), 200);
+	delay->setAttributeValue(TT("delayMaxInSamples"), 50);
+	TTTestAssertion("maximum below the delay: the delay becomes the maximum", delayIs(50, 10), count, errors);
+	delay->setAttributeValue(TT("delayMax"), -5.0);
+	TTTestAssertion("negative maximum: no delay", delayIs(0, 10), count, errors);
+	delay->setAttributeValue(TT("delayMaxInSamples"), 256);
+	delay->setAttributeValue(TT("delayInSamples"), 100);
+	TTTestAssertion("a maximum of 1e15 ms is refused", delay->setAttributeValue(TT("delayMax"), 1e15) != kTTErrNone, count, errors);
+	TTTestAssertion("... and the old one stays", delayIs(100, 10), count, errors);
+
+	// the maximum changes while another thread processes
+	std::atomic<bool> stop(false);
+	std::thread audio([&]() {
+		while (!stop)
+			delay->process(in, out);
+	});
+	for (int i = 0; i < 300; i++) {
+		delay->setAttributeValue(TT("delayMaxInSamples"), 100 + (i * 7919) % 5000);
+		if (!(i % 20))
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+	}
+	stop = true;
+	audio.join();
+	TTTestAssertion("the maximum can change while audio runs", true, count, errors);
+
+	// average of the last N samples, also after the memory went round and was changed
+	TTAudioObjectPtr average = newObject("average", 1);
+	auto averageOf = [&](double value, int vectors) {
+		for (int i = 0; i < vs; i++)
+			in->mSampleVectors[0][i] = value;
+		for (int v = 0; v < vectors; v++)
+			average->process(in, out);
+		return out->mSampleVectors[0][vs - 1];
+	};
+	TTValue interval;
+	TTTestAssertion("average of a constant", std::fabs(averageOf(0.5, 100) - 0.5) < 1e-9, count, errors);
+	average->setAttributeValue(TT("maxInterval"), 3000);
+	TTTestAssertion("new maximum: no rest of the old sum", std::fabs(averageOf(0.0, 100)) < 1e-9, count, errors);
+	average->setAttributeValue(TT("interval"), 2500);
+	average->getAttributeValue(TT("interval"), interval);
+	TTTestAssertion("interval up to the new maximum", TTInt32(interval) == 2500, count, errors);
+	TTTestAssertion("... with the right average", std::fabs(averageOf(0.5, 200) - 0.5) < 1e-9, count, errors);
+	average->setAttributeValue(TT("maxInterval"), 50);
+	average->getAttributeValue(TT("interval"), interval);
+	TTTestAssertion("maximum below the interval: the interval follows", TTInt32(interval) == 50, count, errors);
+	TTTestAssertion("... with the right average", std::fabs(averageOf(0.5, 100) - 0.5) < 1e-9, count, errors);
+
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&delay);
+	TTObjectRelease((TTObjectPtr*)&average);
+}
+
+// FFT and back must give the input again, on every channel (the work memory was half as long as needed; the inverse
+// took the real part of the second channel from the first one's imaginary part).
+void fftTests(int& errors, int& count)
+{
+	TTTestLog("TTfft (jcom.fft~)");
+	const TTUInt16 vs = 64;
+	TTAudioSignalPtr in = newSignal(2, vs), spectrum = newSignal(4, vs), out = newSignal(2, vs);
+	TTAudioObjectPtr forward = newObject("fft", 2), inverse = newObject("fft", 4);
+	inverse->setAttributeValue(TT("inverse"), true);
+	for (int i = 0; i < vs; i++) {
+		in->mSampleVectors[0][i] = std::sin(i * 0.3);
+		in->mSampleVectors[1][i] = i == 3 ? 1.0 : 0.25;
+	}
+	// "complex" reads vs numbers as vs/2 pairs; only the real mode returns the same scale
+	for (const char* algorithm : {"ooura"}) {
+		forward->setAttributeValue(TT("algorithm"), TT(algorithm));
+		inverse->setAttributeValue(TT("algorithm"), TT(algorithm));
+		forward->process(in, spectrum);
+		inverse->process(spectrum, out);
+		double worst[2] = {0, 0};
+		for (int c = 0; c < 2; c++)
+			for (int i = 0; i < vs; i++)
+				worst[c] = std::max(worst[c], std::fabs(out->mSampleVectors[c][i] - in->mSampleVectors[c][i]));
+		TTTestLog("%s: worst error %g, %g", algorithm, worst[0], worst[1]);
+		TTTestAssertion("first channel comes back", worst[0] < 1e-9, count, errors);
+		TTTestAssertion("second channel comes back", worst[1] < 1e-9, count, errors);
+	}
+	for (const char* mode : {"real", "complex"})
+		for (const char* algorithm : {"ooura", "mayer"}) {
+			forward->setAttributeValue(TT("mode"), TT(mode));
+			forward->setAttributeValue(TT("algorithm"), TT(algorithm));
+			forward->process(in, spectrum);		// for AddressSanitizer
+		}
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&spectrum);
+	TTObjectRelease((TTObjectPtr*)&out);
+	TTObjectRelease((TTObjectPtr*)&forward);
+	TTObjectRelease((TTObjectPtr*)&inverse);
+}
+
+// tables, gains, sizes: the other findings of the extreme values
+void limitTests(int& errors, int& count)
+{
+	TTTestLog("limits of tables, gains and sizes");
+	const TTUInt16 vs = 64;
+	TTAudioSignalPtr in = newSignal(1, vs), out = newSignal(1, vs);
+	auto finite = [&](TTAudioObjectPtr o, double input) {
+		for (int i = 0; i < vs; i++)
+			in->mSampleVectors[0][i] = input;
+		o->process(in, out);
+		for (int i = 0; i < out->getVectorSizeAsInt(); i++)
+			if (!std::isfinite(out->mSampleVectors[0][i]))
+				return false;
+		return true;
+	};
+	for (const char* name : {"function", "WindowFunction"}) {
+		TTAudioObjectPtr o = newObject(name, 1);
+		o->setAttributeValue(TT("mode"), TT("lookup"));
+		finite(o, 1.0);
+		std::string what = std::string(name) + ": an input of 1 gives the end of the table";
+		TTTestAssertion(what.c_str(), out->mSampleVectors[0][0] > 0.99, count, errors);
+		for (double padding : {-1.0, 5000.0, 1e9}) {
+			o->setAttributeValue(TT("padding"), padding);
+			what = std::string(name) + ": padding " + std::to_string(padding);
+			TTTestAssertion(what.c_str(), finite(o, 0.5), count, errors);
+		}
+		o->setAttributeValue(TT("padding"), 0);
+		o->setAttributeValue(TT("numPoints"), -1);
+		TTTestAssertion("numPoints below 1", finite(o, 0.5), count, errors);
+		TTObjectRelease((TTObjectPtr*)&o);
+	}
+	TTAudioObjectPtr kaiser = newObject("kaiser", 1);
+	for (double beta : {1e6, -1e6, 6.0}) {
+		kaiser->setAttributeValue(TT("beta"), beta);
+		TTTestAssertion("kaiser: beta ends and is finite", finite(kaiser, 0.25), count, errors);
+	}
+	TTTestAssertion("kaiser: 1 in the middle", finite(kaiser, 0.5) && std::fabs(out->mSampleVectors[0][0] - 1.0) < 1e-12, count, errors);
+	TTObjectRelease((TTObjectPtr*)&kaiser);
+
+	// functions without a result for an input give 0, base 1 is the straight line (both as in JamomaMax3)
+	TTAudioObjectPtr f = newObject("exponential", 1);
+	f->setAttributeValue(TT("base"), 1.0);
+	TTTestAssertion("exponential, base 1: the straight line", finite(f, 0.25) && out->mSampleVectors[0][0] == 0.25, count, errors);
+	TTObjectRelease((TTObjectPtr*)&f);
+	f = newObject("logarithm", 1);
+	TTTestAssertion("logarithm: -2 gives 0", finite(f, -2.0) && out->mSampleVectors[0][0] == 0.0, count, errors);
+	f->setAttributeValue(TT("base"), 0.0);
+	TTTestAssertion("logarithm: 1 gives 1, also with the smallest base", finite(f, 1.0) && std::fabs(out->mSampleVectors[0][0] - 1.0) < 1e-2, count, errors);
+	TTObjectRelease((TTObjectPtr*)&f);
+
+	TTAudioObjectPtr gain = newObject("gain", 1);
+	gain->setAttributeValue(TT("midiGain"), -1.0);
+	TTTestAssertion("midiGain below 0 is silence", finite(gain, 1.0) && out->mSampleVectors[0][0] == 0.0, count, errors);
+	gain->setAttributeValue(TT("midiGain"), 100.0);
+	TTTestAssertion("midiGain 100 is unity", finite(gain, 1.0) && std::fabs(out->mSampleVectors[0][0] - 1.0) < 1e-12, count, errors);
+	TTObjectRelease((TTObjectPtr*)&gain);
+
+	// the waveform stays after a new size, a refused size changes nothing, and "interpolation" keeps the mode
+	TTAudioObjectPtr wave = newObject("wavetable", 1);
+	TTValue mode;
+	TTSymbol modeName;
+	wave->getAttributeValue(TT("mode"), mode);
+	mode.get(0, modeName);
+	TTTestAssertion("wavetable: interpolation does not overwrite the mode", modeName == TT("sine"), count, errors);
+	auto peak = [&]() {
+		double top = 0;
+		for (int v = 0; v < 20; v++) {
+			wave->process(*out);
+			for (int i = 0; i < vs; i++)
+				top = std::max(top, std::isfinite(out->mSampleVectors[0][i]) ? std::fabs(out->mSampleVectors[0][i]) : 1e9);
+		}
+		return top;
+	};
+	peak();
+	TTTestAssertion("wavetable: sine up to 1", std::fabs(peak() - 1.0) < 0.01, count, errors);
+	TTTestAssertion("wavetable: a negative size is refused", wave->setAttributeValue(TT("size"), -1000) != kTTErrNone, count, errors);
+	TTTestAssertion("wavetable: ... and the sine stays", std::fabs(peak() - 1.0) < 0.01, count, errors);
+	TTTestAssertion("wavetable: a new size still works after that", wave->setAttributeValue(TT("size"), 1024) == kTTErrNone, count, errors);
+	peak();		// until it takes the new table
+	TTTestAssertion("wavetable: ... with the sine drawn again", std::fabs(peak() - 1.0) < 0.01, count, errors);
+	TTObjectRelease((TTObjectPtr*)&wave);
+
+	// more outlets than groups: no channels for them
+	TTAudioObjectPtr split = newObject("audio.split", 1);
+	TTAudioSignalArrayPtr ins = NULL, outs = NULL;
+	TTAudioSignalPtr wide = newSignal(3, vs), part[3] = {newSignal(1, vs), newSignal(1, vs), newSignal(1, vs)};
+	TTObjectInstantiate(kTTSym_audiosignalarray, (TTObjectPtr*)&ins, 1);
+	TTObjectInstantiate(kTTSym_audiosignalarray, (TTObjectPtr*)&outs, 3);
+	ins->setSignal(0, wide);
+	ins->numAudioSignals = 1;
+	for (int i = 0; i < 3; i++)
+		outs->setSignal(i, part[i]);
+	outs->numAudioSignals = 3;
+	for (int c = 0; c < 3; c++)
+		for (int i = 0; i < vs; i++)
+			wide->mSampleVectors[c][i] = c + 1;
+	split->process(ins, outs);
+	TTTestAssertion("split without groups: no channels", part[0]->getNumChannelsAsInt() == 0, count, errors);
+	TTValue groups;
+	groups.append(2);
+	groups.append(1);
+	split->setAttributeValue(TT("groups"), groups);
+	split->process(ins, outs);
+	TTTestAssertion("split 2 1: channels 1 2 | 3 | none", part[0]->getNumChannelsAsInt() == 2 && part[1]->getNumChannelsAsInt() == 1
+		&& part[2]->getNumChannelsAsInt() == 0 && part[0]->mSampleVectors[1][0] == 2 && part[1]->mSampleVectors[0][0] == 3, count, errors);
+	TTObjectRelease((TTObjectPtr*)&ins);
+	TTObjectRelease((TTObjectPtr*)&outs);
+	TTObjectRelease((TTObjectPtr*)&wide);
+	for (int i = 0; i < 3; i++)
+		TTObjectRelease((TTObjectPtr*)&part[i]);
+	TTObjectRelease((TTObjectPtr*)&split);
+
+	// 100000 x 100000 doubles do not fit 32 bits: an error, and the matrix can still be used
+	TTMatrixPtr matrix = NULL;
+	TTObjectInstantiate(kTTSym_matrix, (TTObjectPtr*)&matrix, kTTValNONE);
+	TTValue big;
+	big.append(100000);
+	big.append(100000);
+	TTTestAssertion("matrix: 100000 x 100000 is refused", matrix->setAttributeValue(kTTSym_dimensions, big) != kTTErrNone, count, errors);
+	matrix->clear();
+	TTObjectRelease((TTObjectPtr*)&matrix);
+
+	TTObjectRelease((TTObjectPtr*)&in);
+	TTObjectRelease((TTObjectPtr*)&out);
+}
+
 int finish(const char* name, void (*tests)(int&, int&))
 {
 	int errors = 0, count = 0;
 	TTValue info;
 	tests(errors, count);
 	TTTestFinish(count, errors, info);
+	delete TTDictionaryPtr(TTPtr(info));
 	printf("=== ported.%s: %s\n", name, errors ? "FAILED" : "passed");
 	return errors ? 1 : 0;
 }
@@ -741,7 +1093,11 @@ int portedDspTests()
 	r |= finish("limiter", limiterTests);
 	r |= finish("fold", foldTests);
 	r |= finish("signal lists", signalListTests);
+	r |= finish("control cords", controlCordTests);
 	r |= finish("spat", spatTests);
 	r |= finish("degrade", degradeTests);
+	r |= finish("delay", delayTests);
+	r |= finish("fft", fftTests);
+	r |= finish("limits", limitTests);
 	return finish("array", arrayTests) | r;
 }

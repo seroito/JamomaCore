@@ -1,0 +1,3 @@
+# Leaks that are not ours (LeakSanitizer suppressions, used by port-tools/check_tests.cmake).
+# PortMidi keeps the name of the default device it looked up (find_default_device, 153 bytes, once).
+leak:libportmidi
