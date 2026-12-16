@@ -10,17 +10,16 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- PUSHED: JamomaCore to 344f85ae7, suite to be257a3 (CI 49903614625 green). NOT PUSHED (ask me first): wavetable "linear", own `wacom`, notes.
+- PUSHED: JamomaCore to 344f85ae7, suite to be257a3 (CI 49903614625 green). NOT PUSHED (ask me first): JamomaCore wavetable "linear", own `wacom` with
+  reference page, `make_refpages.py --fresh`, notes; suite 0f17d91 (/modulate stereo-out add/multiply keep the recorded gain; my decision).
 - TEST 12 is with me: packages of CI 49903614625 (build/ci-package/Jamoma057, suite build/package) and the workbook (122 rows) are in place. Do T12-01 to
-  T12-22; untested from before: T11-17, 18, 22 to 28. Then read workbook, Max.log, dumps.
-- LAST STEP: `wacom` written, its test passes (27), it compiles for Linux and Windows (max9-review.md, last section; I have a Wacom Intuos).
-- NEXT: 1. result of build/local/all.log (started before wacom: run port-tools/build_all.sh again). 2. wacom: refpage, text of the jmod.wacom help, package
-  checks, test cases (also for the wavetable). 3. /modulate stereo-out (question below). 4. ask for the push; CI; new package after test 12.
-- QUESTION to me, recommended yes: /modulate stereo-out add/multiply: level = recorded gain x GAIN instead of GAIN only (the original makes all grains
-  equally loud when they are moved); replace stays. Change in the suite's scripts/module_fixes.py.
-- OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
+  T12-22; untested from before: T11-17, 18, 22 to 28. Then read workbook, Max.log, dumps. The suite's new package is in build/package-next: for test 13.
+- NEXT: 1. end of build/local/all.log (full build with wacom). 2. ask for the push; CI. 3. after test 12: new packages; workbook with T13-01 to T13-04
+  (already in the test case script: stereo-out, wacom, wavetable), CURRENT = new run number.
+- OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom never tried with a
+  tablet (needs Wacom's driver).
 - QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows
-  randdist (suite build/local/randdist-win)? Model and driver of my Intuos? Remove spat.matrix's dummyTest, dummyTest2?
+  randdist (suite build/local/randdist-win)? Model of my Intuos? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
