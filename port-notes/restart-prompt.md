@@ -12,7 +12,7 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-16):
 - DONE, NOT PUSHED (ask me first): message types, missing arguments, jcom.parameter/cueManager/pass faults, checks from LitterPower
   (max9-review.md, last section); suite: randdist fix, scripts/run_checks.py with its CI run. Pushed: c2f6e9a9f / suite 48b2859.
-- FINISH FIRST: build/local/tmp/all.sh b basan bfmt bwin with the final sources (b passed), then extreme_tests.cpp: build, run
+- All local builds, tests and checks passed with these sources. FINISH FIRST: extreme_tests.cpp: build, run
   (`--extremes`), judge, fix, known list, ctest. Then ask me for the push; CI; download and check the package.
 - TEST 12: I have not installed its packages yet: use the new build instead (BUILD12 in build/local/testcases/make_test_cases.py), add cases: a float and an
   int into jcom.gang and jcom.dataspace; a value after a message without one; cue lines ending in "ramp"; randdist (list, nonparametric).
