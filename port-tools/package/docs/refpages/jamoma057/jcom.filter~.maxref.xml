@@ -68,7 +68,7 @@
 		</attribute>
 		<attribute name='type' get='1' set='1' type='atom' size='1'>
 			<digest>Filter type, e.g. lowpass.butterworth.2; getTypes lists them</digest>
-			<description>Filter type, e.g. lowpass.butterworth.2; getTypes lists them</description>
+			<description>Filter type, e.g. lowpass.butterworth.2; getTypes lists them. Changed in 0.5.7 for Max 9: lowpass.butterworth.1 was much too loud (23 dB at 1000 Hz, more at lower frequencies) and now has the level of the other filters. svf gave no usable sound before and works now; its q goes up to 10, higher values act like 10</description>
 		</attribute>
 		<attribute name='mode' get='1' set='1' type='atom' size='1'>
 			<digest>Mode of a filter type that has several (e.g. lowpass, highpass or bandpass of svf)</digest>

@@ -33,6 +33,7 @@ User test 11 (2026-12-15):
 12. Beside the hint of 7.: a mute toggle and a gain number box that work on the module (the user looked for them).
 13. Helps with the wrong content, without sound or with an object that never existed: help_contents.py. Every jcom
    help file must contain the object it describes, under the object's own name (RENAME; OWN: the ones that show it another way).
+14. jcom.filter~ and jcom.filter≈ help: what changed in the filters lowpass.butterworth.1 and svf (2026-12-16, LEVELS).
 make_package.py runs --fix on the copies; the sources stay unchanged.
 """
 import copy
@@ -90,7 +91,12 @@ TEXTS = {'jcom.stencil%.maxhelp': [
      'The number of outputs is always the attribute destinationCount. It can change while the sound plays.')]}
 MENU = {'jcom.spat≈.maxhelp': ('obj-1', ['spat.thru', ',', 'spat.matrix', ',', 'spat.dbap', ',', 'spat.snap'])}
 PLACEHOLDER = ('jmod._template~.maxhelp', 'jmod._template.maxhelp')     # names to be replaced by the module's author
-ADD = {                     # file: (boxes, cords), in the sources' coordinates (help_design.py runs afterwards)
+LEVELS = ('Changed in 0.5.7 for Max 9: lowpass.butterworth.1 was much too loud (23 dB at 1000 Hz, more at lower frequencies) and now has the '
+          'level of the other filters; raise the gain after it if an old patch needs the old level. svf gave no usable sound before and works now; '
+          'its q goes up to 10, higher values act like 10.')
+ADD = {
+    'jcom.filter~.maxhelp': ((('fix-levels', 'comment', LEVELS, (45.0, 385.0, 400.0, 67.0), 0),), ()),
+    'jcom.filter≈.maxhelp': ((('fix-levels', 'comment', LEVELS, (126.0, 590.0, 400.0, 67.0), 0),), ()),                     # file: (boxes, cords), in the sources' coordinates (help_design.py runs afterwards)
     'jmod.panpot~.maxhelp': ([('fix-r', 'newobj', 'r jmod.panpot~.cmd', [60.0, 240.0, 134.0, 19.0], 0)],
                              [('fix-r', 0, 'obj-3', 0, 0)]),
     'jmod.edge%.maxhelp': ([('fix-r', 'newobj', 'r jmod.edge%.cmd', [290.0, 150.0, 110.0, 19.0], 1)],
@@ -544,6 +550,10 @@ def self_test_10(root):
         p = load(name)
         if len(header(p, name, True)) != n or header(p, name, False):
             errors.append(f'header: {name}')
+    for name in ('jcom.filter~.maxhelp', 'jcom.filter≈.maxhelp'):
+        p = load(name)
+        if len(additions(p, name, True)) != 1 or additions(p, name, False):
+            errors.append(f'the note about the filters: {name}')
     p = load('jcom.stencil%.maxhelp')
     if len(texts(p, 'jcom.stencil%.maxhelp', True)) != 6 or texts(p, 'jcom.stencil%.maxhelp', False) or \
             len(controls(p, 'jcom.stencil%.maxhelp', True)) != 3:

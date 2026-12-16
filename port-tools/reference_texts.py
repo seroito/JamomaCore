@@ -114,7 +114,10 @@ CLASSES = {
         'attributes': {'frequency': 'Cutoff or center frequency in Hz',
                        'q': 'Resonance: how narrow or how strong the filter is around its frequency; not every type '
                             'uses it',
-                       'type': 'Filter type, e.g. lowpass.butterworth.2; getTypes lists them'}},
+                       'type': 'Filter type, e.g. lowpass.butterworth.2; getTypes lists them. Changed in 0.5.7 for Max 9: '
+                               'lowpass.butterworth.1 was much too loud (23 dB at 1000 Hz, more at lower frequencies) and now has '
+                               'the level of the other filters. svf gave no usable sound before and works now; its q goes up to 10, '
+                               'higher values act like 10'}},
     'function': {
         'desc': 'Sends each sample through a function of the Jamoma FunctionLib (input and output 0 to 1), e.g. to shape '
                 'a control signal.',
