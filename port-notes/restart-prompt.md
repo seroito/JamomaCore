@@ -10,12 +10,12 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- PUSHED (my OK): JamomaCore to bf00ee50e (full local run ALL PASSED), suite to 8a6ae9b, TapTools-Max to 229ad50, JamomaMax3 to b1fc10a, LitterPower to 924257d,
-  oldbus to a70bcbc. NOT PUSHED, ask me: one commit "security and workflow checks" in each of the six projects, plus the notes here.
-- NOW: CI 49922429973 (JamomaCore bf00ee50e) runs = the build for test 12; also runs of TapTools-Max (first time its 91 tests run on Windows) and JamomaMax3.
+- PUSHED (my OK): all six projects, with the shared checks (check_injection.py, check_workflow.py) and the fix below. TapTools-Max: pushed after its run 49923505234.
+- NOW: the newest JamomaCore run = the build for test 12. CI 49922429973 FAILED in "Assemble package": route_cords.py printed ≈, which the Windows console
+  cannot show. Fixed in all tools; rule WIN-PRINT in check_workflow.py; run_ci_checks.py --package now prints in the Windows character set.
 - DONE: filters, leaks, class tests (test-plan.md section 4), bent cords (route_cords.py); check_injection.py and check_workflow.py in all six projects.
 - Small rest of the cords: 13 places where boxes lie on each other, e.g. jmod.edge% help, the hidden loadmess in the jcom.append# help is half under the header.
-- TEST 12 = ONE build (my wish), I wait until you say it is ready: CI 49922429973 green, download, checks (step 3); suite: new package with both options into
+- TEST 12 = ONE build (my wish), I wait until you say it is ready: the newest run green, download, checks (step 3); suite: new package with both options into
   build/package; workbook: CURRENT = the new run, T12-01 to T12-29, check_clean, check_view; tell me the steps. Untested from before: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom without tablet test.
 - QUESTIONS to me: svf above 3500 Hz (test-plan.md)? a jcom.hub in my patcher of TU-02? Test the local Windows randdist? Model of my Intuos? Remove

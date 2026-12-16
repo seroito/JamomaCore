@@ -5,7 +5,8 @@ every CI step that can run locally).
 Usage:  run_ci_checks.py [WORKFLOW]     (default: .github/workflows/jamoma057.yml of this repository)
 
         run_ci_checks.py --package DIR  the lines that assemble and check the package instead, on the folder DIR (a COPY of a
-                                        build's package folder, it is changed; build_all.sh does this with the MinGW build)
+                                        build's package folder, it is changed; build_all.sh does this with the MinGW build);
+                                        with the character set of the Windows console, which has no ≈ (2026-12-16)
 
 Takes each `python3 -I port-tools/...` line (also inside a shell `for` loop) from the workflow, skips the lines
 that read a built package (build/package, build/ci-package: they run after the CI build), and runs the rest from
@@ -17,6 +18,11 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+# Starts a script as python -I does, but printing in the Windows console's character set
+AS_WINDOWS = ("python3 -I -c 'import runpy, sys; sys.stdout.reconfigure(encoding=\"cp1252\"); "
+              "del sys.argv[0]; runpy.run_path(sys.argv[0], run_name=\"__main__\")'")
 
 
 def commands(workflow):
@@ -35,7 +41,7 @@ def commands(workflow):
 def package_commands(workflow, folder):
     with open(workflow, encoding='utf-8') as f:
         lines = [line.strip() for line in f]
-    return [s.replace('python -I', 'python3 -I', 1).replace('build/package/Jamoma057', "'" + folder + "'")
+    return [s.replace('python -I', AS_WINDOWS, 1).replace('build/package/Jamoma057', "'" + folder + "'")
             for s in lines if s.startswith('python -I port-tools/') and 'build/package/Jamoma057' in s]
 
 
@@ -57,8 +63,8 @@ def main(argv):
     cmds = package_commands(workflow, folder) if package else commands(workflow)
     failed = 0
     for c in cmds:
-        r = subprocess.run(['bash', '-e', '-c', c], cwd=REPO, stdin=subprocess.DEVNULL, capture_output=True, text=True)
-        print(f'{"ok  " if r.returncode == 0 else "FAIL"} {c[:110]}')
+        r = subprocess.run(['bash', '-e', '-c', c], cwd=REPO, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        print(f'{"ok  " if r.returncode == 0 else "FAIL"} {c.replace(AS_WINDOWS, 'python -I')[:110]}')
         if r.returncode:
             failed += 1
             print((r.stdout + r.stderr)[-2000:])

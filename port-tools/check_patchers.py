@@ -202,6 +202,7 @@ def own(package, known_file=None):
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(errors='replace')   # Windows console: names with ≈
     args = [a for a in sys.argv[1:] if a != '-v']
     if len(args) == 3 and args[0] == 'survey':
         survey(args[1], args[2])
