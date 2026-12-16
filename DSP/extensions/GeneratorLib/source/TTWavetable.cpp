@@ -42,8 +42,7 @@ TT_AUDIO_CONSTRUCTOR,
 	if (!mBuffer)
 		throw TTException("Could not create internal buffer object");
 	mBuffer->setNumChannels(TTUInt32(1));
-	mBuffer->checkOutMatrix(mWavetable);
-
+	
 	// Set Defaults...
 	setAttributeValue("maxNumChannels",	initialMaxNumChannels);
 	setAttributeValue("size", 8192);
@@ -51,11 +50,17 @@ TT_AUDIO_CONSTRUCTOR,
 	setAttributeValue("frequency", 440.0);
 	setAttributeValue("gain", 0.0);			// 0 dB
 	setAttributeValue("interpolation", "linear");
+
+	// Jamoma057: only now, when the waveform is drawn (as in the newest Jamoma): it took the first table, one sample with a
+	// random value, and played that until the first round was over
+	mBuffer->checkOutMatrix(mWavetable);
 }
 
 
 TTWavetable::~TTWavetable()
 {
+	if (mWavetable)
+		mBuffer->checkInMatrix(mWavetable);		// Jamoma057: the buffer frees a table only when nobody uses it: it was never freed
 	TTObjectRelease((TTObject**)&mBuffer);
 }
 
@@ -90,10 +95,11 @@ TTErr TTWavetable::setMode(const TTValue& newValue)
 
 TTErr TTWavetable::setInterpolation(const TTValue& newValue)
 {
-	mMode = newValue;
-	if (mMode == "linear")
+	// Jamoma057: was mMode, which lost the name of the waveform (fix from the newest Jamoma, commit 15e6d9cf0)
+	mInterpolation = newValue;
+	if (mInterpolation == "linear")
 		setProcessMethod(processWithLinearInterpolation);
-	else if (mMode == "lfo")
+	else if (mInterpolation == "lfo")
 		setProcessMethod(processAsLFO);
 	else
 		setProcessMethod(processWithNoInterpolation);
@@ -111,8 +117,18 @@ TTErr TTWavetable::setGain(const TTValue& newValue)
 
 TTErr TTWavetable::setSize(const TTValue& newSize)
 {
-	mSize = newSize;
-	mBuffer->setLengthInSamples(mSize);
+	// Jamoma057: a size the buffer refuses left mSize different from the real length. And the new memory is empty
+	// (random values): the waveform is drawn again.
+	TTFloat64	size = newSize;
+
+	if (!(size >= 2.0) || size > 134217728.0)	// 1 GB
+		return kTTErrInvalidValue;
+	TTErr err = mBuffer->setLengthInSamples(TTUInt32(size));
+	if (err)
+		return err;
+	mSize = TTUInt32(size);
+	if (!(mMode == kTTSymEmpty) && !(mMode == "externalBuffer"))
+		mBuffer->fill(mMode, kTTValNONE);
 	return setFrequency(mFrequency); // touch the frequency so that the step size is updated
 }
 

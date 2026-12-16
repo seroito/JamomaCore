@@ -55,6 +55,13 @@ protected:
 	TTErr prepareBecomingActiveMatrix();
 	TTErr promoteBecomingActiveMatrix();
 	
+	// Jamoma057: after a refused change; the matrix stayed "becoming", and every later change failed
+	void dropBecomingActiveMatrix()
+	{
+		chuckMatrix(mBecomingActiveMatrix);
+		mBecomingActiveMatrix = NULL;
+	}
+	
 public:
 	
 	// public method to check out the mActiveMatrix
@@ -128,8 +135,12 @@ public:
 					TTErr err = prepareBecomingActiveMatrix(); \
 					if (!err) \
 						err = mBecomingActiveMatrix -> methodname (arg1); \
+					else \
+						return err; \
 					if (!err) \
 						err = promoteBecomingActiveMatrix(); \
+					else \
+						dropBecomingActiveMatrix(); \
 					return err; \
 				}
 
@@ -155,8 +166,12 @@ public:
 		TTErr err = prepareBecomingActiveMatrix();
 		if (!err)
 			err = mBecomingActiveMatrix -> fill (value,unusedOutput);
+		else
+			return err;
 		if (!err)
 			err = promoteBecomingActiveMatrix();
+		else
+			dropBecomingActiveMatrix();
 		return err;
 	}
 
