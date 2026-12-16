@@ -119,6 +119,15 @@ TTErr TTAudioObject::muteProcess(TTAudioSignalArrayPtr inputs, TTAudioSignalArra
 
 
 
+// Jamoma057: see ProcessPause. Unlike muteProcess it leaves the inputs alone.
+TTErr TTAudioObject::pausedProcess(TTAudioSignalArrayPtr, TTAudioSignalArrayPtr outputs)
+{
+	for (TTUInt16 i=0; i<outputs->numAudioSignals; i++)
+		(outputs->getSignal(i)).clear();
+	return kTTErrNone;
+}
+
+
 TTErr TTAudioObject::defaultCalculateMethod(const TTFloat64& x, TTFloat64& y, TTPtr data)
 {
 	TTAudioSignalPtr	in;

@@ -22,6 +22,7 @@
 #include "TTValue.h"
 #include "TTAudioSignal.h"
 #include "TTAudioSignalArray.h"
+#include <atomic>	// Jamoma057: ProcessPause
 
 
 // Forward declaration of TTAudioObject for the typedef that follows...
@@ -122,6 +123,30 @@ protected:
 	 @return			#TTErr error code if the method fails to execute, else #kTTErrNone.
 	 */
 	TTErr setCalculate(TTCalculateMethod newCalculateMethod);
+	
+	
+	/** Jamoma057: while a ProcessPause lives, process() gives silence instead of running the method of the class, and a
+	 vector that was being processed in the audio thread is finished. For attribute setters that replace memory the
+	 process method uses. Never in code that runs inside process() or calculate(): it would wait for itself.
+	 */
+	class ProcessPause {
+		TTAudioObject&	object;
+		TTProcessMethod	method;
+	public:
+		ProcessPause(TTAudioObject& anObject) : object(anObject), method(anObject.currentProcessMethod)
+		{
+			object.currentProcessMethod = &TTAudioObject::pausedProcess;
+			std::atomic_thread_fence(std::memory_order_seq_cst);	// the method before the question whether it runs
+			object.waitForLock();
+		}
+		~ProcessPause()
+		{
+			object.currentProcessMethod = method;
+		}
+		ProcessPause(const ProcessPause&) = delete;
+		ProcessPause& operator = (const ProcessPause&) = delete;
+	};
+	TTErr pausedProcess(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs);
 	
 	
 	/** Bypass the audio processing routine and copy all input samples to the output unchanged.

@@ -356,7 +356,7 @@ public:
 #elif defined (TT_PLATFORM_WIN)
 		_InterlockedIncrement((volatile long*)&value);
 #else // what should we do for thread safety on Linux and iOS?
-		value++;
+		__atomic_fetch_add(&value, 1, __ATOMIC_SEQ_CST);
 #endif
 	}
 	
@@ -367,7 +367,7 @@ public:
 #elif defined (TT_PLATFORM_WIN)
 		_InterlockedIncrement((volatile long*)&value);
 #else // what should we do for thread safety on Linux and iOS?
-		value++;
+		__atomic_fetch_add(&value, 1, __ATOMIC_SEQ_CST);
 #endif
 	}
 	
@@ -378,7 +378,7 @@ public:
 #elif defined (TT_PLATFORM_WIN)
 		_InterlockedDecrement((volatile long*)&value);
 #else // what should we do for thread safety on Linux and iOS?
-		value--;
+		__atomic_fetch_sub(&value, 1, __ATOMIC_SEQ_CST);
 #endif
 	}
 
@@ -389,7 +389,7 @@ public:
 #elif defined (TT_PLATFORM_WIN)
 		_InterlockedDecrement((volatile long*)&value);
 #else // what should we do for thread safety on Linux and iOS?
-		value--;
+		__atomic_fetch_sub(&value, 1, __ATOMIC_SEQ_CST);
 #endif
 	}
 	
@@ -401,7 +401,7 @@ public:
 #elif defined (TT_PLATFORM_WIN)
 		_InterlockedIncrement((volatile long*)&value); // on windows there is always a barrier
 #else // what should we do for thread safety on Linux and iOS?
-		value++;
+		__atomic_fetch_add(&value, 1, __ATOMIC_SEQ_CST);
 #endif
 	}
 	
@@ -412,7 +412,7 @@ public:
 #elif defined (TT_PLATFORM_WIN)
 		_InterlockedDecrement((volatile long*)&value); // on windows there is always a barrier
 #else // what should we do for thread safety on Linux and iOS?
-		value++;
+		__atomic_fetch_sub(&value, 1, __ATOMIC_SEQ_CST);
 #endif
 	}
 	
