@@ -49,7 +49,7 @@ protected:
 		
 		for (TTUInt16 i=0; i < outputs->numAudioSignals; i++) {
 			TTAudioSignal&	out = outputs->getSignal(i);
-			TTUInt16		numChannels = mSplitChannels[i];
+			TTUInt16		numChannels = i < mSplitChannels.size() ? mSplitChannels[i] : 0;	// Jamoma057: more outlets than groups read past the list
 			
 			// TODO: we don't really want to alloc this memory every time!
 			out.setMaxNumChannels(numChannels);
@@ -58,6 +58,9 @@ protected:
 			// if we have run out of channels to split, then stop splitting them.
 			if (channelOffset >= inputChannelCount)
 				break;
+			
+			if (!numChannels)
+				continue;		// Jamoma057: no channels for this outlet (0 - 1 became 65535: all channels copied)
 			
 			channelBound = channelOffset+numChannels-1;
 			if (channelBound >= inputChannelCount)

@@ -66,5 +66,9 @@ TTErr TTAudioGraphGenerator::updateSampleRate(const TTValue& oldSampleRate, TTVa
 TTErr TTAudioGraphGenerator::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr outputs)
 {
 	TTAudioSignal&	out = outputs->getSignal(0);
+	if (mBuffer->getVectorSizeAsInt() > out.getVectorSizeAsInt()) {
+		out.clear();		// Jamoma057: a vectorSize larger than the output's wrote past its memory
+		return kTTErrInvalidValue;
+	}
 	return TTAudioSignal::copy(*mBuffer, out);
 }
