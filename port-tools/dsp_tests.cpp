@@ -1109,7 +1109,7 @@ std::vector<std::vector<Spectrum>> spectra(const char* className, const std::vec
 	if (TTObjectInstantiate(TT(className), (TTObjectPtr*)&filter, TTValue(1)) || !filter)
 		return result;
 	bool ok = true;
-	filter->setAttributeValue(TT("sampleRate"), (TTUInt32)kFilterRate);
+	filter->setAttributeValue(TT("sampleRate"), TTFloat64(kFilterRate));
 	for (const Setting& s : settings)
 		ok = ok && !(s.symbol ? filter->setAttributeValue(TT(s.name), TT(s.symbol)) : filter->setAttributeValue(TT(s.name), s.number));
 	filter->sendMessage(TT("clear"));
