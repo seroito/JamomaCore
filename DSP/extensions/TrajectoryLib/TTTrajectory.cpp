@@ -87,7 +87,10 @@ TTTrajectory::~TTTrajectory()
 	TTObjectRelease(&mPhasors[0]);
 	TTObjectRelease(&mRamps[0]);
 	
+	mPhasorOutputSignals->releaseAll();	// the one signal both arrays use; an array does not free its signals by itself
+	
 	TTObjectRelease((TTObjectPtr*)&mPhasorOutputSignals);
 	TTObjectRelease((TTObjectPtr*)&mRampOutputSignals);
-
+	
+	TTObjectRelease(&mActualTrajectoryObject);	// was never freed
 }
