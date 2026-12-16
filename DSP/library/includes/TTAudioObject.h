@@ -434,6 +434,8 @@ inline TTFloat64 TTDecibelsToLinearGain(TTFloat64 value)
  */
 inline TTFloat64 TTMidiToLinearGain(TTFloat64 value)
 {
+	if (value <= 0.)
+		return 0.;		// Jamoma057: a negative value gave NaN; from the newest Jamoma (TTBase.h), without its new curve
 	return pow(value * 0.01, kTTGainMidiPower);
 }
 
@@ -445,6 +447,8 @@ inline TTFloat64 TTMidiToLinearGain(TTFloat64 value)
  */
 inline TTFloat64 TTLinearGainToMidi(TTFloat64 value)
 {
+	if (value <= 0.)
+		return 0.;		// Jamoma057: a negative gain (inverted phase) gave NaN
 	return 100.0 * pow(value, kTTGainMidiPowerInv);
 }
 	

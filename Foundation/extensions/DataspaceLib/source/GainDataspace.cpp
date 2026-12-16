@@ -53,13 +53,15 @@ MidiGainUnit::~MidiGainUnit(){;}
 
 void MidiGainUnit::convertToNeutral(const TTValue& input, TTValue& output)
 {
-	output = pow(TTFloat64(input)*0.01, kTTGainMidiPower);
+	TTFloat64 midi = input;
+	output = midi > 0.0 ? pow(midi*0.01, kTTGainMidiPower) : 0.0;	// Jamoma057: a negative value gave NaN (see TTMidiToLinearGain)
 }
 
 
 void MidiGainUnit::convertFromNeutral(const TTValue& input, TTValue& output)
 {
-	output = 100.0 * pow(TTFloat64(input), kTTGainMidiPowerInv);
+	TTFloat64 gain = input;
+	output = gain > 0.0 ? 100.0 * pow(gain, kTTGainMidiPowerInv) : 0.0;	// Jamoma057: a negative gain gave NaN
 }
 
 
