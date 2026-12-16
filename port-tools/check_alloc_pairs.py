@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find memory freed by a different allocator family than the one that allocated it (per file, by name).
 
-Usage:  check_alloc_pairs.py DIR...
+Usage:  check_alloc_pairs.py [--known FILE] DIR... | --self-test
 
 Families: sysmem (sysmem_newptr[clear]/resizeptr - sysmem_freeptr), getbytes (getbytes - freebytes),
 getbytes16, jit (jit_getbytes - jit_freebytes), c (malloc/calloc/realloc - free), new (new - delete),
@@ -21,14 +21,22 @@ import sys
 
 ALLOC = re.compile(r'(\b[A-Za-z_][\w.\->\[\]]*)\s*=\s*(?:\([^;=]*?\)\s*)?'
                    r'(sysmem_newptrclear|sysmem_newptr|sysmem_resizeptr|jit_getbytes|getbytes16|getbytes|'
-                   r'malloc|calloc|realloc|new\s+[\w:<>*\s]+?\[|new\b)')
-FREE = re.compile(r'(sysmem_freeptr|jit_freebytes|freebytes16|freebytes|\bfree|delete\s*\[\s*\]|\bdelete)'
+                   r'malloc|calloc|realloc|new\s*(?:\(\s*std::nothrow\s*\)\s*)?[\w:<>*\s]+?\[|new\b)')
+FREE = re.compile(r'(sysmem_freeptr|jit_freebytes|freebytes16|freebytes|\bfree\b|delete\s*\[\s*\]|\bdelete)'
                   r'\s*\(?\s*([A-Za-z_][\w.\->\[\]]*)')
 A_KIND = {'sysmem_newptr': 'sysmem', 'sysmem_newptrclear': 'sysmem', 'sysmem_resizeptr': 'sysmem',
           'getbytes': 'getbytes', 'getbytes16': 'getbytes16', 'jit_getbytes': 'jit',
           'malloc': 'c', 'calloc': 'c', 'realloc': 'c'}
 F_KIND = {'sysmem_freeptr': 'sysmem', 'freebytes': 'getbytes', 'freebytes16': 'getbytes16',
           'jit_freebytes': 'jit', 'free': 'c'}
+
+
+COMMENT = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', re.S)
+
+
+def code(src):
+    """The source without comments and strings, with the same line numbers ("both freed it" is no call of free)."""
+    return COMMENT.sub(lambda m: '""' if m.group(0)[0] == '"' else ' ' + '\n' * m.group(0).count('\n'), src)
 
 
 def short(name):
@@ -49,7 +57,11 @@ def kind_of_free(f):
 
 
 def check(path):
-    src = open(path, errors='replace').read()
+    return check_text(path, open(path, errors='replace').read())
+
+
+def check_text(path, src):
+    src = code(src)
     allocs = {}
     for m in ALLOC.finditer(src):
         allocs.setdefault(short(m.group(1)), set()).add(kind_of_alloc(m.group(2).strip()))
@@ -70,8 +82,21 @@ def check(path):
 KNOWN = set()
 
 
+def self_test():
+    cases = [('x->buf = sysmem_newptr(4); delete[] x->buf;', 1),        # test 2: jcom.return
+             ('m = new char[4]; delete m;', 1), ('m = new (std::nothrow) TTByte[n]; delete m;', 1),
+             ('m = new (std::nothrow) TTByte[n]; delete[] m;', 0), ('m = new char[4]; delete[] m;', 0),
+             ('d = new int[4]; // both freed d\ndelete[] d;', 0), ('o = new Thing; delete o;', 0),
+             ('p = malloc(4); /* delete p */ free(p);', 0)]
+    bad = [text for text, want in cases if check_text('self-test', text) != want]
+    print('self-test: %s' % ('FAILED: %s' % bad if bad else 'passed (the hits above are expected)'))
+    return 1 if bad else 0
+
+
 def main():
     args = sys.argv[1:]
+    if args == ['--self-test']:
+        return self_test()
     if args[:1] == ['--known']:
         KNOWN.update(l.strip() for l in open(args[1], encoding='utf-8') if l.strip() and not l.startswith('#'))
         args = args[2:]
