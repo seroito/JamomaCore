@@ -23,6 +23,7 @@
 #ifndef __TTAUDIOGRAPH_SOURCE_H__
 #define __TTAUDIOGRAPH_SOURCE_H__
 
+#include <list>
 #include "TTAudioGraph.h"
 #include "TTAudioGraphObject.h"
 
@@ -84,7 +85,7 @@ public:
 		mOwner = theOwningInlet;
 	}
 	
-	// Copying Functions -- critical due to use by std::vector 
+	// Copying Functions -- critical when inlets are copied 
 	
 	TTAudioGraphSource(const TTAudioGraphSource& original) :
 		mSourceObject(NULL),
@@ -108,26 +109,15 @@ public:
 	 */
 	TTAudioGraphSource& operator=(const TTAudioGraphSource& original)
 	{
-		mSourceObject = NULL;
-		mOutletNumber = 0;
-		mCallbackHandler = NULL;
-		mOwner = NULL;
-	
-		// TODO: We're probably leaking memory here, because mCallbackHandler is potentially never freed...
-		// However, if we don't NULL the mCallbackHandler 
-		// then we end up with crashes when we do something like close a Max patcher after editing connections while running. 
-		
-		create();
-		mOwner = original.mOwner;
-
-		// TODO: evaluate if this is doing the correct thing:
-		// - we can copy the owner ptr for sure
-		// - we definitely can not copy the mCallbackHandler pointer
-		// - not certain about the mSourceObject
-
-		if (original.mSourceObject && original.mSourceObject->valid)
-			connect(original.mSourceObject, original.mOutletNumber);
-		
+		// Jamoma057: the callback is registered at the source object with the address of this object. The old one stayed registered
+		// (or was shared with the original), so deleting that source later removed another cord or used freed memory.
+		// One callback for the whole life of this object, as in the newest Jamoma, which still leaves it at the old source.
+		if (this != &original) {
+			disconnect();
+			mOwner = original.mOwner;
+			if (original.mSourceObject && original.mSourceObject->valid)
+				connect(original.mSourceObject, original.mOutletNumber);
+		}
 		return *this;
 	}
 	
@@ -173,6 +163,9 @@ public:
 	 @param fromOutletNumber	The outlet of the upstream object that we want to connect to.
 	 */
 	void connect(TTAudioGraphObjectPtr anObject, TTUInt16 fromOutletNumber);
+
+	/** Jamoma057: end the link and its registration at the source object. */
+	void disconnect();
 	
 	
 	/** Prepare for audio processing.
@@ -201,16 +194,17 @@ public:
 typedef TTAudioGraphSource*					TTAudioGraphSourcePtr;
 
 
-/** A vector of #TTAudioGraphSources
+/** A list of #TTAudioGraphSources. Jamoma057: was a vector, which moves its members when one is removed; their addresses are
+ registered at the source objects.
  @ingroup typedefs
  */
-typedef std::vector<TTAudioGraphSource>		TTAudioGraphSourceVector;
+typedef std::list<TTAudioGraphSource>		TTAudioGraphSourceList;
 
 
-/** An iterator on TTAudioGraphSourceVector
+/** An iterator on TTAudioGraphSourceList
  @ingroup typedefs
  */
-typedef TTAudioGraphSourceVector::iterator	TTAudioGraphSourceIter;
+typedef TTAudioGraphSourceList::iterator	TTAudioGraphSourceIter;
 
 
 #endif // __TTAUDIOGRAPH_SOURCE_H__

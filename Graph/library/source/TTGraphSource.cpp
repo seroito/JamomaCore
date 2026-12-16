@@ -16,9 +16,10 @@
 void TTGraphSourceObserverCallback(TTGraphSourcePtr self, TTValue& arg)
 {
 	// at the moment we only receive one callback, which is for the object being deleted
-	self->mSourceObject = NULL;
+	self->mSourceObject = NULL;		// not disconnect(): the source is walking through its list of observers
 	self->mOutletNumber = 0;
-	self->mOwner->drop(*self);
+	if (self->mOwner)				// from the newest Jamoma
+		self->mOwner->drop(*self);	// deletes self
 }
 
 
@@ -36,13 +37,8 @@ TTGraphSource::TTGraphSource() :
 
 TTGraphSource::~TTGraphSource()
 {
-	if (mSourceObject)
-		mSourceObject->unregisterObserverForNotifications(*mCallbackHandler);
-
+	disconnect();
 	TTObjectRelease(&mCallbackHandler);
-	
-	mSourceObject = NULL;
-	mOutletNumber = 0;
 	mCallbackHandler = NULL;	
 }
 
@@ -54,6 +50,8 @@ void TTGraphSource::create()
 	mCallbackHandler->setAttributeValue(TT("owner"), TT("TTGraphSource"));	
 	mCallbackHandler->setAttributeValue(TT("function"), TTPtr(&TTGraphSourceObserverCallback));
 	mCallbackHandler->setAttributeValue(TT("baton"), TTPtr(this));	
+	// dynamically add a message to the callback object so that it can handle the 'objectFreeing' notification
+	mCallbackHandler->registerMessage(TT("objectFreeing"), (TTMethod)&TTCallback::notify, kTTMessagePassValue);
 }
 
 
@@ -74,9 +72,15 @@ void TTGraphSource::connect(TTGraphObjectPtr anObject, TTUInt16 fromOutletNumber
 	mSourceObject = anObject;
 	mOutletNumber = fromOutletNumber;
 
-	// dynamically add a message to the callback object so that it can handle the 'objectFreeing' notification
-	mCallbackHandler->registerMessage(TT("objectFreeing"), (TTMethod)&TTCallback::notify, kTTMessagePassValue);
-	
 	// tell the source that is passed in that we want to watch it
 	mSourceObject->registerObserverForNotifications(*mCallbackHandler);
-}	
+}
+
+
+void TTGraphSource::disconnect()
+{
+	if (mSourceObject)
+		mSourceObject->unregisterObserverForNotifications(*mCallbackHandler);
+	mSourceObject = NULL;
+	mOutletNumber = 0;
+}

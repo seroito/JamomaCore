@@ -45,7 +45,7 @@ class TTAudioGraphInlet {
 
 protected:
 
-	TTAudioGraphSourceVector	mSourceObjects;		///< A vector of object pointers from which we pull our source samples using the ::getAudioOutput() method.
+	TTAudioGraphSourceList		mSourceObjects;		///< A list of object pointers from which we pull our source samples using the ::getAudioOutput() method.
 	TTAudioSignalPtr			mBufferedInput;		///< Summed samples from all sources.
 	TTAudioSignalPtr			mDirectInput;		///< Pointer to the (non-buffered) input samples if there was no requirement to sum them.
 	TTBoolean					mClean;				///<
@@ -88,6 +88,7 @@ public:
 	{
 		createBuffer();
 		mSourceObjects	= original.mSourceObjects;
+		ownSources();
 		//mBufferedInput	= TTObjectReference(original.mBufferedInput);
 		(*mBufferedInput) = (*original.mBufferedInput);
 		mClean			= original.mClean;
@@ -101,6 +102,7 @@ public:
 		TTObjectRelease(&mBufferedInput);
 		
 		mSourceObjects	= source.mSourceObjects;
+		ownSources();
 		mBufferedInput	= TTObjectReference(source.mBufferedInput);
 		mClean			= source.mClean;
 		
@@ -117,6 +119,14 @@ public:
 		mBufferedInput->setAttributeValue(TT("maxNumChannels"), 1);
 		mBufferedInput->setAttributeValue(TT("numChannels"), 1);
 		mBufferedInput->allocWithVectorSize(64);		
+	}
+	
+	
+	/** Jamoma057: copied sources still named the inlet they were copied from, which is freed when the inlets move. */
+	void ownSources()
+	{
+		for (TTAudioGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++)
+			source->setOwner(this);
 	}
 	
 	
@@ -137,8 +147,6 @@ public:
 	 */
 	TTErr connect(TTAudioGraphObjectPtr anObject, TTUInt16 fromOutletNumber)
 	{
-		TTUInt16 size = mSourceObjects.size();
-
 		// make sure the connection doesn't already exist
 		for (TTAudioGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++) {
 			if (source->match(anObject, fromOutletNumber))
@@ -146,9 +154,9 @@ public:
 		}
 		
 		// create the connection
-		mSourceObjects.resize(size+1);
-		mSourceObjects[size].connect(anObject, fromOutletNumber);
-		mSourceObjects[size].setOwner(this);
+		mSourceObjects.emplace_back();
+		mSourceObjects.back().setOwner(this);
+		mSourceObjects.back().connect(anObject, fromOutletNumber);
 		return kTTErrNone;
 	}
 	
@@ -176,10 +184,13 @@ public:
 	 */
 	void drop(TTAudioGraphSource& aSource)
 	{
-		TTAudioGraphSourceIter iter = find(mSourceObjects.begin(), mSourceObjects.end(), aSource);
-		
-		if (iter != mSourceObjects.end())
-			mSourceObjects.erase(iter);
+		// Jamoma057: exactly this one, not the first that looks the same
+		for (TTAudioGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++) {
+			if (&*source == &aSource) {
+				mSourceObjects.erase(source);
+				break;
+			}
+		}
 		mDirectInput = NULL;	// Jamoma057: as in reset(): the inlet went on playing the last vector, or freed memory
 	}
 	
@@ -215,7 +226,7 @@ public:
 			// here we optimize the operation:
 			// if there is only one connection to the inlet, then we don't need to copy the samples in the buffer
 			// instead we just reference the pointer to the beginning of the buffer
-			err = mSourceObjects[0].process(mDirectInput, sampleStamp);
+			err = mSourceObjects.front().process(mDirectInput, sampleStamp);
 		}
 		else {
 			for (TTAudioGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++) {

@@ -29,9 +29,15 @@
 void TTAudioGraphSourceObserverCallback(TTAudioGraphSourcePtr self, TTValue& arg)
 {
 	// at the moment we only receive one callback, which is for the object being deleted
-	self->mSourceObject = NULL;
+	TTAudioGraphObjectPtr	source = self->mSourceObject;
+	if (!source)
+		return;
+	source->lockProcessing();		// Jamoma057: the audio thread may be walking through the cords; dropAudio() has the same lock
+	self->mSourceObject = NULL;		// not disconnect(): the source is walking through its list of observers
 	self->mOutletNumber = 0;
-	self->mOwner->drop(*self);
+	if (self->mOwner)				// from the newest Jamoma
+		self->mOwner->drop(*self);	// deletes self
+	source->unlockProcessing();
 }
 
 
@@ -49,13 +55,8 @@ TTAudioGraphSource::TTAudioGraphSource() :
 
 TTAudioGraphSource::~TTAudioGraphSource()
 {
-	if (mSourceObject)
-		mSourceObject->unregisterObserverForNotifications(*mCallbackHandler);
-
+	disconnect();
 	TTObjectRelease(&mCallbackHandler);
-	
-	mSourceObject = NULL;
-	mOutletNumber = 0;
 	mCallbackHandler = NULL;	
 }
 
@@ -66,6 +67,8 @@ void TTAudioGraphSource::create()
 	
 	mCallbackHandler->setAttributeValue(TT("function"), TTPtr(&TTAudioGraphSourceObserverCallback));
 	mCallbackHandler->setAttributeValue(TT("baton"), TTPtr(this));	
+	// dynamically add a message to the callback object so that it can handle the 'objectFreeing' notification
+	mCallbackHandler->registerMessage(TT("objectFreeing"), (TTMethod)&TTCallback::notify, kTTMessagePassValue);
 }
 
 
@@ -74,9 +77,15 @@ void TTAudioGraphSource::connect(TTAudioGraphObjectPtr anObject, TTUInt16 fromOu
 	mSourceObject = anObject;
 	mOutletNumber = fromOutletNumber;
 
-	// dynamically add a message to the callback object so that it can handle the 'objectFreeing' notification
-	mCallbackHandler->registerMessage(TT("objectFreeing"), (TTMethod)&TTCallback::notify, kTTMessagePassValue);
-	
 	// tell the source that is passed in that we want to watch it
 	mSourceObject->registerObserverForNotifications(*mCallbackHandler);
-}	
+}
+
+
+void TTAudioGraphSource::disconnect()
+{
+	if (mSourceObject)
+		mSourceObject->unregisterObserverForNotifications(*mCallbackHandler);
+	mSourceObject = NULL;
+	mOutletNumber = 0;
+}

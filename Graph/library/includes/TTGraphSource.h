@@ -10,6 +10,7 @@
 #ifndef __TTGRAPH_SOURCE_H__
 #define __TTGRAPH_SOURCE_H__
 
+#include <list>
 #include "TTGraph.h"
 //#include "TTGraphObject.h"
 
@@ -52,7 +53,7 @@ public:
 		mOwner = theOwningInlet;
 	}
 	
-	// Copying Functions -- critical due to use by std::vector 
+	// Copying Functions -- critical when inlets are copied 
 	
 	TTGraphSource(const TTGraphSource& original) :
 		mSourceObject(NULL),
@@ -74,22 +75,15 @@ public:
 	// This one is called, for example, on the Mac when dropping a source and the vector has to be re-arranged.	
 	TTGraphSource& operator=(const TTGraphSource& original)
 	{
-		if (mSourceObject && mCallbackHandler)
-			((TTObjectPtr)mSourceObject)->unregisterObserverForNotifications(*mCallbackHandler);
-
-		TTObjectRelease(&mCallbackHandler);
-		mCallbackHandler = TTObjectReference(original.mCallbackHandler);
-				
-		mOwner = original.mOwner;
-
-		// TODO: evaluate if this is doing the correct thing:
-		// - we can copy the owner ptr for sure
-		// - we definitely can not copy the mCallbackHandler pointer
-		// - not certain about the mSourceObject
-
-		if (original.mSourceObject)
-			connect(original.mSourceObject, original.mOutletNumber);
-		
+		// Jamoma057: the callback is registered at the source object with the address of this object. The old one stayed registered
+		// (or was shared with the original), so deleting that source later removed another cord or used freed memory.
+		// One callback for the whole life of this object, as in the newest Jamoma, which still leaves it at the old source.
+		if (this != &original) {
+			disconnect();
+			mOwner = original.mOwner;
+			if (original.mSourceObject && ((TTObjectPtr)original.mSourceObject)->valid)
+				connect(original.mSourceObject, original.mOutletNumber);
+		}
 		return *this;
 	}
 	
@@ -111,12 +105,15 @@ public:
 	// Graph Methods
 	
 	void connect(TTGraphObjectPtr anObject, TTUInt16 fromOutletNumber);
+
+	/** Jamoma057: end the link and its registration at the source object. */
+	void disconnect();
 			
 };
 
 typedef TTGraphSource*					TTGraphSourcePtr;
-typedef std::vector<TTGraphSource>		TTGraphSourceVector;
-typedef TTGraphSourceVector::iterator	TTGraphSourceIter;
+typedef std::list<TTGraphSource>		TTGraphSourceList;
+typedef TTGraphSourceList::iterator	TTGraphSourceIter;
 
 
 #endif // __TTGRAPH_SOURCE_H__

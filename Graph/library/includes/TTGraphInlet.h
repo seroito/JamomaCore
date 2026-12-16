@@ -24,7 +24,7 @@ class TTGRAPH_EXPORT TTGraphInlet {
 
 protected:
 
-	TTGraphSourceVector		mSourceObjects;		///< A vector of object pointers from which we pull our source samples using the ::getAudioOutput() method.
+	TTGraphSourceList		mSourceObjects;		///< A list of object pointers from which we pull our source samples using the ::getAudioOutput() method.
 	
 public:
 
@@ -46,13 +46,23 @@ public:
 	TTGraphInlet(const TTGraphInlet& original)
 	{
 		mSourceObjects	= original.mSourceObjects;
+		ownSources();
 	}
 	
 	// The copy assignment constructor doesn't appear to be involved, at least with resizes, on the Mac...
 	TTGraphInlet& operator=(const TTGraphInlet& source)
 	{
-		mSourceObjects	= source.mSourceObjects;		
+		mSourceObjects	= source.mSourceObjects;
+		ownSources();
 		return *this;
+	}
+	
+	
+	/** Jamoma057: copied sources still named the inlet they were copied from, which is freed when the inlets move. */
+	void ownSources()
+	{
+		for (TTGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++)
+			source->setOwner(this);
 	}
 	
 	
@@ -67,8 +77,6 @@ public:
 	
 	TTErr connect(TTGraphObjectPtr anObject, TTUInt16 fromOutletNumber)
 	{
-		TTUInt16 size = mSourceObjects.size();
-		
 		// make sure the connection doesn't already exist
 		for (TTGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++) {
 			if (source->match(anObject, fromOutletNumber))
@@ -76,9 +84,9 @@ public:
 		}
 		
 		// create the connection
-		mSourceObjects.resize(size+1);
-		mSourceObjects[size].connect(anObject, fromOutletNumber);
-		mSourceObjects[size].setOwner(this);
+		mSourceObjects.emplace_back();
+		mSourceObjects.back().setOwner(this);
+		mSourceObjects.back().connect(anObject, fromOutletNumber);
 		return kTTErrNone;
 	}
 	
@@ -97,10 +105,13 @@ public:
 	
 	void drop(TTGraphSource& aSource)
 	{
-		TTGraphSourceIter iter = find(mSourceObjects.begin(), mSourceObjects.end(), aSource);
-		
-		if (iter != mSourceObjects.end())
-			mSourceObjects.erase(iter);
+		// Jamoma057: exactly this one, not the first that looks the same
+		for (TTGraphSourceIter source = mSourceObjects.begin(); source != mSourceObjects.end(); source++) {
+			if (&*source == &aSource) {
+				mSourceObjects.erase(source);
+				break;
+			}
+		}
 	}
 		
 	
