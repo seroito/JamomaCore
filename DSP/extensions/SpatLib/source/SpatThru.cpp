@@ -100,7 +100,7 @@ TTErr SpatThru::processAudio(TTAudioSignalArrayPtr inputs, TTAudioSignalArrayPtr
 	}
 	
 	if (dstChannelCount > srcChannelCount) {
-		for (channel; channel<dstChannelCount; channel++) {
+		for (; channel<dstChannelCount; channel++) {
 			dstSample = dst.mSampleVectors[channel];
 			memset(dstSample, 0, sizeof(TTSampleValue) * vs);
 		}
