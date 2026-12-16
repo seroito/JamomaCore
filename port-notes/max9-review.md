@@ -234,5 +234,9 @@ old object, copied inlets own their cords, and the audio thread is locked out wh
 
 Proof: unit tests "delay", "fft", "limits" (they fail or crash on the old source), AddressSanitizer, and `port-tools/compare_builds.sh OLD NEW`: the
 outputs of old and new build are the same except where the old value was wrong.
+Result of 2026-12-16: 5153 outputs compared, 136 differ: hangs, crashes, infinite or refused values of the old build, and these, looked at sample by
+sample (`--extremes --dump ATTRIBUTE CLASS`): WindowFunction with its defaults: only where the input is exactly 1.0 (the old one read past its table: 0 in
+place of 1). allpass.1 with a maximum delay of 1 or 2 samples: 4e-16, rounding (delay 0: output = input in both). wavetable: the first round (100
+samples at 440 Hz) was random memory, mostly silence, and after a new `size` it stayed silent; now the waveform from the first sample.
 Left, to decide by the user: jcom.wavetable's "linear" reads without interpolation (`peek`); master uses `peeki`. `gain` below -96 dB: master gives
 silence, we keep the exact value.

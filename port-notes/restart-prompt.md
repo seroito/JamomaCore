@@ -14,9 +14,8 @@ State now (2026-12-16):
   checks passed on the final code. Nothing is running.
 - LAST STEP: workbook cleaned and in place (one row per test, one build number per row; 126 -> 118 rows; its check beside it: 0 problems; old one =
   backup-before-t12b.ods). After every change of the workbook run that check (check_clean, see memory open-checks).
-- NEXT: 1. (done) workbook. 2. old/new comparison is done (build/local/logs/compare.txt, 136
-  of 5153 differ, nearly all old faults); still to explain: WindowFunction with defaults, allpass.1 delayMaxInSamples 1 and 2, wavetable gain -1000; tell me.
-  3. ask for the push; CI; step 3 below; its run number into CURRENT in the workbook script; suite package (--samples, --videos); test steps. Then remove build/local/oldtree.
+- NEXT: 1. ask for the push of both repos (the old/new comparison is done and explained: only wrong old values differ, max9-review.md). 2. CI; step 3 below; its run
+  number into CURRENT in the workbook script; suite package (--samples, --videos); test steps. Then remove build/local/oldtree.
 - TEST 12: T12-01 to T12-18 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
 - QUESTIONS to me: jcom.wavetable≈ "linear" does not interpolate (newest Jamoma does): change it? a jcom.hub in my patcher of TU-02? Test the local Windows
