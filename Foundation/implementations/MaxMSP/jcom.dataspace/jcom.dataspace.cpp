@@ -222,7 +222,7 @@ t_max_err dataspace_setDataspace(t_dataspace *self, void *attr, long argc, t_ato
 	TTValue		v;
 	TTSymbol	s;
 	
-	self->attr_dataspace = atom_getsym(argv);
+	self->attr_dataspace = (argc ? atom_getsym(argv) : gensym(""));
 	self->dataspace->setAttributeValue(TT("dataspace"), TT(self->attr_dataspace->s_name));
 
 	self->dataspace->getAttributeValue(TT("inputUnit"), v);
@@ -239,7 +239,7 @@ t_max_err dataspace_setDataspace(t_dataspace *self, void *attr, long argc, t_ato
 
 t_max_err dataspace_setDataspaceActive(t_dataspace *self, void *attr, long argc, t_atom *argv)
 {
-	self->attr_dataspace_active = atom_getsym(argv);
+	self->attr_dataspace_active = (argc ? atom_getsym(argv) : gensym(""));
 	self->dataspace->setAttributeValue(TT("inputUnit"), TT(self->attr_dataspace_active->s_name));
 	return MAX_ERR_NONE;
 }
@@ -247,7 +247,7 @@ t_max_err dataspace_setDataspaceActive(t_dataspace *self, void *attr, long argc,
 
 t_max_err dataspace_setDataspaceNative(t_dataspace *self, void *attr, long argc, t_atom *argv)
 {
-	self->attr_dataspace_native = atom_getsym(argv);
+	self->attr_dataspace_native = (argc ? atom_getsym(argv) : gensym(""));
 	self->dataspace->setAttributeValue(TT("outputUnit"), TT(self->attr_dataspace_native->s_name));
 	return MAX_ERR_NONE;
 }

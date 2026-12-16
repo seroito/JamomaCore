@@ -395,7 +395,7 @@ t_max_err attr_set_hasgain(t_ui *obj, void *attr, long argc, t_atom *argv)
 	t_max_err			err = MAX_ERR_NONE;
 	float				range[2];
 	
-	obj->attr_hasgain = atom_getlong(argv);
+	obj->attr_hasgain = (argc ? atom_getlong(argv) : 0);
 	
 	if (obj->attr_hasgain) {
 		range[0] = 0.0;
@@ -419,7 +419,7 @@ t_max_err attr_set_hasgain(t_ui *obj, void *attr, long argc, t_atom *argv)
 t_max_err attr_set_gain(t_ui *obj, void *attr, long argc, t_atom *argv)
 {
 	uiInternalObject	*anObject = NULL;
-	float				value = atom_getfloat(argv);
+	float				value = (argc ? atom_getfloat(argv) : 0.);
 	t_max_err			err = MAX_ERR_NONE;
 	
 	if (obj->attr_gain != value) {
@@ -438,7 +438,7 @@ t_max_err attr_set_hasmix(t_ui *obj, void *attr, long argc, t_atom *argv)
 	t_max_err			err = MAX_ERR_NONE;
 	float				range[2];
 	
-	obj->attr_hasmix = atom_getlong(argv);
+	obj->attr_hasmix = (argc ? atom_getlong(argv) : 0);
 	
 	if (obj->attr_hasmix) {
 		range[0] = 0.0;
@@ -462,7 +462,7 @@ t_max_err attr_set_hasmix(t_ui *obj, void *attr, long argc, t_atom *argv)
 t_max_err attr_set_mix(t_ui *obj, void *attr, long argc, t_atom *argv)
 {
 	uiInternalObject	*anObject = NULL;
-	float				value = atom_getfloat(argv);
+	float				value = (argc ? atom_getfloat(argv) : 0.);
 	t_max_err			err = MAX_ERR_NONE;
 	
 	if (obj->attr_mix != value) {
@@ -480,7 +480,7 @@ t_max_err attr_set_hasmute(t_ui *obj, void *attr, long argc, t_atom *argv)
 	uiInternalObject	*anObject;
 	t_max_err			err = MAX_ERR_NONE;
 
-	obj->attr_hasmute = atom_getlong(argv);
+	obj->attr_hasmute = (argc ? atom_getlong(argv) : 0);
 	
 	if (obj->attr_hasmute) {
 		anObject = new uiInternalObject("jcom.parameter", "mute", obj->box.b_patcher, "boolean", "none", "When active, this attribute turns off the module's processing algorithm to save CPU", NULL, NULL, NULL, NULL, NULL);
@@ -520,7 +520,7 @@ t_max_err attr_set_hasbypass(t_ui *obj, void *attr, long argc, t_atom *argv)
 	uiInternalObject	*anObject;
 	t_max_err			err = MAX_ERR_NONE;
 
-	obj->attr_hasbypass = atom_getlong(argv);
+	obj->attr_hasbypass = (argc ? atom_getlong(argv) : 0);
 	
 	if (obj->attr_hasbypass) {
 		anObject = new uiInternalObject("jcom.parameter", "bypass", obj->box.b_patcher, "boolean", "none", "When active, this attribute bypasses the module's processing algorithm, letting audio or video pass through unaffected", NULL, NULL, NULL, NULL, NULL);
@@ -542,7 +542,7 @@ t_max_err attr_set_hasbypass(t_ui *obj, void *attr, long argc, t_atom *argv)
 t_max_err attr_set_bypass(t_ui *obj, void *attr, long argc, t_atom *argv)
 {
 	uiInternalObject	*anObject = NULL;
-	long				value = atom_getlong(argv);
+	long				value = (argc ? atom_getlong(argv) : 0);
 	t_max_err			err = MAX_ERR_NONE;
 	
 	if (obj->attr_isbypassed != value) {
@@ -560,7 +560,7 @@ t_max_err attr_set_hasfreeze(t_ui *obj, void *attr, long argc, t_atom *argv)
 	uiInternalObject	*anObject;
 	t_max_err			err = MAX_ERR_NONE;
 
-	obj->attr_hasfreeze = atom_getlong(argv);
+	obj->attr_hasfreeze = (argc ? atom_getlong(argv) : 0);
 	
 	if (obj->attr_hasfreeze) {
 		anObject = new uiInternalObject("jcom.parameter", "freeze", obj->box.b_patcher, "boolean", "none", "Freezes the last frame of output from the module's processing algorithm.", NULL, NULL, NULL, NULL, NULL);
@@ -582,7 +582,7 @@ t_max_err attr_set_hasfreeze(t_ui *obj, void *attr, long argc, t_atom *argv)
 t_max_err attr_set_freeze(t_ui *obj, void *attr, long argc, t_atom *argv)
 {
 	uiInternalObject	*anObject = NULL;
-	long				value = atom_getlong(argv);
+	long				value = (argc ? atom_getlong(argv) : 0);
 	t_max_err			err = MAX_ERR_NONE;
 	
 	if (obj->attr_isfrozen != value) {
@@ -600,7 +600,7 @@ t_max_err attr_set_haspreview(t_ui *obj, void *attr, long argc, t_atom *argv)
 	uiInternalObject	*anObject;
 	t_max_err			err = MAX_ERR_NONE;
 
-	obj->attr_haspreview = atom_getlong(argv);
+	obj->attr_haspreview = (argc ? atom_getlong(argv) : 0);
 	
 	if (obj->attr_haspreview) {
 		anObject = new uiInternalObject("jcom.parameter", "preview", obj->box.b_patcher, "boolean", "none", "Turns on/off the video display in the module's preview window.", NULL, NULL, NULL, NULL, NULL);
@@ -622,7 +622,7 @@ t_max_err attr_set_haspreview(t_ui *obj, void *attr, long argc, t_atom *argv)
 t_max_err attr_set_preview(t_ui *obj, void *attr, long argc, t_atom *argv)
 {
 	uiInternalObject	*anObject = NULL;
-	long				value = atom_getlong(argv);
+	long				value = (argc ? atom_getlong(argv) : 0);
 	t_max_err			err = MAX_ERR_NONE;
 	
 	if (obj->attr_ispreviewing != value) {
@@ -640,7 +640,7 @@ t_max_err attr_set_hasinspector(t_ui *obj, void *attr, long argc, t_atom *argv)
 	uiInternalObject	*anObject;
 	t_max_err			err = MAX_ERR_NONE;
 	
-	obj->attr_hasinspector = atom_getlong(argv);
+	obj->attr_hasinspector = (argc ? atom_getlong(argv) : 0);
 	
 	
 	if (obj->attr_hasinspector) {

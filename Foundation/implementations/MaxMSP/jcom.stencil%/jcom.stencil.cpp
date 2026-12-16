@@ -198,7 +198,7 @@ t_jit_err StencilGetEdges(StencilObjectPtr self, void* attr, long* ac, t_atom** 
 
 t_jit_err StencilSetEdges(StencilObjectPtr self, void* attr, long ac, t_atom* av)
 {
-	self->stencilObject->setAttributeValue(TT("edges"), TT(atom_getsym(av)->s_name));
+	self->stencilObject->setAttributeValue(TT("edges"), TT((ac ? atom_getsym(av) : gensym(""))->s_name));
 	return JIT_ERR_NONE;
 }
 

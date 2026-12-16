@@ -168,7 +168,7 @@ void gain_assist(t_gain *x, void *b, long msg, long arg, char *dst)
 // ATTRIBUTE: gain
 t_max_err attr_set_gain(t_gain *x, void *attr, long argc, t_atom *argv)
 {
-	x->attrGain = atom_getfloat(argv);
+	x->attrGain = (argc ? atom_getfloat(argv) : 0.);
 	x->gain->setAttributeValue(TT("midiGain"), x->attrGain);
 	return MAX_ERR_NONE;
 }
@@ -177,7 +177,7 @@ t_max_err attr_set_gain(t_gain *x, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: mix
 t_max_err attr_set_mix(t_gain *x, void *attr, long argc, t_atom *argv)
 {
-	x->attrMix = atom_getfloat(argv);
+	x->attrMix = (argc ? atom_getfloat(argv) : 0.);
 	if(x->attrBypass == 0)
 		x->xfade->setAttributeValue(TT("position"), x->attrMix * 0.01);
 	return MAX_ERR_NONE;
@@ -187,7 +187,7 @@ t_max_err attr_set_mix(t_gain *x, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: bypass
 t_max_err attr_set_bypass(t_gain *x, void *attr, long argc, t_atom *argv)
 {
-	x->attrBypass = atom_getlong(argv);
+	x->attrBypass = (argc ? atom_getlong(argv) : 0);
 	if(x->attrBypass == 0)
 		x->xfade->setAttributeValue(TT("position"), x->attrMix * 0.01);
 	else

@@ -125,7 +125,7 @@ void folder_makedir(t_folder *x, t_symbol *path)
 
 void folder_docopy(t_folder *x, t_symbol *srcin, long argc, t_atom *argv)
 {
-	t_symbol*	dstin = atom_getsym(argv);
+	t_symbol*	dstin = argc ? atom_getsym(argv) : _sym_nothing;
 	char		srcname[MAX_PATH_CHARS];
 	short		srcpath = 0;
 	char		srcfilename[MAX_FILENAME_CHARS];
@@ -140,6 +140,10 @@ void folder_docopy(t_folder *x, t_symbol *srcin, long argc, t_atom *argv)
 
 	strncpy_zero(dstname, dstin->s_name, MAX_PATH_CHARS);
 	tempstr = strrchr(dstname, '/');
+	if (!tempstr) {		// Jamoma057: was a crash
+		object_error((t_object*)x, "copy: the destination needs a full path");
+		return;
+	}
 	*tempstr = 0;
 	tempstr++;
 	path_frompathname(dstname, &dstpath, dstfilename);

@@ -150,7 +150,7 @@ t_jit_err GainGetGain(GainObjectPtr self, void* attr, long* ac, t_atom** av)
 
 t_jit_err GainSetGain(GainObjectPtr self, void* attr, long ac, t_atom* av)
 {
-	self->gainObject->setAttributeValue(kTTSym_gain, atom_getfloat(av));
+	self->gainObject->setAttributeValue(kTTSym_gain, (ac ? atom_getfloat(av) : 0.));
 	return JIT_ERR_NONE;
 }
 

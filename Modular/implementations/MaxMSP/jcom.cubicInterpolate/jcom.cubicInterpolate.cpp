@@ -110,7 +110,7 @@ t_max_err cubic_interpolation_setstep(t_cubic_interp *x, void *attr, long argc, 
 {
 	float f;
 	
-	f = atom_getfloat(argv);
+	f = (argc ? atom_getfloat(argv) : 0.);
 	if (f<0) f = 0;
 	if (f>1) f = 1;
 	

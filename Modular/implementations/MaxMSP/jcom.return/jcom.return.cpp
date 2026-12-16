@@ -497,9 +497,9 @@ void return_list(t_return *x, t_symbol *msg, long argc, t_atom *argv)
 	short offset = 1;
 	
 	if ((x->common.attr_type == jps_integer) || (x->common.attr_type == jps_boolean))
-		return_int(x, atom_getlong(argv));
+		return_int(x, argc ? atom_getlong(argv) : 0);
 	else if (x->common.attr_type == jps_decimal)
-		return_float(x, atom_getfloat(argv));
+		return_float(x, argc ? atom_getfloat(argv) : 0.);
 	else if (x->common.attr_type == jps_string){
 		if (argc) {
 			if (argv[0].a_type == A_FLOAT)
@@ -516,7 +516,7 @@ void return_list(t_return *x, t_symbol *msg, long argc, t_atom *argv)
 	else {								// type is none, generic, decimalArray or integerArray:
 		
 		// If the list starts with a symbol, this need to be passed as the message from k_outlet_thru, and the list of arguments need to be reduced by one
-		if (argv[0].a_type == A_SYM){			
+		if (argc && argv[0].a_type == A_SYM){	// Jamoma057: an empty list could send a length of -1			
 			offset++; 	
 		}
 			

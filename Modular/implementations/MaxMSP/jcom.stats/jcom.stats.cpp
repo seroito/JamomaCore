@@ -153,7 +153,7 @@ void stats_free(t_stats *x)
 // ATTRIBUT: set_windowed
 void stats_setwindowed(t_stats *x, void *attr, long argc, t_atom *argv)
 {
-	x->attr_windowed = atom_getlong(argv);
+	x->attr_windowed = (argc ? atom_getlong(argv) : 0);
 	stats_clear(x);
 }
 

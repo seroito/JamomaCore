@@ -386,7 +386,7 @@ void map_doSetFunction(t_map *obj, t_symbol *newFunctionName)
 t_max_err map_setFunction(t_map *obj, void *attr, long argc, t_atom *argv)
 {
 	obj->valid = false;	// prevent values from being processed by the function while it is in a state of flux
-	defer(obj, (method)map_doSetFunction, atom_getsym(argv), 0, NULL);
+	defer(obj, (method)map_doSetFunction, (argc ? atom_getsym(argv) : gensym("")), 0, NULL);
 	return MAX_ERR_NONE;
 }
 
@@ -394,7 +394,7 @@ t_max_err map_setFunction(t_map *obj, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: Set input minimum
 t_max_err map_setInputMin(t_map *obj, void *attr, long argc, t_atom *argv)
 {
-	obj->attr_inputMin = atom_getfloat(argv);
+	obj->attr_inputMin = (argc ? atom_getfloat(argv) : 0.);
 	map_scaleInput(obj);
 	return MAX_ERR_NONE;
 }
@@ -403,7 +403,7 @@ t_max_err map_setInputMin(t_map *obj, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: Set input maximum
 t_max_err map_setInputMax(t_map *obj, void *attr, long argc, t_atom *argv)
 {
-	obj->attr_inputMax = atom_getfloat(argv);
+	obj->attr_inputMax = (argc ? atom_getfloat(argv) : 0.);
 	map_scaleInput(obj);
 	return MAX_ERR_NONE;
 }
@@ -427,7 +427,7 @@ void map_scaleInput(t_map *obj)
 // ATTRIBUTE: Set output minimum
 t_max_err map_setOutputMin(t_map *obj, void *attr, long argc, t_atom *argv)
 {
-	obj->attr_outputMin = atom_getfloat(argv);
+	obj->attr_outputMin = (argc ? atom_getfloat(argv) : 0.);
 	map_scaleOutput(obj);
 	return MAX_ERR_NONE;
 
@@ -437,7 +437,7 @@ t_max_err map_setOutputMin(t_map *obj, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: Set output maximum
 t_max_err map_setOutputMax(t_map *obj, void *attr, long argc, t_atom *argv)
 {
-	obj->attr_outputMax = atom_getfloat(argv);
+	obj->attr_outputMax = (argc ? atom_getfloat(argv) : 0.);
 	map_scaleOutput(obj);
 	return MAX_ERR_NONE;
 }

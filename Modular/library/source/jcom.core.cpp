@@ -348,10 +348,10 @@ void jcom_core_subscriber_common_free(t_jcom_core_subscriber_common *x)
 // COMMON ATTRIBUTE: name
 t_max_err jcom_core_subscriber_attribute_common_setname(t_jcom_core_subscriber_common *x, void *attr, long argc, t_atom *argv)
 {	
-	t_symbol *arg = atom_getsym(argv);
+	t_symbol *arg = argc ? atom_getsym(argv) : gensym("");	// Jamoma057: "name" without a name
 	x->attr_name = arg;
 
-	if (arg->s_name[strlen(arg->s_name)-1] == '*')
+	if (arg->s_name[0] && arg->s_name[strlen(arg->s_name)-1] == '*')
 		x->has_wildcard = true;
 	else
 		x->has_wildcard = false;

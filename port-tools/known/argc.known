@@ -1,0 +1,12 @@
+# check_argc.py: places looked at and found harmless. file<TAB>function
+# the loop runs over num_args, which is attr_args_offset(argc, argv)
+Modular/implementations/MaxMSP/jcom.pass/jcom.pass.cpp	pass_new
+# Called by jcom.parameter (param_send_feedback) with its list_size and atom_list: the count is 0 after a message without
+# a value, but atom_list[0] is the current value. The count must NOT be tested here: gain, mute ... would become 0.
+Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_mix
+Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_gain
+Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_bypass
+Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_freeze
+Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_preview
+Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	attr_set_mute
+Modular/implementations/MaxMSP/jcom.hub/jcom.hub.cpp	hub_ui_freeze

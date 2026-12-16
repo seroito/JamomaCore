@@ -182,7 +182,7 @@ void fade_float(t_fade *x, double value)
 // ATTRIBUTE: position
 t_max_err attr_set_position(t_fade *x, void *attr, long argc, t_atom *argv)
 {
-	fade_float(x, atom_getfloat(argv));
+	fade_float(x, (argc ? atom_getfloat(argv) : 0.));
 	return MAX_ERR_NONE;
 }
 
@@ -190,7 +190,7 @@ t_max_err attr_set_position(t_fade *x, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: shape
 t_max_err attr_set_shape(t_fade *x, void *attr, long argc, t_atom *argv)
 {
-	x->attr_shape = atom_getlong(argv);
+	x->attr_shape = (argc ? atom_getlong(argv) : 0);
 	if(x->attr_shape == 0) 
 		x->xfade->setAttributeValue(TT("shape"), TT("equalPower"));
 	else if(x->attr_shape == 2)  
@@ -205,7 +205,7 @@ t_max_err attr_set_shape(t_fade *x, void *attr, long argc, t_atom *argv)
 // ATTRIBUTE: mode
 t_max_err attr_set_mode(t_fade *x, void *attr, long argc, t_atom *argv)
 {
-	x->attr_mode = atom_getlong(argv);
+	x->attr_mode = (argc ? atom_getlong(argv) : 0);
 	if(x->attr_mode == 0) 
 		x->xfade->setAttributeValue(TT("mode"), TT("lookup"));
 	else 

@@ -370,7 +370,7 @@ void ui_subscribe(t_ui *x)
 
 void ui_remote_callback(t_ui *x, t_symbol *s, long argc, t_atom* argv)
 {
-	t_symbol*	message = atom_getsym(argv);
+	t_symbol*	message = (argc ? atom_getsym(argv) : gensym(""));
 	
 	if (argc == 1) {
 		if (s == _sym_jit_matrix)

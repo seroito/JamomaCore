@@ -263,8 +263,10 @@ void in_algorithm_message(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 	char		namestring[256];
 	t_symbol	*osc;
 
+	if (argc < 1 || argv->a_type != A_SYM)		// Jamoma057: nothing to pass on without a name
+		return;
 	if ((argv->a_w.w_sym == jps_audio_mute) || (argv->a_w.w_sym == jps_slash_audio_mute)) {
-		x->attr_mute = atom_getlong(argv+1);
+		x->attr_mute = (argc > 1 ? atom_getlong(argv+1) : 0);
 		if (x->attr_algorithm_type == _sym_patcher) {
 			t_atom		a[2];
 
@@ -275,11 +277,11 @@ void in_algorithm_message(t_in *x, t_symbol *msg, long argc, t_atom *argv)
 		}
 	}
 	else if ((argv->a_w.w_sym == jps_video_mute) || (argv->a_w.w_sym == jps_slash_video_mute) || (argv->a_w.w_sym == jps_mute) || (argv->a_w.w_sym == jps_slash_mute))
-		x->attr_mute = atom_getlong(argv+1);
+		x->attr_mute = (argc > 1 ? atom_getlong(argv+1) : 0);
 	else if ((argv->a_w.w_sym == jps_video_bypass) || (argv->a_w.w_sym == jps_slash_video_bypass) || (argv->a_w.w_sym == jps_bypass) || (argv->a_w.w_sym == jps_slash_bypass))
-		x->attr_bypass = atom_getlong(argv+1);
+		x->attr_bypass = (argc > 1 ? atom_getlong(argv+1) : 0);
 	else if ((argv->a_w.w_sym == jps_video_freeze) || (argv->a_w.w_sym == jps_slash_video_freeze) || (argv->a_w.w_sym == jps_freeze) || (argv->a_w.w_sym == jps_slash_freeze))
-		x->attr_freeze = atom_getlong(argv+1);
+		x->attr_freeze = (argc > 1 ? atom_getlong(argv+1) : 0);
 
 	if (argv->a_w.w_sym->s_name[0] != '/'){
 		strcpy(namestring, "/");						// perhaps we could optimize this operation

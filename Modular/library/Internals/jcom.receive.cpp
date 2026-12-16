@@ -173,7 +173,7 @@ void receive_assist(t_receive *x, void *b, long msg, long arg, char *dst)
 // ATTRIBUTE: name
 t_max_err receive_setname(t_receive *x, void *attr, long argc, t_atom *argv)
 {
-	t_symbol *arg = atom_getsym(argv);
+	t_symbol *arg = (argc ? atom_getsym(argv) : gensym(""));
 	
 	if (x->attr_name != arg) {
 		receive_remove(x);

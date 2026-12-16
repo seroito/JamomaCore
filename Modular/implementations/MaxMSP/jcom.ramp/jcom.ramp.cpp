@@ -383,7 +383,7 @@ void ramp_getFunctions(t_ramp *x)
 // Attributes
 t_max_err ramp_setrampunit(t_ramp *x, void *attr, long argc, t_atom *argv)
 {
-	x->attr_rampunit = atom_getsym(argv);
+	x->attr_rampunit = (argc ? atom_getsym(argv) : gensym(""));
 	// Setting up the ramp have to be defered, as the function attribute might not yet have been set in the new method
 	defer(x, (method)ramp_rampSetup, NULL, 0, NULL);
 	return MAX_ERR_NONE;
@@ -407,7 +407,7 @@ void ramp_setFunction(t_ramp *x, void *attr, long argc, t_atom *argv)
 	TTString	nameString;
 	
 	// set the function
-	x->attr_function = atom_getsym(argv);
+	x->attr_function = (argc ? atom_getsym(argv) : gensym(""));
 	x->rampUnit->setAttributeValue(TT("function"), TT(x->attr_function->s_name));
 	
 	// cache the function's attribute names

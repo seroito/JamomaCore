@@ -143,7 +143,8 @@ void remote_subscribe(t_remote *x)
 // messages received from jcom.hub
 void remote_dispatched(t_remote *x, t_symbol *msg, long argc, t_atom *argv)
 {
-	outlet_anything(x->outlet, atom_getsym(argv), argc-1, argv+1);
+	if (argc)		// Jamoma057: without a name there is nothing to send (the length was -1); the callback still runs
+		outlet_anything(x->outlet, atom_getsym(argv), argc-1, argv+1);
 	if (x->callback)
 		((t_jcom_valuecallback)x->callback)(x->callbackArg, x->common.attr_name, argc, argv);
 }

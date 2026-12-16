@@ -92,7 +92,7 @@ t_plugtastic* plugtastic_new()
  
  t_max_err plugtastic_setpref(void *dummy, void *attr, long argc, t_atom *argv)
  {
- sPlugtasticSplash = atom_getlong(argv);
+ sPlugtasticSplash = (argc ? atom_getlong(argv) : 0);
  return MAX_ERR_NONE;
  }
 

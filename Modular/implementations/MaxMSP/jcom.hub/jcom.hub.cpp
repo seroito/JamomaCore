@@ -656,6 +656,8 @@ void hub_receive(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 	char		namestring[256];
 	t_symbol	*osc;
 	
+	if (argc < 1 || argv->a_type != A_SYM)		// Jamoma057: nothing to pass on without a name
+		return;
 	strcpy(namestring, "/");						// perhaps we could optimize this operation
 	strcat(namestring, argv->a_w.w_sym->s_name);	//	by creating a table when the param is bound
 	osc = gensym(namestring);						//	then we could look-up the symbol instead of using gensym()
@@ -678,6 +680,8 @@ void hub_private(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 	t_symbol		*userpath = _sym_nothing;
 	t_atom			a;
 	
+	if (argc < 2)		// Jamoma057: sender and message name are needed
+		return;
 	private_id = atom_getsym(argv);
 	argc--;
 	argv++;
@@ -692,7 +696,7 @@ void hub_private(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 			hub_preset_read(x, NULL, 1, &a);
 		}
 		else if (private_message == jps_slash_preset_slash_recall)		// 	/preset/load
-			hub_preset_recall(x, _sym_list, 1, argv);
+			hub_preset_recall(x, _sym_list, argc ? 1 : 0, argv);
 		else if (private_message == jps_slash_preset_slash_store)
 			hub_preset_store(x, _sym_list, argc, argv);
 		else if (private_message == jps_slash_preset_slash_storenext) 
@@ -717,13 +721,13 @@ void hub_private(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 			hub_symbol(x, jps_slash_ui_slash_freeze, argc, argv);		
 		else if ( private_message == jps_slash_ui_slash_refresh )		//	/view/refresh			
 			hub_ui_refresh(x, NULL, 0, NULL);
-		else if (private_message == gensym("fetchParameterNamesInLinklist"))
+		else if (argc && private_message == gensym("fetchParameterNamesInLinklist"))
 			hub_paramnames_linklist(x, (t_linklist*)atom_getobj(argv));
-		else if (private_message == gensym("fetchMessageNamesInLinklist"))
+		else if (argc && private_message == gensym("fetchMessageNamesInLinklist"))
 			hub_messagenames_linklist(x, (t_linklist*)atom_getobj(argv));
-		else if (private_message == gensym("fetchReturnNamesInLinklist"))
+		else if (argc && private_message == gensym("fetchReturnNamesInLinklist"))
 			hub_returnnames_linklist(x, (t_linklist*)atom_getobj(argv));
-		else if (private_message == gensym("fetchPresetNamesInLinklist"))
+		else if (argc && private_message == gensym("fetchPresetNamesInLinklist"))
 			hub_presetnames_linklist(x, (t_linklist*)atom_getobj(argv));
 		else
 			hub_symbol(x, private_message, argc, argv);
@@ -737,6 +741,8 @@ void hub_return(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 	char		namestring[256];
 	t_symbol	*osc;
 	
+	if (argc < 1 || argv->a_type != A_SYM)		// Jamoma057: nothing to pass on without a name
+		return;
 	strcpy(namestring, "/");						// perhaps we could optimize this operation
 	strcat(namestring, argv->a_w.w_sym->s_name);	//	by creating a table when the param is bound
 	osc = gensym(namestring);						//	then we could look-up the symbol instead of using gensym()
@@ -750,9 +756,11 @@ void hub_return_extended(t_hub *x, t_symbol *name, long argc, t_atom *argv)
 	char		namestring[256];
 	t_symbol	*osc;
 	
+	if (argc < 1 || argv->a_type != A_SYM)		// Jamoma057: nothing to pass on without a name
+		return;
 	strcpy(namestring, "/");						// perhaps we could optimize this operation
 	strcat(namestring, argv->a_w.w_sym->s_name);	//	by creating a table when the param is bound
-	if (namestring[strlen(namestring)-1] == '*') {
+	if (argc > 1 && namestring[strlen(namestring)-1] == '*') {
 		namestring[strlen(namestring)-1] = 0;
 		if (argv[1].a_type == A_LONG)
 			snprintf(namestring + strlen(namestring), 256 - strlen(namestring), "%lld", (long long)argv[1].a_w.w_long);	// Jamoma057: was printing namestring into itself
@@ -1518,6 +1526,12 @@ void hub_module_view_alg(t_hub *x, t_symbol*, long, t_atom*)
 // FREEZE UI for all parameters
 void hub_ui_freeze(t_hub *x, t_symbol*, long argc, t_atom *argv)
 {
+	t_atom none;
+	if (!argv) {		// Jamoma057: no value means 0 (off); the objects below get a real atom. Not argc: see argc.known
+		atom_setlong(&none, 0);
+		argc = 1;
+		argv = &none;
+	}
 	subscriberList *subscriber = x->subscriber;	// head of the linked list
 	t_max_err err = MAX_ERR_NONE;
 
