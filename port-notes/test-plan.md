@@ -55,15 +55,20 @@ Found by counting the tests that exist against the tests that run:
   11 contain assertions; 42 are empty shells (2012), nearly all filters among them.
 - **Need Max itself:** JamomaMax3 tests/integration, TapTools-Max runtime-tests, Jamoma */Tests/integration.
 
-Two filter faults, found by comparing spectra with the textbook formulas (both still to be told to the user, then fixed):
+Done 2026-12-16 (late): the 53 class tests run in the ctest group "builtin"; `port-tools/check_class_tests.py` (CI) fails when a class test is not
+listed. `filterTests` in port-tools/dsp_tests.cpp compares the filters with the textbook formulas (Butterworth 1 to 4, Linkwitz-Riley 2 and 4, bandpass,
+bandreject, all allpasses, svf); on the old code 30 of its checks fail. TapTools-Max: 91 of 91 and its sound library's tests pass on Linux.
 
-1. `lowpass.butterworth.1` is too loud by 1/tan(pi f/sr), about 14 times (+23 dB) at 1000 Hz; the shape of the curve is right.
-   TTLowpassButterworth1.cpp has `mA0 = mK/(mK+mRadians)`; origin/master has `mRadians/(mK+mRadians)`: take that. Reached through the filter
-   menu of jcom.filter~ and jcom.filter≈; no fixed use in a module or the suite found so far.
-2. `svf` with its defaults (1000 Hz, resonance 1) grows without limit (1e300). Same code in origin/master. Calculated by hand from the formulas,
-   the defaults give F = 0.071 and damping 0.875, which should be stable, so the cause is probably not the formula itself but which values
-   the object really has (not proven: look at the order of the setters and their start values first). TapTools-Max svf.h is another algorithm
-   (Simper), only good for comparison.
+Two filter faults found by it and fixed:
 
-Next: fix 1 and 2; assertions in `filterTests` (port-tools/dsp_tests.cpp), each failing on the old code; a ctest group for the 53 classes; a script
-with --self-test, in CI, that fails when a class with a `test` message is not run (first version: build/local/test-audit/tc.py).
+1. `lowpass.butterworth.1` was too loud by 1/tan(pi f/sr), about 14 times (+23 dB) at 1000 Hz; the curve was right. Fixed as in origin/master
+   (`mA0 = mRadians/(mK+mRadians)`; user's OK).
+2. `svf` gave only infinity: since the renaming of 2010 (4117373a9, "couldn't test the filter") `tick()` multiplied with `mFrequency` (Hz) instead of
+   the coefficient `mF`. Same fault in origin/master. Also: from resonance 10 up the damping was 0 or negative (growing without limit, range up to
+   100): at least 0.005 now. Both are said in the help files and reference pages of jcom.filter~ and jcom.filter≈.
+
+Open: svf's coefficient stops at 0.25 (already before 2010), so every frequency above about 3500 Hz (at 44.1 kHz) sounds the same. The public formula it
+comes from limits f/(2 sr) to 0.25, not the coefficient. Not changed; user to decide. Not yet compared with a formula: lowpass.1/.2/.4, onepole, highmidlowshelf,
+halfband.*, mirror.*, hilbert.*.
+
+Next: JamomaMax3 `tools/maxtest` into ci.yml; core/tests against its CMakeLists.txt.
