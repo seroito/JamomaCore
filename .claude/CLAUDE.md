@@ -116,7 +116,7 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
   package-info.json, licence and readme to the built package (see its header).
 - `port-tools/make_qlookup.py [--check PKG]` (CI): interfaces/jamoma057-obj-qlookup.json from the reference pages.
 - `port-tools/check_injection.py [--claude]` (CI, from LitterPower): hidden instructions, planted commands, unpinned CI actions,
-  files that tools run by themselves; reviewed places in `known/injection.known`. Same file in the suite's `scripts/`.
+  files that tools run by themselves; reviewed places in `known/injection.known`; `--tracked`: only tracked files. Same file in all six Max projects, like check_workflow.py.
 - `port-tools/check_argc.py --known port-tools/known/argc.known DIR...` (CI): handlers that read an argument which may not have been
   sent, loops one past the end. Same file in the suite.
 - `port-tools/check_values.py [--git REV]` (CI): runs the real value code of jcom.parameter and jcom.cueManager without Max.
