@@ -10,13 +10,11 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- COMMITTED, NOT PUSHED (ask me first): JamomaCore after c2f6e9a9f, suite after 48b2859 (max9-review.md, last two sections). All four builds, all tests and
-  checks passed on the final code. Nothing is running.
-- LAST STEP: workbook cleaned and in place (one row per test, one build number per row; 126 -> 118 rows; its check beside it: 0 problems; old one =
-  backup-before-t12b.ods). After every change of the workbook run that check (check_clean, see memory open-checks).
-- NEXT: 1. ask for the push of both repos (the old/new comparison is done and explained: only wrong old values differ, max9-review.md). 2. CI; step 3 below; its run
-  number into CURRENT in the workbook script; suite package (--samples, --videos); test steps. Then remove build/local/oldtree.
-- TEST 12: T12-01 to T12-18 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
+- COMMITTED, NOT PUSHED (ask me first): the dead-link work (max9-review.md, "Dead links"), JamomaCore after 219da81ef, suite after a7f21d6.
+- LAST STEP: link test cases T12-19 to T12-22 written in the workbook script (not yet in the workbook); full local build build/local/all.log.
+- NEXT: 1. push after my OK. 2. CI; step 3 below; its run number into CURRENT in the workbook script; workbook (checks beside it), suite package
+  (--samples, --videos); test steps. 3. An own `wacom` object for Windows, if I want it (ask which tablet I have).
+- TEST 12: T12-01 to T12-22 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
 - QUESTIONS to me: jcom.wavetable≈ "linear" does not interpolate (newest Jamoma does): change it? a jcom.hub in my patcher of TU-02? Test the local Windows
   randdist (suite build/local/randdist-win)? /modulate stereo-out add/multiply: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
