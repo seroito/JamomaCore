@@ -25,7 +25,7 @@ typedef struct _dataspace{
 void*		dataspace_new(t_symbol *name, long argc, t_atom *argv);
 void		dataspace_free(t_dataspace *self);
 void		dataspace_assist(t_dataspace *self, void *b, long m, long a, char *s);
-void		dataspace_int(t_dataspace *self, long x);
+void		dataspace_int(t_dataspace *self, t_atom_long x);
 void		dataspace_float(t_dataspace *self, double x);
 void		dataspace_list(t_dataspace *self, t_symbol *msg, long argc, t_atom *argv);
 void		dataspace_getDataspaces(t_dataspace *self);
@@ -57,8 +57,8 @@ static int jamoma057_main(void)
 	c = class_new("jcom.dataspace",(method)dataspace_new, (method)dataspace_free, sizeof(t_dataspace), (method)0L, A_GIMME, 0);
 	
 	// Make methods accessible for our class:
-	class_addmethod(c, (method)dataspace_int,			"int",				A_GIMME, 0);
-	class_addmethod(c, (method)dataspace_float,			"float",			A_GIMME, 0);
+	class_addmethod(c, (method)dataspace_int,			"int",				A_LONG, 0);	// Jamoma057: was A_GIMME, the handler got a symbol as its number
+	class_addmethod(c, (method)dataspace_float,			"float",			A_FLOAT, 0);
 	class_addmethod(c, (method)dataspace_list,			"list",				A_GIMME, 0);
 	class_addmethod(c, (method)dataspace_getDataspaces,	"dataspaces.get",	0);
  	class_addmethod(c, (method)dataspace_getUnits,		"units.get",		A_GIMME, 0);
@@ -137,7 +137,7 @@ void dataspace_assist(t_dataspace *self, void *b, long msg, long arg, char *dst)
 }
 
 
-void dataspace_int(t_dataspace *self, long x)
+void dataspace_int(t_dataspace *self, t_atom_long x)
 {
 	dataspace_float(self, (double)x);
 }
