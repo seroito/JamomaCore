@@ -1884,6 +1884,11 @@ void param_dispatched(t_param *x, SymbolPtr msg, AtomCount argc, AtomPtr argv)
 			// zero length list parameters are not allowed
 			if ((x->common.attr_type!=jps_decimalArray) && (x->common.attr_type!=jps_integerArray))
 				x->param_output(x);
+			
+			// Jamoma057: these types hold one value and their param_output_...() never sets list_size again, so it stayed 0
+			// and every later value reached the hub without the value
+			if ((x->common.attr_type==jps_integer) || (x->common.attr_type==jps_decimal) || (x->common.attr_type==jps_boolean) || (x->common.attr_type==jps_string))
+				x->list_size = 1;
 		}
 	}
 }
