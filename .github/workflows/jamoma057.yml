@@ -121,6 +121,7 @@ jobs:
           python3 -I port-tools/help_defaults.py --self-test
           python3 -I port-tools/check_links.py --self-test
           python3 -I port-tools/patcher_text.py --self-test
+          python3 -I port-tools/route_cords.py --self-test
           python3 -I port-tools/check_restart_prompt.py --self-test
           python3 -I port-tools/check_restart_prompt.py
           python3 -I port-tools/class_closure.py
@@ -150,6 +151,7 @@ jobs:
           python -I port-tools/make_qlookup.py --check build/package/Jamoma057
           python -I port-tools/make_refpages.py --check build/package/Jamoma057
           python -I port-tools/check_links.py build/package/Jamoma057
+          python -I port-tools/route_cords.py . build/package/Jamoma057
       - name: DLLs each binary needs (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

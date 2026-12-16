@@ -364,6 +364,12 @@ def main():
     n, files = place.run(searched, do_fix=True)
     print(f'patchers and help: jcom.place beside {n} thispatcher front cords in {files} files')
 
+    # Cords these scripts added: right-angled bends around the boxes, the hidden ones too; last, as boxes move before: route_cords.py
+    spec = importlib.util.spec_from_file_location('route_cords', os.path.join(ROOT, 'port-tools', 'route_cords.py'))
+    cords = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cords)
+    cords.run(ROOT, pkg, True)
+
     support = os.path.join(MAX, 'support')
     for sub, ext in (('default-definitions', '.maxdefines'), ('default-settings', '.maxdefaults')):
         os.makedirs(os.path.join(pkg, sub), exist_ok=True)

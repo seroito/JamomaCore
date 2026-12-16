@@ -370,9 +370,9 @@ def hint(p, name, library, fix):
             return [f'starts muted, but {module} is not in its help']
         x, y, w, h = m['patching_rect']
         used = [b['box']['patching_rect'] for b in p['boxes'] if not b['box'].get('hidden') and b['box']['id'] != m['id']]
-        size = (160.0, 98.0)        # the hint, a row to mute, a row for the gain
+        size = (195.0, 126.0)       # the hint; below it mute and gain side by side, each above its message
         places = [(x + w + 12, y), (x + w + 12, y + h - size[1]), (x - size[0] - 12, y), (x + w + 12, y - 30),
-                  (x + w + 12, y + h + 4)]
+                  (x + w + 12, y + h + 4), (max((r[0] + r[2] for r in used if r[1] > 60), default=x + w) + 12, y)]      # the last: right of everything
         free = [q for q in places if q[0] >= 5 and not any(
             q[0] < r[0] + r[2] + 4 and r[0] < q[0] + size[0] + 4 and q[1] < r[1] + r[3] + 4 and r[1] < q[1] + size[1] + 4
             for r in used)]
@@ -380,9 +380,9 @@ def hint(p, name, library, fix):
         p['boxes'].insert(0, {'box': {
             'id': 'fix-hint', 'maxclass': 'comment', 'text': HINT, 'fontname': 'Verdana', 'fontsize': 10.0, 'linecount': 3,
             'numinlets': 1, 'numoutlets': 0, 'patching_rect': [q[0], q[1], size[0], 43.0]}})
-        for i, cls, text, dx, dy, w, h in (('fix-mute', 'toggle', None, 0, 50, 19, 19), ('fix-mute-m', 'message', '/audio/mute $1', 60, 51, 90, 17),
-                                           ('fix-gain', 'flonum', None, 0, 76, 50, 19), ('fix-gain-m', 'message', '/audio/gain $1', 60, 77, 90, 17),
-                                           ('fix-mute-l', 'newobj', 'loadmess set 1', 0, 28, 85, 19)):
+        for i, cls, text, dx, dy, w, h in (('fix-mute', 'toggle', None, 0, 80, 19, 19), ('fix-mute-m', 'message', '/audio/mute $1', 0, 108, 90, 17),
+                                           ('fix-gain', 'flonum', None, 100, 80, 50, 19), ('fix-gain-m', 'message', '/audio/gain $1', 100, 108, 90, 17),
+                                           ('fix-mute-l', 'newobj', 'loadmess set 1', 0, 54, 85, 19)):
             b = help_contents.box(i, text, q[0] + dx, q[1] + dy, w, h, cls, 2 if cls == 'message' else 1, 2 if cls == 'flonum' else 1)
             if i == 'fix-mute-l':
                 b['hidden'] = 1

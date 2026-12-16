@@ -177,6 +177,8 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),
   `scripts/jcom_inventory.py`.
 
+- `port-tools/route_cords.py` (2026-12-16, also in the suite): last patcher step of make_package.py; cords our scripts added get right-angled bends, hidden ones too.
+- `port-tools/check_class_tests.py` (2026-12-16, CI): every class with a `test` message is listed in cmake/tests/CMakeLists.txt.
 - `port-tools/patcher_text.py show | diff | trace [--up]` (2026-12-16, the same file in all Max projects): a patcher as text, what differs between
   two, and in which order Max runs what hangs on a box. `port-tools/check_view.py FILE.ods`: which rows and columns of a workbook stay fixed
   (LibreOffice with python3-uno). `build/local/links/youtube_channel.py` (local): titles, dates and texts of a channel's videos.
