@@ -1,5 +1,6 @@
 // Jamoma057: runs the unit tests built into the Jamoma libraries (the old builds ran them from Ruby).
 //   jamoma057_unit_tests foundation|audiograph [--create|--messages] CLASS...
+//   jamoma057_unit_tests audiograph --extremes [CLASS...]   (port-tools/extreme_tests.cpp; not on Windows)
 //   jamoma057_unit_tests --soundfile DIR   (SoundfileLib round trip, see soundfileRoundTrip)
 //   jamoma057_unit_tests foundation|audiograph --ported   (port-tools/foundation_tests.cpp: tests ported from
 //       Jamoma 1.0; with audiograph also port-tools/dsp_tests.cpp)
@@ -20,6 +21,9 @@
 int portedFoundationTests();	// port-tools/foundation_tests.cpp
 #ifdef JAMOMA057_WITH_AUDIOGRAPH
 int portedDspTests();			// port-tools/dsp_tests.cpp
+#ifndef _WIN32
+int extremeTests(int argc, char** argv);	// port-tools/extreme_tests.cpp
+#endif
 #endif
 
 #ifdef JAMOMA057_WITH_AUDIOGRAPH
@@ -116,6 +120,10 @@ int main(int argc, char** argv) {
 		TTAudioGraphInit();
 		return soundfileRoundTrip(argv[2]);
 	}
+#endif
+#if defined(JAMOMA057_WITH_AUDIOGRAPH) && !defined(_WIN32)
+	if (!strcmp(argv[2], "--extremes"))
+		return extremeTests(argc - 3, argv + 3);
 #endif
 	if (!strcmp(argv[2], "--ported")) {
 		int failed = portedFoundationTests();

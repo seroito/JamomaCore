@@ -1,7 +1,8 @@
 # Runs the unit tests built into the libraries (port-tools/unit_tests.cpp; the old builds ran them from Ruby).
 # Allowed failures per group: port-tools/known/<group>.known.
 add_executable(jamoma057_unit_tests "${PROJECT_SOURCE_DIR}/port-tools/unit_tests.cpp"
-	"${PROJECT_SOURCE_DIR}/port-tools/foundation_tests.cpp" "${PROJECT_SOURCE_DIR}/port-tools/dsp_tests.cpp")
+	"${PROJECT_SOURCE_DIR}/port-tools/foundation_tests.cpp" "${PROJECT_SOURCE_DIR}/port-tools/dsp_tests.cpp"
+	"${PROJECT_SOURCE_DIR}/port-tools/extreme_tests.cpp")
 target_link_libraries(jamoma057_unit_tests PRIVATE Jamoma057AudioGraph)
 target_compile_definitions(jamoma057_unit_tests PRIVATE JAMOMA057_WITH_AUDIOGRAPH)
 jamoma057_old_code_options(jamoma057_unit_tests)
