@@ -10,8 +10,7 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- PUSHED 2026-12-16 (my OK): JamomaCore to 344f85ae7, suite to be257a3; CI 49903614625 green. COMMITTED, NOT PUSHED (ask me first): wavetable "linear"
-  interpolates, own `wacom` object, notes.
+- PUSHED: JamomaCore to 344f85ae7, suite to be257a3 (CI 49903614625 green). NOT PUSHED (ask me first): wavetable "linear", own `wacom`, notes.
 - TEST 12 is with me: packages of CI 49903614625 (build/ci-package/Jamoma057, suite build/package) and the workbook (122 rows) are in place. Do T12-01 to
   T12-22; untested from before: T11-17, 18, 22 to 28. Then read workbook, Max.log, dumps.
 - LAST STEP: `wacom` written, its test passes (27), it compiles for Linux and Windows (max9-review.md, last section; I have a Wacom Intuos).
