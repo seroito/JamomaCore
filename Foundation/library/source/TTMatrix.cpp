@@ -14,6 +14,7 @@
 #include "TTMatrix.h"
 #include "TTEnvironment.h"
 #include "TTBase.h"
+#include <new>	// Jamoma057: std::nothrow
 
 #define thisTTClass			TTMatrix
 #define thisTTClassName		"matrix"
@@ -65,6 +66,17 @@ TTMatrix::~TTMatrix()
 
 TTErr TTMatrix::resize()
 {
+	// Jamoma057: sizes are counted with 32 bits. A matrix of 4 GB or more got too little memory (the product wrapped), and one
+	// that the computer does not have ended the host program. Now it becomes 1 x 1 with an error (the content is lost
+	// in every resize).
+	TTFloat64 bytes = TTFloat64(mRowCount) * mColumnCount * mElementCount * mTypeSizeInBytes;
+
+	if (bytes > 4294967295.0 && mDataIsLocallyOwned) {
+		mRowCount = mColumnCount = 1;
+		resize();
+		return kTTErrAllocFailed;
+	}
+
 	mComponentCount = mRowCount * mColumnCount;
 	mDataCount = mComponentCount * mElementCount;
 	mDataSize = mDataCount * mTypeSizeInBytes;
@@ -74,7 +86,12 @@ TTErr TTMatrix::resize()
 		// TODO: currently, we are not preserving memory when resizing. Should we try to preserve the previous memory contents?
 		// TODO: thread protection
 		delete[] mData;
-		mData = new TTByte[mDataSize];
+		mData = new (std::nothrow) TTByte[mDataSize];
+		if (!mData && (mRowCount > 1 || mColumnCount > 1)) {
+			mRowCount = mColumnCount = 1;
+			resize();
+			return kTTErrAllocFailed;
+		}
 	}
 
 	if (mDataSize && mData)
