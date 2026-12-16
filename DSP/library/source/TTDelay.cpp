@@ -26,7 +26,9 @@ TT_AUDIO_CONSTRUCTOR,
 	mDelay(0),
 	mDelayInSamples(0),
 	mDelayMax(0),
-	mDelayMaxInSamples(0)
+	mDelayMaxInSamples(0),
+	mFractionalDelay(0),	// Jamoma057: these two were not initialized
+	mIntegralDelay(0)
 {
 	// declare attributes
 	addAttributeWithSetter(Delay,				kTypeFloat64);
@@ -62,16 +64,42 @@ TTDelay::~TTDelay()
 // 3. maxNumSamples change
 TTErr TTDelay::init(TTUInt64 newDelayMaxInSamples)
 {
-	if (newDelayMaxInSamples) {
-		mDelayMaxInSamples = newDelayMaxInSamples;
+	// Jamoma057: also with a maximum of 0 (no delay): new channels had no memory then
+	mDelayMaxInSamples = newDelayMaxInSamples;
+	if (newDelayMaxInSamples)
 		mDelayMax = mDelayMaxInSamples / srMill;
 
-		for (TTDelayBufferIter buffer = mBuffers.begin(); buffer != mBuffers.end(); ++buffer) {
-			buffer->resize(mDelayMaxInSamples);
-			buffer->clear();
-		}
-		reset();
+	for (TTDelayBufferIter buffer = mBuffers.begin(); buffer != mBuffers.end(); ++buffer) {
+		buffer->resize(mDelayMaxInSamples);
+		buffer->clear();
 	}
+	reset();
+	return kTTErrNone;
+}
+
+
+// Jamoma057: a negative maximum asked for endless memory, a huge one that the computer does not have ended the host
+// program. Now negative counts as 0, and a maximum that cannot be had is refused: the old one stays.
+TTErr TTDelay::changeMax(TTFloat64 newMaxInSamples)
+{
+	ProcessPause	pause(*this);
+	TTUInt64		oldMax = mDelayMaxInSamples;
+
+	if (!(newMaxInSamples > 0.0))
+		newMaxInSamples = 0.0;
+	if (newMaxInSamples > kMaxSamples)
+		return kTTErrInvalidValue;
+	try {
+		init((TTUInt64)newMaxInSamples);
+	}
+	catch (std::bad_alloc&) {
+		init(oldMax);
+		return kTTErrAllocFailed;
+	}
+	if (!mDelayMaxInSamples)
+		mDelayMax = 0.0;
+	if (mDelayInSamples > mDelayMaxInSamples)		// the old delay may be longer than the new maximum
+		setDelayInSamples((TTFloat64)mDelayMaxInSamples);
 	return kTTErrNone;
 }
 
@@ -131,19 +159,13 @@ TTErr TTDelay::setDelayInSamples(const TTValue& newValue)
 
 TTErr TTDelay::setDelayMax(const TTValue& newValue)
 {
-	mDelayMax = newValue;
-	mDelayMaxInSamples = mDelayMax * srMill;
-	init(mDelayMaxInSamples);
-	return kTTErrNone;
+	return changeMax(TTFloat64(newValue) * srMill);
 }
 
 
 TTErr TTDelay::setDelayMaxInSamples(const TTValue& newValue)
 {
-	mDelayMaxInSamples = newValue;
-	mDelayMax = mDelayMaxInSamples * 1000.0 * srInv;
-	init(mDelayMaxInSamples);
-	return kTTErrNone;
+	return changeMax(TTFloat64(newValue));
 }
 
 

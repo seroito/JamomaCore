@@ -15,6 +15,7 @@
 #define __TT_DELAYBUFFER_H__
 
 #include "TTDSP.h"
+#include <new>	// Jamoma057: std::bad_alloc
 
 
 /**	TTDelayBuffer is a container object that holds some audio in a chunk of memory,
@@ -50,18 +51,26 @@ public:
 	
 	void resize(TTUInt32 newSize)
 	{
-		mBuffer.resize(newSize);
+		// Jamoma057: one sample more than the longest delay: a delay of N samples needs N+1 places, and all users go round
+		// N+1 places (they wrap after tail()). Only N were allocated: one sample past the memory was read and written in
+		// every round. At least 4 places, for the cubic interpolation at very short maximum delays. (TapTools' newer
+		// delay.h reserves places beyond the longest delay in the same way; the newest Jamoma still has the fault.)
+		mBuffer.resize(newSize < 3 ? 4 : size_t(newSize) + 1);
 		mReadPointer = mWritePointer = &mBuffer[0];
-		mEndPointer = (&mBuffer[0]) + size();
+		mEndPointer = &mBuffer[0] + (mBuffer.size() - 1);
 	}
 	
 	void clear()
 	{
-		mBuffer.assign(size(), 0.0);
+		mBuffer.assign(mBuffer.size(), 0.0);
 	}
 	
 	void setDelay(TTUInt32 delayInSamples)
 	{
+		if (mBuffer.empty())
+			return;		// Jamoma057: no memory yet
+		if (delayInSamples >= mBuffer.size())
+			delayInSamples = mBuffer.size() - 1;	// Jamoma057: a longer delay pointed outside the memory
 		mReadPointer = mWritePointer - delayInSamples;
 		if (mReadPointer < (&mBuffer[0]))
 			mReadPointer = mEndPointer + (mReadPointer - (&mBuffer[0])) + 1;

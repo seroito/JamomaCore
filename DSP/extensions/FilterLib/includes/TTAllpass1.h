@@ -36,6 +36,8 @@ protected:
 
 	/** Internal initialization of buffers and pointers etc. */
 	TTErr init(TTUInt64 newDelayMaxInSamples);
+	static constexpr TTFloat64 kMaxSamples = 2147483000.0;	// TTDelayBuffer counts with 32 bits
+	TTErr changeMax(TTFloat64 newMaxInSamples);
 	
 	// internal - position the buffer pointers
 	void reset();
