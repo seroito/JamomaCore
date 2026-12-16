@@ -256,3 +256,16 @@ Jamoma's old wiki, bug tracker, mailing lists, donation page and many outside pa
 - 132 module pages and the pages jcom.hub writes: donation link removed; `modules.html`: three wrong local file names corrected.
 Check: `port-tools/check_links.py` (known dead addresses in `known/links.known`, missing local files; `--online` asks every address, before a release).
 The package before this had 187 problems, now 0.
+
+## Own object `wacom` for Windows (2026-12-16; the user has a Wacom Intuos)
+
+jmod.wacom needs an external `wacom`, which existed for the Mac only (CNMAT, source `externals/controllers/wacom` in CNMAT-Externs; its licence allows
+non-commercial use only). So it is written anew (`Modular/implementations/MaxMSP/wacom/`, BSD) with the same messages, outlets, order and value ranges:
+pressure 0 to 65535, tilt 512 per degree (the module scales 30720 = 60 degrees to 1), y from the top edge (the help draws it that way).
+- `wacom.tablet.h`: Wintab without Max, through a table of functions; test with a stand-in driver: `port-tools/wacom_test.c` (ctest "wacom").
+- `wacom.c`: the Max part, all on the main thread; loads Wintab32.dll from System32 when first needed: no driver = a message, no crash.
+- `wintab/`: Wacom's headers (wacom-device-kit-windows, WintabSDK; free to use and distribute, see their heads).
+- Rotation: 0 to 65535 for a full turn (the Mac gave degrees * 64), so the module's 0 to 1 is right. "mouse" argument: not supported (mousestate).
+Not tested with a tablet: does the driver deliver to a hidden window, does the pointer stand still with nopointer 1, bgrd. The user's Windows had no Wintab
+driver (no Wintab32.dll): Wacom's driver must be installed first.
+Open: refpage and help text (jmod.wacom help still says "no longer offered"), package checks, check_links/unknown-object lists, test cases.

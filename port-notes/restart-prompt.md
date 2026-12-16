@@ -10,14 +10,18 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- PUSHED 2026-12-16 (my OK): JamomaCore to 344f85ae7, suite to be257a3. CI 49903614625 (Jamoma) and 49903623456 (suite) green.
-- LAST STEP: package downloaded (build/ci-package/Jamoma057) and checked, suite package built with samples and videos, workbook in place (122 rows).
-- NEXT: 1. I install both packages and do test 12 (T12-01 to T12-22). 2. Read the workbook, Max.log and dumps. 3. An own `wacom` object for Windows, if I
-  want it (ask which tablet I have).
-- TEST 12: T12-01 to T12-22 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
+- PUSHED 2026-12-16 (my OK): JamomaCore to 344f85ae7, suite to be257a3; CI 49903614625 green. COMMITTED, NOT PUSHED (ask me first): wavetable "linear"
+  interpolates, own `wacom` object, notes.
+- TEST 12 is with me: packages of CI 49903614625 (build/ci-package/Jamoma057, suite build/package) and the workbook (122 rows) are in place. Do T12-01 to
+  T12-22; untested from before: T11-17, 18, 22 to 28. Then read workbook, Max.log, dumps.
+- LAST STEP: `wacom` written, its test passes (27), it compiles for Linux and Windows (max9-review.md, last section; I have a Wacom Intuos).
+- NEXT: 1. result of build/local/all.log (started before wacom: run port-tools/build_all.sh again). 2. wacom: refpage, text of the jmod.wacom help, package
+  checks, test cases (also for the wavetable). 3. /modulate stereo-out (question below). 4. ask for the push; CI; new package after test 12.
+- QUESTION to me, recommended yes: /modulate stereo-out add/multiply: level = recorded gain x GAIN instead of GAIN only (the original makes all grains
+  equally loud when they are moved); replace stays. Change in the suite's scripts/module_fixes.py.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
-- QUESTIONS to me: jcom.wavetable≈ "linear" does not interpolate (newest Jamoma does): change it? a jcom.hub in my patcher of TU-02? Test the local Windows
-  randdist (suite build/local/randdist-win)? /modulate stereo-out add/multiply: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
+- QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows
+  randdist (suite build/local/randdist-win)? Model and driver of my Intuos? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repos); their real values
