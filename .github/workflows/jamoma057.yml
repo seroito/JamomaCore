@@ -93,6 +93,7 @@ jobs:
           python3 -I port-tools/check_hub_subscribe.py
           python3 -I port-tools/check_values.py
           python3 -I port-tools/check_argc.py --self-test
+          python3 -I port-tools/find_messages.py --self-test
           python3 -I port-tools/check_argc.py --known port-tools/known/argc.known Foundation DSP Modular AudioGraph Graph Shared
           python3 -I port-tools/check_injection.py --self-test
           python3 -I port-tools/check_injection.py
