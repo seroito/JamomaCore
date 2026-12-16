@@ -166,23 +166,29 @@ then `python3 -I port-tools/check_patchers.py check <package> <tmp>/max9.json [-
 `scripts/jamoma_closure.py` in the suite fork. Git: folders ending in `~` (jcom.meter~) match `*~` in
 .gitignore: stage their tracked files with `git add -u <path>`.
 
-## Open: message types, 2026-12-16 (found with LitterPower's check, nothing fixed yet)
+## Message types and missing arguments, 2026-12-16 (fixed, not yet tested in Max)
 
-Max passes A_FLOAT as a double, A_LONG as t_atom_long, A_GIMME as (symbol, count, atoms); the `(method)` cast hides a handler
-that takes something else. The rules are now in `port-tools/check_methods.py`, which reports 4 errors (exit code 1, so CI
-fails) until these are fixed. Not proven in Max that the objects misbehave; say so when reporting.
+Checks taken over from LitterPower (user's wish): message types, security check, statements without effect and variables used before
+they are set as errors (format-check build; MSVC /we4700), CI actions pinned, read-only rights.
 
-1. `Modular/implementations/MaxMSP/jcom.gang/jcom.gang.cpp:72-73`: "float" and "int" are registered without a type, the
-   handlers take `double` and `long`. Register A_FLOAT and A_LONG; `gang_int` takes `t_atom_long`.
-2. `Foundation/implementations/MaxMSP/jcom.dataspace/jcom.dataspace.cpp:60-61`: "int" and "float" are registered A_GIMME, the
-   handlers take `long` and `double`. Register A_LONG and A_FLOAT; `dataspace_int` takes `t_atom_long`.
-3. `AudioGraph/implementations/MaxMSP/jcom.plug.parameter#/jcom.plug.parameter.cpp:67` (not built, so not in the check):
-   "float" is registered A_LONG, the handler takes `double`. Register A_FLOAT.
-4. In the suite fork, `externals/randdist/randdist.c` (`scripts/check_method_types.py externals/randdist`, 5 errors): the new
-   method, list, anything and nonparametric take `short argc`, Max passes `long` (prototypes and definitions; follow the count
-   into libranddist); "loadbang" is registered without A_CANT. Probably harmless today.
+1. Handlers registered with the wrong type: jcom.gang (`int`, `float` without a type), jcom.dataspace (`int`, `float` as A_GIMME),
+   jcom.plug.parameter# (`float` as A_LONG, not built), the suite's randdist (`short argc`, loadbang without A_CANT).
+   `check_methods.py` and the suite's `check_method_types.py`: 0 errors (old sources: 4 and 5).
+2. Arguments read but not sent (`check_argc.py`, 96 places in the old source, read one by one, every caller followed):
+   - a missing value now counts as 0 or the empty name, which is what Max's atom_get... return for NULL (read in Max.exe 9);
+   - direct reads that would crash are guarded (jcom.hub feedback/return/private, jcom.in, jcom.return, jcom.pass, jcom.folder);
+   - jcom.cueManager: the search for "ramp"/"comment" read one atom past every cue line; a line ending in "ramp" or "comment"
+     without a value took whatever lay behind it;
+   - jcom.pass: more than 100 arguments wrote past its lists (as jcom.oscroute once did).
+3. jcom.parameter, found while following the callers: after a message without a value list_size stayed 0 for integer, decimal, boolean
+   and string, so every later value reached the hub without the value. Fixed in param_dispatched.
+4. Must NOT test the count (port-tools/known/argc.known): jcom.ui's ui_gain, ui_mix, ui_bypass, ui_freeze, ui_preview, attr_set_mute
+   and hub_ui_freeze get count 0 together with the valid current value.
+Proof without Max: `check_values.py` (right now; `--git a91be91f3` = WRONG). No patcher, help or module sends one of the changed
+messages without a value.
 
-Then: `check_methods.py` 0 errors, `run_ci_checks.py`, retest cases in the workbook (a float and an int into jcom.gang and
-jcom.dataspace; randdist with a list and nonparametric), and a Windows build of randdist (ask the user; its workflow builds macOS).
-Looked at and left: the 185 warnings. 133 are outlet numbers in TTUInt16, the others `long` for A_LONG (32 bit on Windows,
-wrong only above 2 billion).
+Still open: results of `port-tools/extreme_tests.cpp`; `check_argc.py` also reports places in LitterPower (52), oldbus (600, mostly
+third-party sources?), TapTools-Max (2) and JamomaMax3 (4), not looked at. `--jcom.wavetable≈` in the jcom.hilbert≈ help: switched off
+by the authors on 2012-12-02 (abfe8b594, "changing buggy jcom.wavetable≈ ... so that the helpfiles don't crash"; in four other helps
+they put jcom.phasor≈ in its place). To decide: switch it on again in the package copy, if our jcom.wavetable≈ works there.
+Looked at and left: the 185 warnings of check_methods.py (133 outlet numbers in TTUInt16, the others `long` for A_LONG).

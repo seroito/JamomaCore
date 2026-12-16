@@ -506,7 +506,13 @@ here, not yet tested in Max.
 | `jcom.userlibpath` (jmod.layout, Jamoma Builder) does not exist | an abstraction of the separate UserLib, never in JamomaCore | DONE 241641d0c (fix_modules.py adds it) |
 | Suite's `scripts/patcher_design.py` | copy of the file changed in a224c81c8 | DONE, suite 48b2859 |
 | Log: dictionary_read error in package-info.json | IRCAM's SuperVPMaxMSP package (missing comma), not ours | nothing to do |
-| check_patchers.py: `--jcom.wavetable≈` in the jcom.hilbert≈ help is no known object | probably switched off by the authors with "--"; not traced yet | OPEN |
+| check_patchers.py: `--jcom.wavetable≈` in the jcom.hilbert≈ help is no known object | switched off by the authors in 2012 (abfe8b594), see max9-review.md | OPEN |
 
 Test 12 (2026-12-15): CI 49568416585 (c2f6e9a9f, green on Windows and Linux), package checked: 0 problems except the known third-party
 names; workbook cases T12-01 to T12-08. Given to the user on 2026-12-15.
+
+Crash dump Max.exe.8372, 2026-12-15 19:22 (after test 11, packages of test 11 installed): access violation in Max.exe+0x4c56ac; on the
+stack only Max, its JavaScript engine and text editor, nothing of Jamoma or the suite. No sign of our code, but not proven.
+
+2026-12-16: message types and missing arguments fixed (max9-review.md). The test 12 packages were not installed yet, so test 12
+can use the next build.
