@@ -42,5 +42,5 @@ TT_AUDIO_CONSTRUCTOR,
 // Destructor
 TTFilter::~TTFilter()
 {
-	;
+	TTObjectRelease(&mActualFilterObject);	// was never freed (also in later JamomaCore)
 }
