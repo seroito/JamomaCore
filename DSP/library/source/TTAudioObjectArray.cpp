@@ -47,6 +47,8 @@ TT_AUDIO_CONSTRUCTOR,
 
 TTAudioObjectArray::~TTAudioObjectArray()
 {
+	for (TTAudioObjectPtr& instance : mInstances)	// Jamoma057: the instances were never freed
+		TTObjectRelease(&instance);
 	TTObjectRelease(&mInputChannelSignal);
 	TTObjectRelease(&mOutputChannelSignal);
 }
@@ -67,7 +69,8 @@ TTErr TTAudioObjectArray::setSize(const TTValueRef newSize)
 	// replacing every instance lost what "set" had given them (user test 7: jcom.array≈ help silent).
 	TTUInt16	oldSize = (TTUInt16)mInstances.size();
 
-	mSize = newSize;
+	ProcessPause	pause(*this);
+	mSize = TTUInt16(TTClip<TTFloat64>(TTFloat64(newSize), 0.0, 65535.0));	// Jamoma057: -1 became 65535 instances
 
 	// 1. free the instances past the new size
 	for (TTUInt16 i = mSize; i < oldSize; i++)
@@ -98,6 +101,7 @@ TTErr TTAudioObjectArray::setSize(const TTValueRef newSize)
 
 TTErr TTAudioObjectArray::setClass(const TTValueRef newClass)
 {
+	ProcessPause	pause(*this);		// Jamoma057: the old instances are freed
 	TTSymbol	theClassName = newClass;
 	int			err = 0;
 
