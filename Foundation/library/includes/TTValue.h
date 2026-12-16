@@ -117,6 +117,13 @@ private:
 	TTUInt16	numValues;		///< number of values
 	TTBoolean	stringsPresent;	///< are there any values which are strings?  if so they need special handling when it is time to free them.
 
+	/** Jamoma057: free the string at an index (if it is one) before another value takes its place. */
+	void chuck(const TTUInt16 index);
+	/** Jamoma057: free all strings from an index on. */
+	void freeStrings(const TTUInt16 startIndex=0);
+	/** Jamoma057: after a copy of the pointers: give this value its own copies of the strings. */
+	void ownStrings(const TTUInt16 startIndex, const TTUInt16 endIndex);
+
 public:
 	/** Constructors. */
 	//	There are a lot of constructors defined with duplication of code being a concern.
@@ -871,76 +878,77 @@ public:
 	
 	void toString()
 	{
-		TTString*	str = new TTString;
+		TTString	str;				// Jamoma057: was allocated and never freed
 		char*	temp;
 		TTBoolean	addQuotes;
+		const size_t	kFloatText = 330;	// Jamoma057: room for every number; with 16 the end of long ones was cut off
 		
 		for (TTUInt16 i=0; i<numValues; i++) {
 			temp = NULL;
 			
 			switch(type[i]) {
 				case kTypeFloat32:
-					temp = new char[16];
-					snprintf(temp, 16, "%f", data[i].float32);
+					temp = new char[kFloatText];
+					snprintf(temp, kFloatText, "%f", data[i].float32);
 					break;
 				case kTypeFloat64:
-					temp = new char[16];
-					snprintf(temp, 16, "%lf", data[i].float64);
+					temp = new char[kFloatText];
+					snprintf(temp, kFloatText, "%lf", data[i].float64);
 					break;
 				case kTypeInt8:
-					temp = new char[16];
-					snprintf(temp, 16, "%i", data[i].int8);
+					temp = new char[24];
+					snprintf(temp, 24, "%i", data[i].int8);
 					break;
 				case kTypeUInt8:
-					temp = new char[16];
-					snprintf(temp, 16, "%u", data[i].uint8);
+					temp = new char[24];
+					snprintf(temp, 24, "%u", data[i].uint8);
 					break;
 				case kTypeInt16:
-					temp = new char[16];
-					snprintf(temp, 16, "%i", data[i].int16);
+					temp = new char[24];
+					snprintf(temp, 24, "%i", data[i].int16);
 					break;
 				case kTypeUInt16:
-					temp = new char[16];
-					snprintf(temp, 16, "%u", data[i].uint16);
+					temp = new char[24];
+					snprintf(temp, 24, "%u", data[i].uint16);
 					break;
 				case kTypeInt32:
-					temp = new char[16];
-					snprintf(temp, 16, "%i", (int)data[i].int32);
+					temp = new char[24];
+					snprintf(temp, 24, "%i", (int)data[i].int32);
 					break;
 				case kTypeUInt32:
-					temp = new char[16];
-					snprintf(temp, 16, "%iu", (unsigned int)data[i].uint32);
+					temp = new char[24];
+					snprintf(temp, 24, "%u", (unsigned int)data[i].uint32);
 					break;
 				case kTypeInt64:
-					temp = new char[16];
+					temp = new char[24];
 #ifdef __LP64__ // Mac 64-Bit
-					snprintf(temp, 16, "%ld", data[i].int64);
+					snprintf(temp, 24, "%ld", data[i].int64);
 #else
-					snprintf(temp, 16, "%lld", data[i].int64);
+					snprintf(temp, 24, "%lld", data[i].int64);
 #endif
 					break;
 				case kTypeUInt64:
-					temp = new char[16];
+					temp = new char[24];
 #ifdef __LP64__ // Mac 64-Bit
-					snprintf(temp, 16, "%lu", data[i].int64);
+					snprintf(temp, 24, "%lu", data[i].int64);
 #else
-					snprintf(temp, 16, "%llu", data[i].uint64);
+					snprintf(temp, 24, "%llu", data[i].uint64);
 #endif
 					break;
 				case kTypeBoolean:
 					if (data[i].boolean)
-						str->append("1");
+						str.append("1");
 					else
-						str->append("0");
+						str.append("0");
 					break;
 				case kTypeSymbol:
 					addQuotes = strchr(data[i].sym->getCString(), ' ') != 0;
-					if (addQuotes) str->append("\"");
-					str->append(data[i].sym->getCString());
-					if (addQuotes) str->append("\"");
+					if (addQuotes) str.append("\"");
+					str.append(data[i].sym->getCString());
+					if (addQuotes) str.append("\"");
 					break;
 				case kTypeString:
-					str->append(*data[i].stringPtr);
+					str.append(*data[i].stringPtr);
 					break;
 				case kTypeObject:
 					temp = new char[24];	// Jamoma057: a 64-bit address has up to 20 digits
@@ -955,18 +963,18 @@ public:
 			}
 			
 			if (temp) {
-				str->append(temp);
+				str.append(temp);
 				delete[] temp;
 			}
 			
 			// no space at end
 			if (i < (numValues-1))
-				str->append(" ");
+				str.append(" ");
 		}
 		
 		// now set the value to the string
 		clear();
-		append(*str);	// CHANGED: If we pass a pointer then this is appended at a generic TTPtr [TAP]
+		append(str);	// CHANGED: If we pass a pointer then this is appended at a generic TTPtr [TAP]
 	}
 	
 	void fromString(TTBoolean numberAsSymbol = NO)
@@ -978,6 +986,7 @@ public:
 			TTFloat32 convertedFloat;
 			std::vector<std::string> strList;
 			std::string str(data->stringPtr->c_str());
+			clear();		// Jamoma057: the string was never freed
 			
 			std::istringstream iss(str);
 			std::copy(

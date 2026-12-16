@@ -167,14 +167,42 @@ TTValue::TTValue(const TTFloat64 initialValue1, const TTFloat64 initialValue2)
 
 TTValue::~TTValue()
 {
-	if (stringsPresent) {
-		for (TTUInt16 i=0; i<numValues; i++) {
-			if (type[i] == kTypeString)
-				delete data[i].stringPtr;
-		}
-	}
+	freeStrings();
 	delete [] type;
 	delete [] data;
+}
+
+
+/****************************************************************************************************/
+// ownership of strings: Jamoma057. A value owns its strings; copies get their own, and a string is freed before another value takes its
+// place (the rule of TTElement::chuck() in the newest Jamoma). Was: copies shared the pointer and both freed it.
+/****************************************************************************************************/
+
+void TTValue::chuck(const TTUInt16 index)
+{
+	if (stringsPresent && type[index] == kTypeString)
+		delete data[index].stringPtr;
+	type[index] = kTypeNone;
+}
+
+void TTValue::freeStrings(const TTUInt16 startIndex)
+{
+	if (stringsPresent) {
+		for (TTUInt16 i=startIndex; i<numValues; i++) {
+			if (type[i] == kTypeString)
+				chuck(i);
+		}
+	}
+}
+
+void TTValue::ownStrings(const TTUInt16 startIndex, const TTUInt16 endIndex)
+{
+	for (TTUInt16 i=startIndex; i<endIndex; i++) {
+		if (type[i] == kTypeString) {
+			data[i].stringPtr = new TTString(*data[i].stringPtr);
+			stringsPresent = true;
+		}
+	}
 }
 
 
@@ -184,13 +212,7 @@ TTValue::~TTValue()
 
 void TTValue::clear()
 {
-	if (stringsPresent) {
-		for (TTUInt16 i=0; i<numValues; i++) {
-			if (type[i] == kTypeString)
-				delete data[i].stringPtr;
-		}
-		stringsPresent = false;
-	}
+	freeStrings();
 	delete [] data;
 	delete [] type;
 
@@ -250,9 +272,14 @@ void TTValue::init()
 
 void TTValue::setType(const TTDataType arg)
 {
+	if (arg == *type)
+		return;
+	chuck(0);
 	*type = arg;
-	if (arg == kTypeString)
+	if (arg == kTypeString) {
+		data->stringPtr = new TTString;
 		stringsPresent = true;
+	}
 }
 
 
@@ -265,11 +292,12 @@ void TTValue::setSize(const TTUInt16 arg)
 	if (arg != numValues) {
 		TTUInt16	safeNumValues = (arg < numValues) ? arg : numValues;	// The safe number of values that can be copied.
 		
+		freeStrings(safeNumValues);
 		numValues = arg;
-		TTDataType*	t = new TTDataType[numValues];
-		DataValue*	d = new DataValue[numValues];
+		TTDataType*	t = new TTDataType[numValues ? numValues : 1];		// Jamoma057: at least one, *type is read without asking
+		DataValue*	d = new DataValue[numValues ? numValues : 1];
 		
-		memset(t, 0, numValues * sizeof(TTDataType));
+		memset(t, 0, (numValues ? numValues : 1) * sizeof(TTDataType));
 		
 		if (safeNumValues) {
 			memcpy(t, type, sizeof(TTDataType) * safeNumValues);
@@ -288,16 +316,24 @@ void TTValue::setSize(const TTUInt16 arg)
 
 void TTValue::copyRange(const TTValue& obj, TTUInt16 startIndex, TTUInt16 endIndex)
 {
+	if (this == &obj) {			// Jamoma057: setSize() would free what is copied
+		TTValue	original(obj);
+		copyRange(original, startIndex, endIndex);
+		return;
+	}
 	TTUInt16 s = endIndex - startIndex;
 	TTPtr t = (obj.type)+startIndex;
 	TTPtr d = (obj.data)+startIndex;
 	
+	freeStrings();
 	setSize(s);
 	memcpy(type, t, sizeof(TTDataType) * s);
 	memcpy(data, d, sizeof(DataValue) * s);
 	
 	reserved = obj.reserved;
-	stringsPresent = obj.stringsPresent;
+	stringsPresent = false;
+	if (obj.stringsPresent)
+		ownStrings(0, numValues);
 }
 
 /****************************************************************************************************/
@@ -316,13 +352,18 @@ void TTValue::copyFrom(const TTValue& obj, TTUInt16 index)
 
 void TTValue::copy(const TTValue& obj)
 {
+	if (this == &obj)
+		return;
+	freeStrings();
 	setSize(obj.getSize());
 	
 	memcpy(type, obj.type, sizeof(TTDataType) * numValues);
 	memcpy(data, obj.data, sizeof(DataValue) * numValues);
 	
 	reserved = obj.reserved;
-	stringsPresent = obj.stringsPresent;
+	stringsPresent = false;
+	if (obj.stringsPresent)
+		ownStrings(0, numValues);
 }
 
 /****************************************************************************************************/
@@ -354,7 +395,8 @@ void TTValue::prepend(const TTValue& valueToAppend)
 	
 	this->numValues = newNumValues;
 	reserved = valueToAppend.reserved;	// to -- forget our reserved pointer ?
-	stringsPresent = valueToAppend.stringsPresent || this->stringsPresent;
+	if (valueToAppend.stringsPresent)
+		ownStrings(0, numToAppend);		// ours only moved
 }
 
 
@@ -376,6 +418,7 @@ TTValue& TTValue::operator = (const TTValue &newValue)
 TTValue& TTValue::operator = (TTFloat32 value) 
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeFloat32;
 	data->float32 = value;
 	return *this;
@@ -398,6 +441,7 @@ TTValue::operator TTFloat32() const
 TTValue& TTValue::operator = (TTFloat64 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeFloat64;
 	data->float64 = value;
 	return *this;
@@ -420,6 +464,7 @@ TTValue::operator TTFloat64() const
 TTValue& TTValue::operator = (TTInt8 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeInt8;
 	data->int8 = value;
 	return *this;
@@ -445,6 +490,7 @@ TTValue::operator TTInt8() const
 TTValue& TTValue::operator = (TTUInt8 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeUInt8;
 	data->uint8 = value;
 	return *this;
@@ -467,6 +513,7 @@ TTValue::operator TTUInt8() const
 TTValue& TTValue::operator = (TTInt16 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeInt16;
 	data->int16 = value;
 	return *this;
@@ -489,6 +536,7 @@ TTValue::operator TTInt16() const
 TTValue& TTValue::operator = (TTUInt16 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeUInt16;
 	data->uint16 = value;
 	return *this;
@@ -511,6 +559,7 @@ TTValue::operator TTUInt16() const
 TTValue& TTValue::operator = (TTInt32 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeInt32;
 	data->int32 = value;
 	return *this;
@@ -533,6 +582,7 @@ TTValue::operator TTInt32() const
 TTValue& TTValue::operator = (TTUInt32 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeUInt32;
 	data->uint32 = value;
 	return *this;
@@ -555,6 +605,7 @@ TTValue::operator TTUInt32() const
 TTValue& TTValue::operator = (TTInt64 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeInt64;
 	data->int64 = value;
 	return *this;
@@ -577,6 +628,7 @@ TTValue::operator TTInt64() const
 TTValue& TTValue::operator = (TTUInt64 value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeUInt64;
 	data->uint64 = value;
 	return *this;
@@ -599,6 +651,7 @@ TTValue::operator TTUInt64() const
 TTValue& TTValue::operator = (TTBoolean value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeBoolean;
 	data->boolean = value;
 	return *this;
@@ -621,6 +674,7 @@ TTValue::operator TTBoolean() const
 TTValue& TTValue::operator = (const TTSymbol& value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeSymbol;
 	data->sym = (TTSymbolBase*)value.rawpointer();
 	return *this;
@@ -640,12 +694,7 @@ TTValue::operator TTSymbol() const
 TTValue& TTValue::operator = (TTString& value)
 {
 	setSize(1);
-
-	if (!stringsPresent && *type != kTypeString)
-		data->stringPtr = new TTString;
-	*type = kTypeString;
-	stringsPresent = true;
-	*data->stringPtr = value;
+	set(0, value);
 	return *this;
 }
 
@@ -665,6 +714,7 @@ TTValue::operator TTString&() const
 TTValue& TTValue::operator = (TTObject& value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeObject;
 	data->object = &value;
 	return *this;
@@ -685,6 +735,7 @@ TTValue::operator TTObject&() const
 TTValue& TTValue::operator = (TTObject* value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeObject;
 	data->object = value;
 	return *this;
@@ -705,6 +756,7 @@ TTValue::operator TTObject*() const
 TTValue& TTValue::operator = (TTMatrix& value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeMatrix;
 	data->matrix = &value;
 	return *this;
@@ -725,6 +777,7 @@ TTValue::operator TTMatrix&() const
 TTValue& TTValue::operator = (TTMatrix* value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypeMatrix;
 	data->matrix = value;
 	return *this;
@@ -745,6 +798,7 @@ TTValue::operator TTMatrix*() const
 TTValue& TTValue::operator = (TTPtr value)
 {
 	setSize(1);
+	chuck(0);
 	*type = kTypePointer;
 	data->ptr = value;
 	return *this;
@@ -766,36 +820,42 @@ TTValue::operator TTPtr() const
 
 void TTValue::set(const TTUInt16 index, const TTFloat32 newValue)
 {
+	chuck(index);
 	type[index] = kTypeFloat32;
 	data[index].float32 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTFloat64 newValue)
 {
+	chuck(index);
 	type[index] = kTypeFloat64;
 	data[index].float64 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTInt8 newValue)
 {
+	chuck(index);
 	type[index] = kTypeInt8;
 	data[index].int8 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTUInt8 newValue)
 {
+	chuck(index);
 	type[index] = kTypeUInt8;
 	data[index].uint8 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTInt16 newValue)
 {
+	chuck(index);
 	type[index] = kTypeInt16;
 	data[index].int16 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTUInt16 newValue)
 {
+	chuck(index);
 	type[index] = kTypeUInt16;
 	data[index].uint16 = newValue;
 }
@@ -807,48 +867,56 @@ void TTValue::set(const TTUInt16 index, const TTUInt16 newValue)
 	void TTValue::set(const TTUInt16 index, const int newValue)
 #endif
 {
+	chuck(index);
 	type[index] = kTypeInt32;
 	data[index].int32 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTUInt32 newValue)
 {
+	chuck(index);
 	type[index] = kTypeUInt32;
 	data[index].uint32 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTInt64 newValue)
 {
+	chuck(index);
 	type[index] = kTypeInt64;
 	data[index].int64 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTUInt64 newValue)
 {
+	chuck(index);
 	type[index] = kTypeUInt64;
 	data[index].uint64 = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTBoolean newValue)
 {
+	chuck(index);
 	type[index] = kTypeBoolean;
 	data[index].boolean = newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTSymbol& newValue)
 {
+	chuck(index);
 	type[index] = kTypeSymbol;
 	data[index].sym = (TTSymbolBase*)newValue.rawpointer();
 }
 
 void TTValue::set(const TTUInt16 index, const TTObject& newValue)
 {
+	chuck(index);
 	type[index] = kTypeObject;
 	data[index].object = (TTObject*)&newValue;
 }
 
 void TTValue::set(const TTUInt16 index, const TTMatrix& newValue)
 {
+	chuck(index);
 	type[index] = kTypeMatrix;
 	data[index].matrix = (TTMatrix*)&newValue;
 }
@@ -856,6 +924,7 @@ void TTValue::set(const TTUInt16 index, const TTMatrix& newValue)
 void TTValue::set(const TTUInt16 index, const TTString& newValue)
 {
 	if (!stringsPresent || type[index] != kTypeString) {
+		chuck(index);
 		type[index] = kTypeString;
 		stringsPresent = true;
 		data[index].stringPtr = new TTString(newValue);
@@ -866,6 +935,7 @@ void TTValue::set(const TTUInt16 index, const TTString& newValue)
 
 void TTValue::set(const TTUInt16 index, const TTPtr newValue)
 {
+	chuck(index);
 	type[index] = kTypePointer;
 	data[index].ptr = newValue;
 }
@@ -1139,6 +1209,10 @@ void TTValue::append(const TTPtr newValue)
 
 void TTValue::append(const TTValue* newValue)
 {
+	if (newValue->type[0] == kTypeString) {		// Jamoma057: a string of its own
+		append(TTString(*newValue->data[0].stringPtr));
+		return;
+	}
 	setSize(numValues + 1);
 	data[numValues-1] = newValue->data[0];
 	type[numValues-1] = newValue->type[0];
