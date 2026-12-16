@@ -138,7 +138,7 @@ void MidiOutGetDeviceNames(MidiOutPtr self)
 			atom_setsym(ap+i, gensym((char*)name.c_str()));
 		}
 		object_obex_dumpout(self, gensym("getAvailableDeviceNames"), ac, ap);
-		delete ap;
+		delete[] ap;
 	}
 }
 

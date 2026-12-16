@@ -176,7 +176,7 @@ void IterGraphCallback(IterPtr self, TTValue& arg)
 			}
 			
 			outlet_anything(self->graphOutlets[0], gensym(key.c_str()), ac, ap);			
-			delete ap;
+			delete[] ap;
 		}
 		
 	}

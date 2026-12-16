@@ -176,7 +176,7 @@ void UnpackGraphCallback(UnpackPtr self, TTValue& arg)
 		else
 			outlet_anything(self->graphOutlets[0], _sym_list, ac, ap);
 
-		delete ap;
+		delete[] ap;
 	}
 }
 
