@@ -42,7 +42,7 @@ typedef struct _gang{
 void *gang_new(t_symbol *msg, long argc, t_atom *argv);
 void gang_free(t_gang *x);
 void gang_assist(t_gang *x, void *b, long msg, long arg, char *dst);
-void gang_int(t_gang *x, long value);
+void gang_int(t_gang *x, t_atom_long value);
 void gang_float(t_gang *x, double value);
 void gang_list(t_gang *x, t_symbol *msg, long argc, t_atom *argv);
 void gang_qfn_send_pp(t_gang *x);
@@ -69,8 +69,8 @@ static int jamoma057_main(void)
 
 	c = class_new("jcom.gang",(method)gang_new, (method)gang_free, sizeof(t_gang), (method)0L, A_GIMME, 0);
 
-	class_addmethod(c, (method)gang_float,	"float",	0L);
-	class_addmethod(c, (method)gang_int,	"int",		0L);
+	class_addmethod(c, (method)gang_float,	"float",	A_FLOAT, 0L);	// Jamoma057: was without a type, the value was undefined
+	class_addmethod(c, (method)gang_int,	"int",		A_LONG, 0L);
 	class_addmethod(c, (method)gang_list,	"list",		A_GIMME, 0L);
     class_addmethod(c, (method)gang_assist, "assist",	A_CANT, 0L); 
 
@@ -158,7 +158,7 @@ void gang_assist(t_gang *x, void *b, long msg, long arg, char *dst)
 
 
 // METHOD: int conversion
-void gang_int(t_gang *x, long value)
+void gang_int(t_gang *x, t_atom_long value)
 {
 	gang_float(x, value);
 }
