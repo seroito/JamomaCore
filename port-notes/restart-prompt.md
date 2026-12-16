@@ -10,7 +10,7 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- COMMITTED, NOT PUSHED (ask me first): the dead-link work (max9-review.md, "Dead links"), JamomaCore after 219da81ef, suite after a7f21d6.
+- COMMITTED, NOT PUSHED (ask me first): the dead-link work (max9-review.md, "Dead links"), JamomaCore after 219da81ef, suite after a7f21d6; tutorial videos by Garth Paine added.
 - LAST STEP: link test cases T12-19 to T12-22 written in the workbook script (not yet in the workbook); full local build build/local/all.log.
 - NEXT: 1. push after my OK. 2. CI; step 3 below; its run number into CURRENT in the workbook script; workbook (checks beside it), suite package
   (--samples, --videos); test steps. 3. An own `wacom` object for Windows, if I want it (ask which tablet I have).
