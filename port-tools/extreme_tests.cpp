@@ -1,6 +1,8 @@
 // Jamoma057: extreme numbers into every DSP class (idea: LitterPower tests/fuzz.py, 2026-12-16).
 //   jamoma057_unit_tests audiograph --extremes [--sums] [--known FILE] [CLASS...]     Linux/macOS only (one process per value: a crash is a finding)
 //   --sums prints a checksum of every output: run it with an old and a new build, and compare (is a fix silent for normal values?)
+//   --dump ATTRIBUTE CLASS prints every sample (DUMP class attribute value, signal.channel, sample, input, output), "-" = nothing changed:
+//   where exactly do two builds differ?
 // For every class tagged "audio": a fresh object, one numeric attribute set to one extreme value, then a few vectors of
 // a sine, silence and the constant 1. Reported: output that is not finite (NaN, infinity), a crash, a hang (10 s; 60 s with AddressSanitizer).
 // Findings need a look: some infinities are mathematically right. Accepted ones: port-tools/known/extremes.known (ctest "extremes");
@@ -21,6 +23,7 @@ static const double kValues[] = {-1e6, -1000., -1., -0.5, 0., 1e-12, 0.5, 1., 2.
 static const TTUInt16 kVec = 64, kSignals = 4;
 
 static bool gSums = false;
+static std::string gDump;
 static std::set<std::string> gKnown;
 #ifdef __SANITIZE_ADDRESS__
 static const int kSeconds = 60;		// several times slower (65535 instances of "array")
@@ -69,6 +72,8 @@ static int tryClass(TTSymbol& name)
 			if (a->type == kTypeSymbol || a->type == kTypeString || a->type == kTypeObject || a->type == kTypePointer)
 				continue;
 		}
+		if (!gDump.empty() && gDump != (a ? attribute.c_str() : "-"))
+			continue;
 		for (double value : kValues) {
 			// a process for every value: a crash or a hang does not hide the other values
 			fflush(stdout);
@@ -128,6 +133,9 @@ static int tryClass(TTSymbol& name)
 								unsigned long long bits;
 								memcpy(&bits, &out[n]->mSampleVectors[c][i], sizeof(bits));
 								sum = (sum ^ bits) * 1099511628211ULL;
+								if (!gDump.empty())
+									printf("DUMP %s %s %g %d.%d %d %.17g %.17g\n", name.c_str(), gDump.c_str(), value, n, c, v * kVec + i,
+										   in[n]->mSampleVectors[0][i], out[n]->mSampleVectors[c][i]);
 							}
 			}
 			if (gSums) {
@@ -159,6 +167,10 @@ int extremeTests(int argc, char** argv)
 	if (argc && !strcmp(argv[0], "--sums")) {
 		gSums = true;
 		argc--, argv++;
+	}
+	if (argc == 3 && !strcmp(argv[0], "--dump")) {
+		gDump = argv[1];
+		argc -= 2, argv += 2;
 	}
 	if (argc > 1 && !strcmp(argv[0], "--known")) {
 		std::ifstream file(argv[1]);
