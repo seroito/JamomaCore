@@ -69,13 +69,26 @@ TTObject::~TTObject()
 #pragma mark Object Attributes
 #endif
 
+// Jamoma057: for an attribute registered again the first one stays in use, as before (sampleRate of audio.input and
+// audio.output); the new one was lost (memory leak).
+void TTObject::appendAttribute(const TTSymbol& name, TTAttribute* newAttribute)
+{
+	TTValue v;
+
+	if (!attributes->lookup(name, v))
+		delete newAttribute;
+	else
+		attributes->append(name, TTPtr(newAttribute));
+}
+
+
 TTErr TTObject::registerAttribute(const TTSymbol& name, const TTDataType type, void* address)
 {
 	TTAttribute* newAttribute = new TTAttribute(name, type, address);
 
 	newAttribute->setGetterFlags(kTTAttrPassObject);
 	newAttribute->setSetterFlags(kTTAttrPassObject);
-	attributes->append(name, TTPtr(newAttribute));
+	appendAttribute(name, newAttribute);
 	return kTTErrNone;
 }
 
@@ -84,7 +97,7 @@ TTErr TTObject::registerAttribute(const TTSymbol& name, const TTDataType type, v
 	TTAttribute* newAttribute = new TTAttribute(name, type, address, getter);
 
 	newAttribute->setSetterFlags(kTTAttrPassObject);
-	attributes->append(name, TTPtr(newAttribute));
+	appendAttribute(name, newAttribute);
 	return kTTErrNone;
 }
 
@@ -93,7 +106,7 @@ TTErr TTObject::registerAttribute(const TTSymbol& name, const TTDataType type, v
 	TTAttribute* newAttribute = new TTAttribute(name, type, address, setter);
 
 	newAttribute->setGetterFlags(kTTAttrPassObject);
-	attributes->append(name, TTPtr(newAttribute));
+	appendAttribute(name, newAttribute);
 	return kTTErrNone;
 }
 
@@ -101,7 +114,7 @@ TTErr TTObject::registerAttribute(const TTSymbol& name, const TTDataType type, v
 {
 	TTAttribute* newAttribute = new TTAttribute(name, type, address, getter, setter);
 
-	attributes->append(name, TTPtr(newAttribute));
+	appendAttribute(name, newAttribute);
 	return kTTErrNone;
 }
 
@@ -109,7 +122,7 @@ TTErr TTObject::registerAttribute(const TTSymbol& name, const TTObjectPtr newGet
 {
 	TTAttribute* newAttribute = new TTAttribute(name, newGetterObject, newSetterObject);
 
-	attributes->append(name, TTPtr(newAttribute));
+	appendAttribute(name, newAttribute);
 	return kTTErrNone;
 }
 
@@ -121,7 +134,7 @@ TTErr TTObject::extendAttribute(const TTSymbol& name, const TTObjectPtr extended
 
 	if (!err) {
 		newAttribute = new TTAttribute(extendedAttribute, extendedObject);
-		attributes->append(name, TTPtr(newAttribute));
+		appendAttribute(name, newAttribute);
 		return kTTErrNone;
 	}
 	else
@@ -342,6 +355,20 @@ TTSymbol TTObject::getName() const
 #pragma mark Object Messages
 #endif
 
+// Jamoma057: a class that registers a message of its base class again means its own version. The hash kept the first one: the
+// new one was lost (memory leak) and never called (samplematrix "fill" ran the one of matrix).
+void TTObject::appendMessage(const TTSymbol& name, TTMessagePtr newMessage)
+{
+	TTValue v;
+
+	if (!messages->lookup(name, v)) {
+		messages->remove(name);
+		delete TTMessagePtr(TTPtr(v));
+	}
+	messages->append(name, TTPtr(newMessage));
+}
+
+
 TTErr TTObject::registerMessage(const TTSymbol& name, TTMethod method)
 {
 	TTMessagePtr newMessage = new TTMessage(name, method, kTTMessageDefaultFlags);
@@ -349,7 +376,7 @@ TTErr TTObject::registerMessage(const TTSymbol& name, TTMethod method)
 	if (ttEnvironment && ttEnvironment->mDebugMessaging)
 		logMessage("Registering Message '%s' with flags = %ld, message count for this object is now %ld\n", name.c_str(), kTTMessageDefaultFlags, messages->getSize());
 
-	messages->append(name, TTPtr(newMessage));
+	appendMessage(name, newMessage);
 	return kTTErrNone;
 }
 
@@ -361,7 +388,7 @@ TTErr TTObject::registerMessage(const TTSymbol& name, TTMethod method, TTMessage
 	if (ttEnvironment->mDebugMessaging)
 		logMessage("Registering Message '%s' with flags = %ld, message count for this object is now %ld\n", name.c_str(), kTTMessageDefaultFlags, messages->getSize());
 
-	messages->append(name, TTPtr(newMessage));
+	appendMessage(name, newMessage);
 	return kTTErrNone;
 }
 

@@ -378,6 +378,8 @@ public:
 	 @return						#TTErr error code if the method fails to execute, else #kTTErrNone.
 	 */
 	TTErr registerMessage(const TTSymbol& name, TTMethod method);
+	void appendMessage(const TTSymbol& name, TTMessagePtr newMessage);			///< Jamoma057: replaces a message of the same name
+	void appendAttribute(const TTSymbol& name, TTAttribute* newAttribute);		///< Jamoma057: keeps an attribute of the same name
 	TTErr registerMessage(const TTSymbol& name, TTMethod method, TTMessageFlags flags);
 	
 	
