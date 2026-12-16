@@ -177,11 +177,15 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
 - In the suite fork: `scripts/jamoma_closure.py` (what the suite needs from a 0.5.7 tree),
   `scripts/jcom_inventory.py`.
 
+- `port-tools/patcher_text.py show | diff | trace [--up]` (2026-12-16, the same file in all Max projects): a patcher as text, what differs between
+  two, and in which order Max runs what hangs on a box. `port-tools/check_view.py FILE.ods`: which rows and columns of a workbook stay fixed
+  (LibreOffice with python3-uno). `build/local/links/youtube_channel.py` (local): titles, dates and texts of a channel's videos.
+
 ## Reference pages (2026-12-13)
 
 - `port-tools/make_refpages.py` (plain python3, PyYAML) writes the pages; then run `make_qlookup.py`. Texts that no source of
   Jamoma has are in `port-tools/reference_texts.py`: OBJECTS win, then .maxref.yml, then CLASSES/COMMON_*. Write a text only
   after reading what the code does; drafts from memory were wrong in about 10 places. `--check PACKAGE` fails on general
-  or copied texts and on texts for names the object does not have.
+  or copied texts and on texts for names the object does not have. `--fresh` (CI, 2026-12-16): the committed pages are what the sources give now.
 - Members, types and start values of wrapped objects: `class_members.py --write RUNNER` (after changing a class), ctest "members".
 - Building only the unit test target does not rebuild the extension libraries (`*.ttso`, e.g. EffectsLib): build all first.

@@ -118,6 +118,7 @@ jobs:
           python3 -I port-tools/help_design.py --self-test
           python3 -I port-tools/help_defaults.py --self-test
           python3 -I port-tools/check_links.py --self-test
+          python3 -I port-tools/patcher_text.py --self-test
           python3 -I port-tools/check_restart_prompt.py --self-test
           python3 -I port-tools/check_restart_prompt.py
           python3 -I port-tools/class_closure.py
