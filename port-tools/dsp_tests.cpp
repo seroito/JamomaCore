@@ -1022,6 +1022,27 @@ void limitTests(int& errors, int& count)
 	TTTestAssertion("wavetable: a new size still works after that", wave->setAttributeValue(TT("size"), 1024) == kTTErrNone, count, errors);
 	peak();		// until it takes the new table
 	TTTestAssertion("wavetable: ... with the sine drawn again", std::fabs(peak() - 1.0) < 0.01, count, errors);
+	// "linear" reads between the samples: in a table of 64 a low sine moves in small steps; without it, in 64 stairs (0.1 high)
+	wave->setAttributeValue(TT("size"), 64);
+	wave->setAttributeValue(TT("frequency"), 100.0);
+	peak();
+	peak();
+	auto step = [&]() {
+		double top = 0, last = 0;
+		for (int v = 0; v < 20; v++) {
+			wave->process(*out);
+			for (int i = 0; i < vs; i++) {
+				if (v || i)
+					top = std::max(top, std::fabs(out->mSampleVectors[0][i] - last));
+				last = out->mSampleVectors[0][i];
+			}
+		}
+		return top;
+	};
+	TTTestAssertion("wavetable: linear interpolation, no stairs", step() < 0.02, count, errors);
+	TTTestAssertion("wavetable: ... and still up to 1", std::fabs(peak() - 1.0) < 0.01, count, errors);
+	wave->setAttributeValue(TT("interpolation"), TT("none"));
+	TTTestAssertion("wavetable: interpolation none keeps the stairs", step() > 0.05, count, errors);
 	TTObjectRelease((TTObjectPtr*)&wave);
 
 	// more outlets than groups: no channels for them
