@@ -151,7 +151,7 @@
 , 			{
 				"box" : 				{
 					"coll_data" : 					{
-						"count" : 18,
+						"count" : 13,
 						"data" : [ 							{
 								"key" : "Cycling '74",
 								"value" : [ "http://www.cycling74.com" ]
@@ -162,67 +162,47 @@
 							}
 , 							{
 								"key" : "Funding Partners",
-								"value" : [ "http://redmine.jamoma.org/wiki/jamoma/Support" ]
+								"value" : [ "https://www.jamoma.org/about/support/" ]
 							}
 , 							{
 								"key" : "GDIF: Gestural Description Interchange Format",
-								"value" : [ "http://www.gdif.org" ]
+								"value" : [ "https://nime.org/proc/nime2006_jensenius/" ]
 							}
 , 							{
 								"key" : "Jamoma Developers",
-								"value" : [ "http://redmine.jamoma.org/wiki/jamoma/The_Jamoma_development_team" ]
-							}
-, 							{
-								"key" : "Jamoma DSP",
-								"value" : [ "http://redmine.jamoma.org/projects/show/dsp" ]
+								"value" : [ "https://www.jamoma.org/about/team/" ]
 							}
 , 							{
 								"key" : "Jamoma Home Page",
 								"value" : [ "http://www.jamoma.org" ]
 							}
 , 							{
-								"key" : "Jamoma Modular",
-								"value" : [ "http://redmine.jamoma.org/projects/show/modular" ]
-							}
-, 							{
-								"key" : "Jamoma Multicore",
-								"value" : [ "http://redmine.jamoma.org/projects/show/multicore" ]
-							}
-, 							{
-								"key" : "Jamoma Tools",
-								"value" : [ "http://redmine.jamoma.org/projects/show/tools" ]
+								"key" : "Jamoma on GitHub",
+								"value" : [ "https://github.com/jamoma" ]
 							}
 , 							{
 								"key" : "Jamoma Tutorials",
-								"value" : [ "http://groupware.bek.no/groups/jamoma/wiki/c05cb/Documentation_and_tutorials.html" ]
+								"value" : [ "readfile", "jmod.qmetroTutorial.html" ]
 							}
 , 							{
 								"key" : "Mailing Lists",
-								"value" : [ "http://sourceforge.net/mail/?group_id=78108" ]
-							}
-, 							{
-								"key" : "Max Objects",
-								"value" : [ "http://www.maxobjects.com" ]
+								"value" : [ "https://www.jamoma.org/community/" ]
 							}
 , 							{
 								"key" : "OSC: OpenSoundControl",
-								"value" : [ "http://www.opensoundcontrol.org" ]
-							}
-, 							{
-								"key" : "Project Administration",
-								"value" : [ "http://redmine.jamoma.org" ]
+								"value" : [ "https://opensoundcontrol.stanford.edu/" ]
 							}
 , 							{
 								"key" : "Publications",
-								"value" : [ "http://redmine.jamoma.org/wiki/jamoma/Papers_on_research_concerning_or_related_to_Jamoma" ]
+								"value" : [ "https://www.jamoma.org/publications/" ]
 							}
 , 							{
 								"key" : "Report Bugs",
-								"value" : [ "http://redmine.jamoma.org/projects/modular/issues?set_filter=1&tracker_id=1" ]
+								"value" : [ "https://www.jamoma.org/community/" ]
 							}
 , 							{
 								"key" : "SpatDIF: Spatial Sound Description Interchange Format",
-								"value" : [ "http://www.spatdif.org" ]
+								"value" : [ "https://www.zhdk.ch/en/researchproject/spatdif-426356" ]
 							}
  ]
 					}
@@ -776,7 +756,7 @@
 					"fontname" : "Verdana",
 					"fontsize" : 12.0,
 					"id" : "obj-34",
-					"items" : [ "Jamoma", "Tutorials", ",", "Jamoma", "Home", "Page", ",", "Jamoma", "Overview", ",", "Publications", ",", "<separator>", ",", "Mailing", "Lists", ",", "Report", "Bugs", ",", "<separator>", ",", "Project", "Administration", ",", "Jamoma", "Modular", ",", "Jamoma", "DSP", ",", "Jamoma", "Multicore", ",", "Jamoma", "Tools", ",", "<separator>", ",", "GDIF:", "Gestural", "Description", "Interchange", "Format", ",", "OSC:", "OpenSoundControl", ",", "SpatDIF:", "Spatial", "Sound", "Description", "Interchange", "Format", ",", "<separator>", ",", "Jamoma", "Developers", ",", "Funding", "Partners", ",", "<separator>", ",", "Cycling", "'74", ",", "FTM", ",", "Max", "Objects" ],
+					"items" : [ "Jamoma", "Tutorials", ",", "Jamoma", "Home", "Page", ",", "Jamoma", "Overview", ",", "Publications", ",", "<separator>", ",", "Mailing", "Lists", ",", "Report", "Bugs", ",", "<separator>", ",", "Jamoma", "on", "GitHub", ",", "<separator>", ",", "GDIF:", "Gestural", "Description", "Interchange", "Format", ",", "OSC:", "OpenSoundControl", ",", "SpatDIF:", "Spatial", "Sound", "Description", "Interchange", "Format", ",", "<separator>", ",", "Jamoma", "Developers", ",", "Funding", "Partners", ",", "<separator>", ",", "Cycling", "'74", ",", "FTM" ],
 					"maxclass" : "umenu",
 					"numinlets" : 1,
 					"numoutlets" : 3,
@@ -804,7 +784,7 @@
 					"res_report" : 1,
 					"scrollbars" : 1,
 					"textcolor" : [  ],
-					"url" : "http://groupware.bek.no/groups/jamoma/wiki/c05cb/Documentation_and_tutorials.html"
+					"url" : "file://jmod.qmetroTutorial.html"
 				}
 
 			}
@@ -845,7 +825,7 @@
 					"patching_rect" : [ 30.0, 725.0, 491.0, 20.0 ],
 					"presentation" : 1,
 					"presentation_rect" : [ 5.0, 5.0, 852.0, 20.0 ],
-					"text" : "http://groupware.bek.no/groups/jamoma/wiki/c05cb/Documentation_and_tutorials.html",
+					"text" : "jmod.qmetroTutorial.html",
 					"truncate" : 2
 				}
 

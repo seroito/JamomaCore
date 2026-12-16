@@ -391,8 +391,8 @@
 													"numoutlets" : 0,
 													"patching_rect" : [ 310.0, 170.0, 151.0, 31.0 ],
 													"presentation" : 1,
-													"presentation_rect" : [ 242.0, 160.0, 185.0, 19.0 ],
-													"text" : "and download the UserLib installer"
+													"presentation_rect" : [ 295.0, 160.0, 300.0, 19.0 ],
+													"text" : "(the UserLib installer is no longer offered there)"
 												}
 
 											}
@@ -522,7 +522,7 @@
 													"presentation" : 1,
 													"presentation_linecount" : 3,
 													"presentation_rect" : [ 470.0, 140.0, 185.0, 41.0 ],
-													"text" : ";\rmax launchbrowser http://jamoma.org/download.html"
+													"text" : ";\rmax launchbrowser https://www.jamoma.org/download/"
 												}
 
 											}
@@ -798,7 +798,7 @@
 													"patching_rect" : [ 30.0, 119.0, 405.0, 19.0 ],
 													"presentation" : 1,
 													"presentation_rect" : [ 60.0, 160.0, 235.0, 19.0 ],
-													"text" : "http://jamoma.org/download.html",
+													"text" : "https://www.jamoma.org/download/",
 													"underline" : 1
 												}
 
