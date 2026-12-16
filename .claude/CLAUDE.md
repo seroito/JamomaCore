@@ -115,8 +115,13 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
 - `port-tools/check_argc.py --known port-tools/known/argc.known DIR...` (CI): handlers that read an argument which may not have been
   sent, loops one past the end. Same file in the suite.
 - `port-tools/check_values.py [--git REV]` (CI): runs the real value code of jcom.parameter and jcom.cueManager without Max.
-- `port-tools/extreme_tests.cpp` (`jamoma057_unit_tests audiograph --extremes [CLASS...]`, Linux; started 2026-12-16, not in ctest
-  yet): extreme numbers into every sound class; reports NaN, infinity, crash, hang.
+- `port-tools/extreme_tests.cpp` (`jamoma057_unit_tests audiograph --extremes [--sums] [--known FILE] [CLASS...]`, Linux, ctest "extremes"): extreme
+  numbers into every DSP class; accepted: `known/extremes.known`. `port-tools/compare_builds.sh OLD_RUNNER NEW_RUNNER` (local, ~5 min): does a
+  change of DSP code keep every output? Run it before committing one. `port-tools/build_all.sh [b bfmt bwin basan]`: all local builds, tests,
+  checks; stops at the first failure. Once before a push; while fixing, build only `--target jamoma057_unit_tests` in `basan` (user, 2026-12-16: no obsolete builds).
+  Leaks fail the tests of `basan` too; not ours: `known/lsan.supp`.
+  `port-tools/find_messages.py [--no-value] OBJECTS NAMES DIR...`: what patchers send to an object.
+- DSP attribute setters that change memory the process method reads: `ProcessPause pause(*this);` first (TTAudioObject.h).
 - The format-check build (`bfmt`) also fails on statements without effect and on variables used before they are set.
 - `port-tools/check_cli.py [DIR...]` (CI): every script refuses an unknown option (also for the suite's scripts/).
 - `port-tools/run_ci_checks.py [WORKFLOW]`: runs every Python check of the CI workflow locally (before a push).

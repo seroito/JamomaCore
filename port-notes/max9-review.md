@@ -187,8 +187,52 @@ they are set as errors (format-check build; MSVC /we4700), CI actions pinned, re
 Proof without Max: `check_values.py` (right now; `--git a91be91f3` = WRONG). No patcher, help or module sends one of the changed
 messages without a value.
 
-Still open: results of `port-tools/extreme_tests.cpp`; `check_argc.py` also reports places in LitterPower (52), oldbus (600, mostly
+Still open: `check_argc.py` also reports places in LitterPower (52), oldbus (600, mostly
 third-party sources?), TapTools-Max (2) and JamomaMax3 (4), not looked at. `--jcom.wavetable≈` in the jcom.hilbert≈ help: switched off
 by the authors on 2012-12-02 (abfe8b594, "changing buggy jcom.wavetable≈ ... so that the helpfiles don't crash"; in four other helps
 they put jcom.phasor≈ in its place). To decide: switch it on again in the package copy, if our jcom.wavetable≈ works there.
 Looked at and left: the 185 warnings of check_methods.py (133 outlet numbers in TTUInt16, the others `long` for A_LONG).
+
+## Extreme values, 2026-12-16 (fixed, not yet tested in Max)
+
+`port-tools/extreme_tests.cpp` sets every numeric attribute of all 130 audio classes to 11 values from -1000000 to 1000000. 24 classes gave NaN,
+hung, crashed or used other memory; now 8, all mathematically right (`known/extremes.known`). "Newer" = what newer code does about it
+(JamomaCore master, JamomaMax3, TapTools), looked up for every fault (user's rule).
+
+| Fault | Objects | Newer | Fix |
+|---|---|---|---|
+| **Delay memory one sample short: one sample outside it read and written in every round, with normal values** | jcom.delay~/≈, jcom.average~/≈, allpass.1, jcom.hilbert≈ (2012 already) | still there; TapTools delay.h reserves more | N+1 places, the round stays as long as it was |
+| delayMax below 0 or huge: endless memory; below the delay: reads outside | the same | still there; TapTools: at least 0 | limited or refused, the delay follows |
+| average: maxInterval > 2000 had no effect, < interval read outside; after a change the old sum stayed in the output | jcom.average | still there | range and interval follow, sum cleared |
+| work memory half as long as needed; real part of channel 2, 3 ... from the wrong channel in the inverse | jcom.fft≈ | still there | length * 2, channel * 2 |
+| more outlets than groups: read past the list; 0 channels = all | jcom.split≈ | still there | no channels |
+| padding, numPoints: wrote past the table; an input of 1 read past it | jcom.function~, jcom.window≈ | still there | 64 bits, limits |
+| Kaiser: beta over 713 never ended | jcom.window≈ | still there | limit 700 |
+| midiGain below 0: NaN | jcom.gain, dataspace gain, jcom.out | both: 0 | taken (not the new volume curve) |
+| exponential base 1: 0/0 | jcom.function~, jcom.map, ramps | JamomaMax3: straight line | the same |
+| logarithm, power, tanh without a result: NaN | the same | JamomaMax3: 0 | taken |
+| interpolation overwrote mode; a random value until the first round was over | jcom.wavetable≈ | both fixed in master (15e6d9cf0) | taken |
+| size refused: length and memory differed; new size without a waveform; tables never freed | jcom.wavetable≈, buffer | still there | refused as a whole, drawn again, freed |
+| 4 GB and more: too little memory | matrix | still there | error, 1 x 1 |
+| b = 0 (as created): NaN | gear.2D | still there | its limit, sin(c * phi) |
+| size below 0 = 65535 instances; size 0: NaN | array, jcom.zerox~ | still there | limited |
+| a message registered again was lost and leaked | samplematrix "fill" only | still there | the own version counts |
+| **cords: an object deleted while audio runs silenced other cords or crashed Max (see below)** | all ≈ and # objects | half fixed in master | list instead of vector |
+| instances never freed | jcom.array~/≈ | still there | freed |
+| copied texts owned twice, both freed them; overwritten ones never freed; toString: "5u", long numbers cut off | TTValue (NetworkLib; not in the Max objects) | master: TTElement::chuck | the same rule |
+| never freed: freehand's sections, dictionary.append's value, names of the dataspace units | jcom.function~, jcom.append#, jcom.dataspace | still there | freed |
+
+Memory that the audio thread reads is now changed under a `ProcessPause` (TTAudioObject.h): silence, and the current vector is finished first.
+Before, `delayMax` in the jcom.delay~ help could change the memory during a vector. Lock counter atomic on Linux too.
+The jcom.wavetable faults may be why the authors took it out of the helps ("buggy", see above); not proven.
+Cords (TTAudioGraphSource/Inlet, TTGraphSource/Inlet): every inlet registers a callback at its source object, with the address of the cord. The cords
+were in a std::vector, which moves its members when one is removed, so a callback reached another cord, or freed memory. The authors knew the
+symptom ("crashes when we do something like close a Max patcher after editing connections while running") and left the old callback
+registered; master reuses the callback but leaves it at the old object. Now: std::list (addresses stay), one callback per cord, removed from the
+old object, copied inlets own their cords, and the audio thread is locked out while a deleted object's cords are removed (like dropAudio). Tests
+"signal lists", "control cords": the old source loses cords, then crashes in preprocess(). Candidate for crashes in Max, not proven.
+
+Proof: unit tests "delay", "fft", "limits" (they fail or crash on the old source), AddressSanitizer, and `port-tools/compare_builds.sh OLD NEW`: the
+outputs of old and new build are the same except where the old value was wrong.
+Left, to decide by the user: jcom.wavetable's "linear" reads without interpolation (`peek`); master uses `peeki`. `gain` below -96 dB: master gives
+silence, we keep the exact value.

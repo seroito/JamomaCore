@@ -516,3 +516,13 @@ stack only Max, its JavaScript engine and text editor, nothing of Jamoma or the 
 
 2026-12-16: message types and missing arguments fixed (max9-review.md). The test 12 packages were not installed yet, so test 12
 can use the next build.
+2026-12-16: extreme values into all sound classes: 16 faults fixed (max9-review.md, last section). Most important: the delay memory of jcom.delay,
+jcom.average, jcom.hilbert≈ was one sample short and was exceeded in every round, with normal values. Such a fault can crash Max much
+later and somewhere else; whether it was the 13:42 heap crash of test 11 is not proven.
+2026-12-16, later: the memory check now also fails on leaks (check_tests.cmake), and that led to the worst fault of the day: deleting a ≈ or # object
+could cut other cords or crash Max (max9-review.md, "Cords"). Lesson: follow every leak to its cause, the leaked object may still be in use.
+
+Cases still to add for test 12 (workbook, BUILD12 = the new CI run): jcom.delay~/≈ and jcom.average~, also changing delayMax while audio runs;
+jcom.hilbert≈, fft≈, wavetable≈, split≈, array≈, jcom.function~, window≈; deleting ≈ and # objects with several cords while audio runs (one source
+into several objects, several sources into one); a float and an int into jcom.gang and jcom.dataspace; a value after a message without one;
+cue lines ending in "ramp"; randdist (list, nonparametric).
