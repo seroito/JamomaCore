@@ -10,3 +10,7 @@ Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_freeze
 Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	ui_preview
 Modular/implementations/MaxMSP/jcom.ui/jcom.ui.internals.cpp	attr_set_mute
 Modular/implementations/MaxMSP/jcom.hub/jcom.hub.cpp	hub_ui_freeze
+# Every caller (wacom_int, wacom_nopointer, wacom_movecurs, wacom_bgrd) defers them with exactly one atom, after testing its own count.
+Modular/implementations/MaxMSP/wacom/wacom.c	wacom_doselect
+Modular/implementations/MaxMSP/wacom/wacom.c	wacom_dopointer
+Modular/implementations/MaxMSP/wacom/wacom.c	wacom_dobgrd
