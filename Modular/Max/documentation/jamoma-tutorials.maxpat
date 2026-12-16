@@ -151,7 +151,7 @@
 , 			{
 				"box" : 				{
 					"coll_data" : 					{
-						"count" : 13,
+						"count" : 20,
 						"data" : [ 							{
 								"key" : "Cycling '74",
 								"value" : [ "http://www.cycling74.com" ]
@@ -203,6 +203,34 @@
 , 							{
 								"key" : "SpatDIF: Spatial Sound Description Interchange Format",
 								"value" : [ "https://www.zhdk.ch/en/researchproject/spatdif-426356" ]
+							}
+, 							{
+								"key" : "Video Tutorial 1: Audio input and output",
+								"value" : [ "browser", "https://www.youtube.com/watch?v=4RqEC8wuZ_E" ]
+							}
+, 							{
+								"key" : "Video Tutorial 2: Adding echo",
+								"value" : [ "browser", "https://www.youtube.com/watch?v=8wab6VjUwjs" ]
+							}
+, 							{
+								"key" : "Video Tutorial 3: Effects and control messages",
+								"value" : [ "browser", "https://www.youtube.com/watch?v=y4wf_mt8CWM" ]
+							}
+, 							{
+								"key" : "Video Tutorial 4: More effects and OSC",
+								"value" : [ "browser", "https://www.youtube.com/watch?v=a79Ee0fcoBE" ]
+							}
+, 							{
+								"key" : "Video Tutorial 5: Recording into buffers",
+								"value" : [ "browser", "https://www.youtube.com/watch?v=SoItCXG4nvo" ]
+							}
+, 							{
+								"key" : "Video: OSC into Jamoma modules",
+								"value" : [ "browser", "https://www.youtube.com/watch?v=Wt0kspAbBAE" ]
+							}
+, 							{
+								"key" : "Videos: channel of Garth Paine",
+								"value" : [ "browser", "https://www.youtube.com/@garthpaine3616/videos" ]
 							}
  ]
 					}
@@ -756,7 +784,7 @@
 					"fontname" : "Verdana",
 					"fontsize" : 12.0,
 					"id" : "obj-34",
-					"items" : [ "Jamoma", "Tutorials", ",", "Jamoma", "Home", "Page", ",", "Jamoma", "Overview", ",", "Publications", ",", "<separator>", ",", "Mailing", "Lists", ",", "Report", "Bugs", ",", "<separator>", ",", "Jamoma", "on", "GitHub", ",", "<separator>", ",", "GDIF:", "Gestural", "Description", "Interchange", "Format", ",", "OSC:", "OpenSoundControl", ",", "SpatDIF:", "Spatial", "Sound", "Description", "Interchange", "Format", ",", "<separator>", ",", "Jamoma", "Developers", ",", "Funding", "Partners", ",", "<separator>", ",", "Cycling", "'74", ",", "FTM" ],
+					"items" : [ "Jamoma", "Tutorials", ",", "Video", "Tutorial", "1:", "Audio", "input", "and", "output", ",", "Video", "Tutorial", "2:", "Adding", "echo", ",", "Video", "Tutorial", "3:", "Effects", "and", "control", "messages", ",", "Video", "Tutorial", "4:", "More", "effects", "and", "OSC", ",", "Video", "Tutorial", "5:", "Recording", "into", "buffers", ",", "Video:", "OSC", "into", "Jamoma", "modules", ",", "Videos:", "channel", "of", "Garth", "Paine", ",", "<separator>", ",", "Jamoma", "Home", "Page", ",", "Jamoma", "Overview", ",", "Publications", ",", "<separator>", ",", "Mailing", "Lists", ",", "Report", "Bugs", ",", "<separator>", ",", "Jamoma", "on", "GitHub", ",", "<separator>", ",", "GDIF:", "Gestural", "Description", "Interchange", "Format", ",", "OSC:", "OpenSoundControl", ",", "SpatDIF:", "Spatial", "Sound", "Description", "Interchange", "Format", ",", "<separator>", ",", "Jamoma", "Developers", ",", "Funding", "Partners", ",", "<separator>", ",", "Cycling", "'74", ",", "FTM" ],
 					"maxclass" : "umenu",
 					"numinlets" : 1,
 					"numoutlets" : 3,
@@ -861,6 +889,34 @@
 				}
 
 			}
+, 			{
+				"box" : 				{
+					"fontname" : "Verdana",
+					"fontsize" : 10.0,
+					"id" : "obj-60",
+					"maxclass" : "newobj",
+					"numinlets" : 1,
+					"numoutlets" : 2,
+					"outlettype" : [ "", "" ],
+					"patching_rect" : [ 30.0, 300.0, 90.0, 19.0 ],
+					"text" : "route browser"
+				}
+
+			}
+, 			{
+				"box" : 				{
+					"fontname" : "Verdana",
+					"fontsize" : 10.0,
+					"id" : "obj-61",
+					"maxclass" : "message",
+					"numinlets" : 2,
+					"numoutlets" : 1,
+					"outlettype" : [ "" ],
+					"patching_rect" : [ 160.0, 290.0, 140.0, 29.0 ],
+					"text" : ";\rmax launchbrowser $1"
+				}
+
+			}
  ],
 		"lines" : [ 			{
 				"patchline" : 				{
@@ -868,15 +924,6 @@
 					"hidden" : 0,
 					"midpoints" : [  ],
 					"source" : [ "obj-13", 0 ]
-				}
-
-			}
-, 			{
-				"patchline" : 				{
-					"destination" : [ "obj-1", 0 ],
-					"hidden" : 0,
-					"midpoints" : [  ],
-					"source" : [ "obj-37", 0 ]
 				}
 
 			}
@@ -1048,6 +1095,30 @@
 					"hidden" : 0,
 					"midpoints" : [ 54.5, 692.0, 16.5, 692.0, 16.5, 320.0, 39.5, 320.0 ],
 					"source" : [ "obj-5", 0 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-60", 0 ],
+					"hidden" : 0,
+					"source" : [ "obj-37", 0 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-61", 0 ],
+					"hidden" : 0,
+					"source" : [ "obj-60", 0 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-1", 0 ],
+					"hidden" : 0,
+					"source" : [ "obj-60", 1 ]
 				}
 
 			}

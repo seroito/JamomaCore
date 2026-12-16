@@ -246,7 +246,9 @@ silence, we keep the exact value.
 The user reported that most links in the overview, helps and demos are broken and decided per link (replace or remove; no Internet Archive copies).
 Jamoma's old wiki, bug tracker, mailing lists, donation page and many outside pages no longer answer. Now:
 - Help header (`jcom.maxhelpui`, in 306 helps): overview, credits, report. "report" names https://www.jamoma.org/community/; bug tracker and donation are gone.
-- `jamoma-tutorials` starts with the packaged qmetro tutorial (`readfile`, as Cycling '74's own jweb patchers do), its menu has only pages that answer.
+- `jamoma-tutorials` starts with the packaged qmetro tutorial (`readfile`, as Cycling '74's own jweb patchers do), its menu has only pages that answer, and the
+  video tutorials by Garth Paine (YouTube, 2014; user's hint), each by name: the playlist there is incomplete. Videos open in the browser (`route browser`).
+- `ModuleAliasDemo`: its video is also on Vimeo (34630592, by Trond Lossius), so the link is back.
 - Local pages open through `conformpath slash boot` and `regexp ^/?(.*)$ @substitute file:///%1 @tosymbol 1` (user test T10-05).
 - jamoma.org/download no longer offers the UserLib installer: the overview says so. RACE: the paper at ResearchGate (a browser opens it, scripts get 403).
 - wacom: the external is no longer offered anywhere for Windows; the help says so and names s2m.wacom (Mac only).
