@@ -64,7 +64,7 @@ static int jamoma057_main(void)
 	c = class_new((char*)"jcom.plug.parameter#", (method)PlugParameterNew, (method)PlugParameterFree, sizeof(PlugParameter), (method)0L, A_GIMME, 0);
 	
 	class_addmethod(c, (method)PlugParameterInt,		"int",			A_LONG, 0);
-	class_addmethod(c, (method)PlugParameterFloat,		"float",		A_LONG, 0);
+	class_addmethod(c, (method)PlugParameterFloat,		"float",		A_FLOAT, 0);	// Jamoma057: was A_LONG
 	//class_addmethod(c, (method)PlugParameterList,		"list",			A_GIMME, 0);
 	//class_addmethod(c, (method)PlugParameterAnything,	"anything",		A_GIMME, 0);
 	
