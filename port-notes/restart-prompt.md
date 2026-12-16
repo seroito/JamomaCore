@@ -12,9 +12,9 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 State now (2026-12-16):
 - COMMITTED, NOT PUSHED (ask me first): JamomaCore after c2f6e9a9f, suite after 48b2859 (max9-review.md, last two sections). All four builds, all tests and
   checks passed on the final code. Nothing is running.
-- LAST STEP: workbook cleaned as I asked (one row per test, one build number per row): 126 -> 118 rows, no text lost, no equal titles, in build/local/testcases/trial/.
-  The real workbook is still the old one (= backup-before-t12b.ods).
-- NEXT: 1. render the trial workbook, look at it, copy it over the real one, tell me what was merged. 2. old/new comparison is done (build/local/logs/compare.txt, 136
+- LAST STEP: workbook cleaned and in place (one row per test, one build number per row; 126 -> 118 rows; check_clean.py beside it: 0 problems; old one =
+  backup-before-t12b.ods). Run check_clean.py after every change of the workbook.
+- NEXT: 1. (done) workbook. 2. old/new comparison is done (build/local/logs/compare.txt, 136
   of 5153 differ, nearly all old faults); still to explain: WindowFunction with defaults, allpass.1 delayMaxInSamples 1 and 2, wavetable gain -1000; tell me.
   3. ask for the push; CI; step 3 below; its run number into CURRENT in the workbook script; suite package (--samples, --videos); test steps. Then remove build/local/oldtree.
 - TEST 12: T12-01 to T12-18 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
