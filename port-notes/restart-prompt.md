@@ -10,12 +10,12 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- PUSHED: JamomaCore to 344f85ae7, suite to be257a3 (CI 49903614625 green). NOT PUSHED (ask me first): JamomaCore wavetable "linear", own `wacom` with
-  reference page, `make_refpages.py --fresh`, notes; suite 0f17d91 (/modulate stereo-out add/multiply keep the recorded gain; my decision).
-- TEST 12 is with me: packages of CI 49903614625 (build/ci-package/Jamoma057, suite build/package) and the workbook (122 rows) are in place. Do T12-01 to
-  T12-22; untested from before: T11-17, 18, 22 to 28. Then read workbook, Max.log, dumps. The suite's new package is in build/package-next: for test 13.
-- NEXT: 1. end of build/local/all.log (full build with wacom). 2. ask for the push; CI. 3. after test 12: new packages; workbook with T13-01 to T13-04
-  (already in the test case script: stereo-out, wacom, wavetable), CURRENT = new run number.
+- PUSHED: JamomaCore to d51c57040 (CI 49912651498), suite to 47d5508, LitterPower to 924257d. NOT PUSHED (ask me first): TapTools-Max, JamomaMax3, oldbus,
+  two commits each (check_method_types, shared tools); later notes.
+- TEST 12 = ONE build (my wish: one build per test round): CI 49912651498 + the suite's build/package-next. I wait until you say it is ready.
+- NEXT: 1. CI green: download the package to build/ci-package/Jamoma057, all package checks (step 3). 2. suite: build/package-next -> build/package.
+  3. workbook: CURRENT = 49912651498, rebuild (T12-01 to T12-26; new: stereo-out, wacom, wavetable), check_clean, check_view. 4. tell me the steps.
+  5. After my test: read workbook, Max.log, dumps. Untested from before: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects; wacom never tried with a
   tablet (needs Wacom's driver).
 - QUESTIONS to me: a jcom.hub in my patcher of TU-02? Test the local Windows
