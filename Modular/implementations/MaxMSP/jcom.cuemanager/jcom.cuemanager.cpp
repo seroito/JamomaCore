@@ -1833,7 +1833,7 @@ void cuemng_modify(t_cuemng *x, t_symbol* s, long argc, t_atom *argv) {
 // this method matches any incoming data to stored it in the temp cue
 void cuemng_anything(t_cuemng *x, t_symbol *start, long argc, t_atom *argv)
 {
-	t_atom tmp_line[2];
+	t_atom tmp_line[2] = {};
 	t_atom *line;
 	long i;
 	
@@ -1877,7 +1877,7 @@ void cuemng_anything(t_cuemng *x, t_symbol *start, long argc, t_atom *argv)
 
 	// is it to add a wait line to the temp cue ?
 	if (start == x->ps_wait) {
-		if (atom_gettype(&argv[0]) == A_LONG)
+		if (argc && atom_gettype(&argv[0]) == A_LONG)	// Jamoma057: "wait" without a number read past the arguments
 			cuemng_add_temp(x,_WAIT,NULL,1,argv);
 		return;
 	}
@@ -1917,7 +1917,7 @@ void cuemng_set_temp(t_cuemng *x,long mode, long argc, t_atom *argv)
 
 	x->temp_cue->mode = mode;
 
-	x->temp_cue->index = atom_getsym(&argv[0]);
+	x->temp_cue->index = argc ? atom_getsym(&argv[0]) : _sym_nothing;
 	
 	// looking for a ramp flag
 	r = cuemng_check_ramp(x,&r_pos,argc-1,argv+1);
@@ -2675,15 +2675,15 @@ long cuemng_check_ramp(t_cuemng *x, long *pos, long argc, t_atom *argv)
 {
 	long i = 0;
 
-	if (argc && argv) {
+	if (argc > 0 && argv) {
 		do{
 			if (atom_gettype(&argv[i]) == A_SYM) {
-				if ((atom_getsym(&argv[i]) == x->ps_ramp) && (i+1 <= argc)) {
-					if (atom_gettype(&argv[i+1]) == A_LONG) {
+				if (atom_getsym(&argv[i]) == x->ps_ramp) {
+					if (i+1 < argc && atom_gettype(&argv[i+1]) == A_LONG) {
 						*pos = i;
 						return atom_getlong(&argv[i+1]);
 					}
-					if (atom_gettype(&argv[i+1]) == A_SYM) {
+					if (i+1 < argc && atom_gettype(&argv[i+1]) == A_SYM) {
 						if (atom_getsym(&argv[i+1]) == ps_ramp_global) {
 							*pos = i;
 							return GLOBAL_RAMP;
@@ -2695,7 +2695,7 @@ long cuemng_check_ramp(t_cuemng *x, long *pos, long argc, t_atom *argv)
 				}
 			}
 			i++;
-		}while (i <= argc);
+		}while (i < argc);	// Jamoma057: was <=, one atom past the end
 	}
 	*pos = -1;
 	return NO_RAMP;
@@ -2708,15 +2708,15 @@ t_symbol *cuemng_check_comment(t_cuemng *x, long *pos, long argc, t_atom *argv)
 {
 	long i = 0;
 	
-	if (argc && argv) {
+	if (argc > 0 && argv) {
 		do{
 			if (atom_gettype(&argv[i]) == A_SYM) {
 				
 				// there is a "comment" flag
-				if ((atom_getsym(&argv[i]) == x->ps_comment) && (i+1 <= argc)) {
+				if (atom_getsym(&argv[i]) == x->ps_comment) {
 					
 					// there is a comment
-					if (atom_gettype(&argv[i+1]) == A_SYM) {
+					if (i+1 < argc && atom_gettype(&argv[i+1]) == A_SYM) {
 						*pos = i;
 						return atom_getsym(&argv[i+1]);
 					}
@@ -2727,7 +2727,7 @@ t_symbol *cuemng_check_comment(t_cuemng *x, long *pos, long argc, t_atom *argv)
 				}
 			}
 			i++;
-		}while (i <= argc);
+		}while (i < argc);	// Jamoma057: was <=, one atom past the end
 	}
 	*pos = -1;
 	return _sym_nothing;
