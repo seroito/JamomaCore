@@ -246,7 +246,7 @@ def main():
 
     # The unit-test runner is built into support/ (it needs the DLLs beside it) but is not part of the package.
     for f in os.listdir(os.path.join(pkg, 'support')) if os.path.isdir(os.path.join(pkg, 'support')) else []:
-        if f.startswith('jamoma057_unit_tests'):
+        if f.startswith(('jamoma057_unit_tests', 'jamoma057_wacom_test')):
             os.remove(os.path.join(pkg, 'support', f))
             print(f'support: removed {f} (test runner)')
 

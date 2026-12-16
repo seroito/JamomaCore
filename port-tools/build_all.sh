@@ -16,5 +16,10 @@ for d in ${@:-b bfmt bwin basan}; do
 		ctest --test-dir build/local/$d --output-on-failure > $L/ctest-$d.log 2>&1; rc=$?
 		grep -E 'tests passed|tests failed|\*\*\*|SUMMARY: ' $L/ctest-$d.log | head; [ $rc = 0 ] || stop "tests $d";; esac
 done
+if [ -d build/local/bwin/package/Jamoma057 ]; then	# the package as CI assembles and checks it, with the MinGW binaries (2026-12-16: a missing help file was seen only there)
+	echo "== package"; rm -rf build/local/trial-package; mkdir -p build/local/trial-package; cp -r build/local/bwin/package/Jamoma057 build/local/trial-package/
+	for f in build/local/trial-package/Jamoma057/externals/*_jit.mxe64; do mv "$f" "${f%_jit.mxe64}%.mxe64"; done	# make cannot build a target with % in its name
+	python3 -I port-tools/run_ci_checks.py --package build/local/trial-package/Jamoma057 > $L/package.log 2>&1; rc=$?; tail -4 $L/package.log; [ $rc = 0 ] || stop "package"
+fi
 echo "== CI checks"; python3 -I port-tools/run_ci_checks.py > $L/checks.log 2>&1; rc=$?; tail -4 $L/checks.log; [ $rc = 0 ] || stop "CI checks"
 echo "ALL PASSED"

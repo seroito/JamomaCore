@@ -4,6 +4,9 @@ every CI step that can run locally).
 
 Usage:  run_ci_checks.py [WORKFLOW]     (default: .github/workflows/jamoma057.yml of this repository)
 
+        run_ci_checks.py --package DIR  the lines that assemble and check the package instead, on the folder DIR (a COPY of a
+                                        build's package folder, it is changed; build_all.sh does this with the MinGW build)
+
 Takes each `python3 -I port-tools/...` line (also inside a shell `for` loop) from the workflow, skips the lines
 that read a built package (build/package, build/ci-package: they run after the CI build), and runs the rest from
 the repository root with bash -e. Prints one line per command; exit status 1 if any fails. The builds (ctest in
@@ -29,7 +32,21 @@ def commands(workflow):
     return out
 
 
+def package_commands(workflow, folder):
+    with open(workflow, encoding='utf-8') as f:
+        lines = [line.strip() for line in f]
+    return [s.replace('python -I', 'python3 -I', 1).replace('build/package/Jamoma057', "'" + folder + "'")
+            for s in lines if s.startswith('python -I port-tools/') and 'build/package/Jamoma057' in s]
+
+
 def main(argv):
+    package = argv[:1] == ['--package']
+    folder = os.path.abspath(argv[1]) if package and len(argv) == 2 else ''
+    if package:
+        if not os.path.isdir(os.path.join(folder, 'externals')) or argv[1].startswith('-') or "'" in folder:
+            print(__doc__)
+            return 2
+        argv = []
     if len(argv) > 1 or any(a.startswith('-') for a in argv):
         print(__doc__)
         return 2
@@ -37,7 +54,7 @@ def main(argv):
     if not os.path.isfile(workflow):
         print(__doc__)
         return 2
-    cmds = commands(workflow)
+    cmds = package_commands(workflow, folder) if package else commands(workflow)
     failed = 0
     for c in cmds:
         r = subprocess.run(['bash', '-e', '-c', c], cwd=REPO, stdin=subprocess.DEVNULL, capture_output=True, text=True)
