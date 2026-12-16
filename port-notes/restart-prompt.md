@@ -10,10 +10,10 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- COMMITTED, NOT PUSHED (ask me first): the dead-link work (max9-review.md, "Dead links"), JamomaCore after 219da81ef, suite after a7f21d6; tutorial videos by Garth Paine added.
-- LAST STEP: link test cases T12-19 to T12-22 written in the workbook script (not yet in the workbook); full local build build/local/all.log.
-- NEXT: 1. push after my OK. 2. CI; step 3 below; its run number into CURRENT in the workbook script; workbook (checks beside it), suite package
-  (--samples, --videos); test steps. 3. An own `wacom` object for Windows, if I want it (ask which tablet I have).
+- PUSHED 2026-12-16 (my OK): JamomaCore to 344f85ae7, suite to be257a3. CI 49903614625 (Jamoma) and 49903623456 (suite) green.
+- LAST STEP: package downloaded (build/ci-package/Jamoma057) and checked, suite package built with samples and videos, workbook in place (122 rows).
+- NEXT: 1. I install both packages and do test 12 (T12-01 to T12-22). 2. Read the workbook, Max.log and dumps. 3. An own `wacom` object for Windows, if I
+  want it (ask which tablet I have).
 - TEST 12: T12-01 to T12-22 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
 - OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
 - QUESTIONS to me: jcom.wavetable≈ "linear" does not interpolate (newest Jamoma does): change it? a jcom.hub in my patcher of TU-02? Test the local Windows
