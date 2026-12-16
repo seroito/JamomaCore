@@ -78,7 +78,7 @@ TTErr TTLowpassButterworth1::setFrequency(const TTValue& newValue)
 
 void TTLowpassButterworth1::calculateCoefficients()
 {
-	mA0 = mK/(mK+mRadians); 
+	mA0 = mRadians/(mK+mRadians);	// was mK/(...): too loud by 1/tan(pi*f/sr), 23 dB at 1000 Hz (fixed as in later JamomaCore)
 	//mA1 = mA0; 
 	mB1 = (mRadians-mK)/(mK+mRadians);
 }	
