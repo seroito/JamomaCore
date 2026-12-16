@@ -29,7 +29,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 38.0, 609.0, 348.0, 34.0 ],
-					"text" : "algorithm after Andrew Benson : http://cycling74.com/forums/topic.php?id=24293"
+					"text" : "algorithm after Andrew Benson (Cycling '74 forum)"
 				}
 
 			}

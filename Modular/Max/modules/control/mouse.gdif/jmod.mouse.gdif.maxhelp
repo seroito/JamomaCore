@@ -7641,7 +7641,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 515.0, 310.0, 508.0, 44.0 ],
-					"text" : ";\rmax launch_browser http://www.hf.uio.no/imv/forskning/forskningsprosjekter/musicalgestures/gdif/index.html"
+					"text" : ";\rmax launch_browser https://nime.org/proc/nime2006_jensenius/"
 				}
 
 			}

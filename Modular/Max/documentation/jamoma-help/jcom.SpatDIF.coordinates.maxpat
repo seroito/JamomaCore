@@ -646,7 +646,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 72.0, 704.0, 233.0, 29.0 ],
-					"text" : ";\rmax launch_browser http://www.spatdif.org"
+					"text" : ";\rmax launch_browser https://www.zhdk.ch/en/researchproject/spatdif-426356"
 				}
 
 			}
@@ -657,7 +657,7 @@
 					"fontname" : "Verdana",
 					"fontsize" : 10.0,
 					"id" : "obj-57",
-					"items" : "www.spatdif.org",
+					"items" : [ "more", "about", "SpatDIF" ],
 					"labelclick" : 1,
 					"maxclass" : "umenu",
 					"menumode" : 2,

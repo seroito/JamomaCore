@@ -875,7 +875,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "" ],
 									"patching_rect" : [ 47.0, 73.0, 304.0, 29.0 ],
-									"text" : ";\rmax launchbrowser http://www.radio.uqam.ca/ambisonic/"
+									"text" : ";\rmax launchbrowser https://courville.uqam.ca/ambisonic/"
 								}
 
 							}
@@ -977,7 +977,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "" ],
 									"patching_rect" : [ 50.0, 100.0, 236.0, 41.0 ],
-									"text" : ";\rmax launchbrowser http://www.zoom.co.jp/english/products/h2/"
+									"text" : ";\rmax launchbrowser https://zoomcorp.com/en/us/handheld-recorders/handheld-recorders/h2/"
 								}
 
 							}
@@ -1044,7 +1044,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 18.0, 92.0, 242.0, 31.0 ],
-					"text" : "after Daniel Courville http://www.radio.uqam.ca/ambisonic/"
+					"text" : "after Daniel Courville https://courville.uqam.ca/ambisonic/"
 				}
 
 			}

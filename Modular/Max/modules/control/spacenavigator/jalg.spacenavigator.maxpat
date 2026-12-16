@@ -167,7 +167,7 @@
 									"numinlets" : 1,
 									"numoutlets" : 0,
 									"patching_rect" : [ 50.0, 475.0, 374.0, 43.0 ],
-									"text" : "This is an extended version of aka.spacenavigator, adding spuurt for \"SpaceNavigator for Notebooks\". Original patch is available at http://www.iamas.ac.jp/~aka/max/#aka_spacenavigator"
+									"text" : "This is an extended version of aka.spacenavigator, adding spuurt for \"SpaceNavigator for Notebooks\". Original patch: aka.spacenavigator by Masayuki Akamatsu (IAMAS)."
 								}
 
 							}

@@ -120,7 +120,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 20.0, 10.0, 231.0, 61.0 ],
-					"text" : "This patcher does the same thing as the tap.jit.sum external from Electrotap's Tap.Tools (http://electrotap.com).  Special thanks to Luke DuBois for his assistance in porting the algorithm to use only standard Jitter objects."
+					"text" : "This patcher does the same thing as the tap.jit.sum external from Electrotap's Tap.Tools (https://github.com/tap/TapTools-Max).  Special thanks to Luke DuBois for his assistance in porting the algorithm to use only standard Jitter objects."
 				}
 
 			}

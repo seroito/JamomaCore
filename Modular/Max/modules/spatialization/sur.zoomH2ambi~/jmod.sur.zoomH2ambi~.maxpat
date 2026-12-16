@@ -750,7 +750,7 @@
 									"numinlets" : 1,
 									"numoutlets" : 0,
 									"patching_rect" : [ 50.0, 255.0, 205.0, 31.0 ],
-									"text" : "after Daniel Courville  http://www.radio.uqam.ca/ambisonic/"
+									"text" : "after Daniel Courville  https://courville.uqam.ca/ambisonic/"
 								}
 
 							}

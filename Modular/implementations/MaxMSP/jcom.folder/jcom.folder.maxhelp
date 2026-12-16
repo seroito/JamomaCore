@@ -248,7 +248,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "" ],
 									"patching_rect" : [ 47.0, 73.0, 340.0, 29.0 ],
-									"text" : ";\rmax launchbrowser http://shop.electrotap.com/products/taptools"
+									"text" : ";\rmax launchbrowser https://github.com/tap/TapTools-Max"
 								}
 
 							}

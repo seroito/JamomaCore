@@ -23,7 +23,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 4,
 					"outlettype" : [ "bang", "bang", "", "int" ],
-					"patching_rect" : [ 522.122437, 208.69873, 93.0, 16.0 ]
+					"patching_rect" : [ 520.0, 206.0, 75.0, 20.0 ]
 				}
 
 			}
@@ -39,7 +39,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "" ],
 					"patching_rect" : [ 419.0, 384.0, 190.0, 77.0 ],
-					"text" : ";\rmax launchbrowser http://www.maxobjects.com/?v=objects&id_objet=1008&requested=wacom&operateur=AND&id_plateforme=0&id_format=0"
+					"text" : ";\rmax launchbrowser https://metason.prism.cnrs.fr/Resultats/MaxMSP/"
 				}
 
 			}
@@ -52,8 +52,8 @@
 					"maxclass" : "comment",
 					"numinlets" : 1,
 					"numoutlets" : 0,
-					"patching_rect" : [ 520.0, 206.0, 104.0, 20.0 ],
-					"text" : "maxobjects.com",
+					"patching_rect" : [ 520.0, 206.0, 75.0, 20.0 ],
+					"text" : "s2m.wacom",
 					"underline" : 1
 				}
 
@@ -69,7 +69,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 345.0, 193.0, 261.0, 33.0 ],
-					"text" : "NOTE: this module requieres the 3rd-party wacom external. get it through "
+					"text" : "NOTE: this module requires the 3rd-party wacom external (no longer offered). A similar one, Mac only:"
 				}
 
 			}
