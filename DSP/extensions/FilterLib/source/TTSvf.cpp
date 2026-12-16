@@ -135,6 +135,7 @@ void TTSvf::calculateCoefficients()
 	TTFloat64 temp2 = 2.0 * (1.0 - pow(mR, 0.25));
 	
 	TTLimitMax(temp1, 2.0);
+	TTLimitMin(temp2, 0.005);	// resonance 10 and more: no damping or a negative one, the output would grow without limit
 	
 	if (temp1 < temp2)
 		mDamp = temp1;
@@ -149,23 +150,23 @@ void TTSvf::tick(TTSampleValue value, TTUInt16 channel)
 	mNotch_output[channel]		= value - mDamp * mBandpass_output[channel];
 	TTZeroDenormal(mNotch_output[channel]);
 	
-	mLowpass_output[channel]	+= TTAntiDenormal(mFrequency * mBandpass_output[channel]);
+	mLowpass_output[channel]	+= TTAntiDenormal(mF * mBandpass_output[channel]);
 	
 	mHighpass_output[channel]	= mNotch_output[channel] - mLowpass_output[channel];
 	TTZeroDenormal(mHighpass_output[channel]);
 	
-	mBandpass_output[channel]	= mFrequency * mHighpass_output[channel] + mBandpass_output[channel];
+	mBandpass_output[channel]	= mF * mHighpass_output[channel] + mBandpass_output[channel];
 	TTZeroDenormal(mBandpass_output[channel]);
 	
 	mNotch_output[channel]		= value - mDamp * mBandpass_output[channel];
 	TTZeroDenormal(mNotch_output[channel]);
 	
-	mLowpass_output[channel]	+= TTAntiDenormal(mFrequency * mBandpass_output[channel]);
+	mLowpass_output[channel]	+= TTAntiDenormal(mF * mBandpass_output[channel]);
 	
 	mHighpass_output[channel]	= mNotch_output[channel] - mLowpass_output[channel];
 	TTZeroDenormal(mHighpass_output[channel]);
 	
-	mBandpass_output[channel]	= mFrequency * mHighpass_output[channel] + mBandpass_output[channel];
+	mBandpass_output[channel]	= mF * mHighpass_output[channel] + mBandpass_output[channel];
 	TTZeroDenormal(mBandpass_output[channel]);
 }
 
