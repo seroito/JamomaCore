@@ -3,6 +3,8 @@
 
     python3 -I port-tools/make_refpages.py           write port-tools/package/docs/refpages/jamoma057/
     python3 port-tools/make_refpages.py --self-test  counter-test of the text check
+    python3 -I port-tools/make_refpages.py --fresh   the committed pages are the ones the sources give now (needs PyYAML;
+                                                     without it the check is skipped and says so)
     python3 -I port-tools/make_refpages.py --check PACKAGE_DIR
                                                      every external of PACKAGE_DIR/externals has a page in
                                                      PACKAGE_DIR/docs/refpages/jamoma057, every page parses, has no
@@ -25,7 +27,7 @@ Sources (all in this repository, unchanged):
   - for objects without one: the messages and attributes its C source registers (class_addmethod, CLASS_ATTR_*,
     jamoma_class_attr_new), without the internal ones (A_CANT, assist, dsp ...).
 The pages are committed in port-tools/package/docs/refpages/jamoma057 and copied by make_package.py; rerun this
-script when a source changes. jcom.place (Jamoma057's own) and jcom.unfocus (never documented) have their data below.
+script when a source changes. jcom.place and wacom (Jamoma057's own) and jcom.unfocus (never documented) have their data below.
 """
 import glob
 import json
@@ -33,6 +35,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 import xml.dom.minidom
 from xml.sax.saxutils import escape
 
@@ -69,6 +72,34 @@ OWN = {
                               "pcontrol's load) on the display of this patcher's window, not larger than it")],
         'inputs': [('left', 'front, place, bang or load with a file name')],
         'seealso': ['thispatcher', 'pcontrol'],
+    },
+    'wacom': {              # Jamoma057's own (2026): texts after Modular/implementations/MaxMSP/wacom/wacom.c
+        'brief': 'Read a Wacom tablet: position, pressure, tilt and buttons (Windows)',
+        'desc': ("wacom reads the pens and other tools of a Wacom tablet for the module jmod.wacom. It needs the driver of the "
+                 "tablet from Wacom; without it the object loads and says so in the Max Console. Jamoma057's own object for Windows "
+                 "(2026), with the messages and outlets of the Mac object of the same name by Richard Dudas, Jean-Michel Couturier "
+                 "and CNMAT. The argument, if any, is the device ID of the only tool to listen to."),
+        'messages': [
+            ('poll', 'Start reading the tablet. poll: every point as it comes; poll with a number: only the newest values, every so many '
+                     'milliseconds; poll bang: only when a bang asks for them'),
+            ('nopoll', 'Stop reading and let go of the tablet'),
+            ('bang', 'Put out the newest values, if new ones have come'),
+            ('int', 'Listen to this entry of the menu only (0 = all tablets and tools)'),
+            ('xyrange', 'Unit of the position. 0: steps of the tablet; 1: 0 to 1 for the width and for the height; 2: 0 to 1 with the same '
+                        'scale in both directions'),
+            ('nopointer', '1: the pen does not move the mouse pointer; 0: it does'),
+            ('movecurs', 'The old name of nopointer, the other way round. 1: the pen moves the mouse pointer; 0: it does not'),
+            ('bgrd', '1: read the tablet also while another program is in front; 0: only while Max is in front'),
+            ('flusheventqueue', '1: when several points are waiting, put out only the newest one; 0: put out all of them'),
+            ('menu', 'Fill a umenu at the last outlet with the connected tablets and the tools seen so far'),
+            ('getinfo', 'Show the connected tablets and their ranges in the Max Console')],
+        'inputs': [('left', 'poll, nopoll and the other messages')],
+        'outputs': [('list', 'position: x and y, y from the top edge'), ('int', 'pressure, 0 to 65535'),
+                    ('list', 'tilt in x and y, 512 per degree'), ('int', 'buttons, one bit for each'),
+                    ('int', 'rotation of the tool, 0 to 65535 for a full turn'), ('int', 'height of the tool above the tablet (z axis)'),
+                    ('int', 'pressure of the wheel (tangential pressure)'), ('int', 'device ID of the tool'),
+                    ('list', 'a tool comes near the tablet or leaves it'), ('anything', 'the menu, for a umenu')],
+        'seealso': ['jmod.wacom', 'mousestate'],
     },
     'jcom.unfocus': {       # Jamoma's own, 2009, without any documentation: text after its C source
         'brief': 'Take the keyboard focus away from the box that has it',
@@ -735,6 +766,7 @@ def write():
             o = OWN[name]
             y = {'brief': o['brief'], 'desc': o['desc'], 'seealso': o['seealso'],
                  'inputs': [{'name': n, 'desc': d} for n, d in o['inputs']],
+                 'outputs': [{'type': t, 'desc': d} for t, d in o.get('outputs', [])],
                  'messages': [{'name': n, 'desc': d} for n, d in o['messages']]}
         src = from_source(name)
         kind = 'yml' if name in ymls or name in OWN else 'class' if class_of(name) else \
@@ -830,6 +862,26 @@ def self_test():
     return 1 if bad else 0
 
 
+def fresh():
+    """Committed pages that differ from what the sources give now (2026-12-16: a commit changed how jcom.gang and
+    jcom.dataspace register int and float; their pages still showed the old types)."""
+    global OUT
+    committed = OUT
+    with tempfile.TemporaryDirectory() as tmp:
+        OUT = tmp
+        try:
+            write()
+        finally:
+            OUT = committed
+
+        def files(root):
+            return {os.path.relpath(f, root): open(f, 'rb').read() for f in glob.glob(os.path.join(root, '**', '*.*'), recursive=True)
+                    if os.path.isfile(f)}
+        new, old = files(tmp), files(committed)
+    return [f'{n}: not the page the sources give now; run make_refpages.py and commit it'
+            for n in sorted(new.keys() | old.keys()) if new.get(n) != old.get(n)]
+
+
 def check(pkg):
     """Problems: an external without a page, a page that does not parse or names another object."""
     bad = []
@@ -882,6 +934,15 @@ def main():
         return 1 if bad else 0
     if sys.argv[1:] == ['--self-test']:
         return self_test()
+    if sys.argv[1:] == ['--fresh']:
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            print('SKIPPED: PyYAML is not installed')
+            return 0
+        bad = fresh()
+        print('\n'.join(bad + [f'reference pages: {len(bad)} out of date']))
+        return 1 if bad else 0
     if len(sys.argv) != 1:
         print(__doc__)
         return 2

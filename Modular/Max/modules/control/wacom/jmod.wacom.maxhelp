@@ -69,7 +69,7 @@
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 345.0, 193.0, 261.0, 33.0 ],
-					"text" : "NOTE: this module requires the 3rd-party wacom external (no longer offered). A similar one, Mac only:"
+					"text" : "NOTE: needs the Wacom driver (Windows).\rA similar external, Mac only:"
 				}
 
 			}

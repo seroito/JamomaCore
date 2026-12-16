@@ -252,7 +252,7 @@ Jamoma's old wiki, bug tracker, mailing lists, donation page and many outside pa
 - `ModuleAliasDemo`: its video is also on Vimeo (34630592, by Trond Lossius), so the link is back.
 - Local pages open through `conformpath slash boot` and `regexp ^/?(.*)$ @substitute file:///%1 @tosymbol 1` (user test T10-05).
 - jamoma.org/download no longer offers the UserLib installer: the overview says so. RACE: the paper at ResearchGate (a browser opens it, scripts get 403).
-- wacom: the external is no longer offered anywhere for Windows; the help says so and names s2m.wacom (Mac only).
+- wacom: the external is no longer offered anywhere for Windows (now our own, see below); the help names s2m.wacom (Mac only).
 - 132 module pages and the pages jcom.hub writes: donation link removed; `modules.html`: three wrong local file names corrected.
 Check: `port-tools/check_links.py` (known dead addresses in `known/links.known`, missing local files; `--online` asks every address, before a release).
 The package before this had 187 problems, now 0.
@@ -268,4 +268,4 @@ pressure 0 to 65535, tilt 512 per degree (the module scales 30720 = 60 degrees t
 - Rotation: 0 to 65535 for a full turn (the Mac gave degrees * 64), so the module's 0 to 1 is right. "mouse" argument: not supported (mousestate).
 Not tested with a tablet: does the driver deliver to a hidden window, does the pointer stand still with nopointer 1, bgrd. The user's Windows had no Wintab
 driver (no Wintab32.dll): Wacom's driver must be installed first.
-Open: refpage and help text (jmod.wacom help still says "no longer offered"), package checks, check_links/unknown-object lists, test cases.
+Reference page: `OWN` in `port-tools/make_refpages.py`; the note in the jmod.wacom help names the driver. Open: test with the tablet.

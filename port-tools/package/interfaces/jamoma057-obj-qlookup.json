@@ -1057,5 +1057,17 @@
 		],
 		"digest": "A zero crossing counter",
 		"module": "Jamoma057"
+	},
+	"wacom": {
+		"category": [
+			"Jamoma057",
+			"Jamoma Modular"
+		],
+		"digest": "Read a Wacom tablet: position, pressure, tilt and buttons (Windows)",
+		"module": "Jamoma057",
+		"seealso": [
+			"jmod.wacom",
+			"mousestate"
+		]
 	}
 }
