@@ -466,11 +466,11 @@ def header(patcher):
                 if a in t:
                     t = t.replace(a, c)
                     n += 1
-            if t == '- 220':
-                t, n = '- 262', n + 1
+            if t == '- 132':        # the width of the three links
+                t, n = '- 157', n + 1
             b['text'] = t
         if b.get('varname') == 'redminetext':
-            b['fontsize'], b['patching_rect'] = 13.0, b['patching_rect'][:2] + [262.0, 22.0]
+            b['fontsize'], b['patching_rect'] = 13.0, b['patching_rect'][:2] + [157.0, 22.0]
         if b['maxclass'] == 'panel':
             b['patching_rect'][3] = HEADER_H
     return n
