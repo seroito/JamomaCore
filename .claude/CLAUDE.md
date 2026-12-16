@@ -84,6 +84,8 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
   **One row per test, one build number per row** (user, 2026-12-16): no second row for a similar test; a retest replaces the older row
   (also a TU row), whose result goes into the Notes of the kept row. Build = only the CI run number: the one tested with for passed
   and failed rows, the newest for open ones (`MERGED`, `RETEST`, `CURRENT`, `tidy()` in the script).
+  First row and first two columns stay fixed (user, 2026-12-16). After every rebuild run both checks beside the workbook:
+  `check_clean.py OLD.ods NEW.ods` and `check_view.py FILE.ods` (asks LibreOffice itself).
   The technical analysis stays in first-test-windows.md History.
 - **Private data:** never commit local paths, machine or user names (placeholders `<DATA>`, `<WINDOWS>`,
   `<user>`); git identity only from the global config; the hooks in `.git/hooks` (copied from the template)
