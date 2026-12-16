@@ -522,7 +522,7 @@ later and somewhere else; whether it was the 13:42 heap crash of test 11 is not 
 2026-12-16, later: the memory check now also fails on leaks (check_tests.cmake), and that led to the worst fault of the day: deleting a ≈ or # object
 could cut other cords or crash Max (max9-review.md, "Cords"). Lesson: follow every leak to its cause, the leaked object may still be in use.
 
-Cases still to add for test 12 (workbook, BUILD12 = the new CI run): jcom.delay~/≈ and jcom.average~, also changing delayMax while audio runs;
+Cases for test 12, written 2026-12-16 as T12-09 to T12-18 (workbook script; check against this list): jcom.delay~/≈ and jcom.average~, also changing delayMax while audio runs;
 jcom.hilbert≈, fft≈, wavetable≈, split≈, array≈, jcom.function~, window≈; deleting ≈ and # objects with several cords while audio runs (one source
 into several objects, several sources into one); a float and an int into jcom.gang and jcom.dataspace; a value after a message without one;
 cue lines ending in "ramp"; randdist (list, nonparametric).

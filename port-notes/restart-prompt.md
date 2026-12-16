@@ -10,14 +10,15 @@ Continue the Jamoma057 port (Jamoma 0.5.7 for 64-bit Max 9, Windows first) for a
 <!-- STATE NOW: the only place for the current state (user, 2026-12-11). Rewrite it on "prepare for restart" and
 "save state"; history goes to first-test-windows.md, never here. At most ~10 lines. -->
 State now (2026-12-16):
-- COMMITTED, NOT PUSHED (ask me first): message types, missing arguments, extreme values, delay memory, cords of deleted objects, leaks, strings in
-  values (max9-review.md, last two sections); suite: randdist, its check command, find_messages.py. Pushed: c2f6e9a9f / suite 48b2859.
-- LAST STEP: everything committed; all four builds, all tests (also with the memory check) and all 35 CI checks passed on the final code. Nothing is
-  running, nothing half done.
-- NEXT: compare_builds.sh old (build/local/bold) with new (build/local/b): only wrong values may differ; ask me for the push of both repos; CI; step 3
-  below; suite package with both options (--samples, --videos); workbook; then the test steps. The packages of "test 12" are old, I do not test them.
-- TEST 12: T12-01 to T12-08, plus the cases listed at the end of first-test-windows.md. TU-nn rows are my own findings. Untested: T11-17, 18, 22 to 28.
-- OPEN: 13:42 heap crash of test 11 (not proven; delay memory and cords are candidates); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
+- COMMITTED, NOT PUSHED (ask me first): JamomaCore after c2f6e9a9f, suite after 48b2859 (max9-review.md, last two sections). All four builds, all tests and
+  checks passed on the final code. Nothing is running.
+- LAST STEP: workbook cleaned as I asked (one row per test, one build number per row): 126 -> 118 rows, no text lost, no equal titles, in build/local/testcases/trial/.
+  The real workbook is still the old one (= backup-before-t12b.ods).
+- NEXT: 1. render the trial workbook, look at it, copy it over the real one, tell me what was merged. 2. old/new comparison is done (build/local/logs/compare.txt, 136
+  of 5153 differ, nearly all old faults); still to explain: WindowFunction with defaults, allpass.1 delayMaxInSamples 1 and 2, wavetable gain -1000; tell me.
+  3. ask for the push; CI; step 3 below; its run number into CURRENT in the workbook script; suite package (--samples, --videos); test steps. Then remove build/local/oldtree.
+- TEST 12: T12-01 to T12-18 (workbook). The packages of the old "test 12" are outdated, I do not test them. Untested: T11-17, 18, 22 to 28.
+- OPEN: 13:42 heap crash of test 11 (not proven); `--jcom.wavetable≈` in the jcom.hilbert≈ help; check_argc in other projects.
 - QUESTIONS to me: jcom.wavetable≈ "linear" does not interpolate (newest Jamoma does): change it? a jcom.hub in my patcher of TU-02? Test the local Windows
   randdist (suite build/local/randdist-win)? /modulate stereo-out add/multiply: keep the recorded gain? Remove spat.matrix's dummyTest, dummyTest2?
 <!-- /STATE NOW -->

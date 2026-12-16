@@ -81,6 +81,9 @@ section "State now"; this overview holds what stays true. History: `port-notes/f
   becomes a fix plus a regression case, untested cases move to the next run. The .ods is the master (Claude edits it
   only after the user has saved and closed it); `make_test_cases.py` beside it made version 1 and refuses to
   overwrite. To see it as the user does: `soffice --headless --convert-to pdf`, then `pdftoppm -png`.
+  **One row per test, one build number per row** (user, 2026-12-16): no second row for a similar test; a retest replaces the older row
+  (also a TU row), whose result goes into the Notes of the kept row. Build = only the CI run number: the one tested with for passed
+  and failed rows, the newest for open ones (`MERGED`, `RETEST`, `CURRENT`, `tidy()` in the script).
   The technical analysis stays in first-test-windows.md History.
 - **Private data:** never commit local paths, machine or user names (placeholders `<DATA>`, `<WINDOWS>`,
   `<user>`); git identity only from the global config; the hooks in `.git/hooks` (copied from the template)
